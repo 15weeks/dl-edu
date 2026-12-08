@@ -4,8 +4,8 @@
    The polynomial maths matches tools/ch05_numbers.py (same numbers) */
 "use strict";
 
-/* ================= 다항식 회귀 도구 / Polynomial regression tools ================= */
-// data: x는 −1~1 고르게, y = 0.8 sin(πx) + 0.25·잡음. 학습 15개(seed 8), 시험 200개(seed 9)
+/* ================= 다항식 regression 도구 / Polynomial regression tools ================= */
+// data: x는 −1~1 고르게, y = 0.8 sin(πx) + 0.25·noise. 학습 15개(seed 8), 시험 200개(seed 9)
 // Data: x uniform in −1..1, y = 0.8 sin(πx) + 0.25·noise. 15 training points (seed 8), 200 test points (seed 9)
 const truth = x => 0.8 * Math.sin(Math.PI * x);
 function makePoly(seed, n) { const r = makeRng(seed), X = [], Y = []; for (let i = 0; i < n; i++) { const x = r.u() * 2 - 1; X.push(x); Y.push(truth(x) + 0.25 * r.n()); } return { X, Y }; }
@@ -24,7 +24,7 @@ function solve(A, b) {
   for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
   return x;
 }
-// 최소 제곱 + ridge: (ΦᵀΦ + λI′)c = Φᵀy (상수항 c₀는 벌하지 않는다)
+// least squares + ridge: (ΦᵀΦ + λI′)c = Φᵀy (상수항 c₀는 벌하지 않는다)
 // Least squares + ridge: (ΦᵀΦ + λI′)c = Φᵀy (the constant c₀ is not penalised)
 function fitPoly(X, Y, d, lam = 0) {
   const F = X.map(x => leg(x, d)), A = Array.from({ length: d + 1 }, (_, i) => Array.from({ length: d + 1 }, (_, j) => F.reduce((s, r) => s + r[i] * r[j], 0) + (i === j ? (i ? lam : 0) + 1e-10 : 0)));
@@ -68,14 +68,14 @@ const TR1 = FITS.map(cf => msePoly(cf, TRN)), TE1 = FITS.map(cf => msePoly(cf, T
 const S1 = { d: 3 };
 const F1 = fig("cv1", w => (stacked(w, 270, 2, 28) ? 580 : 300), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 270);
-  polyPanel(ctx, c, P[0], FITS[S1.d], tr(`차수 ${S1.d} 다항식`, `Degree-${S1.d} polynomial`));
-  errPanel(ctx, c, P[1], DEG, TR1, TE1, S1.d, { xr: [-0.5, 14.5], xt: [0, 2, 4, 6, 8, 10, 12, 14], xlabel: tr("다항식 차수 (복잡도)", "polynomial degree (complexity)"), title: tr("차수마다 오차 (log 눈금)", "Error per degree (log scale)") });
+  polyPanel(ctx, c, P[0], FITS[S1.d], tr(`degree ${S1.d} 다항식`, `Degree-${S1.d} polynomial`));
+  errPanel(ctx, c, P[1], DEG, TR1, TE1, S1.d, { xr: [-0.5, 14.5], xt: [0, 2, 4, 6, 8, 10, 12, 14], xlabel: tr("다항식 degree (복잡도)", "polynomial degree (complexity)"), title: tr("degree마다 오차 (log 눈금)", "Error per degree (log scale)") });
 });
 function upd1() {
   paint(F1);
   const d = S1.d, a = TR1[d], b = TE1[d];
   const st = d <= 1 ? tr("너무 단순: 학습 오차도 크다 (underfitting)", "too simple: even the training error is large (underfitting)") : b > 1 ? tr("학습 점은 거의 다 지나가지만 그 사이에서 날뛴다 (overfitting)", "passes almost every training point but goes wild in between (overfitting)") : tr("두 오차가 모두 작다: 잘 일반화한다", "both errors are small: it generalises well");
-  $("r1").textContent = tr(`차수 ${d}: parameter ${d + 1}개, 학습 MSE ${fx(a, 4)}, 시험 MSE ${sci(b)}\n→ ${st}`, `degree ${d}: ${d + 1} parameters, training MSE ${fx(a, 4)}, test MSE ${sci(b)}\n→ ${st}`);
+  $("r1").textContent = tr(`degree ${d}: parameter ${d + 1}개, 학습 MSE ${fx(a, 4)}, 시험 MSE ${sci(b)}\n→ ${st}`, `degree ${d}: ${d + 1} parameters, training MSE ${fx(a, 4)}, test MSE ${sci(b)}\n→ ${st}`);
 }
 bindRange("i1d", "o1d", v => String(v), v => { S1.d = v; upd1(); });
 
@@ -91,7 +91,7 @@ const F2 = fig("cv2", w => (w >= 560 ? 230 : 400), (ctx, w, h, c) => {
   panelTitle(ctx, c, tr("data 100개 (칸 하나 = sample 하나)", "100 samples (one cell = one sample)"), x0, 16);
   for (let i = 0; i < 100; i++) { ctx.fillStyle = cols[role[i]]; ctx.globalAlpha = 0.85; ctx.fillRect(x0 + (i % 10) * cell, y0 + Math.floor(i / 10) * cell, cell - 2, cell - 2); ctx.globalAlpha = 1; }
   const lx = wide ? x0 + 10 * cell + 30 : x0, ly = wide ? y0 + 4 : y0 + 10 * cell + 20;
-  const rows = [[0, `train ${S2.tr}%`, tr("weight를 학습한다 (매 epoch)", "learns the weights (every epoch)")], [1, `dev ${S2.dev}%`, tr("설정(learning rate, 차수, λ …)을 고른다", "chooses settings (learning rate, degree, λ …)")], [2, `test ${te}%`, tr("마지막에 딱 한 번: 새 data에서의 성적", "once, at the very end: the score on new data")]];
+  const rows = [[0, `train ${S2.tr}%`, tr("weight를 학습한다 (매 epoch)", "learns the weights (every epoch)")], [1, `dev ${S2.dev}%`, tr("설정(learning rate, degree, λ …)을 고른다", "chooses settings (learning rate, degree, λ …)")], [2, `test ${te}%`, tr("마지막에 딱 한 번: 새 data에서의 성적", "once, at the very end: the score on new data")]];
   rows.forEach(([k, a, b], i) => {
     const y = ly + i * 48;
     ctx.fillStyle = cols[k]; ctx.fillRect(lx, y, 16, 16);
@@ -110,7 +110,7 @@ bindRange("i2dev", "o2dev", v => v + "%", v => { S2.dev = Math.min(v, 95 - S2.tr
 $("b2shuffle").addEventListener("click", () => { S2.seed += 1; upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// k-fold: 학습 15개를 k 묶음으로. 묶음 하나씩 돌아가며 검증, 나머지로 학습. 차수마다 검증 오차의 평균
+// k-fold: 학습 15개를 k 묶음으로. 묶음 하나씩 돌아가며 검증, 나머지로 학습. degree마다 검증 오차의 평균
 // k-fold: split the 15 training points into k groups. Each group takes a turn as validation while the rest train. Mean validation error per degree
 const ORDER3 = shuffled(15, makeRng(5));
 function cvErr(d, k) {
@@ -141,33 +141,33 @@ const F3 = fig("cv3", w => (stacked(w, 270, 2, 28) ? 640 : 330), (ctx, w, h, c) 
   }
   {
     const best = S3.cv.indexOf(Math.min(...S3.cv)), te = DEG3.map(d => TE1[d]);
-    errPanel(ctx, c, P[1], DEG3, S3.cv, te, best, { xr: [-0.5, 10.5], xt: [0, 2, 4, 6, 8, 10], xlabel: tr("다항식 차수", "polynomial degree"), title: tr("k-fold 검증 오차 vs 진짜 시험 오차", "k-fold validation error vs true test error"), labels: [tr("검증 오차 (k-fold 평균)", "validation error (k-fold mean)"), tr("시험 오차 (200개)", "test error (200 points)")] });
+    errPanel(ctx, c, P[1], DEG3, S3.cv, te, best, { xr: [-0.5, 10.5], xt: [0, 2, 4, 6, 8, 10], xlabel: tr("다항식 degree", "polynomial degree"), title: tr("k-fold 검증 오차 vs 진짜 시험 오차", "k-fold validation error vs true test error"), labels: [tr("검증 오차 (k-fold 평균)", "validation error (k-fold mean)"), tr("시험 오차 (200개)", "test error (200 points)")] });
   }
 });
 function upd3() {
   comp3(); paint(F3);
   const best = S3.cv.indexOf(Math.min(...S3.cv)), tbest = DEG3.reduce((b, d) => (TE1[d] < TE1[b] ? d : b), 0);
-  $("r3").textContent = tr(`k = ${S3.k}: 검증 오차가 가장 작은 차수 = ${best} (검증 MSE ${fx(S3.cv[best], 3)})\n참고: 시험 data 200개로 본 가장 좋은 차수 = ${tbest} (시험 MSE ${fx(TE1[tbest], 3)}), 고른 차수의 시험 MSE = ${fx(TE1[best], 3)}\n→ 학습 data만으로 고른 차수가 시험에서도 좋다. ${S3.k === 15 ? "k = 15는 하나씩 빼 보기 (leave-one-out)" : ""}`,
+  $("r3").textContent = tr(`k = ${S3.k}: 검증 오차가 가장 작은 degree = ${best} (검증 MSE ${fx(S3.cv[best], 3)})\n참고: 시험 data 200개로 본 가장 좋은 degree = ${tbest} (시험 MSE ${fx(TE1[tbest], 3)}), 고른 degree의 시험 MSE = ${fx(TE1[best], 3)}\n→ 학습 data만으로 고른 degree가 시험에서도 좋다. ${S3.k === 15 ? "k = 15는 하나씩 빼 보기 (leave-one-out)" : ""}`,
     `k = ${S3.k}: degree with the smallest validation error = ${best} (validation MSE ${fx(S3.cv[best], 3)})\nfor reference: the best degree on the 200 test points = ${tbest} (test MSE ${fx(TE1[tbest], 3)}); test MSE of the chosen degree = ${fx(TE1[best], 3)}\n→ a degree chosen from the training data alone also does well on the test data. ${S3.k === 15 ? "k = 15 is leave-one-out" : ""}`);
 }
 bindRange("i3k", "o3k", v => String(v), v => { stopRun(S3); S3.k = v; S3.f = -1; upd3(); });
 $("b3play").addEventListener("click", () => { S3.f = 0; paint(F3); runSteps(S3, S3.k, () => { S3.f++; if (S3.f >= S3.k) { S3.f = -1; } paint(F3); }, 700); });
 
 /* ================= 5절 / Section 5 ================= */
-// 차수 14 + ridge: λ가 크면 계수가 작아지고 곡선이 얌전해진다
+// degree 14 + ridge: λ가 크면 coefficient가 작아지고 곡선이 얌전해진다
 // Degree 14 + ridge: a larger λ shrinks the coefficients and calms the curve
 const LAMS = Array.from({ length: 29 }, (_, i) => -6 + i * 0.25), FIT5 = LAMS.map(l => fitPoly(TRN.X, TRN.Y, 14, 10 ** l));
 const TR5 = FIT5.map(cf => msePoly(cf, TRN)), TE5 = FIT5.map(cf => msePoly(cf, TST));
 const S5 = { i: 20 };
 const F5 = fig("cv5", w => (stacked(w, 270, 2, 28) ? 580 : 300), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 270);
-  polyPanel(ctx, c, P[0], FIT5[S5.i], tr(`차수 14, λ = ${sci(10 ** LAMS[S5.i])}`, `Degree 14, λ = ${sci(10 ** LAMS[S5.i])}`));
+  polyPanel(ctx, c, P[0], FIT5[S5.i], tr(`degree 14, λ = ${sci(10 ** LAMS[S5.i])}`, `Degree 14, λ = ${sci(10 ** LAMS[S5.i])}`));
   errPanel(ctx, c, P[1], LAMS, TR5, TE5, S5.i, { xr: [-6.3, 1.3], xt: [[-6, "10⁻⁶"], [-4, "10⁻⁴"], [-2, "0.01"], [0, "1"]], xlabel: tr("λ (log 눈금)", "λ (log scale)"), title: tr("λ마다 오차", "Error per λ") });
 });
 function upd5() {
   paint(F5);
   const i = S5.i, cf = FIT5[i], big = Math.max(...cf.slice(1).map(Math.abs));
-  $("r5").textContent = tr(`λ = ${sci(10 ** LAMS[i])}: 학습 MSE ${fx(TR5[i], 4)}, 시험 MSE ${sci(TE5[i])}, 가장 큰 계수 |c| = ${sci(big)}\n→ ${TE5[i] > 1 ? "λ가 너무 작다: 계수가 커져 곡선이 날뛴다" : TR5[i] > 0.05 ? "λ가 너무 크다: 곡선이 납작해져 data도 못 따라간다" : "알맞다: 차수 14인데도 얌전하다"}`,
+  $("r5").textContent = tr(`λ = ${sci(10 ** LAMS[i])}: 학습 MSE ${fx(TR5[i], 4)}, 시험 MSE ${sci(TE5[i])}, 가장 큰 coefficient |c| = ${sci(big)}\n→ ${TE5[i] > 1 ? "λ가 너무 작다: coefficient가 커져 곡선이 날뛴다" : TR5[i] > 0.05 ? "λ가 너무 크다: 곡선이 납작해져 data도 못 따라간다" : "알맞다: degree 14인데도 얌전하다"}`,
     `λ = ${sci(10 ** LAMS[i])}: training MSE ${fx(TR5[i], 4)}, test MSE ${sci(TE5[i])}, largest coefficient |c| = ${sci(big)}\n→ ${TE5[i] > 1 ? "λ too small: big coefficients make the curve go wild" : TR5[i] > 0.05 ? "λ too large: the curve flattens and misses the data" : "about right: calm even at degree 14"}`);
 }
 bindRange("i5l", "o5l", v => sci(10 ** LAMS[v]), v => { S5.i = v; upd5(); });

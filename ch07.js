@@ -90,7 +90,7 @@ function upd2() {
 bindRange("i2b", "o2b", v => fx(v, 2), v => { S2.beta = v; upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// 같은 골짜기에서 RMSprop과 Adam: 방향마다 걸음 크기를 기울기의 크기로 나눠 맞춘다
+// 같은 골짜기에서 RMSprop과 Adam: 방향마다 걸음 크기를 gradient의 크기로 나눠 맞춘다
 // RMSprop and Adam in the same valley: each direction's step is divided by that direction's gradient size
 const S3 = { n: 40 };
 const F3 = fig("cv3", w => Math.round(clamp(w * 0.45, 230, 340)) + 40, (ctx, w, h, c) => {

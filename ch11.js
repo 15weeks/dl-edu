@@ -125,7 +125,7 @@ F2.cv.addEventListener("click", ev => {
 });
 bindSeg("g2k", v => { S2.k = [...PRE2[v]]; upd2(); });
 $("b2next").addEventListener("click", () => { S2.i = (S2.i + 3) % NM; upd2(); });
-// 학습한 CNN 첫 층의 kernel 8개와 그 feature map
+// 학습한 CNN 첫 layer의 kernel 8개와 그 feature map
 // The 8 kernels of the trained CNN's first layer and their feature maps
 const F2b = fig("cv2b", w => (w >= 640 ? 200 : 380), (ctx, w, h, c) => {
   const per = w >= 640 ? 8 : 4, colW = (w - 24) / per, kc = Math.min(7, (colW - 10) / 5), mc = Math.min(3.6, (colW - 8) / 28), f = cnnForward(mnist(S2.i));
@@ -231,7 +231,7 @@ $("b5ch").addEventListener("click", () => { S5.ch = (S5.ch + 1) % 8; upd5(); });
 $("b5next").addEventListener("click", () => { S5.i = (S5.i + 3) % NM; upd5(); });
 
 /* ================= 6절 / Section 6 ================= */
-// CNN shape 따라가기: 층마다 (C, H, W)와 parameter 수
+// CNN shape 따라가기: layer마다 (C, H, W)와 parameter 수
 // Following the shapes through a CNN: (C, H, W) and parameter count at every layer
 const NETS6 = {
   mnist: { inp: [1, 28], ops: [["conv", 8, 5, 2], ["pool"], ["conv", 16, 5, 2], ["pool"], ["flat"], ["fc", 10]] },
@@ -269,7 +269,7 @@ const F6 = fig("cv6", w => (w >= 700 ? 250 : 470), (ctx, w, h, c) => {
 function upd6() {
   paint(F6);
   const st = shapes6(NETS6[S6.n]), tot = st.reduce((a, s) => a + s.P, 0), fl = st.find(s => s.lab === "flatten");
-  $("r6").textContent = tr(`parameter 합계 ${commas(tot)}개 (보라 숫자 = 그 층의 parameter). flatten 길이 ${fl.F} = C × H × W.\nconv는 크기를 지키고(padding) pool이 반씩 줄인다. channel은 늘고 칸은 줄어든다.`, `${commas(tot)} parameters in total (violet = parameters of that layer). Flatten length ${fl.F} = C × H × W.\nThe convs keep the size (padding) and the pools halve it. Channels grow while the grid shrinks.`);
+  $("r6").textContent = tr(`parameter 합계 ${commas(tot)}개 (보라 숫자 = 그 layer의 parameter). flatten 길이 ${fl.F} = C × H × W.\nconv는 크기를 지키고(padding) pool이 반씩 줄인다. channel은 늘고 칸은 줄어든다.`, `${commas(tot)} parameters in total (violet = parameters of that layer). Flatten length ${fl.F} = C × H × W.\nThe convs keep the size (padding) and the pools halve it. Channels grow while the grid shrinks.`);
 }
 bindSeg("g6n", v => { S6.n = v; upd6(); });
 
@@ -319,7 +319,7 @@ const F7 = fig("cv7", w => (w >= 700 ? 330 : 720), (ctx, w, h, c) => {
 function upd7() {
   paint(F7);
   const p = cnnForward(prep(S7.a)).probs, k = p.indexOf(Math.max(...p));
-  $("r7").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%). CNN parameter ${commas(D11.cnn.params)}개, MNIST 시험 정확도 ${(D11.cnn.acc * 100).toFixed(1)}% (page의 int8 weight로)\n8장의 FFN 196-64-10은 parameter 13,258개로 95.8%.`, `Answer: ${k} (${Math.round(p[k] * 100)}%). CNN with ${commas(D11.cnn.params)} parameters, MNIST test accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (with the page's int8 weights)\nChapter 8's FFN 196-64-10: 13,258 parameters, 95.8%.`);
+  $("r7").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%). CNN parameter ${commas(D11.cnn.params)}개, MNIST 시험 accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (page의 int8 weight로)\n8장의 FFN 196-64-10은 parameter 13,258개로 95.8%.`, `Answer: ${k} (${Math.round(p[k] * 100)}%). CNN with ${commas(D11.cnn.params)} parameters, MNIST test accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (with the page's int8 weights)\nChapter 8's FFN 196-64-10: 13,258 parameters, 95.8%.`);
 }
 function paint7(px, py) {
   const { G, cell } = S7.lay, cx = (px - G.l) / cell, cy = (py - G.t) / cell;
@@ -335,12 +335,12 @@ dragOn(F7, (px, py) => { const L = S7.lay; if (!L) return null; return px >= L.G
 F7.cv.addEventListener("pointerup", () => { S7.prev = null; });
 $("b7clear").addEventListener("click", () => { S7.a = new Array(784).fill(0); upd7(); });
 $("b7sample").addEventListener("click", () => { S7.si = (S7.si + 3) % NM; S7.a = mnist(S7.si); upd7(); });
-// 옮긴 그림에서의 정확도: CNN vs FFN (PyTorch, 시험 10,000장)
+// 옮긴 그림에서의 accuracy: CNN vs FFN (PyTorch, 시험 10,000장)
 // Accuracy on shifted pictures: CNN vs FFN (PyTorch, 10,000 test images)
 const SH = D11.shift;
 const F7b = fig("cv7b", 260, (ctx, w, h, c) => {
   const B = { l: 52, t: 30, w: w - 70, h: h - 74 }, A = axes(ctx, c, B, [0, 6], [0, 1], { xt: SH.s, yt: [[0, "0%"], [0.25, "25%"], [0.5, "50%"], [0.75, "75%"], [1, "100%"]], xlabel: tr("왼쪽·오른쪽으로 옮긴 칸 수", "pixels shifted left or right") });
-  panelTitle(ctx, c, tr("옮긴 숫자의 시험 정확도", "Test accuracy on shifted digits"), B.l, 16);
+  panelTitle(ctx, c, tr("옮긴 숫자의 시험 accuracy", "Test accuracy on shifted digits"), B.l, 16);
   [[SH.cnn, c.ok, `CNN (${commas(SH.params[0])} p)`], [SH.ffn, c.fa, `FFN 784-64-10 (${commas(SH.params[1])} p)`]].forEach(([a, col, lab]) => {
     line(ctx, a.map((v, i) => [A.X(SH.s[i]), A.Y(v)]), col, 2.2); a.forEach((v, i) => dot(ctx, A.X(SH.s[i]), A.Y(v), 3, col));
     txtBg(ctx, c, lab, A.X(2) + 8, A.Y(a[2]) + (col === c.ok ? -10 : 18), { color: col, size: 11.5, w: "700" });
@@ -358,7 +358,7 @@ const F7c = fig("cv7c", w => (w >= 600 ? 150 : 290), (ctx, w, h, c) => {
     drawImg(ctx, c, img, 32, 32, x0, y0, cell, { max: 1 });
     txt(ctx, `${wide ? tr("넓음", "wide") : tr("좁음", "narrow")} σ ${fx(sig, 1)}`, x0 + 16 * cell, y0 + 32 * cell + 15, { color: wide ? c.miss : c.sig, size: 11, align: "center", w: "600" });
   }
-  panelTitle(ctx, c, tr("32×32, 잡음 표준편차 0.3: 좁은 Gaussian인가 넓은 Gaussian인가?", "32×32, noise SD 0.3: a narrow Gaussian or a wide one?"), 12, 14);
+  panelTitle(ctx, c, tr("32×32, noise standard deviation 0.3: 좁은 Gaussian인가 넓은 Gaussian인가?", "32×32, noise SD 0.3: a narrow Gaussian or a wide one?"), 12, 14);
 });
 $("b7g").addEventListener("click", () => { S7c.seed++; paint(F7c); });
 
@@ -423,7 +423,7 @@ const F9 = fig("cv9", w => (w >= 600 ? 440 : 470), (ctx, w, h, c) => {
 function upd9() {
   paint(F9);
   const [i, j] = S9.sel, tot = CM[i].reduce((a, b) => a + b, 0), rec = CM.map((r, k) => r[k] / r.reduce((a, b) => a + b, 0)), worst = rec.indexOf(Math.min(...rec));
-  $("r9").textContent = tr(`정답 ${fname(i)} → 예측 ${fname(j)}: ${CM[i][j]}장 (${fname(i)} ${tot}장 중 ${(CM[i][j] / tot * 100).toFixed(1)}%)\n전체 정확도 ${(D11.fmnist.acc * 100).toFixed(2)}%, 가장 어려운 class: ${fname(worst)} (recall ${(rec[worst] * 100).toFixed(1)}%)`,
+  $("r9").textContent = tr(`정답 ${fname(i)} → 예측 ${fname(j)}: ${CM[i][j]}장 (${fname(i)} ${tot}장 중 ${(CM[i][j] / tot * 100).toFixed(1)}%)\n전체 accuracy ${(D11.fmnist.acc * 100).toFixed(2)}%, 가장 어려운 class: ${fname(worst)} (recall ${(rec[worst] * 100).toFixed(1)}%)`,
     `true ${fname(i)} → predicted ${fname(j)}: ${CM[i][j]} images (${(CM[i][j] / tot * 100).toFixed(1)}% of ${tot} ${fname(i)} images)\noverall accuracy ${(D11.fmnist.acc * 100).toFixed(2)}%, hardest class: ${fname(worst)} (recall ${(rec[worst] * 100).toFixed(1)}%)`);
 }
 F9.cv.addEventListener("click", ev => {

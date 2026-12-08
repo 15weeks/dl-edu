@@ -15,10 +15,10 @@
 <header class="ch-head">
   <p class="kicker">DL-EDU · 부록 A</p>
   <h1>ML 지도</h1>
-  <p class="topic">딥러닝 밖의 machine learning 키워드</p>
+  <p class="topic">deep learning 밖의 machine learning 키워드</p>
   <p class="lead">Machine learning 전체를 7단계로 나눈 지도에서, DL-Edu 본문(3~15장)이 다루지 않은 키워드를 모았다. 키워드마다 한 줄 뜻, 핵심 식, 작은 숫자 예제를 두고, 단계마다 browser에서 직접 학습하는 그림을 하나 이상 둔다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 318" role="img" aria-label="ML 지도: classic ML, tree와 ensemble, clustering, 압축과 이상 탐지, deep learning, 강화학습, genetic algorithm. 상자를 누르면 그 절로" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 318" role="img" aria-label="ML 지도: classic ML, tree와 ensemble, clustering, 압축과 이상 탐지, deep learning, reinforcement learning, genetic algorithm. 상자를 누르면 그 절로" style="font-family: var(--sans);">
       <defs><marker id="ma-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">ML 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><rect x="16" y="36" width="176" height="104" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="104" y="58" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink)">Classic ML</text><text x="104" y="80" font-size="11" text-anchor="middle" fill="var(--ink)">SVM · k-NN · Naive Bayes</text><text x="104" y="97" font-size="11" text-anchor="middle" fill="var(--ink)">supervised learning</text><text x="104" y="114" font-size="11" text-anchor="middle" fill="var(--ok)">logistic regression → 3·4장</text><text x="104" y="132" font-size="10.5" text-anchor="middle" fill="var(--muted)">1절</text></a>
@@ -37,7 +37,7 @@
 <!-- 1 -->
 <section id="s1">
   <h2 data-short="Classic ML"><span class="no">1</span>Classic ML: 선, 이웃, 확률로 나누기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>신경망 없이도 점을 두 무리로 나눌 수 있다. 방법마다 무엇을 기준으로 경계를 긋나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>neural network 없이도 점을 두 무리로 나눌 수 있다. 방법마다 무엇을 기준으로 경계를 긋나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>supervised learning</dt><dd>지도 학습. 정답 label y가 붙은 data로 x → y를 배운다. DL-Edu 3~9장이 모두 이것이다.</dd>
     <dt>SVM</dt><dd>support vector machine. 두 무리 사이의 여백(margin)이 가장 넓은 경계를 고른다.</dd>
@@ -56,7 +56,7 @@
   </table></div>
   <div class="eq" data-tex="\text{SVM: } \max_{\Cb{w},\,b}\ \frac{2}{\|\Cb{w}\|} \quad \text{subject to}\quad y_i(\Cb{w}\cdot x_i + b) \ge 1 \qquad\qquad \text{NB: } P(\Co{y}\mid x) \propto P(\Co{y}) \prod_j P(x_j \mid \Co{y})"></div>
   <ul class="legend"><li class="c-sig"><b>w</b> 경계에 수직인 방향 (짧을수록 여백이 넓다)</li><li class="c-miss"><b>y</b> class (spam / 정상)</li></ul>
-  <p class="say">말로: SVM은 "두 무리에 가장 넓은 도로를 깐다". Naive Bayes는 "이 단어들이 spam에서 나올 확률 × spam의 흔한 정도"를 정상 쪽과 비교한다.</p>
+  <p class="say">쉽게 말하면: SVM은 "두 무리에 가장 넓은 도로를 깐다". Naive Bayes는 "이 단어들이 spam에서 나올 확률 × spam의 흔한 정도"를 정상 쪽과 비교한다.</p>
   <div class="calc">
     <p class="h">예제: Naive Bayes로 spam 판정</p>
     <p class="goal">mail의 40%가 spam이다. "free"라는 단어는 spam의 50%, 정상 mail의 5%에 나온다. "free"가 든 mail이 spam일 확률은?</p>
@@ -69,7 +69,7 @@
     <div class="guide">
       <p class="tag">해 볼 것</p>
       <ol class="try">
-        <li><b>덩어리</b>: 네 방법의 시험 정확도가 비슷하다. 직선 하나로 충분한 data다.</li>
+        <li><b>덩어리</b>: 네 방법의 시험 accuracy가 비슷하다. 직선 하나로 충분한 data다.</li>
         <li><b>반달</b>: logistic regression과 SVM은 직선, Naive Bayes는 타원 경계라 시험 88~89%에서 멈춘다. k-NN만 휘어진 경계를 따라가 100%가 된다.</li>
         <li>덩어리 data에서 k-NN, k = 1: 학습 100%인데 시험 84%, 경계가 들쭉날쭉하다(overfitting). k = 7이면 시험 92%. SVM에서는 검은 고리가 support vector다.</li>
       </ol>
@@ -92,10 +92,10 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"x₁ &lt; 0.3인가?" 같은 질문을 하나씩 던져 data를 나누면? 그런 tree를 여러 개 모으면 왜 더 좋아지나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>CART</dt><dd>classification and regression tree. 가장 흔한 decision tree 만드는 법.</dd>
-    <dt>Gini</dt><dd>Gini impurity. 한 마디(node) 안이 얼마나 섞였나. 한 class뿐이면 0.</dd>
+    <dt>Gini</dt><dd>Gini impurity. 한 node 안이 얼마나 섞였나. 한 class뿐이면 0.</dd>
     <dt>bagging</dt><dd>bootstrap aggregating. 중복 허용으로 다시 뽑은 data로 model을 여러 개 만들어 평균.</dd>
     <dt>boosting</dt><dd>약한 model을 순서대로 더하며, 앞 model이 틀린 곳을 다음 model이 고친다.</dd>
-    <dt>XGBoost</dt><dd>eXtreme Gradient Boosting. 2차 미분과 정규화를 쓰는 빠른 gradient boosting library.</dd>
+    <dt>XGBoost</dt><dd>eXtreme Gradient Boosting. second derivative와 정규화를 쓰는 빠른 gradient boosting library.</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>키워드</th><th>한 줄 뜻</th><th>핵심 식</th><th>특징</th></tr></thead>
@@ -104,12 +104,12 @@
       <tr><td><b>random forest</b></td><td>다시 뽑은 data + 무작위 특징으로 tree 여러 개, 평균</td><td>p = (1/B) Σ p_b</td><td>bagging. 흔들림(variance)을 줄인다</td></tr>
       <tr><td><b>AdaBoost</b></td><td>틀린 점의 weight를 키워 다음 model이 거기에 집중</td><td>α = ½ ln((1 − ε)/ε)</td><td>boosting의 시작 (1995)</td></tr>
       <tr><td><b>gradient boosting</b></td><td>남은 오차(= −gradient)에 작은 tree를 더해 간다</td><td>F_m = F_{m−1} + η h_m</td><td>함수 공간의 gradient descent (2·7장)</td></tr>
-      <tr><td><b>XGBoost</b></td><td>gradient boosting + 2차 미분 + tree 크기 벌점</td><td>Obj = Σ L + Σ (γT + ½λ‖w‖²)</td><td>표 형태 data의 강자</td></tr>
+      <tr><td><b>XGBoost</b></td><td>gradient boosting + second derivative + tree 크기 penalty</td><td>Obj = Σ L + Σ (γT + ½λ‖w‖²)</td><td>표 형태 data의 강자</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="\text{Gini} = 1 - \sum_k \Cb{p_k}^2 \qquad\qquad F_m(x) = F_{m-1}(x) + \Cg{\eta}\, \Co{h_m}(x), \quad \Co{h_m} \approx y - F_{m-1}(x)"></div>
-  <ul class="legend"><li class="c-sig"><b>p_k</b> 한 마디 안 class k의 비율</li><li class="c-ok"><b>η</b> 한 번에 더하는 크기 (learning rate)</li><li class="c-miss"><b>h_m</b> m번째 작은 tree (남은 오차를 배운다)</li></ul>
-  <p class="say">말로: tree는 섞임(Gini)이 가장 많이 주는 질문을 고른다. boosting은 "지금 model이 틀린 만큼"을 다음 tree가 배워서 조금씩 더한다.</p>
+  <ul class="legend"><li class="c-sig"><b>p_k</b> 한 node 안 class k의 비율</li><li class="c-ok"><b>η</b> 한 번에 더하는 크기 (learning rate)</li><li class="c-miss"><b>h_m</b> m번째 작은 tree (남은 오차를 배운다)</li></ul>
+  <p class="say">쉽게 말하면: tree는 섞임(Gini)이 가장 많이 주는 질문을 고른다. boosting은 "지금 model이 틀린 만큼"을 다음 tree가 배워서 조금씩 더한다.</p>
   <div class="calc">
     <p class="h">예제 ①: 질문 하나의 점수 (Gini)</p>
     <div class="eq" data-tex="\text{전: } 5/5 \Rightarrow 1 - 0.5^2 - 0.5^2 = 0.50 \qquad \text{후: } (4,1) \text{과 } (1,4) \Rightarrow 1 - 0.8^2 - 0.2^2 = 0.32 \qquad \text{감소 } 0.50 - 0.32 = \Cg{0.18}"></div>
@@ -125,8 +125,8 @@
     <div class="guide">
       <p class="tag">해 볼 것: (가) tree 하나와 forest</p>
       <ol class="try">
-        <li>decision tree, 깊이 1 → 3 → 10: 경계가 계단처럼 잘게 나뉜다. 처음 data에서 학습 정확도는 87.5% → 100%로 오르는데, 시험 정확도는 깊이 5부터 87.5%에서 멈춘다.</li>
-        <li>random forest, 깊이 10 (tree 20개): 경계가 부드러워지고 시험 정확도가 90%로 오른다. tree 수 1 → 60으로 바꿔 본다.</li>
+        <li>decision tree, 깊이 1 → 3 → 10: 경계가 계단처럼 잘게 나뉜다. 처음 data에서 학습 accuracy는 87.5% → 100%로 오르는데, 시험 accuracy는 깊이 5부터 87.5%에서 멈춘다.</li>
+        <li>random forest, 깊이 10 (tree 20개): 경계가 부드러워지고 시험 accuracy가 90%로 오른다. tree 수 1 → 60으로 바꿔 본다.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -143,7 +143,7 @@
       <p class="tag">해 볼 것: (나) gradient boosting</p>
       <ol class="try">
         <li>round 0 → 1 → 5: 평균 한 줄에서 계단이 하나씩 생긴다. 빨간 선(남은 오차)이 짧아진다.</li>
-        <li>η 1.0: 몇 round 만에 맞지만 잡음까지 따라간다. η 0.1: 천천히 내려간다. 그래서 실제로는 작은 η + 많은 round를 쓴다.</li>
+        <li>η 1.0: 몇 round 만에 맞지만 noise까지 따라간다. η 0.1: 천천히 내려간다. 그래서 실제로는 작은 η + 많은 round를 쓴다.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -177,7 +177,7 @@
   </table></div>
   <div class="eq" data-tex="J = \sum_i \big\| x_i - \Cb{\mu}_{c(i)} \big\|^2 \qquad \text{(1) } c(i) = \arg\min_k \|x_i - \Cb{\mu_k}\| \qquad \text{(2) } \Cb{\mu_k} = \text{mean}\{x_i : c(i) = k\}"></div>
   <ul class="legend"><li class="c-sig"><b>μ_k</b> k번째 무리의 중심</li><li><b>c(i)</b> 점 i가 속한 무리</li><li><b>J</b> 점과 자기 중심 사이 거리²의 합</li></ul>
-  <p class="say">말로: (1) 배정과 (2) 이동 모두 J를 줄이거나 그대로 둔다. 그래서 반드시 멈춘다. 다만 멈춘 곳이 가장 좋은 답이라는 보장은 없다(시작에 따라 다르다).</p>
+  <p class="say">쉽게 말하면: (1) 배정과 (2) 이동 모두 J를 줄이거나 그대로 둔다. 그래서 반드시 멈춘다. 다만 멈춘 곳이 가장 좋은 답이라는 보장은 없다(시작에 따라 다르다).</p>
   <div class="calc">
     <p class="h">예제: 1차원 k-means (점 1, 2, 3, 9, 10, 11, 시작 중심 1과 4)</p>
     <div class="eq" data-tex="\text{step 1: } \{1, 2\} \mid \{3, 9, 10, 11\} \Rightarrow \mu = (1.5,\ 8.25),\ J: 112 \to 39.25"></div>
@@ -226,28 +226,28 @@
   <h2 data-short="Compress·Detect"><span class="no">4</span>Compress &amp; Detect: 줄여서 보기, 이상한 점 찾기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>10차원 data를 눈으로 보려면 2차원으로 줄여야 한다. 무엇을 남기고 줄이나? 그리고 label 없이 "보통과 다른 점"을 찾으려면?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>PCA</dt><dd>principal component analysis. 분산이 가장 큰 방향(principal component, PC)으로 투영한다.</dd>
+    <dt>PCA</dt><dd>principal component analysis. variance가 가장 큰 방향(principal component, PC)으로 투영한다.</dd>
     <dt>t-SNE</dt><dd>t-distributed stochastic neighbor embedding. 가까운 이웃 관계를 지키며 2D로 펼친다.</dd>
-    <dt>KL</dt><dd>Kullback–Leibler divergence. 두 확률 분포가 얼마나 다른가 (1장 cross-entropy와 짝).</dd>
+    <dt>KL</dt><dd>Kullback–Leibler divergence. 두 확률 distribution이 얼마나 다른가 (1장 cross-entropy와 짝).</dd>
     <dt>perplexity</dt><dd>t-SNE에서 "이웃으로 볼 점 수"의 대략적인 크기.</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>키워드</th><th>한 줄 뜻</th><th>핵심 식</th><th>특징</th></tr></thead>
     <tbody>
       <tr><td><b>PCA</b></td><td>분산이 가장 큰 방향으로 투영 (선형)</td><td>Σv = λv, 남는 비율 λ₁ / Σλ</td><td>빠르고 되돌릴 수 있다. autoencoder(10장)의 선형판</td></tr>
-      <tr><td><b>t-SNE</b></td><td>이웃 관계를 지키는 2D 그림 (비선형)</td><td>min KL(P ‖ Q), q ∝ (1 + ‖yᵢ − yⱼ‖²)⁻¹</td><td>보기용. 무리 사이 거리와 무리 크기는 믿지 말 것</td></tr>
+      <tr><td><b>t-SNE</b></td><td>이웃 관계를 지키는 2D 그림 (nonlinearity)</td><td>min KL(P ‖ Q), q ∝ (1 + ‖yᵢ − yⱼ‖²)⁻¹</td><td>보기용. 무리 사이 거리와 무리 크기는 믿지 말 것</td></tr>
       <tr><td><b>isolation forest</b></td><td>무작위로 자르면 이상한 점은 빨리 혼자가 된다</td><td>s = 2^(−E[h] / c(n))</td><td>label 없는 이상 탐지</td></tr>
       <tr><td><b>autoencoder</b></td><td>줄였다가 복원. 복원 오차가 큰 것이 이상</td><td>10장</td><td>DL-Edu 10장</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="\text{PCA: } \Sigma \Cb{v} = \lambda \Cb{v},\ \ \frac{\lambda_1}{\sum_k \lambda_k} \qquad \text{t-SNE: } q_{ij} \propto \frac{1}{1 + \|\Co{y_i} - \Co{y_j}\|^2} \qquad \text{isolation: } s = 2^{-\Cr{E[h]}/c(n)}"></div>
-  <ul class="legend"><li class="c-sig"><b>v</b> 주성분 방향 (PC)</li><li class="c-miss"><b>y</b> 2D 그림 위의 위치</li><li class="c-fa"><b>E[h]</b> 혼자가 될 때까지 자른 횟수의 평균</li></ul>
-  <p class="say">말로: PCA는 "그림자가 가장 길게 생기는 방향"을 고른다. t-SNE는 "원래 가까웠던 점은 2D에서도 가깝게". isolation forest는 "몇 번 만에 혼자 떨어지나"를 잰다.</p>
+  <ul class="legend"><li class="c-sig"><b>v</b> principal component 방향 (PC)</li><li class="c-miss"><b>y</b> 2D 그림 위의 위치</li><li class="c-fa"><b>E[h]</b> 혼자가 될 때까지 자른 횟수의 평균</li></ul>
+  <p class="say">쉽게 말하면: PCA는 "그림자가 가장 길게 생기는 방향"을 고른다. t-SNE는 "원래 가까웠던 점은 2D에서도 가깝게". isolation forest는 "몇 번 만에 혼자 떨어지나"를 잰다.</p>
   <div class="calc">
-    <p class="h">예제 ①: 2×2 공분산의 PCA</p>
+    <p class="h">예제 ①: 2×2 covariance의 PCA</p>
     <div class="eq" data-tex="\Sigma = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix} \Rightarrow \lambda = 3,\ 1, \qquad \Cb{v_1} = \tfrac{1}{\sqrt2}(1, 1), \qquad \frac{3}{3 + 1} = \Cg{75\%}"></div>
-    <div class="mean"><b>→ 뜻.</b> 45° 방향 한 줄로 누르면 분산의 75%가 남는다. 2차원 → 1차원으로 줄여도 정보의 3/4을 지킨다. 아래 (가) 그림이 이 data다.</div>
-    <p class="h">예제 ②: isolation forest 점수 (표본 256개)</p>
+    <div class="mean"><b>→ 뜻.</b> 45° 방향 한 줄로 누르면 variance의 75%가 남는다. 2차원 → 1차원으로 줄여도 정보의 3/4을 지킨다. 아래 (가) 그림이 이 data다.</div>
+    <p class="h">예제 ②: isolation forest 점수 (sample 256개)</p>
     <div class="eq" data-tex="c(256) = 10.24, \qquad E[h] = 3 \Rightarrow s = 2^{-3/10.24} = \Cr{0.816}, \qquad E[h] = 10 \Rightarrow s = 0.508"></div>
     <div class="mean"><b>→ 뜻.</b> 평균 3번 만에 혼자 남는 점은 점수 0.82(이상), 보통처럼 10번 걸리는 점은 0.51(보통). c(n)은 n개 중 보통 점이 혼자 되기까지의 평균 횟수다.</div>
   </div>
@@ -255,7 +255,7 @@
     <div class="guide">
       <p class="tag">해 볼 것: (가) PCA</p>
       <ol class="try">
-        <li>방향을 0° → 45°: 파란 선 위의 그림자(파란 점)가 가장 넓게 퍼진다. 남은 분산이 약 75%로 최대.</li>
+        <li>방향을 0° → 45°: 파란 선 위의 그림자(파란 점)가 가장 넓게 퍼진다. 남은 variance가 약 75%로 최대.</li>
         <li>135°: 가장 좁다 (약 25%). 이것이 둘째 PC다. "PC1 찾기"로 정확한 각도를 본다.</li>
       </ol>
     </div>
@@ -293,19 +293,19 @@
     <canvas id="cv4c" aria-label="점 104개, 고른 점을 혼자 남길 때까지의 무작위 자르기, 배경은 이상 점수"></canvas>
     <div class="read" id="r4c" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> PCA = 분산이 큰 방향으로 선형 투영. t-SNE = 이웃을 지키는 비선형 그림(보기용). isolation forest = 빨리 혼자 떨어지는 점이 이상.</p>
+  <p class="key"><b>기억할 한 줄.</b> PCA = variance가 큰 방향으로 선형 투영. t-SNE = 이웃을 지키는 nonlinear 그림(보기용). isolation forest = 빨리 혼자 떨어지는 점이 이상.</p>
 </section>
 
 <!-- 5 -->
 <section id="s5">
-  <h2 data-short="강화학습"><span class="no">5</span>Reinforcement Learning: 보상으로 배우기</h2>
+  <h2 data-short="Reinforcement learning"><span class="no">5</span>Reinforcement Learning: 보상으로 배우기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>정답 대신 "잘했다(+) / 못했다(−)"라는 보상만 받으면서, 어떤 상황에서 무엇을 할지 배울 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>RL</dt><dd>reinforcement learning, 강화학습. agent가 환경에서 행동하고 보상을 받으며 배운다.</dd>
     <dt>MDP</dt><dd>Markov decision process. 상태 s, 행동 a, 보상 r, 다음 상태의 확률로 정한 문제.</dd>
-    <dt>Q(s, a)</dt><dd>행동 가치. 상태 s에서 a를 하고 그 뒤로 잘 행동했을 때 받을 보상 합의 기댓값.</dd>
+    <dt>Q(s, a)</dt><dd>행동 가치. 상태 s에서 a를 하고 그 뒤로 잘 행동했을 때 받을 보상 합의 expected value.</dd>
     <dt>SARSA</dt><dd>State, Action, Reward, next State, next Action. 고치는 데 쓰는 다섯 값의 머리글자.</dd>
-    <dt>DQN</dt><dd>deep Q-network. Q 표 대신 신경망으로 Q를 계산한다 (Atari, 2015).</dd>
+    <dt>DQN</dt><dd>deep Q-network. Q 표 대신 neural network로 Q를 계산한다 (Atari, 2015).</dd>
     <dt>ε-greedy</dt><dd>확률 ε로 무작위 행동(탐험), 나머지는 가장 좋은 행동.</dd>
   </dl></div>
   <div class="tbl"><table>
@@ -314,14 +314,14 @@
       <tr><td><b>MDP</b></td><td>강화학습 문제를 적는 틀</td><td>(S, A, P, R, γ)</td><td>γ = 미래 보상의 할인율</td></tr>
       <tr><td><b>Q-learning</b></td><td>다음 상태의 <b>최고</b> 값으로 Q를 고친다 (off-policy)</td><td>Q ← Q + α[r + γ max Q(s′, ·) − Q]</td><td>탐험과 상관없이 최적 경로를 배운다</td></tr>
       <tr><td><b>SARSA</b></td><td>실제로 고른 다음 행동의 값으로 고친다 (on-policy)</td><td>Q ← Q + α[r + γ Q(s′, a′) − Q]</td><td>탐험의 위험까지 반영해 조심스럽다</td></tr>
-      <tr><td><b>DQN</b></td><td>Q를 신경망으로 + replay buffer + target network</td><td>L = (r + γ max Q_target − Q_θ)²</td><td>8·11장의 network를 Q에 쓴 것</td></tr>
+      <tr><td><b>DQN</b></td><td>Q를 neural network로 + replay buffer + target network</td><td>L = (r + γ max Q_target − Q_θ)²</td><td>8·11장의 network를 Q에 쓴 것</td></tr>
       <tr><td><b>policy gradient</b></td><td>정책 π(a | s)를 보상이 커지는 쪽으로 직접 미분해 올린다</td><td>∇J = E[∇ log π(a | s) · G]</td><td>연속 행동, 확률적 정책</td></tr>
       <tr><td><b>actor-critic</b></td><td>actor = 정책, critic = 가치 V. 기준선을 빼서 흔들림을 줄인다</td><td>A = r + γV(s′) − V(s)</td><td>A2C, PPO. LLM의 RLHF도 이 계열</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="Q(s, a) \leftarrow Q(s, a) + \Cg{\alpha}\big[\, \Co{r} + \Cv{\gamma} \max_{a'} Q(s', a') - Q(s, a) \,\big] \qquad\qquad \nabla J = \mathbb{E}\big[\nabla \log \pi(a \mid s)\, \Cb{A}\big]"></div>
   <ul class="legend"><li class="c-ok"><b>α</b> 고치는 크기</li><li class="c-miss"><b>r</b> 이번 보상</li><li class="c-vio"><b>γ</b> 미래 보상 할인 (0~1)</li><li class="c-sig"><b>A</b> advantage: 기대보다 얼마나 좋았나</li></ul>
-  <p class="say">말로: 대괄호 안 = "방금 겪은 것(r + 다음 상태 가치) − 내가 예상한 것". 예상이 틀린 만큼 α씩 고친다 (TD error). policy gradient는 기대보다 좋았던 행동의 확률을 올린다.</p>
+  <p class="say">쉽게 말하면: 대괄호 안 = "방금 겪은 것(r + 다음 상태 가치) − 내가 예상한 것". 예상이 틀린 만큼 α씩 고친다 (TD error). policy gradient는 기대보다 좋았던 행동의 확률을 올린다.</p>
   <div class="calc">
     <p class="h">예제 ①: Q 한 번 고치기</p>
     <div class="eq" data-tex="Q = 0,\ \alpha = 0.5,\ r = -1,\ \gamma = 0.9: \quad \text{Q-learning } (\max Q' = 10):\ 0 + 0.5(-1 + 9 - 0) = \Cg{4.0} \qquad \text{SARSA } (Q'(a') = 2):\ 0.5(-1 + 1.8) = 0.4"></div>
@@ -362,15 +362,15 @@
     <canvas id="cv5b" aria-label="당긴 횟수에 따라 세 팔을 고를 확률이 변하는 쌓은 그래프"></canvas>
     <div class="read" id="r5b" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 강화학습 = 보상으로 배우기. Q-learning은 최고값으로(대담), SARSA는 실제 다음 행동으로(조심) 고친다. policy gradient는 정책을 직접 올리고, critic은 기준선으로 흔들림을 줄인다.</p>
+  <p class="key"><b>기억할 한 줄.</b> reinforcement learning = 보상으로 배우기. Q-learning은 최고값으로(대담), SARSA는 실제 다음 행동으로(조심) 고친다. policy gradient는 정책을 직접 올리고, critic은 기준선으로 흔들림을 줄인다.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="Genetic algorithm"><span class="no">6</span>Genetic Algorithm: 진화로 답 찾기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>미분을 할 수 없거나 봉우리가 여러 개인 문제에서, 생물의 진화를 흉내 내어 좋은 답을 찾을 수 있나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>derivative를 할 수 없거나 peak가 여러 개인 문제에서, 생물의 진화를 흉내 내어 좋은 답을 찾을 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>GA</dt><dd>genetic algorithm, 유전 알고리즘. 후보 답 무리를 세대마다 고르고, 섞고, 조금 바꾼다.</dd>
+    <dt>GA</dt><dd>genetic algorithm, 유전 algorithm. 후보 답 무리를 세대마다 고르고, 섞고, 조금 바꾼다.</dd>
     <dt>fitness</dt><dd>적합도. 답 하나의 점수.</dd>
     <dt>elitism</dt><dd>가장 좋은 몇 개는 그대로 다음 세대로 넘긴다.</dd>
   </dl></div>
@@ -380,12 +380,12 @@
       <tr><td><b>population</b></td><td>후보 답 여러 개 (그림에서는 점 20개)</td><td>세대마다 새로 만든다</td></tr>
       <tr><td><b>selection</b></td><td>점수가 높은 답을 부모로 뽑는다</td><td>roulette: Pᵢ = fᵢ / Σf, tournament: 몇 개 중 최고</td></tr>
       <tr><td><b>crossover</b></td><td>두 부모의 일부를 섞어 자식을 만든다</td><td>한 점 crossover, 섞는 비율 u</td></tr>
-      <tr><td><b>mutation</b></td><td>자식을 조금 무작위로 바꾼다. 갇힌 곳에서 빠져나오게 한다</td><td>bit 뒤집기 확률 p_m, 또는 + σ·잡음</td></tr>
+      <tr><td><b>mutation</b></td><td>자식을 조금 무작위로 바꾼다. 갇힌 곳에서 빠져나오게 한다</td><td>bit 뒤집기 확률 p_m, 또는 + σ·noise</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="P_i = \frac{\Cg{f_i}}{\sum_j \Cg{f_j}} \qquad \text{child} = \Cb{a} + u\,(\Co{b} - \Cb{a}) + \Cr{\sigma}\, \epsilon"></div>
   <ul class="legend"><li class="c-ok"><b>f</b> 점수 (fitness)</li><li class="c-sig"><b>a</b>, <b class="c-miss">b</b> 두 부모</li><li class="c-fa"><b>σ</b> mutation 크기</li></ul>
-  <p class="say">말로: 점수 비율대로 부모를 뽑고(selection), 둘을 섞고(crossover), 살짝 흔든다(mutation). gradient가 필요 없다.</p>
+  <p class="say">쉽게 말하면: 점수 비율대로 부모를 뽑고(selection), 둘을 섞고(crossover), 살짝 흔든다(mutation). gradient가 필요 없다.</p>
   <div class="calc">
     <p class="h">예제: 1의 개수를 늘리는 문제 (OneMax, 8 bit)</p>
     <div class="eq" data-tex="\text{부모 } 110\,|\,10010\ (4),\ \ 011\,|\,01101\ (5) \Rightarrow \text{자식 } 110\,01101\ (\Cg{5}),\ \ 011\,10010\ (4)"></div>
@@ -396,19 +396,19 @@
     <div class="guide">
       <p class="tag">해 볼 것</p>
       <ol class="try">
-        <li>처음 무리 20개(보라 점)는 지형 전체에 흩어져 있다. "한 세대"를 몇 번: 점들이 봉우리 쪽으로 모인다.</li>
-        <li>"30세대" (mutation 0.25): 대부분 가장 높은 봉우리(1.0, 검은 고리) 꼭대기에 닿는다 (20번 중 19번). 가끔 왼쪽 아래 0.7 봉우리에 남는다.</li>
-        <li>mutation 0으로 "처음부터" → "30세대"를 여러 번: 섞기만 하면 무리가 금방 한 곳으로 줄어들어, 꼭대기에 못 닿거나 낮은 봉우리에 갇힌다 (20번 중 8번). mutation이 탐험과 마무리를 맡는다.</li>
+        <li>처음 무리 20개(보라 점)는 지형 전체에 흩어져 있다. "한 세대"를 몇 번: 점들이 peak 쪽으로 모인다.</li>
+        <li>"30세대" (mutation 0.25): 대부분 가장 높은 peak(1.0, 검은 고리) 꼭대기에 닿는다 (20번 중 19번). 가끔 왼쪽 아래 0.7 peak에 남는다.</li>
+        <li>mutation 0으로 "처음부터" → "30세대"를 여러 번: 섞기만 하면 무리가 금방 한 곳으로 줄어들어, 꼭대기에 못 닿거나 낮은 peak에 갇힌다 (20번 중 8번). mutation이 탐험과 마무리를 맡는다.</li>
       </ol>
     </div>
     <div class="ctl">
       <button type="button" id="b6step">한 세대</button><button type="button" id="b6run">30세대</button><button type="button" id="b6reset">처음부터</button>
       <label>mutation σ <input type="range" id="i6m" min="0" max="0.8" step="0.05" value="0.25"><output id="o6m"></output></label>
     </div>
-    <canvas id="cv6" aria-label="봉우리 셋인 지형 위의 점 20개와 세대마다 최고·평균 점수"></canvas>
+    <canvas id="cv6" aria-label="peak 셋인 지형 위의 점 20개와 세대마다 최고·평균 점수"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> GA = selection(좋은 것을 부모로) + crossover(섞기) + mutation(흔들기)의 반복. 미분이 없어도 되고, mutation이 local optimum에서 빠져나오게 한다.</p>
+  <p class="key"><b>기억할 한 줄.</b> GA = selection(좋은 것을 부모로) + crossover(섞기) + mutation(흔들기)의 반복. derivative가 없어도 되고, mutation이 local optimum에서 빠져나오게 한다.</p>
 </section>
 
 <!-- 7 -->
@@ -435,19 +435,19 @@
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b>CART</b></td><td>classification and regression tree</td><td>분류·회귀 tree</td><td>decision tree를 만드는 표준 방법.</td><td class="num">2</td></tr>
+      <tr><td><b>CART</b></td><td>classification and regression tree</td><td>분류·regression tree</td><td>decision tree를 만드는 표준 방법.</td><td class="num">2</td></tr>
       <tr><td><b>DBSCAN</b></td><td>density-based spatial clustering of applications with noise</td><td>밀도 기반 clustering</td><td>빽빽한 곳을 따라 무리를 넓힌다.</td><td class="num">3</td></tr>
-      <tr><td><b>DQN</b></td><td>deep Q-network</td><td>deep Q 신경망</td><td>Q 표 대신 신경망.</td><td class="num">5</td></tr>
+      <tr><td><b>DQN</b></td><td>deep Q-network</td><td>deep Q neural network</td><td>Q 표 대신 neural network.</td><td class="num">5</td></tr>
       <tr><td><b>GA</b></td><td>genetic algorithm</td><td>유전 알고리즘</td><td>selection, crossover, mutation의 반복.</td><td class="num">6</td></tr>
-      <tr><td><b>KL</b></td><td>Kullback–Leibler divergence</td><td>KL 발산</td><td>두 분포의 차이.</td><td class="num">4</td></tr>
+      <tr><td><b>KL</b></td><td>Kullback–Leibler divergence</td><td>KL divergence</td><td>두 distribution의 차이.</td><td class="num">4</td></tr>
       <tr><td><b>k-NN</b></td><td>k-nearest neighbors</td><td>k 최근접 이웃</td><td>가까운 k개의 다수결.</td><td class="num">1</td></tr>
       <tr><td><b>MDP</b></td><td>Markov decision process</td><td>Markov 결정 과정</td><td>상태, 행동, 보상, 전이 확률.</td><td class="num">5</td></tr>
       <tr><td><b>NB</b></td><td>Naive Bayes</td><td>나이브 베이즈</td><td>특징 독립을 가정한 Bayes 규칙.</td><td class="num">1</td></tr>
-      <tr><td><b>PCA</b></td><td>principal component analysis</td><td>주성분 분석</td><td>분산이 큰 방향으로 투영.</td><td class="num">4</td></tr>
+      <tr><td><b>PCA</b></td><td>principal component analysis</td><td>주성분 분석</td><td>variance가 큰 방향으로 투영.</td><td class="num">4</td></tr>
       <tr><td><b>RL</b></td><td>reinforcement learning</td><td>강화학습</td><td>보상으로 배우기.</td><td class="num">5</td></tr>
       <tr><td><b>SARSA</b></td><td>state, action, reward, state, action</td><td>SARSA</td><td>실제 다음 행동으로 Q를 고친다.</td><td class="num">5</td></tr>
       <tr><td><b>SVM</b></td><td>support vector machine</td><td>서포트 벡터 머신</td><td>여백이 가장 넓은 경계.</td><td class="num">1</td></tr>
-      <tr><td><b>t-SNE</b></td><td>t-distributed stochastic neighbor embedding</td><td>t 분포 확률적 이웃 embedding</td><td>이웃을 지키는 2D 그림.</td><td class="num">4</td></tr>
+      <tr><td><b>t-SNE</b></td><td>t-distributed stochastic neighbor embedding</td><td>t distribution 확률적 이웃 embedding</td><td>이웃을 지키는 2D 그림.</td><td class="num">4</td></tr>
       <tr><td><b>XGBoost</b></td><td>eXtreme Gradient Boosting</td><td>XGBoost</td><td>빠르고 정규화된 gradient boosting.</td><td class="num">2</td></tr>
     </tbody>
   </table></div>

@@ -16,7 +16,7 @@
   <p class="kicker">DL-EDU · 11장</p>
   <h1>CNN - I</h1>
   <p class="topic">convolution과 pooling</p>
-  <p class="lead">그림을 한 줄로 펴지 않고 2D 그대로 본다. 작은 kernel이 그림 위를 미끄러지며 곳곳에서 같은 무늬(획, 경계)를 찾고, pooling이 그림을 줄인다. 8장 FFN보다 parameter는 적고 정확도는 높다.</p>
+  <p class="lead">그림을 한 줄로 펴지 않고 2D 그대로 본다. 작은 kernel이 그림 위를 미끄러지며 곳곳에서 같은 무늬(획, 경계)를 찾고, pooling이 그림을 줄인다. 8장 FFN보다 parameter는 적고 accuracy는 높다.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: kernel 미끄러지기, stride와 padding, transpose convolution, pooling, shape 따라가기" style="font-family: var(--sans);">
       <defs><marker id="m11-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -38,18 +38,18 @@
   <h2 data-short="kernel 미끄러지기"><span class="no">1</span>convolution의 개념: kernel이 미끄러진다</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>그림의 어디에 "세로 경계"가 있는지 작은 숫자판 하나로 찾을 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>CNN</dt><dd><b>convolutional neural network</b>. convolution 층을 쓰는 신경망.</dd>
+    <dt>CNN</dt><dd><b>convolutional neural network</b>. convolution layer를 쓰는 neural network.</dd>
     <dt>kernel (filter)</dt><dd>그림 위를 미끄러지는 작은 weight 판 (여기서는 3×3).</dd>
     <dt>feature map</dt><dd>kernel이 지나가며 만든 출력 그림. "이 무늬가 어디에 얼마나 있나"의 지도.</dd>
   </dl></div>
   <div class="eq" data-tex="\Co{y_{i,j}} = \sum_{m=0}^{2} \sum_{n=0}^{2} \Cb{x_{i+m,\, j+n}} \cdot \Cv{k_{m,n}} \;(+\, b)"></div>
   <ul class="legend"><li class="c-sig"><b>x</b> 입력 그림</li><li class="c-vio"><b>k</b> kernel</li><li class="c-miss"><b>y</b> 출력 (feature map)</li></ul>
-  <p class="say">말로: kernel을 그림 위에 겹치고, 겹친 9칸끼리 곱해서 모두 더하면 출력 한 칸. 한 칸 옮겨 다시. 같은 kernel을 그림 전체에 쓴다 (weight 공유).</p>
+  <p class="say">쉽게 말하면: kernel을 그림 위에 겹치고, 겹친 9칸끼리 곱해서 모두 더하면 출력 한 칸. 한 칸 옮겨 다시. 같은 kernel을 그림 전체에 쓴다 (weight 공유).</p>
   <div class="calc">
     <p class="h">예제: 출력 (2, 0) 한 칸</p>
     <p>입력의 2~4째 줄, 0~2째 열 창과 세로 경계 kernel을 칸끼리 곱해 더한다.</p>
     <div class="eq" data-tex="\Cb{\begin{bmatrix} 0 & 0 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{bmatrix}} \odot \Cv{\begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}} \;\to\; 1 \cdot 1 + 1 \cdot 1 + 1 \cdot 1 = \Co{3}"></div>
-    <div class="mean"><b>→ 뜻.</b> 왼쪽이 어둡고 오른쪽이 밝으면 큰 양수, 반대면 큰 음수, 고르면 0. 이 kernel은 "세로 경계 탐지기"다. (딥러닝의 convolution은 수학의 cross-correlation: kernel을 뒤집지 않는다.)</div>
+    <div class="mean"><b>→ 뜻.</b> 왼쪽이 어둡고 오른쪽이 밝으면 큰 양수, 반대면 큰 음수, 고르면 0. 이 kernel은 "세로 경계 탐지기"다. (deep learning의 convolution은 수학의 cross-correlation: kernel을 뒤집지 않는다.)</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -74,13 +74,13 @@
     </div>
     <canvas id="cv2" aria-label="숫자 그림, 고칠 수 있는 3×3 kernel, 출력 feature map"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
-    <canvas id="cv2b" aria-label="학습한 CNN 첫 층의 kernel 8개와 feature map 8장"></canvas>
+    <canvas id="cv2b" aria-label="학습한 CNN 첫 layer의 kernel 8개와 feature map 8장"></canvas>
   </div>
   <div class="eq" data-tex="\text{Conv2d}(\Cb{C_{\text{in}}}, \Co{C_{\text{out}}}, k): \quad \text{weight} = (\Co{C_{\text{out}}}, \Cb{C_{\text{in}}}, k, k), \qquad \text{parameter} = \Co{C_{\text{out}}} \cdot \Cb{C_{\text{in}}} \cdot k^2 + \Co{C_{\text{out}}}"></div>
   <div class="calc">
     <p class="h">예제: 이 장의 MNIST CNN</p>
     <div class="eq" data-tex="\text{Conv2d}(1, 8, 5): 8 \cdot 1 \cdot 25 + 8 = 208 \qquad \text{Conv2d}(8, 16, 5): 16 \cdot 8 \cdot 25 + 16 = 3{,}216"></div>
-    <div class="mean"><b>→ 뜻.</b> kernel 하나가 feature map 하나를 만든다 (8개 → 8장). 둘째 층의 kernel은 앞 층의 8장을 모두 본다 (5×5×8). 위 그림의 kernel은 사람이 정하지 않고 학습으로 정해졌다. feature map을 보면 어떤 것은 획 전체를, 어떤 것은 한쪽 경계를, 어떤 것은 바탕을 강조한다.</div>
+    <div class="mean"><b>→ 뜻.</b> kernel 하나가 feature map 하나를 만든다 (8개 → 8장). 둘째 layer의 kernel은 앞 layer의 8장을 모두 본다 (5×5×8). 위 그림의 kernel은 사람이 정하지 않고 학습으로 정해졌다. feature map을 보면 어떤 것은 획 전체를, 어떤 것은 한쪽 경계를, 어떤 것은 바탕을 강조한다.</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> kernel 수 = 출력 channel 수 = feature map 수. weight shape는 (C_out, C_in, k, k).</p>
 </section>
@@ -98,7 +98,7 @@
   <div class="calc">
     <p class="h">예제</p>
     <div class="eq" data-tex="\begin{aligned} N{=}28,\ K{=}5,\ P{=}2,\ S{=}1&: \tfrac{28 + 4 - 5}{1} + 1 = 28 \\ N{=}28,\ K{=}3,\ P{=}1,\ S{=}2&: \left\lfloor \tfrac{27}{2} \right\rfloor + 1 = 14 \\ N{=}32,\ K{=}3,\ P{=}0,\ S{=}1&: \tfrac{32 - 3}{1} + 1 = 30 \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> padding (K − 1)/2에 stride 1이면 크기가 그대로("same"), stride 2면 반으로. padding이 없으면 층마다 K − 1칸씩 줄어든다.</div>
+    <div class="mean"><b>→ 뜻.</b> padding (K − 1)/2에 stride 1이면 크기가 그대로("same"), stride 2면 반으로. padding이 없으면 layer마다 K − 1칸씩 줄어든다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -116,9 +116,9 @@
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="transpose convolution"><span class="no">4</span>transpose convolution</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>convolution이 그림을 줄인다면, 거꾸로 키우는 층은? (10장 decoder, 12장 U-Net)</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>convolution이 그림을 줄인다면, 거꾸로 키우는 layer는? (10장 decoder, 12장 U-Net)</p></div>
   <div class="eq" data-tex="\Co{O} = (\Cb{N} - 1) \cdot \Cr{S} - 2P + \Cv{K}"></div>
-  <p class="say">말로: 입력 한 칸이 (그 값 × kernel)을 출력에 도장처럼 찍는다. stride만큼 건너뛰며 찍고, 겹치는 곳은 더한다.</p>
+  <p class="say">쉽게 말하면: 입력 한 칸이 (그 값 × kernel)을 출력에 도장처럼 찍는다. stride만큼 건너뛰며 찍고, 겹치는 곳은 더한다.</p>
   <div class="calc">
     <p class="h">예제: 입력 2×2, kernel 3×3 (모두 1), stride 2</p>
     <div class="eq" data-tex="\Cb{\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}} \;\to\; \Co{\begin{bmatrix} 1 & 1 & 3 & 2 & 2 \\ 1 & 1 & 3 & 2 & 2 \\ 4 & 4 & 10 & 6 & 6 \\ 3 & 3 & 7 & 4 & 4 \\ 3 & 3 & 7 & 4 & 4 \end{bmatrix}}, \qquad O = (2 - 1) \cdot 2 + 3 = 5"></div>
@@ -167,11 +167,11 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="shape 따라가기"><span class="no">6</span>표준 CNN 구조와 shape 따라가기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>층을 지날 때마다 tensor의 (C, H, W)는 어떻게 바뀌나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>layer를 지날 때마다 tensor의 (C, H, W)는 어떻게 바뀌나?</p></div>
   <div class="eq" data-tex="\big[\, \text{conv} \to \text{ReLU} \to \text{pool} \,\big] \times n \;\to\; \text{flatten} \;\to\; \text{Linear}"></div>
   <div class="stage">
     <div class="ctl"><div class="seg" id="g6n"><span>network</span><button type="button" data-v="mnist" aria-pressed="true">이 장의 MNIST CNN</button><button type="button" data-v="fmnist" aria-pressed="false">FMNIST CNN (9절)</button><button type="button" data-v="cifar" aria-pressed="false">같은 설계, CIFAR10</button></div></div>
-    <canvas id="cv6" aria-label="층마다 tensor의 (C, H, W)와 parameter 수"></canvas>
+    <canvas id="cv6" aria-label="layer마다 tensor의 (C, H, W)와 parameter 수"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
   <div class="row2">
@@ -214,7 +214,7 @@ Linear (1, 10)</code></pre></div>
     <div class="eq" data-tex="2\text{칸}: \text{CNN } \Cg{95.9\%},\ \text{FFN } \Cr{71.1\%} \qquad 4\text{칸}: \text{CNN } 72.3\%,\ \text{FFN } \Cr{29.6\%}"></div>
     <div class="mean"><b>→ 뜻.</b> 같은 kernel이 어디서든 같은 무늬를 찾고 pooling이 작은 이동을 흡수하니 CNN이 훨씬 버틴다. 그래도 많이 옮기면 CNN도 떨어진다: 완전히 이동에 무관하지는 않다.</div>
   </div>
-  <div class="stage"><canvas id="cv7b" aria-label="옮긴 칸 수에 따른 CNN과 FFN의 정확도"></canvas></div>
+  <div class="stage"><canvas id="cv7b" aria-label="옮긴 칸 수에 따른 CNN과 FFN의 accuracy"></canvas></div>
   <div class="calc">
     <p class="h">결과: Gaussian 폭 분류 (학습 4,000장, 시험 1,000장)</p>
     <div class="eq" data-tex="\text{CNN}: \Cg{99.7\%}\ (794 \text{ 개}) \qquad \text{FFN 1024-8-2}: 91.2\%\ (8{,}218 \text{ 개})"></div>
@@ -280,7 +280,7 @@ loader = torch.utils.data.DataLoader(
   <div class="calc">
     <p class="h">결과: FMNIST 시험 10,000장, class별 recall (9장 2절)</p>
     <div class="eq" data-tex="\text{셔츠}: \Cr{68.6\%} \quad \text{코트}: 79.0\% \quad \text{티셔츠}: 88.0\% \quad \dots \quad \text{바지}: 98.2\% \quad \text{샌들}: \Cg{99.0\%}"></div>
-    <div class="mean"><b>→ 뜻.</b> 셔츠·티셔츠·풀오버·코트는 28×28 흑백에서 사람이 봐도 헷갈린다. 전체 정확도만 보지 말고 confusion matrix로 어디서 틀리는지 본다 (칸을 누르면 수가 나온다).</div>
+    <div class="mean"><b>→ 뜻.</b> 셔츠·티셔츠·풀오버·코트는 28×28 흑백에서 사람이 봐도 헷갈린다. 전체 accuracy만 보지 말고 confusion matrix로 어디서 틀리는지 본다 (칸을 누르면 수가 나온다).</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> 입력 channel, 그림 크기(→ flatten), class 수 세 곳만 맞추면 같은 설계가 다른 data에도 돈다.</p>
 </section>
@@ -303,14 +303,14 @@ loader = torch.utils.data.DataLoader(
       <tr><td>9 설계</td><td>C_in, flatten, class 수</td><td>FMNIST 89.95%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(12장 CNN - II)에서는 이미 학습된 큰 CNN을 빌려 쓰는 transfer learning과 U-Net 같은 구조를 본다. 숫자는 <code>tools/ch11_numbers.py</code> (PyTorch)로 계산했고, 그리기·feature map 그림은 같은 CNN weight(int8, 시험 정확도 98.56%)로 browser에서 계산한다.</p>
+  <p class="note">다음 장(12장 CNN - II)에서는 이미 학습된 큰 CNN을 빌려 쓰는 transfer learning과 U-Net 같은 구조를 본다. 숫자는 <code>tools/ch11_numbers.py</code> (PyTorch)로 계산했고, 그리기·feature map 그림은 같은 CNN weight(int8, 시험 accuracy 98.56%)로 browser에서 계산한다.</p>
   <h3 id="s10b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>channel (C)</b></td><td>channel</td><td>채널</td><td>그림 한 칸에 겹쳐 있는 값의 수 (흑백 1, 색 3, feature map 수).</td><td class="num">2, 6</td></tr>
       <tr><td><b>CIFAR10</b></td><td>Canadian Institute for Advanced Research, 10 classes</td><td>–</td><td>32×32 색 사진 10종.</td><td class="num">9</td></tr>
-      <tr><td><b>CNN</b></td><td>convolutional neural network</td><td>합성곱 신경망</td><td>convolution 층을 쓰는 신경망.</td><td class="num">1</td></tr>
+      <tr><td><b>CNN</b></td><td>convolutional neural network</td><td>합성곱 신경망</td><td>convolution layer를 쓰는 neural network.</td><td class="num">1</td></tr>
       <tr><td><b>EMNIST</b></td><td>Extended MNIST</td><td>–</td><td>손글씨 알파벳·숫자.</td><td class="num">9</td></tr>
       <tr><td><b>feature map</b></td><td>feature map</td><td>특징 지도</td><td>kernel 하나가 만든 출력 그림.</td><td class="num">1, 2</td></tr>
       <tr><td><b>FMNIST</b></td><td>Fashion-MNIST</td><td>–</td><td>28×28 흑백 옷 그림 10종.</td><td class="num">9</td></tr>
@@ -318,7 +318,7 @@ loader = torch.utils.data.DataLoader(
       <tr><td><b>P (padding)</b></td><td>padding</td><td>–</td><td>가장자리에 두르는 0.</td><td class="num">3</td></tr>
       <tr><td><b>pooling</b></td><td>max / mean pooling</td><td>–</td><td>구역마다 최댓값 또는 평균 하나로 줄이기.</td><td class="num">5</td></tr>
       <tr><td><b>S (stride)</b></td><td>stride</td><td>보폭</td><td>kernel이 한 번에 옮기는 칸 수.</td><td class="num">3</td></tr>
-      <tr><td><b>transpose conv</b></td><td>transposed convolution</td><td>–</td><td>값 × kernel을 찍어 그림을 키우는 층.</td><td class="num">4</td></tr>
+      <tr><td><b>transpose conv</b></td><td>transposed convolution</td><td>–</td><td>값 × kernel을 찍어 그림을 키우는 layer.</td><td class="num">4</td></tr>
     </tbody>
   </table></div>
 </section>

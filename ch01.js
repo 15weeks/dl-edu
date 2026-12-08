@@ -28,7 +28,7 @@ function txtBg(ctx, c, s, x, y, o = {}) {
 }
 function panelTitle(ctx, c, s, x, y) { txt(ctx, s, x, y, { color: c.ink, w: "600", size: 12.5 }); }
 
-// t 분포: log gamma, 불완전 beta 함수, 양쪽 p-value
+// t distribution: log gamma, 불완전 beta 함수, 양쪽 p-value
 // Student t distribution: log gamma, incomplete beta, two-sided p-value
 function lgammaFn(x) {
   const g = 7, cf = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
@@ -362,7 +362,7 @@ function upd6() {
   const x = S6.x, lx = Math.log(x);
   const tail = x <= 1
     ? tr(`x를 확률로 보면: ln ${fx(x, 2)} = ${fx(lx, 3)} (0 이하). 놀람 −ln x = ${fx(-lx, 3)} (7절)`, `Read x as a probability: ln ${fx(x, 2)} = ${fx(lx, 3)} (zero or below). Surprise −ln x = ${fx(-lx, 3)} (section 7)`)
-    : tr("x > 1이면 ln x > 0. 확률은 1을 넘지 않으므로 딥러닝의 log 확률은 늘 0 이하다.", "For x > 1, ln x > 0. Probabilities never exceed 1, so log-probabilities in deep learning are always zero or below.");
+    : tr("x > 1이면 ln x > 0. 확률은 1을 넘지 않으므로 deep learning의 log 확률은 늘 0 이하다.", "For x > 1, ln x > 0. Probabilities never exceed 1, so log-probabilities in deep learning are always zero or below.");
   $("r6").textContent = tr(
     `x = ${fx(x, 2)} → ln x = ${fx(lx, 3)}   (e를 ${fx(lx, 3)}번 곱하면 ${fx(x, 2)})\n되돌리기: e^${fx(lx, 3)} = ${fx(Math.exp(lx), 2)}\n${tail}`,
     `x = ${fx(x, 2)} → ln x = ${fx(lx, 3)}   (e raised to the power ${fx(lx, 3)} gives ${fx(x, 2)})\nUndo: e^${fx(lx, 3)} = ${fx(Math.exp(lx), 2)}\n${tail}`);
@@ -410,7 +410,7 @@ bindRange("i7p", "o7p", v => fx(v, 2), v => { S7.p = v; upd7(); });
 bindRange("i7q", "o7q", v => fx(v, 2), v => { S7.q = v; upd7(); });
 
 /* ================= 9절 / Section 9 ================= */
-// 평균과 분산: 점을 끌면 거리와 제곱 막대가 바뀐다
+// 평균과 variance: 점을 끌면 거리와 제곱 막대가 바뀐다
 // Mean and variance: dragging a point changes its distance and its squared-distance bar
 const S9 = { x: [2, 4, 4, 4, 5, 5, 7, 9] };
 const LANE9 = 17;
@@ -439,14 +439,14 @@ const F9 = fig("cv9", w => lay9(w).h, (ctx, w, h, c) => {
     txt(ctx, `x${SUB(i + 1)}=${fnum(xs[i], 1)}`, x, bot.t + bot.h + 15, { color: c.muted, align: "center", mono: true, size: bot.w / 8 < 52 ? 9.5 : 10.5 });
   });
   line(ctx, [[bot.l, B.Y(vr)], [bot.l + bot.w, B.Y(vr)]], c.ok, 2, [6, 4]);
-  txt(ctx, `${tr("초록 점선 = 막대 평균 = 분산", "green dashed = mean of the bars = variance")} ${fx(vr, 2)}`, bot.l + bot.w, bot.t - 10, { color: c.ok, align: "right", w: "700", size: 12 });
+  txt(ctx, `${tr("초록 점선 = 막대 평균 = variance", "green dashed = mean of the bars = variance")} ${fx(vr, 2)}`, bot.l + bot.w, bot.t - 10, { color: c.ok, align: "right", w: "700", size: 12 });
 });
 function upd9() {
   paint(F9);
   const xs = S9.x, n = xs.length, s = xs.reduce((a, b) => a + b, 0), m = s / n, sq = xs.map(v => (v - m) ** 2), ss = sq.reduce((a, b) => a + b, 0);
   const list = xs.map(v => fnum(v, 1)).join(", "), sql = sq.map(v => fnum(v)).join(", ");
   $("r9").textContent = tr(
-    `data: ${list}  (n = ${n})\n평균 = ${fnum(s, 1)} ÷ ${n} = ${fx(m, 2)}\n(x − 평균)² = ${sql} → 합 ${fx(ss, 2)}\n분산 (÷n) = ${fx(ss, 2)} ÷ ${n} = ${fx(ss / n, 2)}, SD = ${fx(Math.sqrt(ss / n), 2)}\n표본 분산 (÷(n−1)) = ${fx(ss, 2)} ÷ ${n - 1} = ${fx(ss / (n - 1), 2)}, SD = ${fx(Math.sqrt(ss / (n - 1)), 2)}`,
+    `data: ${list}  (n = ${n})\n평균 = ${fnum(s, 1)} ÷ ${n} = ${fx(m, 2)}\n(x − 평균)² = ${sql} → 합 ${fx(ss, 2)}\n분산 (÷n) = ${fx(ss, 2)} ÷ ${n} = ${fx(ss / n, 2)}, SD = ${fx(Math.sqrt(ss / n), 2)}\n표본 variance (÷(n−1)) = ${fx(ss, 2)} ÷ ${n - 1} = ${fx(ss / (n - 1), 2)}, SD = ${fx(Math.sqrt(ss / (n - 1)), 2)}`,
     `data: ${list}  (n = ${n})\nmean = ${fnum(s, 1)} ÷ ${n} = ${fx(m, 2)}\n(x − mean)² = ${sql} → sum ${fx(ss, 2)}\nvariance (÷n) = ${fx(ss, 2)} ÷ ${n} = ${fx(ss / n, 2)}, SD = ${fx(Math.sqrt(ss / n), 2)}\nsample variance (÷(n−1)) = ${fx(ss, 2)} ÷ ${n - 1} = ${fx(ss / (n - 1), 2)}, SD = ${fx(Math.sqrt(ss / (n - 1)), 2)}`);
 }
 dragOn(F9, (x, y) => {
@@ -460,7 +460,7 @@ dragOn(F9, (x, y) => {
 $("b9r").addEventListener("click", () => { S9.x = [2, 4, 4, 4, 5, 5, 7, 9]; upd9(); });
 
 /* ================= 10절 / Section 10 ================= */
-// 표본 평균 쌓기: population 곡선과 표본 평균 histogram
+// sample 평균 쌓기: population 곡선과 sample 평균 histogram
 // Collecting sample means: the population curve and a histogram of sample means
 const S10 = { n: 10, means: [], last: null, lastSeed: null };
 const rng10 = makeRng(newSeed());
@@ -477,14 +477,14 @@ const F10 = fig("cv10", w => (stacked(w, 260, 2, 28) ? 520 : 270), (ctx, w, h, c
     S10.last.forEach(v => { const x = A.X(clamp(v, 35, 105)); line(ctx, [[x, b0.t + b0.h], [x, b0.t + b0.h - 14]], c.sig, 1.4); });
     const m = mean(S10.last), x = A.X(m);
     line(ctx, [[x, b0.t + 4], [x, b0.t + b0.h]], c.sig, 2.4);
-    txt(ctx, `${tr("이 표본의 평균", "this sample's mean")} ${fx(m, 1)}`, x + (m < 75 ? 6 : -6), b0.t + 14, { color: c.sig, w: "700", size: 11.5, align: m < 75 ? "left" : "right" });
+    txt(ctx, `${tr("이 sample의 평균", "this sample's mean")} ${fx(m, 1)}`, x + (m < 75 ? 6 : -6), b0.t + 14, { color: c.sig, w: "700", size: 11.5, align: m < 75 ? "left" : "right" });
   }
   const b1 = { l: P[1].x + 40, t: P[1].y + 34, w: P[1].w - 48, h: P[1].h - 34 - 44 };
   const N = S10.means.length, bw = S10.n >= 100 ? 0.5 : 1, nb = Math.round(70 / bw), cnt = new Array(nb).fill(0);
   S10.means.forEach(m => { const k = Math.floor((m - 35) / bw); if (k >= 0 && k < nb) cnt[k]++; });
   const se = 10 / Math.sqrt(S10.n), peak = N * bw * normPdf(70, 70, se), ym = Math.max(4, ...cnt, peak) * 1.15;
-  panelTitle(ctx, c, tr(`표본 평균 ${N.toLocaleString()}개 (표본마다 n = ${S10.n}명)`, `${N.toLocaleString()} sample mean${N === 1 ? "" : "s"} (n = ${S10.n} people per sample)`), P[1].x + 4, P[1].y + 16);
-  const B = axes(ctx, c, b1, xr, [0, ym], { xt, yt: ticksTo(ym, 3), xlabel: tr("표본 평균", "sample mean") });
+  panelTitle(ctx, c, tr(`sample 평균 ${N.toLocaleString()}개 (sample마다 n = ${S10.n}명)`, `${N.toLocaleString()} sample mean${N === 1 ? "" : "s"} (n = ${S10.n} people per sample)`), P[1].x + 4, P[1].y + 16);
+  const B = axes(ctx, c, b1, xr, [0, ym], { xt, yt: ticksTo(ym, 3), xlabel: tr("sample 평균", "sample mean") });
   const px = b1.w * bw / 70;
   ctx.fillStyle = c.sig; ctx.globalAlpha = 0.6;
   cnt.forEach((k, i) => { if (k) ctx.fillRect(B.X(35 + i * bw) + (px > 3 ? 0.5 : 0), B.Y(k), Math.max(1, px - (px > 3 ? 1 : 0)), B.Y(0) - B.Y(k)); });
@@ -500,12 +500,12 @@ function upd10() {
   if (S10.last) {
     const L = S10.last, show = L.slice(0, 10).map(v => fx(v, 1)).join(", ") + (L.length > 10 ? tr(`, … (${L.length}개)`, `, … (${L.length} values)`) : "");
     const sd = S10.lastSeed !== null ? `, seed ${S10.lastSeed}` : "";
-    lines.push(tr(`마지막 표본 (n = ${L.length}${sd}): ${show}\n→ 이 표본의 평균 ${fx(mean(L), 2)}`, `last sample (n = ${L.length}${sd}): ${show}\n→ this sample's mean ${fx(mean(L), 2)}`));
+    lines.push(tr(`마지막 sample (n = ${L.length}${sd}): ${show}\n→ 이 sample의 평균 ${fx(mean(L), 2)}`, `last sample (n = ${L.length}${sd}): ${show}\n→ this sample's mean ${fx(mean(L), 2)}`));
   }
   if (N > 1) lines.push(tr(
-    `쌓인 표본 평균 ${N.toLocaleString()}개: 평균 ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (이론 SE = 10 ÷ √${S10.n} = ${fx(10 / Math.sqrt(S10.n), 2)})`,
+    `쌓인 sample 평균 ${N.toLocaleString()}개: 평균 ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (이론 SE = 10 ÷ √${S10.n} = ${fx(10 / Math.sqrt(S10.n), 2)})`,
     `${N.toLocaleString()} sample means collected: mean ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (theory SE = 10 ÷ √${S10.n} = ${fx(10 / Math.sqrt(S10.n), 2)})`));
-  $("r10").textContent = lines.length ? lines.join("\n") : tr(`표본 하나 = population에서 ${S10.n}명을 무작위로 뽑은 것. 뽑기 버튼을 눌러 보세요.`, `One sample = ${S10.n} people drawn at random from the population. Press a draw button.`);
+  $("r10").textContent = lines.length ? lines.join("\n") : tr(`sample 하나 = population에서 ${S10.n}명을 무작위로 뽑은 것. 뽑기 버튼을 눌러 보세요.`, `One sample = ${S10.n} people drawn at random from the population. Press a draw button.`);
 }
 function add10(r, seed) { const v = sample10(r); S10.last = v; S10.lastSeed = seed; S10.means.push(mean(v)); }
 bindSeg("g10n", v => { S10.n = +v; S10.means = []; S10.last = null; upd10(); });
@@ -515,7 +515,7 @@ $("b10clear").addEventListener("click", () => { S10.means = []; S10.last = null;
 $("b10seed").addEventListener("click", () => { const sd = Math.max(0, Math.floor(+$("i10seed").value || 0)); add10(makeRng(sd), sd); upd10(); });
 
 /* ================= 11절 / Section 11 ================= */
-// t-test: 두 model의 실행별 정확도와 t 분포 위의 p-value 넓이
+// t-test: 두 model의 실행별 accuracy와 t distribution 위의 p-value 넓이
 // t-test: per-run accuracies of two models and the p-value area under the t distribution
 const S11 = { d: 0.03, s: 0.016, n: 5, zA: [], zB: [], rep: null };
 function fillZ11(first) {
@@ -533,8 +533,8 @@ const fp = p => (p < 0.001 ? "< 0.001" : fx(p, 3));
 const F11 = fig("cv11", w => (stacked(w, 280, 2, 28) ? 540 : 270), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 280), D = data11(), W = welch(D.A, D.B);
   const b0 = { l: P[0].x + 28, t: P[0].y + 34, w: P[0].w - 40, h: P[0].h - 34 - 44 };
-  panelTitle(ctx, c, tr("두 model의 실행별 정확도", "Accuracy of each run, two models"), P[0].x + 4, P[0].y + 16);
-  const A = axes(ctx, c, b0, [0.68, 1.0], [0, 1], { xt: [[0.7, "0.70"], [0.75, "0.75"], [0.8, "0.80"], [0.85, "0.85"], [0.9, "0.90"], [0.95, "0.95"], [1, "1.00"]], xlabel: tr("정확도 (점 1개 = 실행 1번)", "accuracy (one dot = one run)") });
+  panelTitle(ctx, c, tr("두 model의 실행별 accuracy", "Accuracy of each run, two models"), P[0].x + 4, P[0].y + 16);
+  const A = axes(ctx, c, b0, [0.68, 1.0], [0, 1], { xt: [[0.7, "0.70"], [0.75, "0.75"], [0.8, "0.80"], [0.85, "0.85"], [0.9, "0.90"], [0.95, "0.95"], [1, "1.00"]], xlabel: tr("accuracy (점 1개 = 실행 1번)", "accuracy (one dot = one run)") });
   const rows = [["A", D.A, b0.t + b0.h * 0.27, c.miss, W.mA, W.seA], ["B", D.B, b0.t + b0.h * 0.73, c.sig, W.mB, W.seB]];
   rows.forEach(([nm, vals, y, k, m, se]) => {
     txt(ctx, nm, b0.l - 8, y + 4, { color: k, align: "right", w: "700", size: 13 });
@@ -549,7 +549,7 @@ const F11 = fig("cv11", w => (stacked(w, 280, 2, 28) ? 540 : 270), (ctx, w, h, c
   txt(ctx, tr("굵은 선 = 평균, 아래 막대 = 평균 ± SE", "thick line = mean, bar below = mean ± SE"), b0.l + b0.w, b0.t + 10, { color: c.muted, align: "right", size: 10.5 });
 
   const b1 = { l: P[1].x + 12, t: P[1].y + 34, w: P[1].w - 22, h: P[1].h - 34 - 44 };
-  panelTitle(ctx, c, tr(`t 분포 (df ${fx(W.df, 1)}): 차이가 0일 때 t가 나오는 모양`, `t distribution (df ${fx(W.df, 1)}): where t falls when there is no real difference`), P[1].x + 4, P[1].y + 16);
+  panelTitle(ctx, c, tr(`t distribution (df ${fx(W.df, 1)}): 차이가 0일 때 t가 나오는 모양`, `t distribution (df ${fx(W.df, 1)}): where t falls when there is no real difference`), P[1].x + 4, P[1].y + 16);
   const T = axes(ctx, c, b1, [-6, 6], [0, 0.42], { xt: [-6, -4, -2, 0, 2, 4, 6], xlabel: "t", grid: false });
   const at = Math.abs(W.t), tc = tCrit(W.df);
   if (at < 6) {
@@ -585,7 +585,7 @@ function upd11() {
   if (S11.rep) {
     const R = S11.rep, pc = Math.round(R.k / 2);
     lines.push(tr(
-      `200번 반복 (참 차이 ${fx(R.d, 3)}, 잡음 ${fx(R.s, 3)}, n ${R.n}): p < 0.05가 ${R.k}번 (${pc}%) → ${R.d === 0 ? "차이가 없는데도 나온 '우연한 유의' 비율" : "진짜 차이를 알아챈 비율"}`,
+      `200번 반복 (참 차이 ${fx(R.d, 3)}, noise ${fx(R.s, 3)}, n ${R.n}): p < 0.05가 ${R.k}번 (${pc}%) → ${R.d === 0 ? "차이가 없는데도 나온 '우연한 유의' 비율" : "진짜 차이를 알아챈 비율"}`,
       `200 repeats (true difference ${fx(R.d, 3)}, noise ${fx(R.s, 3)}, n ${R.n}): p < 0.05 in ${R.k} (${pc}%) → ${R.d === 0 ? "the rate of 'significant by chance' when there is no difference" : "the rate of catching the real difference"}`));
   }
   $("r11").textContent = lines.join("\n");
@@ -616,7 +616,7 @@ const CASES12 = [
   { a: [[1, 2, 3], [4, 5, 6]], b: [[1, 0], [0, 1], [1, 1]], as: "(2, 3)", bs: "(3, 2)", err: true }
 ];
 const TEXT12 = [
-  tr("오른쪽 축부터 짝짓기:\n  뒤 축: a 1, b 4 → a의 1을 4로 늘린다 (열 복사)\n  앞 축: a 3, b 1 → b의 1을 3으로 늘린다 (행 복사)\n결과 shape (3, 4). 칸 (i, j) = a[i] + b[j]",
+  tr("오른쪽 축부터 matching:\n  뒤 축: a 1, b 4 → a의 1을 4로 늘린다 (열 복사)\n  앞 축: a 3, b 1 → b의 1을 3으로 늘린다 (행 복사)\n결과 shape (3, 4). 칸 (i, j) = a[i] + b[j]",
      "Pair the axes from the right:\n  last axis: a 1, b 4 → stretch a's 1 to 4 (copy the column)\n  first axis: a 3, b 1 → stretch b's 1 to 3 (copy the row)\nResult shape (3, 4). Cell (i, j) = a[i] + b[j]"),
   tr("b의 shape (4,)는 앞에 1을 붙여 (1, 4)로 본다.\n  뒤 축: 4, 4 → 같다\n  앞 축: 3, 1 → b의 1을 3으로 늘린다\n결과 shape (3, 4). 행마다 b를 더한다 (bias를 더할 때 늘 이렇게 된다)",
      "b's shape (4,) is read as (1, 4) by adding a 1 in front.\n  last axis: 4, 4 → equal\n  first axis: 3, 1 → stretch b's 1 to 3\nResult shape (3, 4). b is added to every row (this is what happens every time a bias is added)"),
@@ -640,7 +640,7 @@ function show12(k) {
 bindSeg("g12", v => show12(+v));
 
 /* ================= 13절 / Section 13 ================= */
-// 미분: 접선(초록)과 할선(주황). h가 작아지면 둘이 붙는다
+// derivative: tangent line(초록)과 할선(주황). h가 작아지면 둘이 붙는다
 // Derivative: tangent (green) and secant (orange). They meet as h shrinks
 const S13 = { x: 3, h: 2 };
 const F13 = fig("cv13", 320, (ctx, w, h, c) => {
@@ -659,23 +659,23 @@ const F13 = fig("cv13", 320, (ctx, w, h, c) => {
   if (A.X(x1) - A.X(x0) > 22) txt(ctx, "h", (A.X(x0) + A.X(x1)) / 2, A.Y(y0) + 14, { color: c.miss, align: "center", size: 11.5, w: "600" });
   if (A.Y(y0) - A.Y(y1) > 22) txt(ctx, "Δy", A.X(x1) + 5, (A.Y(y0) + A.Y(y1)) / 2 + 4, { color: c.miss, size: 11.5, w: "600" });
   txt(ctx, "y = x²", A.X(-1.75), A.Y(3.06) - 8, { color: c.sig, w: "700", size: 12 });
-  txt(ctx, tr("초록 = 접선 (기울기 2x)", "green = tangent (slope 2x)"), B.l + 8, B.t + 14, { color: c.ok, w: "600", size: 11.5 });
+  txt(ctx, tr("초록 = tangent line (gradient 2x)", "green = tangent (slope 2x)"), B.l + 8, B.t + 14, { color: c.ok, w: "600", size: 11.5 });
   txt(ctx, tr("주황 = 할선 (x와 x + h를 잇는 선)", "orange = secant (through x and x + h)"), B.l + 8, B.t + 30, { color: c.miss, w: "600", size: 11.5 });
   const ya = A.Y(-3.4);
   if (Math.abs(mt) > 1e-9) {
     const dir = -Math.sign(mt), xe = clamp(x0 + dir * 1.1, xr[0] + 0.1, xr[1] - 0.1);
     arrow(ctx, A.X(x0), ya, A.X(xe), ya, c.ok, 2);
     txtBg(ctx, c, tr("y가 줄어드는 쪽", "y gets smaller this way"), A.X(xe) + (dir < 0 ? -6 : 6), ya + 4, { color: c.ok, align: dir < 0 ? "right" : "left", size: 11, w: "600" });
-  } else txtBg(ctx, c, tr("기울기 0: 바닥 (최솟값)", "slope 0: the bottom (minimum)"), A.X(x0), ya + 4, { color: c.ok, align: "center", size: 11, w: "600" });
+  } else txtBg(ctx, c, tr("gradient 0: 바닥 (최솟값)", "slope 0: the bottom (minimum)"), A.X(x0), ya + 4, { color: c.ok, align: "center", size: 11, w: "600" });
 });
 function upd13() {
   paint(F13);
   const x = S13.x, hh = S13.h, f0 = x * x, f1 = (x + hh) ** 2, sec = (f1 - f0) / hh, tan = 2 * x;
-  const dir = Math.abs(tan) < 1e-9 ? tr("기울기 0 → 여기가 바닥이다. 더 내려갈 곳이 없다", "slope 0 → this is the bottom; there is nowhere lower to go")
-    : tan > 0 ? tr("기울기가 양수 → y를 줄이려면 x를 줄인다 (왼쪽으로)", "positive slope → to make y smaller, make x smaller (move left)")
-    : tr("기울기가 음수 → y를 줄이려면 x를 늘린다 (오른쪽으로)", "negative slope → to make y smaller, make x larger (move right)");
+  const dir = Math.abs(tan) < 1e-9 ? tr("gradient 0 → 여기가 바닥이다. 더 내려갈 곳이 없다", "slope 0 → this is the bottom; there is nowhere lower to go")
+    : tan > 0 ? tr("gradient가 양수 → y를 줄이려면 x를 줄인다 (왼쪽으로)", "positive slope → to make y smaller, make x smaller (move left)")
+    : tr("gradient가 음수 → y를 줄이려면 x를 늘린다 (오른쪽으로)", "negative slope → to make y smaller, make x larger (move right)");
   $("r13").textContent = tr(
-    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\n할선 기울기 = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} = (${fx(f1, hh < 0.1 ? 4 : 2)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} = ${fx(sec, 2)}\n접선 기울기 f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (차이 = h = ${fx(hh, 2)})\n→ ${dir}`,
+    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\n할선 gradient = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} = (${fx(f1, hh < 0.1 ? 4 : 2)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} = ${fx(sec, 2)}\n접선 gradient f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (차이 = h = ${fx(hh, 2)})\n→ ${dir}`,
     `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\nsecant slope = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} = (${fx(f1, hh < 0.1 ? 4 : 2)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} = ${fx(sec, 2)}\ntangent slope f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (difference = h = ${fx(hh, 2)})\n→ ${dir}`);
 }
 bindRange("i13x", "o13x", v => fx(v, 1), v => { S13.x = v; upd13(); });

@@ -48,14 +48,14 @@ function upd1() { paint(F1); $("r1").textContent = tr(`숫자 196개 → code 16
 $("b1next").addEventListener("click", () => { S1.start = (S1.start + 7) % NS; upd1(); });
 
 /* ================= 2절 / Section 2 ================= */
-// 잡음 넣기: 같은 잡음 무늬에 크기만 바꾼다
+// noise 넣기: 같은 noise 무늬에 크기만 바꾼다
 // Adding noise: one fixed noise pattern, only its size changes
 const S2 = { s: 0.4, i: 9 };
 const NOISE = (() => { const r = makeRng(77); return Array.from({ length: NS }, () => Array.from({ length: 196 }, () => r.n())); })();
 const noisy2 = () => samp(S2.i).map((v, j) => clamp(v + S2.s * NOISE[S2.i][j], 0, 1));
 const F2 = fig("cv2", w => (w >= 560 ? 200 : 420), (ctx, w, h, c) => {
   const wide = w >= 560, cell = wide ? Math.min(9, (w - 120) / 42) : Math.min(9, (w - 40) / 28), x = samp(S2.i), xn = noisy2(), r = decode(encode(xn));
-  [[xn, tr(`잡음 넣은 입력 (크기 ${fx(S2.s, 2)})`, `noisy input (size ${fx(S2.s, 2)})`)], [r, tr("autoencoder 출력", "autoencoder output")], [x, tr("원래 (정답)", "original (target)")]].forEach(([img, name], k) => {
+  [[xn, tr(`noise 넣은 입력 (크기 ${fx(S2.s, 2)})`, `noisy input (size ${fx(S2.s, 2)})`)], [r, tr("autoencoder 출력", "autoencoder output")], [x, tr("원래 (정답)", "original (target)")]].forEach(([img, name], k) => {
     const x0 = wide ? 16 + k * (14 * cell + 50) : 16 + (k % 2) * (14 * cell + 30), y0 = wide ? 30 : 30 + Math.floor(k / 2) * (14 * cell + 40);
     panelTitle(ctx, c, name, x0, y0 - 10); drawImg(ctx, c, img, 14, 14, x0, y0, cell);
     if (wide && k === 0) arrowS(ctx, x0 + 14 * cell + 10, y0 + 7 * cell, x0 + 14 * cell + 40, y0 + 7 * cell, c.muted, 1.6, 7);
@@ -64,7 +64,7 @@ const F2 = fig("cv2", w => (w >= 560 ? 200 : 420), (ctx, w, h, c) => {
 function upd2() {
   paint(F2);
   const x = samp(S2.i), xn = noisy2(), r = decode(encode(xn));
-  $("r2").textContent = tr(`잡음 넣은 입력과 원래의 MSE ${fx(mseOf(xn, x), 4)} → autoencoder 출력과 원래의 MSE ${fx(mseOf(r, x), 4)}`, `MSE of the noisy input vs the original ${fx(mseOf(xn, x), 4)} → MSE of the autoencoder output vs the original ${fx(mseOf(r, x), 4)}`);
+  $("r2").textContent = tr(`noise 넣은 입력과 원래의 MSE ${fx(mseOf(xn, x), 4)} → autoencoder 출력과 원래의 MSE ${fx(mseOf(r, x), 4)}`, `MSE of the noisy input vs the original ${fx(mseOf(xn, x), 4)} → MSE of the autoencoder output vs the original ${fx(mseOf(r, x), 4)}`);
 }
 bindRange("i2s", "o2s", v => fx(v, 2), v => { S2.s = v; upd2(); });
 $("b2next").addEventListener("click", () => { S2.i = (S2.i + 5) % NS; upd2(); });

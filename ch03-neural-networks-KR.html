@@ -16,7 +16,7 @@
   <p class="kicker">DL-EDU · 3장</p>
   <h1>ANN - I</h1>
   <p class="topic">perceptron에서 backprop까지</p>
-  <p class="lead">neuron 하나 → 층 → 신경망. 작은 network(2-2-1) 하나를 숫자로 끝까지 따라간다: forward로 예측하고, loss를 재고, backprop으로 거꾸로 gradient를 구하고, 고친다.</p>
+  <p class="lead">neuron 하나 → layer → neural network. 작은 network(2-2-1) 하나를 숫자로 끝까지 따라간다: forward로 예측하고, loss를 재고, backprop으로 거꾸로 gradient를 구하고, 고친다.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: neuron 하나, 경계선, forward, loss, backprop, 그리고 학습 반복과 PyTorch" style="font-family: var(--sans);">
       <defs><marker id="m3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="m3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fa)"/></marker></defs>
@@ -35,10 +35,10 @@
 
 <!-- 1 -->
 <section id="s1">
-  <h2 data-short="인공 신경망이란"><span class="no">1</span>인공 신경망이란: 생물 neuron과 비교</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>"신경망"이라는 이름은 어디서 왔고, 실제 뇌와 얼마나 닮았나?</p></div>
+  <h2 data-short="Artificial neural network란"><span class="no">1</span>Artificial neural network란: 생물 neuron과 비교</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>"neural network"이라는 이름은 어디서 왔고, 실제 뇌와 얼마나 닮았나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>ANN</dt><dd><b>artificial neural network</b> (인공 신경망). neuron을 층으로 이은 계산.</dd>
+    <dt>ANN</dt><dd><b>artificial neural network</b> (인공 신경망). neuron을 layer로 이은 계산.</dd>
     <dt>neuron</dt><dd>(뉴런). 입력을 받아 더하고, 넘으면 신호를 내보내는 단위.</dd>
   </dl></div>
   <div class="stage mapstage">
@@ -90,7 +90,7 @@
     <dt>w, b</dt><dd><b>weight</b> (가중치), <b>bias</b> (편향). 입력에 곱하는 수와 더하는 수.</dd>
     <dt>z</dt><dd>activation에 넣기 전의 합.</dd>
     <dt>σ</dt><dd>sigma, <b>sigmoid</b>. z를 0~1로 누르는 함수 σ(z) = 1 / (1 + e⁻ᶻ).</dd>
-    <dt>perceptron</dt><dd>(퍼셉트론). neuron 하나짜리 분류기. 원래는 step 함수를 쓴다.</dd>
+    <dt>perceptron</dt><dd>(퍼셉트론). neuron 하나짜리 classifier. 원래는 step 함수를 쓴다.</dd>
   </dl></div>
   <div class="eq" data-tex="\Cr{z} = \Cb{w_1}x_1 + \Cb{w_2}x_2 + \Cv{b}, \qquad \Co{\hat y} = \Cg{\sigma}(\Cr{z})"></div>
   <ul class="legend"><li><b class="c-sig">w</b> 입력마다의 중요도</li><li><b class="c-vio">b</b> 기준을 옮기는 수</li><li><b class="c-fa">z</b> 합</li><li><b class="c-ok">σ</b> activation</li><li><b class="c-miss">ŷ</b> 출력</li></ul>
@@ -104,7 +104,7 @@
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li>w₂를 크게: x₂가 결과를 좌우한다. 선 굵기 = |w|, 파랑 = 양수, 빨강 = 음수.</li>
-        <li>step ↔ sigmoid: step은 0 아니면 1, sigmoid는 그 사이를 부드럽게 잇는다 (미분이 된다).</li>
+        <li>step ↔ sigmoid: step은 0 아니면 1, sigmoid는 그 사이를 부드럽게 잇는다 (derivative가 된다).</li>
       </ol>
     </div>
     <div class="ctl">
@@ -155,7 +155,7 @@
     <canvas id="cv3" aria-label="점 두 무리와 neuron 하나의 경계선, w 화살표"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> neuron 하나 = 직선(평면) 하나. 직선으로 못 나누는 data에는 neuron을 층으로 쌓아야 한다.</p>
+  <p class="key"><b>기억할 한 줄.</b> neuron 하나 = 직선(평면) 하나. 직선으로 못 나누는 data에는 neuron을 layer로 쌓아야 한다.</p>
 </section>
 
 <!-- 4 -->
@@ -164,11 +164,11 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>neuron을 2-2-1로 이으면 예측 ŷ는 어떤 순서로 나오나? 각 단계의 shape는?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>2-2-1</dt><dd>입력 2개 → 숨은 neuron 2개 → 출력 1개.</dd>
-    <dt>h</dt><dd><b>hidden</b> (숨은 층) 출력. 입력도 출력도 아닌 가운데 층.</dd>
-    <dt>W₁, b₁</dt><dd>1층의 weight 행렬과 bias. W의 행 하나 = neuron 하나.</dd>
+    <dt>h</dt><dd><b>hidden</b> (숨은 layer) 출력. 입력도 출력도 아닌 가운데 layer.</dd>
+    <dt>W₁, b₁</dt><dd>1층의 weight matrix와 bias. W의 행 하나 = neuron 하나.</dd>
   </dl></div>
   <div class="eq" data-tex="\underbrace{\Cg{\mathbf h}}_{2\times1} = \sigma\big(\underbrace{\Cb{W_1}}_{2\times2}\,\underbrace{\mathbf x}_{2\times1} + \Cv{\mathbf b_1}\big), \qquad \underbrace{\Co{\hat y}}_{1\times1} = \sigma\big(\underbrace{\Cb{W_2}}_{1\times2}\,\Cg{\mathbf h} + \Cv{b_2}\big)"></div>
-  <p class="say">말로: 층마다 "곱해서 더하고 σ"를 한 번씩. 행렬 곱 한 번이 neuron 여러 개의 계산을 한꺼번에 한다.</p>
+  <p class="say">쉽게 말하면: layer마다 "곱해서 더하고 σ"를 한 번씩. matrix 곱 한 번이 neuron 여러 개의 계산을 한꺼번에 한다.</p>
   <div class="calc">
     <p class="h">예제의 숫자 (그림과 같다)</p>
     <div class="eq" data-tex="\mathbf x = \begin{bmatrix}1\\0.5\end{bmatrix},\; \Cb{W_1} = \begin{bmatrix}0.4 & -0.6\\0.7 & 0.2\end{bmatrix},\; \Cv{\mathbf b_1} = \begin{bmatrix}0.1\\-0.3\end{bmatrix},\; \Cb{W_2} = \begin{bmatrix}0.9 & -0.5\end{bmatrix},\; \Cv{b_2} = 0.2,\; y = 1"></div>
@@ -183,7 +183,7 @@
     <canvas id="cv4" aria-label="2-2-1 network의 forward 계산을 한 단계씩"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> forward = 층마다 z = Wa + b, a = σ(z). shape는 (출력 수 × 입력 수) · (입력 수 × 1).</p>
+  <p class="key"><b>기억할 한 줄.</b> forward = layer마다 z = Wa + b, a = σ(z). shape는 (출력 수 × 입력 수) · (입력 수 × 1).</p>
 </section>
 
 <!-- 5 -->
@@ -195,11 +195,11 @@
     <dt>J</dt><dd>cost. 모든 sample의 loss 평균.</dd>
   </dl></div>
   <div class="eq" data-tex="\underbrace{\Cr{\hat y - y}}_{\text{error}}, \qquad \underbrace{L = -\big[\,y \ln \hat y + (1-y)\ln(1-\hat y)\,\big]}_{\text{loss: sample 하나}}, \qquad \underbrace{\Cg{J} = \frac1N\sum_{i=1}^{N} L_i}_{\text{cost: 전체 평균}}"></div>
-  <p class="say">말로: 정답이 1이면 −ln ŷ, 0이면 −ln(1 − ŷ). 정답에 준 확률이 작을수록 벌이 급하게 커진다.</p>
+  <p class="say">쉽게 말하면: 정답이 1이면 −ln ŷ, 0이면 −ln(1 − ŷ). 정답에 준 확률이 작을수록 벌이 급하게 커진다.</p>
   <div class="calc">
     <p class="h">예제: 4절의 ŷ = 0.5947, y = 1</p>
     <div class="eq" data-tex="\text{error} = 0.5947 - 1 = -0.405, \qquad L = -\ln 0.5947 = 0.520"></div>
-    <div class="mean"><b>→ 뜻.</b> 학습은 cost J를 줄인다. gradient descent(2장)는 J의 기울기를 따라 내려간다.</div>
+    <div class="mean"><b>→ 뜻.</b> 학습은 cost J를 줄인다. gradient descent(2장)는 J의 gradient를 따라 내려간다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -215,18 +215,18 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="backpropagation"><span class="no">6</span>backpropagation: 거꾸로 gradient 구하기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>weight 6개 각각을 어느 쪽으로 얼마나 고쳐야 loss가 줄까? chain rule(2장 4절)을 출력에서 입력 쪽으로 층마다 쓴다.</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>weight 6개 각각을 어느 쪽으로 얼마나 고쳐야 loss가 줄까? chain rule(2장 4절)을 출력에서 입력 쪽으로 layer마다 쓴다.</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>δ</dt><dd>delta. ∂L/∂z: 그 neuron의 합 z를 조금 바꾸면 loss가 얼마나 바뀌나.</dd>
     <dt>⊙</dt><dd>같은 자리끼리 곱하기 (element-wise).</dd>
-    <dt>σ′</dt><dd>sigmoid의 기울기 = σ(1 − σ) = h(1 − h).</dd>
+    <dt>σ′</dt><dd>sigmoid의 gradient = σ(1 − σ) = h(1 − h).</dd>
   </dl></div>
   <div class="eq" data-tex="\Cr{\delta_2} = \hat y - y, \qquad \frac{\partial L}{\partial W_2} = \Cr{\delta_2}\,\mathbf h^{\!\top}, \qquad \Cr{\boldsymbol\delta_1} = \big(W_2^{\!\top}\Cr{\delta_2}\big) \odot \Cg{\sigma'(\mathbf z_1)}, \qquad \frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top}"></div>
-  <ul class="legend"><li><b class="c-fa">δ</b> 거꾸로 흐르는 신호</li><li><b>W₂ᵀδ₂</b> 같은 weight를 거꾸로 지난다</li><li><b class="c-ok">σ′</b> activation의 기울기를 곱한다 (chain rule)</li><li><b>δ · 입력ᵀ</b> = 그 weight의 gradient</li></ul>
+  <ul class="legend"><li><b class="c-fa">δ</b> 거꾸로 흐르는 신호</li><li><b>W₂ᵀδ₂</b> 같은 weight를 거꾸로 지난다</li><li><b class="c-ok">σ′</b> activation의 gradient를 곱한다 (chain rule)</li><li><b>δ · 입력ᵀ</b> = 그 weight의 gradient</li></ul>
   <div class="calc">
     <p class="h">예제의 결과</p>
     <div class="eq" data-tex="\Cr{\delta_2} = -0.405, \quad \frac{\partial L}{\partial W_2} = (-0.223,\ -0.252), \quad \Cr{\boldsymbol\delta_1} = (-0.090,\ 0.048), \quad \frac{\partial L}{\partial W_1} = \begin{bmatrix}-0.090 & -0.045\\0.048 & 0.024\end{bmatrix}"></div>
-    <div class="mean"><b>→ 뜻.</b> gradient가 음수인 weight는 키우고, 양수인 weight는 줄이면 loss가 준다. 입력에 가까운 층의 gradient가 더 작다 (σ′ ≤ 0.25를 한 번 더 곱했다: 2장 9절).</div>
+    <div class="mean"><b>→ 뜻.</b> gradient가 음수인 weight는 키우고, 양수인 weight는 줄이면 loss가 준다. 입력에 가까운 layer의 gradient가 더 작다 (σ′ ≤ 0.25를 한 번 더 곱했다: 2장 9절).</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -279,7 +279,7 @@
   <h2 data-short="PyTorch"><span class="no">8</span>PyTorch로 같은 계산</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>4~7절의 손 계산을 PyTorch는 몇 줄로 하나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>nn.Linear(2, 2)</dt><dd>z = Wx + b 층 하나 (W는 2×2).</dd>
+    <dt>nn.Linear(2, 2)</dt><dd>z = Wx + b layer 하나 (W는 2×2).</dd>
     <dt>autograd</dt><dd><b>automatic differentiation</b>. loss.backward() 한 줄이 6절의 backprop을 전부 한다.</dd>
     <dt>SGD</dt><dd><b>stochastic gradient descent</b>. W ← W − η·gradient를 해 주는 optimizer.</dd>
   </dl></div>
@@ -321,26 +321,26 @@ tensor([[-0.0903, -0.0451],
       <tr><td>1 neuron</td><td>곱하고 더하고 activation</td><td>–</td></tr>
       <tr><td>2 perceptron</td><td>z = w·x + b, ŷ = σ(z)</td><td>z = 0.5, σ = 0.622</td></tr>
       <tr><td>3 경계선</td><td>neuron 하나 = 직선 하나, XOR은 못 나눈다</td><td>두 무리: 19번 고쳐 끝</td></tr>
-      <tr><td>4 forward</td><td>층마다 σ(Wa + b)</td><td>ŷ = 0.5947</td></tr>
+      <tr><td>4 forward</td><td>layer마다 σ(Wa + b)</td><td>ŷ = 0.5947</td></tr>
       <tr><td>5 loss</td><td>error, loss(BCE), cost(평균)</td><td>−ln 0.5947 = 0.520</td></tr>
       <tr><td>6 backprop</td><td>δ를 거꾸로, σ′를 곱해</td><td>∂L/∂W₂ = (−0.223, −0.252)</td></tr>
       <tr><td>7 학습</td><td>W ← W − η∂L/∂W 반복</td><td>ŷ 0.595 → 0.681</td></tr>
       <tr><td>8 PyTorch</td><td>forward, backward(), step()</td><td>같은 숫자</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(4장 ANN - II)에서는 회귀와 여러 class 분류를 학습시키고, 층 수와 neuron 수를 바꿔 본다. 예제 숫자는 <code>tools/ch03_numbers.py</code>로 NumPy와 PyTorch에서 확인했다.</p>
+  <p class="note">다음 장(4장 ANN - II)에서는 regression과 여러 class 분류를 학습시키고, layer 수와 neuron 수를 바꿔 본다. 예제 숫자는 <code>tools/ch03_numbers.py</code>로 NumPy와 PyTorch에서 확인했다.</p>
   <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b>ANN</b></td><td>artificial neural network</td><td>인공 신경망</td><td>neuron을 층으로 이은 계산.</td><td class="num">1</td></tr>
+      <tr><td><b>ANN</b></td><td>artificial neural network</td><td>인공 신경망</td><td>neuron을 layer로 이은 계산.</td><td class="num">1</td></tr>
       <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>자동 미분</td><td>backward() 한 줄로 gradient를 구한다.</td><td class="num">8</td></tr>
       <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>이진 교차 엔트로피</td><td>0/1 분류의 loss.</td><td class="num">5</td></tr>
       <tr><td><b>cost, J</b></td><td>cost function</td><td>비용 함수</td><td>loss의 전체 평균.</td><td class="num">5</td></tr>
       <tr><td><b>δ</b></td><td>delta (error signal)</td><td>델타</td><td>∂L/∂z, 거꾸로 흐르는 신호.</td><td class="num">6</td></tr>
-      <tr><td><b>epoch</b></td><td>–</td><td>에폭</td><td>data 전체를 한 번 다 쓰는 것.</td><td class="num">7</td></tr>
-      <tr><td><b>h</b></td><td>hidden layer output</td><td>숨은 층 출력</td><td>가운데 층의 값.</td><td class="num">4</td></tr>
-      <tr><td><b>perceptron</b></td><td>–</td><td>퍼셉트론</td><td>neuron 하나짜리 분류기.</td><td class="num">2, 3</td></tr>
+      <tr><td><b>epoch</b></td><td>–</td><td>epoch</td><td>data 전체를 한 번 다 쓰는 것.</td><td class="num">7</td></tr>
+      <tr><td><b>h</b></td><td>hidden layer output</td><td>숨은 층 출력</td><td>가운데 layer의 값.</td><td class="num">4</td></tr>
+      <tr><td><b>perceptron</b></td><td>–</td><td>퍼셉트론</td><td>neuron 하나짜리 classifier.</td><td class="num">2, 3</td></tr>
       <tr><td><b>SGD</b></td><td>stochastic gradient descent</td><td>확률적 경사 하강법</td><td>gradient로 한 걸음 고치는 optimizer.</td><td class="num">8</td></tr>
       <tr><td><b>σ</b></td><td>sigmoid</td><td>시그모이드</td><td>z를 0~1로 누르는 함수.</td><td class="num">2</td></tr>
       <tr><td><b>w, b</b></td><td>weight, bias</td><td>가중치, 편향</td><td>곱하는 수, 더하는 수.</td><td class="num">2</td></tr>

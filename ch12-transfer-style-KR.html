@@ -40,7 +40,7 @@
     <svg viewBox="0 0 700 190" role="img" aria-label="transfer learning: 큰 data로 배운 몸통을 얼리고 새 head만 붙여 학습" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m12-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="20" font-size="12.5" font-weight="700" fill="var(--ink)">① 큰 data로 학습 (예: ImageNet 128만 장)</text>
-      <rect x="16" y="32" width="250" height="52" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="141" y="56" font-size="12.5" text-anchor="middle" fill="var(--sig)" font-weight="700">몸통: conv 층들</text><text x="141" y="74" font-size="10.5" text-anchor="middle" fill="var(--muted)">경계 → 무늬 → 부분 → 물체</text>
+      <rect x="16" y="32" width="250" height="52" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="141" y="56" font-size="12.5" text-anchor="middle" fill="var(--sig)" font-weight="700">몸통: conv layer들</text><text x="141" y="74" font-size="10.5" text-anchor="middle" fill="var(--muted)">경계 → 무늬 → 부분 → 물체</text>
       <rect x="276" y="32" width="90" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="321" y="62" font-size="11.5" text-anchor="middle" fill="var(--muted)">head 1000종</text>
       <path d="M141 90V112" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#m12-a1)"/><text x="150" y="106" font-size="11" fill="var(--muted)">weight 복사</text>
       <text x="16" y="132" font-size="12.5" font-weight="700" fill="var(--ink)">② 내 data (적다)</text>
@@ -49,14 +49,14 @@
       <g font-size="11.5" fill="var(--ink)">
         <text x="400" y="40" font-weight="700">언제 무엇을</text>
         <text x="400" y="66">data 적고 비슷함 → 몸통 얼리고 head만</text>
-        <text x="400" y="90">data 적고 다름 → 앞쪽 몇 층만 빌린다</text>
+        <text x="400" y="90">data 적고 다름 → 앞쪽 몇 layer만 빌린다</text>
         <text x="400" y="114">data 많고 비슷함 → 전체 fine-tune</text>
         <text x="400" y="138">data 많고 다름 → 처음부터도 가능,</text>
         <text x="400" y="156">빌려 시작하면 대개 더 빠르다</text>
       </g>
     </svg>
   </div>
-  <p class="say">말로: 앞쪽 층은 경계·무늬처럼 어느 그림에나 쓰이는 것을, 뒤쪽 층은 그 data에만 맞는 것을 배운다. 그래서 앞쪽은 빌리고 끝(head)은 새로 단다.</p>
+  <p class="say">쉽게 말하면: 앞쪽 layer는 경계·무늬처럼 어느 그림에나 쓰이는 것을, 뒤쪽 layer는 그 data에만 맞는 것을 배운다. 그래서 앞쪽은 빌리고 끝(head)은 새로 단다.</p>
   <div class="codebox"><pre><code>for p in body.parameters():
     p.requires_grad = False            # 몸통 얼리기 (9장 8절)
 model = nn.Sequential(body, nn.Linear(784, 10))   # 새 head
@@ -67,20 +67,20 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="MNIST ↔ FMNIST"><span class="no">2</span>MNIST ↔ FMNIST: 작은 data로 transfer</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>숫자(MNIST)로 배운 CNN 몸통이 옷(FMNIST) 500장 학습에 도움이 될까? 어느 층을 얼려야 하나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>숫자(MNIST)로 배운 CNN 몸통이 옷(FMNIST) 500장 학습에 도움이 될까? 어느 layer를 얼려야 하나?</p></div>
   <div class="stage">
     <div class="ctl">
       <div class="seg" id="g2d"><span>방향</span><button type="button" data-v="mnist_fmnist" aria-pressed="true">MNIST → FMNIST</button><button type="button" data-v="fmnist_mnist" aria-pressed="false">FMNIST → MNIST</button></div>
       <div class="seg" id="g2i"><span>시작 값</span><button type="button" data-v="pre" aria-pressed="true">빌려 온 값</button><button type="button" data-v="rand" aria-pressed="false">무작위</button></div>
-      <div class="seg" id="g2a"><span>1층</span><button type="button" data-v="0" aria-pressed="true">학습</button><button type="button" data-v="1" aria-pressed="false">얼림</button></div>
-      <div class="seg" id="g2b"><span>2층</span><button type="button" data-v="0" aria-pressed="true">학습</button><button type="button" data-v="1" aria-pressed="false">얼림</button></div>
+      <div class="seg" id="g2a"><span>1층</span><button type="button" data-v="0" aria-pressed="true">학습</button><button type="button" data-v="1" aria-pressed="false">freeze</button></div>
+      <div class="seg" id="g2b"><span>2층</span><button type="button" data-v="0" aria-pressed="true">학습</button><button type="button" data-v="1" aria-pressed="false">freeze</button></div>
     </div>
-    <canvas id="cv2" aria-label="층별 freeze 스위치와 여덟 가지 조합의 시험 정확도"></canvas>
+    <canvas id="cv2" aria-label="layer별 freeze 스위치와 여덟 가지 조합의 시험 accuracy"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
   <div class="calc">
     <p class="h">결과: 11장의 CNN, 도착 data 500장 (class마다 50장), 40 epoch, 시험 10,000장, 3번 평균</p>
-    <div class="eq" data-tex="\begin{aligned} \text{MNIST} \to \text{FMNIST}&: \text{빌려 옴 } \Cg{79.5\%} \quad \text{무작위 } 77.9\% \\ &\phantom{:} \text{무작위 몸통 얼림 } \Cr{72.0\%} \quad (\text{60,000장: } 87.9\%) \\ \text{FMNIST} \to \text{MNIST}&: \text{빌려 옴 } \Cg{92.8\%} \quad \text{무작위 } 91.5\% \\ &\phantom{:} \text{무작위 몸통 얼림 } \Cr{84.1\%} \quad (\text{60,000장: } 98.6\%) \end{aligned}"></div>
+    <div class="eq" data-tex="\begin{aligned} \text{MNIST} \to \text{FMNIST}&: \text{빌려 옴 } \Cg{79.5\%} \quad \text{무작위 } 77.9\% \\ &\phantom{:} \text{무작위 몸통 freeze } \Cr{72.0\%} \quad (\text{60,000장: } 87.9\%) \\ \text{FMNIST} \to \text{MNIST}&: \text{빌려 옴 } \Cg{92.8\%} \quad \text{무작위 } 91.5\% \\ &\phantom{:} \text{무작위 몸통 freeze } \Cr{84.1\%} \quad (\text{60,000장: } 98.6\%) \end{aligned}"></div>
     <div class="mean"><b>→ 뜻.</b> 빌려 오면 1~2%p 낫다: 작은 몸통이 배운 경계·획은 숫자와 옷에 다 쓰이지만, 두 data가 많이 달라서 이득이 크지는 않다. 무작위 kernel을 얼려 두기만 해도 72%가 나온다: 무작위 convolution도 쓸 만한 feature를 만든다. 몸통이 크고 출발 data가 클수록 이득이 커진다 (4절).</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> 작은 data에서는 빌려 온 몸통이 무작위보다 낫다. 이득의 크기는 출발 data와 몸통이 얼마나 크고 비슷한지에 달렸다.</p>
@@ -91,7 +91,7 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
   <h2 data-short="AlexNet, VGG, ResNet"><span class="no">3</span>유명한 CNN 구조: AlexNet, VGG, ResNet</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>빌려 쓸 수 있는 큰 CNN에는 무엇이 있고, 어떻게 그렇게 깊어질 수 있었나?</p></div>
   <div class="tbl"><table>
-    <thead><tr><th>이름 (해)</th><th>conv · fc 층</th><th class="num">parameter</th><th>핵심 생각</th></tr></thead>
+    <thead><tr><th>이름 (해)</th><th>conv · fc layer</th><th class="num">parameter</th><th>핵심 생각</th></tr></thead>
     <tbody>
       <tr><td>AlexNet (2012)</td><td>5 · 3</td><td class="num">61,100,840</td><td>GPU, ReLU, dropout으로 ImageNet에서 큰 차이로 1등</td></tr>
       <tr><td>VGG-16 (2014)</td><td>13 · 3</td><td class="num">138,357,544</td><td>3×3 conv만 깊게 쌓는다. 단순하지만 크다</td></tr>
@@ -99,16 +99,16 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
     </tbody>
   </table></div>
   <p class="say">숫자는 torchvision 구조로 셌다 (weight 없이). ResNet-18의 "18"은 주된 길의 conv 17 + fc 1이고, 크기를 맞추는 지름길 1×1 conv 3개가 더 있어 conv는 20개다.</p>
-  <div class="eq" data-tex="\text{보통 층}: \Cr{h_{l+1}} = f(h_l) \qquad \text{residual}: \Cg{h_{l+1}} = h_l + f(h_l) \;\Rightarrow\; \frac{\partial h_{l+1}}{\partial h_l} = \Cg{I} + \frac{\partial f}{\partial h_l}"></div>
+  <div class="eq" data-tex="\text{보통 layer}: \Cr{h_{l+1}} = f(h_l) \qquad \text{residual}: \Cg{h_{l+1}} = h_l + f(h_l) \;\Rightarrow\; \frac{\partial h_{l+1}}{\partial h_l} = \Cg{I} + \frac{\partial f}{\partial h_l}"></div>
   <ul class="legend"><li class="c-ok"><b>I</b> 지름길이 gradient를 그대로(1배) 넘겨 주는 항</li></ul>
   <div class="calc">
     <p class="h">결과: 너비 32, tanh 30층, 30층 → 0층으로 gradient가 바뀐 배수 (무작위 5번 평균, 아래 그림과 같은 계산)</p>
     <div class="eq" data-tex="\begin{aligned} \text{SD } 0.5/\sqrt{32}&: \text{보통 } \Cr{\times 10^{-9}} \quad \text{residual } \Cg{\times 5} \\ \text{SD } 1/\sqrt{32}&: \text{보통 } \times 0.09 \quad \text{residual } \times 15 \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 보통 층을 쌓으면 gradient가 층마다 곱해져 사라지기 쉽다 (9장 초기화). residual은 더하기 길 덕분에 깊어도 gradient가 입력 쪽까지 온다.</div>
+    <div class="mean"><b>→ 뜻.</b> 보통 layer를 쌓으면 gradient가 layer마다 곱해져 사라지기 쉽다 (9장 초기화). residual은 더하기 길 덕분에 깊어도 gradient가 입력 쪽까지 온다.</div>
   </div>
   <div class="stage">
-    <div class="ctl"><label>weight 표준편차 × √32 <input type="range" id="i3s" min="0.3" max="2" step="0.05" value="0.5"><output id="o3s"></output></label></div>
-    <canvas id="cv3" aria-label="층마다 gradient 크기: 보통 층과 residual"></canvas>
+    <div class="ctl"><label>weight standard deviation × √32 <input type="range" id="i3s" min="0.3" max="2" step="0.05" value="0.5"><output id="o3s"></output></label></div>
+    <canvas id="cv3" aria-label="layer마다 gradient 크기: 보통 layer와 residual"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> AlexNet → VGG(깊게) → ResNet(지름길로 더 깊게). residual h + f(h)가 gradient를 살린다.</p>
@@ -119,13 +119,13 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
   <h2 data-short="ResNet, VGG transfer"><span class="no">4</span>ResNet-18, VGG-16으로 transfer (CIFAR10)</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>ImageNet으로 학습한 큰 network를 빌리면 사진 5,000장만으로 얼마나 맞히나?</p></div>
   <div class="stage">
-    <canvas id="cv4" aria-label="CIFAR10 5,000장: 처음부터 학습한 작은 CNN, ResNet-18, VGG-16의 시험 정확도"></canvas>
+    <canvas id="cv4" aria-label="CIFAR10 5,000장: 처음부터 학습한 작은 CNN, ResNet-18, VGG-16의 시험 accuracy"></canvas>
   </div>
   <div class="calc" id="c4">
     <p class="h">결과와 설정</p>
-    <p>CIFAR10 학습 5,000장 (class마다 500장), 시험 2,000장. 작은 CNN은 32×32 그대로 30 epoch. ResNet-18·VGG-16은 224×224로 키우고 ImageNet 평균·표준편차로 정규화, 몸통을 얼리고 마지막 Linear만 60 epoch. fine-tune은 112×112에서 전체를 4 epoch (lr 10⁻⁴).</p>
-    <div class="eq" data-tex="\begin{aligned} \text{작은 CNN 처음부터}&: \Cr{52.1\%} \\ \text{ResNet-18 얼림}&: \Cg{83.3\%} \qquad \text{fine-tune}: \Cg{88.3\%} \\ \text{VGG-16 얼림}&: 80.4\% \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 몸통을 얼리고 마지막 한 층만 학습해도 작은 CNN을 처음부터 학습한 것보다 훨씬 낫다. ImageNet 128만 장에서 배운 feature가 CIFAR10 사진에도 그대로 쓰이기 때문이다.</div>
+    <p>CIFAR10 학습 5,000장 (class마다 500장), 시험 2,000장. 작은 CNN은 32×32 그대로 30 epoch. ResNet-18·VGG-16은 224×224로 키우고 ImageNet 평균·standard deviation으로 정규화, 몸통을 얼리고 마지막 Linear만 60 epoch. fine-tune은 112×112에서 전체를 4 epoch (lr 10⁻⁴).</p>
+    <div class="eq" data-tex="\begin{aligned} \text{작은 CNN 처음부터}&: \Cr{52.1\%} \\ \text{ResNet-18 freeze}&: \Cg{83.3\%} \qquad \text{fine-tune}: \Cg{88.3\%} \\ \text{VGG-16 freeze}&: 80.4\% \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> 몸통을 얼리고 마지막 한 layer만 학습해도 작은 CNN을 처음부터 학습한 것보다 훨씬 낫다. ImageNet 128만 장에서 배운 feature가 CIFAR10 사진에도 그대로 쓰이기 때문이다.</div>
   </div>
   <div class="codebox"><pre><code>m = torchvision.models.resnet18(weights="IMAGENET1K_V1")
 for p in m.parameters():
@@ -144,10 +144,10 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
   <h2 data-short="AE pretraining"><span class="no">5</span>autoencoder로 pretraining</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>label은 500장뿐이지만 label 없는 그림은 60,000장 있다면? (10장 autoencoder)</p></div>
   <div class="eq" data-tex="\underbrace{\text{AE 학습: } \hat{x} = \text{dec}(\Cb{\text{enc}}(x))}_{\text{label 없는 60,000장}} \;\longrightarrow\; \underbrace{\text{분류: } \hat{y} = \text{head}(\Cb{\text{enc}}(x))}_{\text{label 있는 500장}}"></div>
-  <div class="stage"><canvas id="cv5" aria-label="FMNIST 500장으로 학습한 정확도: 무작위, AE 몸통, MNIST 몸통"></canvas></div>
+  <div class="stage"><canvas id="cv5" aria-label="FMNIST 500장으로 학습한 accuracy: 무작위, AE 몸통, MNIST 몸통"></canvas></div>
   <div class="calc">
     <p class="h">결과: conv autoencoder (FMNIST 60,000장, 복원 MSE 0.0095) → encoder + 새 head를 500장으로</p>
-    <div class="eq" data-tex="\begin{aligned} \text{무작위}&: 77.9\% \\ \text{AE 몸통 얼림}&: \Cg{78.5\%} \qquad \text{fine-tune}: 78.4\% \\ \text{MNIST 분류로 배운 몸통}&: 79.5\% \end{aligned}"></div>
+    <div class="eq" data-tex="\begin{aligned} \text{무작위}&: 77.9\% \\ \text{AE 몸통 freeze}&: \Cg{78.5\%} \qquad \text{fine-tune}: 78.4\% \\ \text{MNIST 분류로 배운 몸통}&: 79.5\% \end{aligned}"></div>
     <div class="mean"><b>→ 뜻.</b> 이 작은 실험에서는 이득이 0.5%p 남짓으로 작다 (3번의 흔들림과 비슷한 크기). 복원을 잘하는 feature와 분류에 좋은 feature가 꼭 같지는 않다. 요즘에는 같은 생각(label 없이 먼저 배우기)을 훨씬 큰 network와 data로 해서 큰 이득을 본다 (self-supervised learning).</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> label 없는 data로 먼저 배우고(pretraining) 적은 label로 마무리한다. 이득의 크기는 실험으로 확인한다.</p>
@@ -161,7 +161,7 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
   <ul class="legend"><li class="c-vio"><b>G_ij</b> feature i와 j가 같은 자리에서 함께 켜진 정도</li></ul>
   <div class="calc">
     <p class="h">예제: feature map 3장, 각 4칸</p>
-    <p>F의 행 = 지도 하나를 편 것. G = F Fᵀ는 행끼리의 내적이다.</p>
+    <p>F의 행 = 지도 하나를 편 것. G = F Fᵀ는 행끼리의 dot product이다.</p>
     <div class="eq" data-tex="F = \begin{bmatrix} 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & 1 \end{bmatrix} \;\Rightarrow\; G = F F^{\top} = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}"></div>
     <div class="mean"><b>→ 뜻.</b> 한 칸: G₁₂ = 1·1 + 0·1 + 1·0 + 0·0 = 1 (지도 1과 2가 첫째 자리에서만 같이 켜짐). 자리 k를 모두 더해 버리므로 "어디에"는 사라지고 "무엇과 무엇이 같이"만 남는다.</div>
   </div>
@@ -173,7 +173,7 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
     <canvas id="cv6" aria-label="feature map 세 장과 그 Gram matrix"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> Gram matrix = feature끼리의 내적. 자리를 버리고 함께 나오는 정도만 남긴다 = style.</p>
+  <p class="key"><b>기억할 한 줄.</b> Gram matrix = feature끼리의 dot product. 자리를 버리고 함께 나오는 정도만 남긴다 = style.</p>
 </section>
 
 <!-- 7 -->
@@ -184,8 +184,8 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
   <ul class="legend"><li class="c-sig"><b>c</b> 내용 그림</li><li class="c-fa"><b>s</b> 무늬 그림</li><li class="c-miss"><b>x</b> 만드는 그림 (pixel을 고친다)</li></ul>
   <ol class="try">
     <li>VGG-16을 빌려 와 얼린다. 학습하는 것은 network가 아니라 그림 x의 pixel이다.</li>
-    <li>내용: 깊은 층(relu4_2)의 feature map이 c와 같아지게 한다 → 무엇이 어디에 있는지.</li>
-    <li>무늬: 다섯 층(relu1_1 ~ relu5_1)의 Gram matrix가 s와 같아지게 한다 → 색과 결.</li>
+    <li>내용: 깊은 layer(relu4_2)의 feature map이 c와 같아지게 한다 → 무엇이 어디에 있는지.</li>
+    <li>무늬: 다섯 layer(relu1_1 ~ relu5_1)의 Gram matrix가 s와 같아지게 한다 → 색과 결.</li>
     <li>x를 c에서 시작해 Adam으로 300번 고친다.</li>
   </ol>
   <div class="stage">
@@ -213,7 +213,7 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
       <tr><td>3 유명한 CNN</td><td>residual이 gradient를 살린다</td><td>ResNet-18: 11.7M</td></tr>
       <tr><td>4 ResNet, VGG</td><td>ImageNet 몸통은 이득이 크다</td><td>52.1% → 83.3% (CIFAR10)</td></tr>
       <tr><td>5 AE pretraining</td><td>label 없이 먼저 배우기</td><td>77.9% → 78.5%</td></tr>
-      <tr><td>6 Gram matrix</td><td>자리를 버린 feature 내적</td><td>G₁₂ = 1</td></tr>
+      <tr><td>6 Gram matrix</td><td>자리를 버린 feature dot product</td><td>G₁₂ = 1</td></tr>
       <tr><td>7 style transfer</td><td>pixel을 gradient descent로</td><td>β = 10³ ~ 10⁵</td></tr>
     </tbody>
   </table></div>
@@ -223,11 +223,11 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>fine-tune</b></td><td>fine-tuning</td><td>미세 조정</td><td>빌려 온 weight를 작은 lr로 조금 더 학습.</td><td class="num">1, 4</td></tr>
-      <tr><td><b>Gram</b></td><td>Gram matrix</td><td>그램 행렬</td><td>feature끼리의 내적 표 (style).</td><td class="num">6</td></tr>
-      <tr><td><b>head</b></td><td>classification head</td><td>–</td><td>몸통 뒤에 붙는 마지막 층.</td><td class="num">1</td></tr>
+      <tr><td><b>Gram</b></td><td>Gram matrix</td><td>그램 행렬</td><td>feature끼리의 dot product 표 (style).</td><td class="num">6</td></tr>
+      <tr><td><b>head</b></td><td>classification head</td><td>–</td><td>몸통 뒤에 붙는 마지막 layer.</td><td class="num">1</td></tr>
       <tr><td><b>ImageNet</b></td><td>ImageNet (ILSVRC)</td><td>–</td><td>1000종, 학습 그림 약 128만 장.</td><td class="num">3, 4</td></tr>
       <tr><td><b>pretraining</b></td><td>pretraining</td><td>사전 학습</td><td>본 문제 전에 다른 일(다른 data, 복원)로 먼저 학습.</td><td class="num">5</td></tr>
-      <tr><td><b>ResNet</b></td><td>residual network</td><td>잔차 network</td><td>h + f(h) 지름길을 쓰는 CNN.</td><td class="num">3</td></tr>
+      <tr><td><b>ResNet</b></td><td>residual network</td><td>residual network</td><td>h + f(h) 지름길을 쓰는 CNN.</td><td class="num">3</td></tr>
       <tr><td><b>transfer</b></td><td>transfer learning</td><td>전이 학습</td><td>다른 data로 배운 network를 빌려 쓰기.</td><td class="num">1</td></tr>
       <tr><td><b>VGG</b></td><td>Visual Geometry Group (Oxford)</td><td>–</td><td>3×3 conv만 깊게 쌓은 CNN.</td><td class="num">3, 7</td></tr>
     </tbody>

@@ -41,7 +41,7 @@
       <button type="button" id="b1shuf">순서 섞기</button>
       <button type="button" id="b1back">원래대로</button>
     </div>
-    <canvas id="cv1" aria-label="시계열과 순서를 섞은 것, 값의 분포"></canvas>
+    <canvas id="cv1" aria-label="시계열과 순서를 섞은 것, 값의 distribution"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
   <div class="tbl"><table>
@@ -112,7 +112,7 @@ bias_hh_l1 (16,)</code></pre></div>
       <label>길이 L <input type="range" id="i3L" min="1" max="10" step="1" value="5"><output id="o3L"></output></label>
       <label>입력 H_in <input type="range" id="i3i" min="1" max="16" step="1" value="8"><output id="o3i"></output></label>
       <label>hidden H <input type="range" id="i3H" min="1" max="32" step="1" value="16"><output id="o3H"></output></label>
-      <label>층 <input type="range" id="i3n" min="1" max="3" step="1" value="2"><output id="o3n"></output></label>
+      <label>layer <input type="range" id="i3n" min="1" max="3" step="1" value="2"><output id="o3n"></output></label>
     </div>
     <canvas id="cv3" aria-label="입력, 출력, h_n tensor의 shape"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
@@ -137,7 +137,7 @@ bias_hh_l1 (16,)</code></pre></div>
   <div class="calc">
     <p class="h">결과 2: sin(0.3t)를 200칸으로 학습 → 이어서 150칸을 자기 예측만으로, RMSE</p>
     <div class="eq" data-tex="\text{hidden } 1: \Cr{0.90} \qquad 2: 0.22 \qquad 4: \Cg{0.19} \qquad 16: 0.21"></div>
-    <div class="mean"><b>→ 뜻.</b> 2개 이상이면 물결을 이어 가지만, 작은 오차가 쌓여 시간이 갈수록 위상이 조금씩 밀린다. 자기 예측을 다시 넣는 생성은 오차가 쌓인다.</div>
+    <div class="mean"><b>→ 뜻.</b> 2개 이상이면 물결을 이어 가지만, 작은 오차가 쌓여 시간이 갈수록 phase가 조금씩 밀린다. 자기 예측을 다시 넣는 생성은 오차가 쌓인다.</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> RNN은 기억(h)으로 무늬를 잇는다. 자기 예측으로 계속 생성하면 오차가 쌓인다.</p>
 </section>
@@ -147,7 +147,7 @@ bias_hh_l1 (16,)</code></pre></div>
   <h2 data-short="embedding, 글 생성"><span class="no">5</span>hidden state와 embedding</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>글자나 단어는 숫자가 아닌데 어떻게 넣나? 다음 글자를 맞히는 LSTM은 무엇을 배우나?</p></div>
   <div class="eq" data-tex="\text{글자 } k \;\to\; \Cv{e_k} = E[k] \in \mathbb{R}^{8} \;\to\; \text{LSTM} \;\to\; h_t \;\to\; \operatorname{softmax}(W h_t / \Cr{T}) = \text{다음 글자 확률}"></div>
-  <ul class="legend"><li class="c-vio"><b>E</b> 글자마다 학습되는 8개짜리 벡터 표 (nn.Embedding)</li><li><b>W</b> h_t를 글자마다 점수 하나로 바꾸는 matrix</li><li class="c-fa"><b>T</b> 온도: 크면 고르게, 작으면 가장 그럴듯한 것만</li></ul>
+  <ul class="legend"><li class="c-vio"><b>E</b> 글자마다 학습되는 8개짜리 vector 표 (nn.Embedding)</li><li><b>W</b> h_t를 글자마다 점수 하나로 바꾸는 matrix</li><li class="c-fa"><b>T</b> 온도: 크면 고르게, 작으면 가장 그럴듯한 것만</li></ul>
   <div class="calc">
     <p class="h">예제: 다음 글자 세 개의 점수가 (2, 1, 0)일 때 T = 0.5, 1, 2</p>
     <p>점수를 T로 나눈 뒤 softmax한다. T = 0.5이면 점수가 (4, 2, 0)이 되어 차이가 두 배로 벌어진다.</p>
@@ -169,7 +169,7 @@ bias_hh_l1 (16,)</code></pre></div>
     <tbody id="t5"></tbody>
   </table></div>
   <p class="say">처음에는 아무 글자나, 100번이면 라틴어 같은 새 단어, 300번이면 단어 모양이 거의 맞고, 1,500번이면 원문을 그대로 외워 낸다 (글이 1,848글자뿐이라 overfitting, 5장). embedding 지도에서는 모음(a, e, i, o, u)이 한쪽에 모였다: 아무도 모음을 알려 주지 않았지만, 다음 글자를 맞힐 때 모음끼리 비슷한 자리에 쓰이기 때문이다.</p>
-  <p class="key"><b>기억할 한 줄.</b> embedding = 글자·단어를 학습되는 벡터로 바꾸는 표. 다음 글자 예측만으로 철자와 단어를 배운다.</p>
+  <p class="key"><b>기억할 한 줄.</b> embedding = 글자·단어를 학습되는 vector로 바꾸는 표. 다음 글자 예측만으로 철자와 단어를 배운다.</p>
 </section>
 
 <!-- 6 -->
@@ -177,7 +177,7 @@ bias_hh_l1 (16,)</code></pre></div>
   <h2 data-short="GRU, LSTM"><span class="no">6</span>GRU와 LSTM: gate로 기억 조절</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>무엇을 잊고 무엇을 남길지 network가 스스로 정하게 하려면?</p></div>
   <div class="eq" data-tex="\begin{aligned} \Cr{f_t} &= \sigma(W_f [h_{t-1}, x_t] + b_f), \quad \Cb{i_t} = \sigma(W_i [h_{t-1}, x_t] + b_i), \quad \Co{o_t} = \sigma(W_o [h_{t-1}, x_t] + b_o) \\ g_t &= \tanh(W_g [h_{t-1}, x_t] + b_g) \\ \Cg{c_t} &= \Cr{f_t} \odot \Cg{c_{t-1}} + \Cb{i_t} \odot g_t, \qquad h_t = \Co{o_t} \odot \tanh(\Cg{c_t}) \end{aligned}"></div>
-  <ul class="legend"><li class="c-fa"><b>f</b> forget: 옛 기억을 얼마나 남길지 (0~1)</li><li class="c-sig"><b>i</b> input: 새것을 얼마나 넣을지 (0~1)</li><li class="c-miss"><b>o</b> output: 기억을 얼마나 내보일지 (0~1)</li><li><b>g</b> 새로 넣을 후보 (−1~1)</li><li class="c-ok"><b>c</b> cell 상태 (긴 기억)</li><li><b>[h, x]</b> 두 벡터를 이어 붙인 것</li><li><b>⊙</b> 칸끼리 곱하기</li><li><b>W_f, W_i, W_o, W_g</b> gate마다 따로 학습되는 weight</li></ul>
+  <ul class="legend"><li class="c-fa"><b>f</b> forget: 옛 기억을 얼마나 남길지 (0~1)</li><li class="c-sig"><b>i</b> input: 새것을 얼마나 넣을지 (0~1)</li><li class="c-miss"><b>o</b> output: 기억을 얼마나 내보일지 (0~1)</li><li><b>g</b> 새로 넣을 후보 (−1~1)</li><li class="c-ok"><b>c</b> cell 상태 (긴 기억)</li><li><b>[h, x]</b> 두 vector를 이어 붙인 것</li><li><b>⊙</b> 칸끼리 곱하기</li><li><b>W_f, W_i, W_o, W_g</b> gate마다 따로 학습되는 weight</li></ul>
   <div class="calc">
     <p class="h">예제: 숫자 하나짜리 LSTM의 한 칸, 앞의 기억 c_{t−1} = 2.0</p>
     <p>gate와 후보는 이미 위 식으로 계산되어 f = 0.9, i = 0.5, g = −0.6, o = 0.8이라 하자. 먼저 기억 c를 고친다.</p>
@@ -219,7 +219,7 @@ bias_hh_l1 (16,)</code></pre></div>
     <div class="eq" data-tex="\text{RNN}: \Cr{10^{-13}} \qquad \text{LSTM (기본)}: \Cr{10^{-12}} \qquad \text{LSTM, forget bias 3}: \Cg{10^{-2}}"></div>
     <div class="mean"><b>→ 뜻.</b> 칸마다 0.5배 남짓이 곱해져 멀수록 지수적으로 작아진다 (12장 3절과 같은 이유). forget gate를 1 가까이(bias 3 → σ(3) = 0.95)에서 시작하면 c를 통해 gradient가 거의 그대로 온다.</div>
   </div>
-  <div class="stage"><canvas id="cv7b" aria-label="첫 글자 기억하기 실험: 거리별 정확도"></canvas></div>
+  <div class="stage"><canvas id="cv7b" aria-label="첫 글자 기억하기 실험: 거리별 accuracy"></canvas></div>
   <div class="calc">
     <p class="h">결과 2: 0/1 무작위 sequence의 첫 글자를 T칸 뒤에 맞히기, hidden 16, 2,000번 학습, seed 3개 중 성공</p>
     <div class="eq" data-tex="T = 40: \text{RNN } 2/3, \quad \text{LSTM (bias 1) } \Cr{0/3}, \quad \text{LSTM (bias 3) } \Cg{3/3} \qquad T = 80: \text{모두 } \Cr{0/3}"></div>
@@ -239,7 +239,7 @@ bias_hh_l1 (16,)</code></pre></div>
       <tr><td>2 RNN</td><td>h_t = tanh(W_x x_t + W_h h_{t−1})</td><td>h₄ = 0.6172</td></tr>
       <tr><td>3 shape</td><td>(N, L, H_in) → (N, L, H), h_n (층, N, H)</td><td>(3, 5, 16), (2, 3, 16)</td></tr>
       <tr><td>4 예측</td><td>기억으로 무늬를 잇는다</td><td>주기 3: 100% vs 67%</td></tr>
-      <tr><td>5 embedding</td><td>글자 → 학습되는 벡터</td><td>loss 3.17 → 0.12</td></tr>
+      <tr><td>5 embedding</td><td>글자 → 학습되는 vector</td><td>loss 3.17 → 0.12</td></tr>
       <tr><td>6 LSTM, GRU</td><td>gate가 기억을 조절</td><td>parameter 4×, 3×</td></tr>
       <tr><td>7 한계</td><td>멀수록 gradient가 사라진다</td><td>50칸: 10⁻¹³</td></tr>
     </tbody>
@@ -250,7 +250,7 @@ bias_hh_l1 (16,)</code></pre></div>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>BPTT</b></td><td>backpropagation through time</td><td>시간 역전파</td><td>펼친 RNN을 거꾸로 따라가는 backprop.</td><td class="num">7</td></tr>
-      <tr><td><b>embedding</b></td><td>embedding</td><td>임베딩</td><td>글자·단어 번호를 학습되는 벡터로 바꾸는 표.</td><td class="num">5</td></tr>
+      <tr><td><b>embedding</b></td><td>embedding</td><td>임베딩</td><td>글자·단어 번호를 학습되는 vector로 바꾸는 표.</td><td class="num">5</td></tr>
       <tr><td><b>gate</b></td><td>gate</td><td>문</td><td>0~1 값으로 얼마나 통과시킬지 정하는 곱.</td><td class="num">6</td></tr>
       <tr><td><b>GRU</b></td><td>gated recurrent unit</td><td>–</td><td>gate가 둘인 가벼운 RNN.</td><td class="num">6</td></tr>
       <tr><td><b>h_t</b></td><td>hidden state</td><td>은닉 상태</td><td>지금까지 읽은 것의 요약.</td><td class="num">2</td></tr>

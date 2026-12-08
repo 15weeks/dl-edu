@@ -5,14 +5,14 @@
 "use strict";
 
 /* ================= 1절 / Section 1 ================= */
-// activation 탐색기: 왼쪽 = f(z), 오른쪽 = 기울기 f′(z). 회색 = 다른 함수들
+// activation 탐색기: 왼쪽 = f(z), 오른쪽 = gradient f′(z). 회색 = 다른 함수들
 // Activation explorer: left = f(z), right = slope f′(z). Grey = the other functions
 const ACTS = { sigmoid: "sigmoid", tanh: "tanh", relu: "ReLU", leaky: "LeakyReLU(0.1)", elu: "ELU", gelu: "GELU" };
 const S1 = { k: "sigmoid", z: 1 };
 const dAct = (k, z) => ACT[k].d(z, ACT[k].f(z));
 const F1 = fig("cv1", w => (stacked(w, 260, 2, 28) ? 560 : 290), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 260), zr = [-4, 4];
-  [[tr("f(z)", "f(z)"), (k, z) => ACT[k].f(z), [-1.6, 4.2], [-1, 0, 1, 2, 3, 4]], [tr("기울기 f′(z)", "slope f′(z)"), dAct, [-0.3, 1.3], [0, 0.25, 0.5, 1]]].forEach(([name, F, yr, yt], k) => {
+  [[tr("f(z)", "f(z)"), (k, z) => ACT[k].f(z), [-1.6, 4.2], [-1, 0, 1, 2, 3, 4]], [tr("gradient f′(z)", "slope f′(z)"), dAct, [-0.3, 1.3], [0, 0.25, 0.5, 1]]].forEach(([name, F, yr, yt], k) => {
     const p = P[k], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 76 };
     const A = axes(ctx, c, B, zr, yr, { xt: [-4, -2, 0, 2, 4], yt, xlabel: "z" });
     panelTitle(ctx, c, `${ACTS[S1.k]}: ${name}`, B.l, p.y + 14);
@@ -26,24 +26,24 @@ const F1 = fig("cv1", w => (stacked(w, 260, 2, 28) ? 560 : 290), (ctx, w, h, c) 
   });
 });
 const NOTE1 = {
-  sigmoid: [tr("출력 0~1. 기울기 최대 0.25 → 층이 깊으면 gradient가 사라진다", "output 0–1. Slope at most 0.25 → gradients vanish in deep networks"), "nn.Sigmoid()"],
-  tanh: [tr("출력 −1~1, 0을 가운데로. 양 끝에서 기울기가 0에 가깝다", "output −1 to 1, centred on 0. Slope near 0 at both ends"), "nn.Tanh()"],
-  relu: [tr("z > 0이면 기울기 1 (사라지지 않음). z < 0이면 0 → 영영 꺼진 neuron(dead ReLU)이 생길 수 있다", "slope 1 for z > 0 (does not vanish). 0 for z < 0 → neurons can die for good (dead ReLU)"), "nn.ReLU()"],
-  leaky: [tr("z < 0에서도 기울기 0.1 (PyTorch 기본은 0.01): 꺼지지 않는다", "slope 0.1 even for z < 0 (PyTorch's default is 0.01): never dies"), "nn.LeakyReLU(0.1)"],
+  sigmoid: [tr("출력 0~1. gradient 최대 0.25 → layer가 깊으면 gradient가 사라진다", "output 0–1. Slope at most 0.25 → gradients vanish in deep networks"), "nn.Sigmoid()"],
+  tanh: [tr("출력 −1~1, 0을 가운데로. 양 끝에서 gradient가 0에 가깝다", "output −1 to 1, centred on 0. Slope near 0 at both ends"), "nn.Tanh()"],
+  relu: [tr("z > 0이면 gradient 1 (사라지지 않음). z < 0이면 0 → 영영 꺼진 neuron(dead ReLU)이 생길 수 있다", "slope 1 for z > 0 (does not vanish). 0 for z < 0 → neurons can die for good (dead ReLU)"), "nn.ReLU()"],
+  leaky: [tr("z < 0에서도 gradient 0.1 (PyTorch 기본은 0.01): 꺼지지 않는다", "slope 0.1 even for z < 0 (PyTorch's default is 0.01): never dies"), "nn.LeakyReLU(0.1)"],
   elu: [tr("z < 0에서 부드럽게 −1로. 평균이 0에 가까워진다", "goes smoothly to −1 for z < 0. Keeps the mean nearer 0"), "nn.ELU()"],
   gelu: [tr("ReLU를 매끄럽게 한 모양. Transformer(14장)의 기본", "a smooth ReLU. The default in Transformers (chapter 14)"), "nn.GELU()"]
 };
 function upd1() {
   paint(F1);
   const k = S1.k, z = S1.z;
-  $("r1").textContent = tr(`${ACTS[k]}: f(${fx(z)}) = ${fx(ACT[k].f(z), 4)}, 기울기 f′(${fx(z)}) = ${fx(dAct(k, z), 4)}   PyTorch: ${NOTE1[k][1]}\n→ ${NOTE1[k][0]}`,
+  $("r1").textContent = tr(`${ACTS[k]}: f(${fx(z)}) = ${fx(ACT[k].f(z), 4)}, gradient f′(${fx(z)}) = ${fx(dAct(k, z), 4)}   PyTorch: ${NOTE1[k][1]}\n→ ${NOTE1[k][0]}`,
     `${ACTS[k]}: f(${fx(z)}) = ${fx(ACT[k].f(z), 4)}, slope f′(${fx(z)}) = ${fx(dAct(k, z), 4)}   PyTorch: ${NOTE1[k][1]}\n→ ${NOTE1[k][0]}`);
 }
 bindSeg("g1f", v => { S1.k = v; upd1(); });
 bindRange("i1z", "o1z", v => fx(v, 1), v => { S1.z = v; upd1(); });
 
 /* ================= 2절 / Section 2 ================= */
-// 숨은 층 10개짜리 network에서 층마다 gradient 크기 (log 눈금). 지금 browser에서 계산
+// 숨은 layer 10개짜리 network에서 layer마다 gradient 크기 (log 눈금). 지금 browser에서 계산
 // Gradient size per layer in a network with 10 hidden layers (log scale). Computed live in the browser
 const R2 = makeRng(3), X2 = Array.from({ length: 32 }, () => Array.from({ length: 16 }, () => R2.n())), Y2 = X2.map((_, i) => i % 2);
 const S2 = { a: "sigmoid", seed: 4, m: null };
@@ -55,32 +55,32 @@ function comp2() {
 const F2 = fig("cv2", 290, (ctx, w, h, c) => {
   const B = { l: 56, t: 30, w: w - 70, h: h - 80 }, n = S2.m.length, cw = B.w / n;
   const A = axes(ctx, c, B, [0, n], [-9, 0], { xt: [], yt: [[-8, "10⁻⁸"], [-6, "10⁻⁶"], [-4, "10⁻⁴"], [-2, "0.01"], [0, "1"]] });
-  panelTitle(ctx, c, tr(`층마다 |∂L/∂W|의 평균 (${S2.a}, 숨은 층 10개 × 32)`, `Mean |∂L/∂W| per layer (${S2.a}, 10 hidden layers × 32)`), B.l, 16);
+  panelTitle(ctx, c, tr(`layer마다 |∂L/∂W|의 평균 (${S2.a}, 숨은 layer 10개 × 32)`, `Mean |∂L/∂W| per layer (${S2.a}, 10 hidden layers × 32)`), B.l, 16);
   S2.m.forEach((v, i) => {
     const x = B.l + i * cw + cw * 0.18, y = A.Y(clamp(Math.log10(v), -9, 0)), bad = v < 1e-4;
     ctx.fillStyle = bad ? c.fa : c.ok; ctx.globalAlpha = 0.8; ctx.fillRect(x, y, cw * 0.64, B.t + B.h - y); ctx.globalAlpha = 1;
     txt(ctx, i < n - 1 ? String(i + 1) : tr("출력", "out"), x + cw * 0.32, B.t + B.h + 15, { color: c.muted, size: 11, align: "center", mono: i < n - 1 });
     if (cw > 36) txt(ctx, sci(v), x + cw * 0.32, y - 5, { color: bad ? c.fa : c.ok, size: 9.5, align: "center", mono: true });
   });
-  txt(ctx, tr("층 번호 (1 = 입력 쪽)", "layer (1 = input side)"), B.l + B.w / 2, B.t + B.h + 33, { color: c.muted, size: 11.5, align: "center" });
+  txt(ctx, tr("layer 번호 (1 = 입력 쪽)", "layer (1 = input side)"), B.l + B.w / 2, B.t + B.h + 33, { color: c.muted, size: 11.5, align: "center" });
 });
 function upd2() {
   comp2(); paint(F2);
   const m = S2.m, r = m[0] / m[m.length - 2];
-  $("r2").textContent = tr(`1층 / 10층 gradient 크기 비 = ${sci(r)}\n→ ${r < 1e-3 ? "1층은 거의 배우지 못한다 (sigmoid의 기울기 ≤ 0.25가 10번 곱해졌다)" : "층마다 비슷하다: 입력 쪽 층도 배운다"}`,
+  $("r2").textContent = tr(`1층 / 10층 gradient 크기 비 = ${sci(r)}\n→ ${r < 1e-3 ? "1층은 거의 배우지 못한다 (sigmoid의 gradient ≤ 0.25가 10번 곱해졌다)" : "layer마다 비슷하다: 입력 쪽 layer도 배운다"}`,
     `ratio of gradient size, layer 1 / layer 10 = ${sci(r)}\n→ ${r < 1e-3 ? "layer 1 barely learns (the sigmoid's slope ≤ 0.25 was multiplied ten times)" : "about the same at every layer: the input-side layers learn too"}`);
 }
 bindSeg("g2a", v => { S2.a = v; upd2(); });
 $("b2seed").addEventListener("click", () => { S2.seed++; upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// 정답 y = 1. 왼쪽 = loss, 오른쪽 = z에 대한 기울기의 크기. MSE는 크게 틀릴 때 기울기가 사라진다
+// 정답 y = 1. 왼쪽 = loss, 오른쪽 = z에 대한 gradient의 크기. MSE는 크게 틀릴 때 gradient가 사라진다
 // Answer y = 1. Left = loss, right = size of the slope with respect to z. MSE's slope vanishes exactly when it is very wrong
 const S3 = { p: 0.01 };
 const mse3 = p => (1 - p) ** 2, bce3 = p => -Math.log(p), gm3 = p => 2 * (1 - p) * p * (1 - p), gb3 = p => 1 - p;
 const F3 = fig("cv3", w => (stacked(w, 260, 2, 28) ? 560 : 290), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 260), pr = [0.001, 1];
-  [[tr("loss (정답 y = 1)", "Loss (answer y = 1)"), mse3, bce3, [0, 5], [0, 1, 2, 3, 4, 5]], [tr("|기울기| = 고치는 힘", "|slope| = how hard it pushes"), gm3, gb3, [0, 1.05], [0, 0.25, 0.5, 0.75, 1]]].forEach(([name, fm, fb, yr, yt], k) => {
+  [[tr("loss (정답 y = 1)", "Loss (answer y = 1)"), mse3, bce3, [0, 5], [0, 1, 2, 3, 4, 5]], [tr("|gradient| = 고치는 힘", "|slope| = how hard it pushes"), gm3, gb3, [0, 1.05], [0, 0.25, 0.5, 0.75, 1]]].forEach(([name, fm, fb, yr, yt], k) => {
     const p = P[k], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 76 };
     const A = axes(ctx, c, B, [0, 1], yr, { xt: [0, 0.25, 0.5, 0.75, 1], yt, xlabel: tr("정답에 준 확률 p", "probability p given to the answer") });
     panelTitle(ctx, c, name, B.l, p.y + 14);
@@ -122,7 +122,7 @@ function path5(M, n = 30) { const lr = S5.f * 2 / (2 * lamMax(M)), P = [[-1, -0.
 function stepsTo(M) { const lr = S5.f * 2 / (2 * lamMax(M)), ws = wStar(M), d0 = Math.hypot(-1 - ws[0], -0.8 - ws[1]); let w = [-1, -0.8]; for (let i = 1; i <= 5000; i++) { const g = gradQ(M, w); w = [w[0] - lr * g[0], w[1] - lr * g[1]]; if (Math.hypot(w[0] - ws[0], w[1] - ws[1]) < 0.01 * d0) return i; } return 5000; }
 const F5 = fig("cv5", w => (stacked(w, 260, 2, 24) ? 620 : 320), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 24, 260);
-  [["raw", tr("원래 단위 (x₂가 x₁보다 5배 크다)", "Original units (x₂ is 5× larger than x₁)")], ["z", tr("z-score 뒤 (둘 다 표준편차 1)", "After z-score (both have SD 1)")]].forEach(([k, name], i) => {
+  [["raw", tr("원래 단위 (x₂가 x₁보다 5배 크다)", "Original units (x₂ is 5× larger than x₁)")], ["z", tr("z-score 뒤 (둘 다 standard deviation 1)", "After z-score (both have SD 1)")]].forEach(([k, name], i) => {
     const p = P[i], side = Math.min(p.w - 40, p.h - 56), B = { l: p.x + 34, t: p.y + 28, w: side, h: side }, M = MOM[k], ws = wStar(M);
     const R = { xr: [-1.6, 2.2], yr: [-1.6, 2.2] };
     contour(ctx, c, B, (a, b) => Math.sqrt(lossQ(M, [a, b])), R.xr, R.yr, "norm" + k);
@@ -143,7 +143,7 @@ function upd5() {
 bindRange("i5f", "o5f", v => Math.round(v * 100) + "%", v => { S5.f = v; upd5(); });
 
 /* ================= 6절 / Section 6 ================= */
-// batch normalization: batch 16개의 평균·분산으로 맞추고 γ, β로 다시 늘이고 옮긴다
+// batch normalization: batch 16개의 평균·variance로 맞추고 γ, β로 다시 늘이고 옮긴다
 // Batch normalization: normalise with the 16-sample batch's mean and variance, then stretch and shift with γ, β
 const S6 = { x: [], gamma: 1, beta: 0, t: 1, timer: 0, rm: 0, rv: 1, nb: 0, rng: makeRng(21) };
 function batch6() { const mu = 3 + S6.rng.n() * 0.6, sd = 2 * (1 + S6.rng.n() * 0.15); S6.x = Array.from({ length: 16 }, () => mu + sd * S6.rng.n()); const m = meanOf(S6.x), v = meanOf(S6.x.map(a => (a - m) ** 2)); S6.rm = 0.9 * S6.rm + 0.1 * m; S6.rv = 0.9 * S6.rv + 0.1 * v * 16 / 15; S6.nb++; }
@@ -167,7 +167,7 @@ const F6 = fig("cv6", 300, (ctx, w, h, c) => {
 function upd6() {
   paint(F6);
   const { m, v } = bnStats();
-  $("r6").textContent = tr(`batch ${S6.nb}: μ_B = ${fx(m)}, σ²_B = ${fx(v)} → x̂의 평균 0, 표준편차 1 → γ = ${fx(S6.gamma)}, β = ${fx(S6.beta)}로 출력의 평균 ${fx(S6.beta)}, 표준편차 ${fx(Math.abs(S6.gamma))}\n평가(eval)에 쓸 running 평균 ${fx(S6.rm)}, running 분산 ${fx(S6.rv)} (batch마다 0.9 × 이전 + 0.1 × 이번)`,
+  $("r6").textContent = tr(`batch ${S6.nb}: μ_B = ${fx(m)}, σ²_B = ${fx(v)} → x̂의 평균 0, standard deviation 1 → γ = ${fx(S6.gamma)}, β = ${fx(S6.beta)}로 출력의 평균 ${fx(S6.beta)}, standard deviation ${fx(Math.abs(S6.gamma))}\n평가(eval)에 쓸 running 평균 ${fx(S6.rm)}, running variance ${fx(S6.rv)} (batch마다 0.9 × 이전 + 0.1 × 이번)`,
     `batch ${S6.nb}: μ_B = ${fx(m)}, σ²_B = ${fx(v)} → x̂ has mean 0, SD 1 → with γ = ${fx(S6.gamma)}, β = ${fx(S6.beta)} the output has mean ${fx(S6.beta)}, SD ${fx(Math.abs(S6.gamma))}\nrunning mean ${fx(S6.rm)}, running variance ${fx(S6.rv)} for evaluation (each batch: 0.9 × old + 0.1 × this batch)`);
 }
 $("b6next").addEventListener("click", () => { batch6(); S6.t = 0; upd6(); runSteps(S6, 12, () => { S6.t = Math.min(1, S6.t + 1 / 12); paint(F6); }, 50, upd6); });
@@ -175,7 +175,7 @@ bindRange("i6g", "o6g", v => fx(v, 1), v => { S6.gamma = v; upd6(); });
 bindRange("i6b", "o6b", v => fx(v, 1), v => { S6.beta = v; upd6(); });
 
 /* ================= 7절 / Section 7 ================= */
-// wine quality: 특성 11개의 크기와, 정규화 없이 / z-score로 학습한 시험 정확도
+// wine quality: 특성 11개의 크기와, 정규화 없이 / z-score로 학습한 시험 accuracy
 // Wine quality: the sizes of the 11 features, and test accuracy trained without / with z-scoring
 const WN = CH06_WINE, TES = new Set(WN.test), TRI = WN.X.map((_, i) => i).filter(i => !TES.has(i)), TEI = WN.test;
 const MU7 = WN.names.map((_, j) => meanOf(TRI.map(i => WN.X[i][j]))), SDV7 = WN.names.map((_, j) => sdOf(TRI.map(i => WN.X[i][j])));
@@ -186,7 +186,7 @@ const F7 = fig("cv7", w => (stacked(w, 280, 2, 28) ? 640 : 330), (ctx, w, h, c) 
   const P = panels(w, h, 2, 28, 280);
   {
     const p = P[0], B = { l: p.x + 128, t: p.y + 30, w: p.w - 140, h: p.h - 60 }, n = 11, rh = B.h / n;
-    panelTitle(ctx, c, tr("특성 11개의 표준편차 (log 눈금)", "Standard deviation of the 11 features (log scale)"), p.x + 8, p.y + 14);
+    panelTitle(ctx, c, tr("특성 11개의 standard deviation (log 눈금)", "Standard deviation of the 11 features (log scale)"), p.x + 8, p.y + 14);
     const X = v => B.l + (Math.log10(v) + 3.2) / 5 * B.w;
     [-3, -2, -1, 0, 1].forEach(e => { line(ctx, [[X(10 ** e), B.t], [X(10 ** e), B.t + B.h]], c.line, 1); txt(ctx, e === 0 ? "1" : "10" + SUP(e), X(10 ** e), B.t + B.h + 13, { color: c.muted, size: 10, align: "center", mono: true }); });
     SDV7.forEach((s, j) => {
@@ -200,7 +200,7 @@ const F7 = fig("cv7", w => (stacked(w, 280, 2, 28) ? 640 : 330), (ctx, w, h, c) 
   {
     const p = P[1], B = { l: p.x + 44, t: p.y + 30, w: p.w - 56, h: p.h - 76 };
     const A = axes(ctx, c, B, [0, 60], [0.45, 0.8], { xt: [0, 20, 40, 60], yt: [[0.5, "50%"], [0.6, "60%"], [0.7, "70%"], [0.8, "80%"]], xlabel: "epoch" });
-    panelTitle(ctx, c, tr("시험 정확도 (320개)", "Test accuracy (320 wines)"), B.l, p.y + 14);
+    panelTitle(ctx, c, tr("시험 accuracy (320개)", "Test accuracy (320 wines)"), B.l, p.y + 14);
     [[S7.hist[0], c.miss, tr("원래 단위", "original units")], [S7.hist[1], c.ok, "z-score"]].forEach(([H, col, name], k) => {
       if (H.length) { clipBox(ctx, B); line(ctx, H.map((v, i) => [A.X(i + 1), A.Y(v)]), col, 2.2); ctx.restore(); txtBg(ctx, c, `${name} ${Math.round(H[H.length - 1] * 100)}%`, A.X(H.length), A.Y(H[H.length - 1]) + (k ? -10 : 18), { color: col, size: 11.5, w: "700", align: H.length > 40 ? "right" : "left" }); }
     });
@@ -209,7 +209,7 @@ const F7 = fig("cv7", w => (stacked(w, 280, 2, 28) ? 640 : 330), (ctx, w, h, c) 
 function upd7() {
   paint(F7);
   const a = S7.hist.map(H => (H.length ? Math.round(H[H.length - 1] * 100) + "%" : "–"));
-  $("r7").textContent = tr(`epoch ${S7.ep} (network 11-16-1, SGD η 0.01, batch 32, 학습 1279개 · 시험 320개)\n원래 단위: 시험 ${a[0]}   z-score: 시험 ${a[1]}\n→ 큰 특성(total sulfur dioxide, 표준편차 33)이 작은 특성(density, 0.002)을 덮어 버린다. z-score로 맞추면 모든 특성이 고르게 배운다`,
+  $("r7").textContent = tr(`epoch ${S7.ep} (network 11-16-1, SGD η 0.01, batch 32, 학습 1279개 · 시험 320개)\n원래 단위: 시험 ${a[0]}   z-score: 시험 ${a[1]}\n→ 큰 특성(total sulfur dioxide, standard deviation 33)이 작은 특성(density, 0.002)을 덮어 버린다. z-score로 맞추면 모든 특성이 고르게 배운다`,
     `epoch ${S7.ep} (network 11-16-1, SGD η 0.01, batch 32, 1279 training · 320 test wines)\noriginal units: test ${a[0]}   z-score: test ${a[1]}\n→ a large feature (total sulfur dioxide, SD 33) drowns out a small one (density, 0.002). With z-scoring every feature gets a fair say`);
   $("b7run").textContent = S7.timer ? tr("멈춤", "Pause") : tr("둘 다 학습", "Train both");
 }

@@ -11,7 +11,7 @@ const putImg = (ctx, c, im, x, y, wd, ht) => { if (im && im.complete && im.natur
 const npdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
 
 /* ================= 1절 / Section 1 ================= */
-// 생성 model = 분포를 배우고 거기서 뽑기. 예: 키의 분포(평균 170, 표준편차 7)에서 새 사람 20명
+// 생성 model = distribution을 배우고 거기서 뽑기. 예: 키의 distribution(평균 170, standard deviation 7)에서 새 사람 20명
 // Generative model = learn a distribution, then sample from it. Example: 20 new people from a height distribution (mean 170, SD 7)
 const S1 = { seed: 3, pts: [] };
 const draw1 = () => { const r = makeRng(S1.seed); S1.pts = Array.from({ length: 20 }, () => 170 + 7 * r.n()); };
@@ -20,13 +20,13 @@ const F1 = fig("cv1", 230, (ctx, w, h, c) => {
   ctx.fillStyle = c.sigwash; ctx.beginPath(); ctx.moveTo(A.X(145), A.Y(0)); for (let x = 145; x <= 195; x += 0.5) ctx.lineTo(A.X(x), A.Y(npdf(x, 170, 7))); ctx.lineTo(A.X(195), A.Y(0)); ctx.closePath(); ctx.fill();
   line(ctx, curve(A, x => npdf(x, 170, 7), [145, 195]), c.sig, 2);
   S1.pts.forEach((v, k) => dot(ctx, A.X(v), A.Y(0) - 8 - (k % 4) * 9, 4.5, c.miss, c.bg));
-  panelTitle(ctx, c, tr("배운 분포 p(x) (파랑)에서 새로 뽑은 20명 (주황 점)", "20 new people (orange dots) drawn from the learned distribution p(x) (blue)"), B.l, 16);
+  panelTitle(ctx, c, tr("배운 distribution p(x) (파랑)에서 새로 뽑은 20명 (주황 점)", "20 new people (orange dots) drawn from the learned distribution p(x) (blue)"), B.l, 16);
 });
-function upd1() { paint(F1); const m = meanOf(S1.pts), s = sdOf(S1.pts); $("r1").textContent = tr(`뽑은 20명: 평균 ${fx(m, 1)} cm, 표준편차 ${fx(s, 1)} cm. 누를 때마다 다른 사람이 나오지만 모두 "그럴듯한 키"다.\n그림이라면 x가 784칸(28×28)이라 p(x)를 식으로 쓸 수 없다: 그래서 network가 분포를 배운다.`, `The 20 drawn: mean ${fx(m, 1)} cm, SD ${fx(s, 1)} cm. Each click gives different people, but all "plausible heights".\nFor a picture x has 784 cells (28×28), so p(x) cannot be written as a formula: a network has to learn the distribution.`); }
+function upd1() { paint(F1); const m = meanOf(S1.pts), s = sdOf(S1.pts); $("r1").textContent = tr(`뽑은 20명: 평균 ${fx(m, 1)} cm, standard deviation ${fx(s, 1)} cm. 누를 때마다 다른 사람이 나오지만 모두 "그럴듯한 키"다.\n그림이라면 x가 784칸(28×28)이라 p(x)를 식으로 쓸 수 없다: 그래서 network가 distribution을 배운다.`, `The 20 drawn: mean ${fx(m, 1)} cm, SD ${fx(s, 1)} cm. Each click gives different people, but all "plausible heights".\nFor a picture x has 784 cells (28×28), so p(x) cannot be written as a formula: a network has to learn the distribution.`); }
 $("b1draw").addEventListener("click", () => { S1.seed++; draw1(); upd1(); });
 
 /* ================= 2절 / Section 2 ================= */
-// 1D GAN: data 분포(회색), G가 만든 것의 histogram(주황), D(x) = "진짜일 확률"(파랑)
+// 1D GAN: data distribution(회색), G가 만든 것의 histogram(주황), D(x) = "진짜일 확률"(파랑)
 // 1-D GAN: data distribution (grey), histogram of what G makes (orange), D(x) = "probability it is real" (blue)
 const G1 = D15.gan1d, S2 = { d: "one", k: 0, timer: 0 };
 const pdf2 = x => (S2.d === "one" ? npdf(x, 2, 0.5) : 0.5 * npdf(x, -2, 0.4) + 0.5 * npdf(x, 2, 0.4));
@@ -42,7 +42,7 @@ const F2 = fig("cv2", 280, (ctx, w, h, c) => {
 function upd2() {
   paint(F2); setRange("i2s", S2.k, 0); $("o2s").textContent = String(G1[S2.d][S2.k].step);
   const s = G1[S2.d][S2.k], last = G1[S2.d][G1[S2.d].length - 1];
-  $("r2").textContent = tr(`G가 만든 것: 평균 ${fx(s.mean, 2)}, 표준편차 ${fx(s.sd, 2)} (진짜: ${S2.d === "one" ? "평균 2, 표준편차 0.5" : "−2와 2에 봉우리 둘"}).\nD가 0.5 근처로 평평해지면 D가 더 이상 진짜와 가짜를 가르지 못한다는 뜻 = G가 잘 흉내 낸다.` + (S2.d === "two" ? ` 마지막(3000번) G: 평균 ${fx(last.mean, 2)}, 표준편차 ${fx(last.sd, 2)}.` : ""),
+  $("r2").textContent = tr(`G가 만든 것: 평균 ${fx(s.mean, 2)}, standard deviation ${fx(s.sd, 2)} (진짜: ${S2.d === "one" ? "평균 2, standard deviation 0.5" : "−2와 2에 peak 둘"}).\nD가 0.5 근처로 평평해지면 D가 더 이상 진짜와 가짜를 가르지 못한다는 뜻 = G가 잘 흉내 낸다.` + (S2.d === "two" ? ` 마지막(3000번) G: 평균 ${fx(last.mean, 2)}, standard deviation ${fx(last.sd, 2)}.` : ""),
     `What G makes: mean ${fx(s.mean, 2)}, SD ${fx(s.sd, 2)} (real: ${S2.d === "one" ? "mean 2, SD 0.5" : "two peaks at −2 and 2"}).\nWhen D flattens near 0.5 it can no longer tell real from fake = G imitates well.` + (S2.d === "two" ? ` At the end (step 3000) G: mean ${fx(last.mean, 2)}, SD ${fx(last.sd, 2)}.` : ""));
 }
 bindSeg("g2d", v => { stopRun(S2); S2.d = v; upd2(); });
@@ -108,7 +108,7 @@ const F4b = fig("cv4b", 300, (ctx, w, h, c) => {
     txt(ctx, tr("data → noise", "data → noise"), bx, B.t + B.h / 2 - 8, { color: c.sig, size: 11 }); txt(ctx, tr("→ 다시 data", "→ data again"), bx + bw, B.t + B.h / 2 - 8, { color: c.miss, size: 11, align: "right" });
   }
 });
-function upd4b() { paint(F4b); const [dir, t] = ORDER[S4b.k]; $("r4b").textContent = dir === "fwd" ? tr(`점 800개(swiss roll)에 noise를 더한다. t = ${DF.T}이면 거의 정규분포 덩어리.`, `Noise is added to 800 points (a swiss roll). At t = ${DF.T} it is almost a normal-distribution blob.`) : tr(`새 noise 800개에서 출발해 학습한 network로 ${DF.T}걸음 되돌린다: 원래 data를 본 적 없는 새 점들이 roll 모양에 모인다.`, `Starting from 800 fresh noise points, the trained network steps back ${DF.T} times: new points, never seen in the data, gather into the roll shape.`); }
+function upd4b() { paint(F4b); const [dir, t] = ORDER[S4b.k]; $("r4b").textContent = dir === "fwd" ? tr(`점 800개(swiss roll)에 noise를 더한다. t = ${DF.T}이면 거의 normal distribution 덩어리.`, `Noise is added to 800 points (a swiss roll). At t = ${DF.T} it is almost a normal-distribution blob.`) : tr(`새 noise 800개에서 출발해 학습한 network로 ${DF.T}걸음 되돌린다: 원래 data를 본 적 없는 새 점들이 roll 모양에 모인다.`, `Starting from 800 fresh noise points, the trained network steps back ${DF.T} times: new points, never seen in the data, gather into the roll shape.`); }
 $("b4bplay").addEventListener("click", () => { S4b.k = 0; upd4b(); runSteps(S4b, ORDER.length - 1, () => { S4b.k++; upd4b(); }, 600); });
 $("b4bstep").addEventListener("click", () => { stopRun(S4b); S4b.k = (S4b.k + 1) % ORDER.length; upd4b(); });
 
@@ -148,7 +148,7 @@ const F8 = fig("cv8", 330, (ctx, w, h, c) => {
   const wd = Math.min(112, (w - 92) / 3), ht = wd * 2.5;
   GD.w.forEach((wv, k) => { const x = 16 + k * (wd + 30); if (x + wd > w) return; txt(ctx, `w = ${wv}`, x + wd / 2, 18, { color: k === S8.w ? c.miss : c.ink, size: 12, w: "700", align: "center" }); putImg(ctx, c, IMG["g" + k], x, 28, wd, ht); if (k === S8.w) { ctx.strokeStyle = c.miss; ctx.lineWidth = 2.4; ctx.strokeRect(x - 3, 25, wd + 6, ht + 6); } txt(ctx, tr(`맞음 ${Math.round(GD.hit[k] * 100)}%`, `on target ${Math.round(GD.hit[k] * 100)}%`), x + wd / 2, 28 + ht + 16, { color: c.ok, size: 11, w: "700", align: "center" }); });
 });
-function upd8() { paint(F8); $("r8").textContent = tr(`w = ${GD.w[S8.w]}: 숫자마다 50장씩 500장 중 ${Math.round(GD.hit[S8.w] * 1000) / 10}%가 요청한 숫자로 읽혔다 (판정: 시험 정확도 ${(GD.judge * 100).toFixed(1)}%인 작은 CNN). 줄 = 0부터 9까지.\nw가 클수록 조건을 더 강하게 따르고, 대신 다양함이 줄어든다.`, `w = ${GD.w[S8.w]}: of 500 samples (50 per digit), ${Math.round(GD.hit[S8.w] * 1000) / 10}% were read as the requested digit (judged by a small CNN with ${(GD.judge * 100).toFixed(1)}% test accuracy). Rows = 0 to 9.\nThe larger w, the more strictly the condition is followed, at the cost of variety.`); }
+function upd8() { paint(F8); $("r8").textContent = tr(`w = ${GD.w[S8.w]}: 숫자마다 50장씩 500장 중 ${Math.round(GD.hit[S8.w] * 1000) / 10}%가 요청한 숫자로 읽혔다 (판정: 시험 accuracy ${(GD.judge * 100).toFixed(1)}%인 작은 CNN). 줄 = 0부터 9까지.\nw가 클수록 조건을 더 강하게 따르고, 대신 다양함이 줄어든다.`, `w = ${GD.w[S8.w]}: of 500 samples (50 per digit), ${Math.round(GD.hit[S8.w] * 1000) / 10}% were read as the requested digit (judged by a small CNN with ${(GD.judge * 100).toFixed(1)}% test accuracy). Rows = 0 to 9.\nThe larger w, the more strictly the condition is followed, at the cost of variety.`); }
 bindSeg("g8w", v => { S8.w = +v; upd8(); });
 
 // 처음 그리기

@@ -6,7 +6,7 @@
    Stages: the columns of the home-page map. "|" is a line break */
 const DLEDU_STAGES = [
   { ko: "① 출발", en: "① Starting out", ch: [1, 2] },
-  { ko: "② 신경망", en: "② Neural networks", ch: [3, 4] },
+  { ko: "② neural network", en: "② Neural networks", ch: [3, 4] },
   { ko: "③ 잘 학습시키기", en: "③ Training well", ch: [5, 6, 7] },
   { ko: "④ 실전", en: "④ In practice", ch: [8, 9] },
   { ko: "⑤ 그림을 보는 구조", en: "⑤ Models for|images", ch: [10, 11, 12] },
@@ -21,7 +21,7 @@ const DLEDU_PLAN = [
     n: 1, file: "ch01-intro", ready: true,
     name: { ko: "기초", en: "Foundations" },
     topic: { ko: "수학·통계·코드", en: "Math, statistics and code" },
-    goal: { ko: "딥러닝이 쓰는 도구(vector, matrix, softmax, cross-entropy, 평균·분산, t-test, NumPy·PyTorch)를 손으로 계산하고 그림으로 움직여 본다.", en: "Compute by hand, and move in pictures, the tools deep learning uses: vectors, matrices, softmax, cross-entropy, mean and variance, the t-test, NumPy and PyTorch." },
+    goal: { ko: "Deep learning이 쓰는 도구(vector, matrix, softmax, cross-entropy, 평균·variance, t-test, NumPy·PyTorch)를 손으로 계산하고 그림으로 움직여 본다.", en: "Compute by hand, and move in pictures, the tools deep learning uses: vectors, matrices, softmax, cross-entropy, mean and variance, the t-test, NumPy and PyTorch." },
     sections: [
       ["세상을 숫자로: scalar, vector, matrix, tensor", "Turning the world into numbers: scalar, vector, matrix, tensor"],
       ["transpose와 shape", "Transpose and shape"],
@@ -31,11 +31,11 @@ const DLEDU_PLAN = [
       ["log와 exp", "Log and exp"],
       ["entropy와 cross-entropy", "Entropy and cross-entropy"],
       ["min/max와 argmin/argmax", "Min/max and argmin/argmax"],
-      ["평균, 분산, 표준편차", "Mean, variance, standard deviation"],
+      ["평균, variance, standard deviation", "Mean, variance, standard deviation"],
       ["random sampling과 seed", "Random sampling and seeds"],
       ["t-test", "The t-test"],
       ["Python, NumPy, PyTorch 첫걸음 (broadcasting 포함)", "First steps in Python, NumPy, PyTorch (with broadcasting)"],
-      ["미분 맛보기", "A first taste of derivatives"],
+      ["Derivative 맛보기", "A first taste of derivatives"],
       ["정리와 약자 사전", "Summary and dictionary"]
     ],
     figures: [
@@ -43,19 +43,19 @@ const DLEDU_PLAN = [
       ["transpose 뒤집기 animation, matrix 곱 칸 고르기", "Transpose flip animation; pick a cell of a matrix product"],
       ["두 vector 끌기: dot product, 각도, 그림자", "Drag two vectors: dot product, angle, projection"],
       ["softmax temperature, entropy·cross-entropy 곡선", "Softmax temperature; entropy and cross-entropy curves"],
-      ["분산 막대, 표본 평균 histogram, t-test 시뮬레이터, 할선 → 접선", "Variance bars, sample-mean histogram, t-test simulator, secant → tangent"]
+      ["Variance 막대, sample 평균 histogram, t-test 시뮬레이터, 할선 → tangent line", "Variance bars, sample-mean histogram, t-test simulator, secant → tangent"]
     ],
     udemy: ""
   },
   {
     n: 2, file: "ch02-gradient-descent", ready: true,
     name: { ko: "Gradient descent", en: "Gradient descent" },
-    topic: { ko: "미분, model이 배우는 방법", en: "Derivatives and how models learn" },
-    goal: { ko: "학습 = loss를 줄이는 쪽으로 parameter를 조금씩 고치기. 이것을 미분과 gradient descent로 이해한다.", en: "Learning = nudging parameters in the direction that lowers the loss. Understand this through derivatives and gradient descent." },
+    topic: { ko: "Derivative, model이 배우는 방법", en: "Derivatives and how models learn" },
+    goal: { ko: "학습 = loss를 줄이는 쪽으로 parameter를 조금씩 고치기. 이것을 derivative와 gradient descent로 이해한다.", en: "Learning = nudging parameters in the direction that lowers the loss. Understand this through derivatives and gradient descent." },
     sections: [
       ["model이 '배운다'는 것: parameter, loss, 학습 고리", "What 'learning' means: parameters, loss, the training loop"],
-      ["미분의 직관과 다항식 미분", "Derivative intuition and polynomials"],
-      ["미분으로 최솟값 찾기", "Finding minima with derivatives"],
+      ["Derivative의 직관과 다항식 derivative", "Derivative intuition and polynomials"],
+      ["Derivative로 최솟값 찾기", "Finding minima with derivatives"],
       ["product rule과 chain rule", "Product rule and chain rule"],
       ["1D gradient descent", "Gradient descent in 1D"],
       ["learning rate와 시작점 (고정 vs 바뀌는 learning rate)", "Learning rate and starting value (fixed vs dynamic)"],
@@ -65,14 +65,14 @@ const DLEDU_PLAN = [
     ],
     figures: [
       ["data에 직선 맞추기 + loss 곡선 L(w): 한 걸음씩 학습", "Fitting a line to data + the loss curve L(w): learning one step at a time"],
-      ["기울기 그래프 그리기: 접선이 움직이며 f′를 그린다", "Drawing the slope graph: the moving tangent traces f′"],
+      ["Gradient 그래프 그리기: tangent line이 움직이며 f′를 그린다", "Drawing the slope graph: the moving tangent traces f′"],
       ["f′의 부호로 칠한 곡선과 부호 띠: 바닥과 꼭대기", "Curve coloured by the sign of f′ with a sign strip: bottoms and tops"],
       ["product rule 직사각형, chain rule 자 세 개", "Product-rule rectangle and three chain-rule rulers"],
       ["1D loss 곡선 위를 굴러가는 공 (공 끌기, learning rate slider)", "A ball rolling down a 1D loss curve (drag the ball, learning-rate slider)"],
       ["learning rate 네 개 비교, 고정 vs 점점 줄이기", "Four learning rates side by side; fixed vs decaying"],
       ["local minimum 시작점 지도, saddle point 등고선", "Start-point map for a local minimum; saddle-point contour map"],
       ["2D 등고선 위 gradient 화살표와 경로 (ascent 비교)", "Gradient arrows and the path on a 2D contour map (compare with ascent)"],
-      ["층마다 곱해지는 gradient 막대 (vanishing, exploding)", "Gradient bars multiplied layer by layer (vanishing, exploding)"]
+      ["Layer마다 곱해지는 gradient 막대 (vanishing, exploding)", "Gradient bars multiplied layer by layer (vanishing, exploding)"]
     ],
     udemy: ""
   },
@@ -80,14 +80,14 @@ const DLEDU_PLAN = [
     n: 3, file: "ch03-neural-networks", ready: true,
     name: { ko: "ANN - I", en: "ANN - I" },
     topic: { ko: "perceptron에서 backprop까지", en: "From the perceptron to backprop" },
-    goal: { ko: "neuron 하나 → 층 → 신경망. forward, loss, backprop 계산을 작은 network에서 숫자로 따라간다.", en: "One neuron → a layer → a network. Follow forward pass, loss and backprop with numbers on a tiny network." },
+    goal: { ko: "neuron 하나 → layer → neural network. forward, loss, backprop 계산을 작은 network에서 숫자로 따라간다.", en: "One neuron → a layer → a network. Follow forward pass, loss and backprop with numbers on a tiny network." },
     sections: [
-      ["인공 신경망이란, 생물 neuron과 비교", "What an ANN is, compared with biological neurons"],
+      ["Artificial neural network란, 생물 neuron과 비교", "What an ANN is, compared with biological neurons"],
       ["perceptron과 ANN 구조", "The perceptron and ANN architecture"],
       ["기하로 보는 ANN: 경계선 긋기", "A geometric view: drawing decision boundaries"],
       ["forward propagation: shape 따라가기", "Forward propagation: following the shapes"],
       ["error, loss, cost", "Errors, loss and cost"],
-      ["backpropagation: chain rule을 층마다", "Backpropagation: the chain rule layer by layer"],
+      ["backpropagation: chain rule을 layer마다", "Backpropagation: the chain rule layer by layer"],
       ["작은 network를 손으로 한 번 학습하기", "Training a tiny network by hand, one step"],
       ["PyTorch로 같은 계산 (nn.Linear, autograd)", "The same in PyTorch (nn.Linear, autograd)"]
     ],
@@ -95,7 +95,7 @@ const DLEDU_PLAN = [
       ["생물 neuron과 인공 neuron 대응 그림", "Biological and artificial neurons side by side"],
       ["neuron 하나 계산기: 입력·weight·b slider, step vs sigmoid", "One-neuron calculator: input, weight and bias sliders; step vs sigmoid"],
       ["perceptron 경계선: w 끌기, perceptron 학습 규칙 animation, XOR에서 실패", "Perceptron boundary: drag w, animated perceptron learning rule, failure on XOR"],
-      ["2-2-1 network forward 계산 한 단계씩 (행렬과 shape)", "2-2-1 forward pass step by step (matrices and shapes)"],
+      ["2-2-1 network forward 계산 한 단계씩 (matrix와 shape)", "2-2-1 forward pass step by step (matrices and shapes)"],
       ["BCE loss 곡선과 sample 4개의 cost", "BCE loss curves and the cost of four samples"],
       ["backprop 한 단계씩: δ가 거꾸로 흐른다", "Backprop step by step: δ flowing backwards"],
       ["browser에서 학습하는 2-h-1 network: 경계, 숨은 neuron의 선, loss 곡선", "A 2-h-1 network training in the browser: boundary, hidden neurons' lines, loss curve"]
@@ -105,27 +105,27 @@ const DLEDU_PLAN = [
   {
     n: 4, file: "ch04-ann-practice", ready: true,
     name: { ko: "ANN - II", en: "ANN - II" },
-    topic: { ko: "회귀, 분류, 깊이와 너비", en: "Regression, classification, depth and breadth" },
-    goal: { ko: "회귀와 분류를 실제로 학습시키고, 층 수와 unit 수가 결과를 어떻게 바꾸는지 본다.", en: "Train regression and classification models, and see how the number of layers and units changes the result." },
+    topic: { ko: "Regression, 분류, 깊이와 너비", en: "Regression, classification, depth and breadth" },
+    goal: { ko: "Regression과 분류를 실제로 학습시키고, layer 수와 unit 수가 결과를 어떻게 바꾸는지 본다.", en: "Train regression and classification models, and see how the number of layers and units changes the result." },
     sections: [
-      ["ANN으로 회귀 (기울기 바꿔 보기)", "Regression with an ANN (changing the slope)"],
+      ["ANN으로 regression (gradient 바꿔 보기)", "Regression with an ANN (changing the slope)"],
       ["qwerties 분류: 2 class", "Classifying qwerties: two classes"],
       ["learning rate 비교", "Comparing learning rates"],
-      ["multilayer와 비선형: 선형 층만 쌓으면 하나로 줄어든다", "Multilayer and nonlinearity: stacked linear layers collapse into one"],
+      ["multilayer와 nonlinearity: 선형 layer만 쌓으면 하나로 줄어든다", "Multilayer and nonlinearity: stacked linear layers collapse into one"],
       ["다중 출력: iris 3 class", "Multi-output: three iris classes"],
       ["hidden unit 수, depth vs breadth, parameter 수 세기", "Hidden units, depth vs breadth, counting parameters"],
       ["Sequential vs class로 model 정의", "Defining models with Sequential vs class"],
       ["DL model은 이해할 수 있나", "Are deep learning models understandable?"]
     ],
     figures: [
-      ["회귀: 직선 하나를 학습, MSE와 r 비교 (기울기·잡음 slider)", "Regression: train one line, compare MSE and r (slope and noise sliders)"],
-      ["qwerties: 거리 d를 바꾸면 다시 학습하는 경계와 정확도 곡선", "Qwerties: boundary retrained for each distance d, with the accuracy curve"],
+      ["Regression: 직선 하나를 학습, MSE와 r 비교 (gradient·noise slider)", "Regression: train one line, compare MSE and r (slope and noise sliders)"],
+      ["qwerties: 거리 d를 바꾸면 다시 학습하는 경계와 accuracy 곡선", "Qwerties: boundary retrained for each distance d, with the accuracy curve"],
       ["learning rate 실험 (PyTorch 28개 × seed 5개) + browser 한 번 학습", "Learning-rate experiment (PyTorch, 28 rates × 5 seeds) + one live browser run"],
-      ["선형 층 두 개 = 행렬 하나 (W₂W₁ 계산 animation)", "Two linear layers = one matrix (animated W₂W₁)"],
-      ["격자가 두 층을 지나며: activation 없음 / ReLU / tanh", "A grid passing through two layers: no activation / ReLU / tanh"],
+      ["선형 layer 두 개 = matrix 하나 (W₂W₁ 계산 animation)", "Two linear layers = one matrix (animated W₂W₁)"],
+      ["격자가 두 layer를 지나며: activation 없음 / ReLU / tanh", "A grid passing through two layers: no activation / ReLU / tanh"],
       ["iris 3 class 경계와 누른 점의 softmax 막대", "Iris three-class boundary and softmax bars at a clicked point"],
-      ["parameter 계산기, 깊이 × 너비 시험 정확도 격자 (spiral)", "Parameter counter and a depth × width test-accuracy grid (spiral)"],
-      ["학습한 iris network의 weight 그림과 행렬", "Weights of the trained iris network as a diagram and matrices"]
+      ["parameter 계산기, 깊이 × 너비 시험 accuracy 격자 (spiral)", "Parameter counter and a depth × width test-accuracy grid (spiral)"],
+      ["학습한 iris network의 weight 그림과 matrix", "Weights of the trained iris network as a diagram and matrices"]
     ],
     udemy: ""
   },
@@ -138,17 +138,17 @@ const DLEDU_PLAN = [
       ["overfitting과 generalization", "Overfitting and generalization"],
       ["train, dev(validation), test 나누기", "Splitting into train, dev (validation) and test"],
       ["cross-validation (k-fold)", "Cross-validation (k-fold)"],
-      ["scikit-learn과 DataLoader로 나누기, 회귀의 cross-validation", "Splitting with scikit-learn and DataLoader; cross-validation for regression"],
+      ["scikit-learn과 DataLoader로 나누기, regression의 cross-validation", "Splitting with scikit-learn and DataLoader; cross-validation for regression"],
       ["regularization의 개념", "Regularization: the idea"],
       ["train()과 eval() mode", "train() and eval() modes"],
       ["dropout", "Dropout"],
       ["L1, L2 weight regularization", "L1 and L2 weight regularization"]
     ],
     figures: [
-      ["다항식 차수 slider: 맞춘 곡선과 학습·시험 오차의 U자", "Polynomial degree slider: fitted curve and the U-shaped train/test errors"],
+      ["다항식 degree slider: 맞춘 곡선과 학습·시험 오차의 U자", "Polynomial degree slider: fitted curve and the U-shaped train/test errors"],
       ["data 100개를 train·dev·test로 나누는 그림", "100 samples split into train, dev and test"],
-      ["k-fold 나누기 animation과 차수마다 검증 오차", "k-fold split animation and the validation error per degree"],
-      ["ridge λ slider: 차수 14 곡선이 얌전해진다", "Ridge λ slider: the degree-14 curve calms down"],
+      ["k-fold 나누기 animation과 degree마다 검증 오차", "k-fold split animation and the validation error per degree"],
+      ["ridge λ slider: degree 14 곡선이 얌전해진다", "Ridge λ slider: the degree-14 curve calms down"],
       ["dropout: 학습 step마다 꺼지는 unit, dropout 있고 없이 나란히 학습", "Dropout: units switched off each step; training with and without dropout side by side"],
       ["L1 마름모 vs L2 원: 등고선과 해의 경로", "L1 diamond vs L2 circle: contours and solution paths"]
     ],
@@ -158,23 +158,23 @@ const DLEDU_PLAN = [
     n: 6, file: "ch06-activation-loss-normalization", ready: true,
     name: { ko: "Activation·Loss", en: "Activation & Loss" },
     topic: { ko: "activation function, loss function, normalization", en: "Activation functions, loss functions and normalization" },
-    goal: { ko: "층 사이의 비선형(activation), 틀린 정도를 재는 방법(loss), 숫자 크기를 맞추는 방법(normalization)을 고르는 기준을 세운다.", en: "Learn how to choose the nonlinearity between layers (activation), the measure of error (loss), and how to put numbers on a common scale (normalization)." },
+    goal: { ko: "Layer 사이의 nonlinearity(activation), 틀린 정도를 재는 방법(loss), 숫자 크기를 맞추는 방법(normalization)을 고르는 기준을 세운다.", en: "Learn how to choose the nonlinearity between layers (activation), the measure of error (loss), and how to put numbers on a common scale (normalization)." },
     sections: [
       ["activation function: sigmoid, tanh, ReLU 계열", "Activation functions: sigmoid, tanh, the ReLU family"],
-      ["activation의 미분과 vanishing gradient", "Derivatives of activations and vanishing gradients"],
+      ["activation의 derivative와 vanishing gradient", "Derivatives of activations and vanishing gradients"],
       ["loss function: MSE, BCE, cross-entropy", "Loss functions: MSE, BCE, cross-entropy"],
-      ["출력층과 loss 짝 맞추기 (PyTorch 이름까지)", "Matching the output layer to the loss (with PyTorch names)"],
+      ["Output layer와 loss 짝 맞추기 (PyTorch 이름까지)", "Matching the output layer to the loss (with PyTorch names)"],
       ["data normalization: z-score, min-max", "Data normalization: z-score, min-max"],
       ["batch normalization", "Batch normalization"],
       ["예제 data: wine quality", "Worked dataset: wine quality"]
     ],
     figures: [
-      ["activation 탐색기: 함수와 기울기를 나란히 (sigmoid, tanh, ReLU, LeakyReLU, ELU, GELU)", "Activation explorer: function and slope side by side (sigmoid, tanh, ReLU, LeakyReLU, ELU, GELU)"],
-      ["숨은 층 10개 network의 층별 gradient 크기 (browser에서 계산)", "Gradient size per layer in a 10-hidden-layer network (computed in the browser)"],
+      ["activation 탐색기: 함수와 gradient를 나란히 (sigmoid, tanh, ReLU, LeakyReLU, ELU, GELU)", "Activation explorer: function and slope side by side (sigmoid, tanh, ReLU, LeakyReLU, ELU, GELU)"],
+      ["숨은 layer 10개 network의 layer별 gradient 크기 (browser에서 계산)", "Gradient size per layer in a 10-hidden-layer network (computed in the browser)"],
       ["MSE vs cross-entropy: 같은 예측의 loss와 고치는 힘", "MSE vs cross-entropy: loss and push for the same prediction"],
       ["정규화 전후 loss 등고선과 GD 경로 (길쭉 → 둥글게)", "Loss contours and GD paths before and after normalization (stretched → round)"],
-      ["batch normalization: batch마다 평균·분산 맞추기와 γ, β", "Batch normalization: per-batch mean and variance, then γ and β"],
-      ["wine quality: 특성 크기와 정규화 전후 시험 정확도", "Wine quality: feature sizes and test accuracy before and after normalization"]
+      ["batch normalization: batch마다 평균·variance 맞추기와 γ, β", "Batch normalization: per-batch mean and variance, then γ and β"],
+      ["wine quality: 특성 크기와 정규화 전후 시험 accuracy", "Wine quality: feature sizes and test accuracy before and after normalization"]
     ],
     udemy: ""
   },
@@ -211,7 +211,7 @@ const DLEDU_PLAN = [
     sections: [
       ["fully-connected·feedforward network", "Fully-connected feedforward networks"],
       ["MNIST 숫자 분류 (binarize, normalize)", "Classifying MNIST digits (binarize, normalize)"],
-      ["학습 전후 weight 분포", "Weight distributions before and after learning"],
+      ["학습 전후 weight distribution", "Weight distributions before and after learning"],
       ["scrambled·shifted MNIST: FFN이 못 보는 것", "Scrambled and shifted MNIST: what an FFN cannot see"],
       ["universal approximation theorem", "The universal approximation theorem"],
       ["Dataset과 DataLoader의 구조, data 크기와 network 크기", "Anatomy of Dataset and DataLoader; data size vs network size"],
@@ -221,12 +221,12 @@ const DLEDU_PLAN = [
     figures: [
       ["28×28 사진을 784칸 한 줄로 펼치는 animation", "Animation unrolling a 28×28 picture into a line of 784 cells"],
       ["숫자를 그리면 page 안의 MNIST network(196-64-10, 95.8%)가 확률을 낸다", "Draw a digit and the MNIST network inside the page (196-64-10, 95.8%) gives probabilities"],
-      ["학습 전후 weight 분포와 숨은 neuron의 weight 무늬", "Weight distribution before and after training, and hidden neurons' weight patterns"],
-      ["pixel 섞기, 옆으로 밀기와 정확도 곡선", "Scrambled pixels, sideways shifts and the accuracy curve"],
+      ["학습 전후 weight distribution과 숨은 neuron의 weight 무늬", "Weight distribution before and after training, and hidden neurons' weight patterns"],
+      ["pixel 섞기, 옆으로 밀기와 accuracy 곡선", "Scrambled pixels, sideways shifts and the accuracy curve"],
       ["universal approximation: sigmoid 계단 N개로 곡선 흉내", "Universal approximation: imitating a curve with N sigmoid steps"],
-      ["data 수 × network 너비의 시험 정확도", "Test accuracy by data size × network width"],
+      ["data 수 × network 너비의 시험 accuracy", "Test accuracy by data size × network width"],
       ["불균형 data와 oversampling, augmentation 미리보기", "Unbalanced data and oversampling; augmentation preview"],
-      ["epoch마다 학습·dev 정확도와 가장 좋은 model", "Training and dev accuracy per epoch and the best model"]
+      ["epoch마다 학습·dev accuracy와 가장 좋은 model", "Training and dev accuracy per epoch and the best model"]
     ],
     udemy: ""
   },
@@ -234,7 +234,7 @@ const DLEDU_PLAN = [
     n: 9, file: "ch09-metrics-weights", ready: true,
     name: { ko: "Metrics·Init", en: "Metrics & Init" },
     topic: { ko: "성능 측정과 weight 초기화", en: "Measuring performance and weight initialization" },
-    goal: { ko: "정확도 하나로는 안 보이는 것(precision, recall, F1)을 재고, 처음 weight를 어떻게 정해야 학습이 잘 되는지 본다.", en: "Measure what accuracy alone hides (precision, recall, F1), and see how the starting weights decide whether training works." },
+    goal: { ko: "Accuracy 하나로는 안 보이는 것(precision, recall, F1)을 재고, 처음 weight를 어떻게 정해야 학습이 잘 되는지 본다.", en: "Measure what accuracy alone hides (precision, recall, F1), and see how the starting weights decide whether training works." },
     sections: [
       ["두 관점: confusion matrix", "Two perspectives: the confusion matrix"],
       ["accuracy, precision, recall, F1", "Accuracy, precision, recall, F1"],
@@ -247,13 +247,13 @@ const DLEDU_PLAN = [
       ["FFN 프로젝트 3개 (덧셈기, 심장병 예측, 빠진 값 채우기)", "Three FFN projects (adding machine, heart disease, missing-data interpolation)"]
     ],
     figures: [
-      ["문턱 slider → 두 점수 분포와 confusion matrix", "Threshold slider → two score distributions and the confusion matrix"],
-      ["문턱에 따른 accuracy, precision, recall, F1 곡선", "Accuracy, precision, recall and F1 curves against the threshold"],
-      ["양성 비율에 따른 metric 막대 (드문 양성)", "Metric bars as positives become rare"],
+      ["Threshold slider → 두 점수 distribution과 confusion matrix", "Threshold slider → two score distributions and the confusion matrix"],
+      ["Threshold에 따른 accuracy, precision, recall, F1 곡선", "Accuracy, precision, recall and F1 curves against the threshold"],
+      ["Positive 비율에 따른 metric 막대 (드문 positive)", "Metric bars as positives become rare"],
       ["nn.Linear(4, 3).weight의 shape 읽기", "Reading the shape of nn.Linear(4, 3).weight"],
-      ["같은 값 초기화 vs 무작위 초기화 (대칭), 초기화 크기에 따른 층별 activation histogram", "Equal vs random initialization (symmetry); per-layer activation histograms by init size"],
+      ["같은 값 초기화 vs 무작위 초기화 (대칭), 초기화 크기에 따른 layer별 activation histogram", "Equal vs random initialization (symmetry); per-layer activation histograms by init size"],
       ["Xavier vs Kaiming: 20층 동안 신호 크기", "Xavier vs Kaiming: signal size over 20 layers"],
-      ["층별 weight 변화와 1층 얼리기", "Weight change per layer, and freezing layer 1"],
+      ["Layer별 weight 변화와 1층 얼리기", "Weight change per layer, and freezing layer 1"],
       ["FFN 프로젝트: 덧셈기 (browser 학습), 심장병, 빠진 값", "FFN projects: an adder (trained in the browser), heart disease, missing values"]
     ],
     udemy: ""
@@ -262,7 +262,7 @@ const DLEDU_PLAN = [
     n: 10, file: "ch10-autoencoders", ready: true,
     name: { ko: "Autoencoder", en: "Autoencoder" },
     topic: { ko: "autoencoder와 latent 공간", en: "Autoencoders and latent space" },
-    goal: { ko: "압축했다가 다시 푸는 network로 잡음 제거, 가려진 부분 복원, latent 공간을 이해한다. 15장 diffusion으로 가는 다리.", en: "Use networks that compress and rebuild to remove noise, restore occlusions and understand latent space. A bridge to diffusion in chapter 15." },
+    goal: { ko: "압축했다가 다시 푸는 network로 denoising, 가려진 부분 복원, latent 공간을 이해한다. 15장 diffusion으로 가는 다리.", en: "Use networks that compress and rebuild to remove noise, restore occlusions and understand latent space. A bridge to diffusion in chapter 15." },
     sections: [
       ["autoencoder: 압축하고 다시 풀기", "Autoencoders: compress, then rebuild"],
       ["denoising autoencoder", "Denoising autoencoders"],
@@ -305,8 +305,8 @@ const DLEDU_PLAN = [
       ["stride·padding을 넣으면 출력 크기를 그리는 계산기", "Stride/padding calculator that draws the output size"],
       ["transpose convolution: 한 칸씩 kernel을 찍어 더하기", "Transpose convolution: stamping the kernel one cell at a time"],
       ["pooling 전후 비교 (max vs mean, 28 → 14 → 7)", "Before and after pooling (max vs mean, 28 → 14 → 7)"],
-      ["CNN shape pipeline 그림 (층마다 (C, H, W)와 parameter)", "CNN shape pipeline with (C, H, W) and parameters at every layer"],
-      ["숫자 그리기 → CNN 확률과 2층 feature map, 옮긴 숫자 정확도 CNN vs FFN, Gaussian 폭 예", "Draw a digit → CNN probabilities and layer-2 feature maps; shifted-digit accuracy CNN vs FFN; Gaussian width examples"],
+      ["CNN shape pipeline 그림 (layer마다 (C, H, W)와 parameter)", "CNN shape pipeline with (C, H, W) and parameters at every layer"],
+      ["숫자 그리기 → CNN 확률과 2층 feature map, 옮긴 숫자 accuracy CNN vs FFN, Gaussian 폭 예", "Draw a digit → CNN probabilities and layer-2 feature maps; shifted-digit accuracy CNN vs FFN; Gaussian width examples"],
       ["image transform 모음 (Rotation, Affine, scale, Flip, Erasing, Normalize)", "Image transform gallery (Rotation, Affine, scale, Flip, Erasing, Normalize)"],
       ["FMNIST CNN confusion matrix (칸을 누르면 수)", "FMNIST CNN confusion matrix (click a cell for its count)"]
     ],
@@ -327,7 +327,7 @@ const DLEDU_PLAN = [
       ["style transfer algorithm", "The style transfer algorithm"]
     ],
     figures: [
-      ["층별 freeze/unfreeze 스위치 그림 (MNIST ↔ FMNIST, 8가지 조합의 실제 정확도)", "Layer-by-layer freeze/unfreeze switches (MNIST ↔ FMNIST, measured accuracy of 8 combinations)"],
+      ["Layer별 freeze/unfreeze 스위치 그림 (MNIST ↔ FMNIST, 8가지 조합의 실제 accuracy)", "Layer-by-layer freeze/unfreeze switches (MNIST ↔ FMNIST, measured accuracy of 8 combinations)"],
       ["residual connection: 더하기 길이 있을 때 gradient (30층, slider)", "Residual connections: gradients with a shortcut (30 layers, slider)"],
       ["CIFAR10 5,000장: 처음부터 vs ResNet-18·VGG-16 빌리기 막대", "CIFAR10 with 5,000 images: from scratch vs borrowed ResNet-18 and VGG-16 (bars)"],
       ["autoencoder pretraining 결과 막대", "Autoencoder pretraining results (bars)"],
@@ -351,14 +351,14 @@ const DLEDU_PLAN = [
       ["RNN의 한계 → attention으로", "Limits of RNNs → on to attention"]
     ],
     figures: [
-      ["순서 섞기: 값의 분포는 같고 신호만 사라진다", "Shuffling: same value distribution, the signal is gone"],
+      ["순서 섞기: 값의 distribution은 같고 신호만 사라진다", "Shuffling: same value distribution, the signal is gone"],
       ["펼친 RNN animation: time step마다 숫자 (입력을 눌러 바꾸기, w_x·w_h slider)", "Unrolled RNN animation with numbers at each time step (click inputs, w_x and w_h sliders)"],
       ["nn.RNN shape 계산기 (입력, 출력, h_n, parameter 수)", "nn.RNN shape calculator (input, output, h_n, parameter counts)"],
       ["sine wave 외삽: hidden 1·2·4·16", "Sine-wave extrapolation: hidden 1, 2, 4, 16"],
       ["글자 embedding 2D 지도와 browser 안 LSTM 글 만들기 (온도 slider)", "2-D map of character embeddings and LSTM text generation in the browser (temperature slider)"],
       ["LSTM gate slider: forget, input, output", "LSTM gate sliders: forget, input, output"],
       ["긴 sequence에서 gradient가 사라지는 그래프 (RNN, LSTM, forget bias 3)", "Gradients fading over a long sequence (RNN, LSTM, forget bias 3)"],
-      ["첫 글자 기억하기 실험: 거리별 정확도", "Recall-the-first-bit experiment: accuracy by distance"]
+      ["첫 글자 기억하기 실험: 거리별 accuracy", "Recall-the-first-bit experiment: accuracy by distance"]
     ],
     udemy: ""
   },
@@ -394,9 +394,9 @@ const DLEDU_PLAN = [
     n: 15, file: "ch15-gan-diffusion", ready: true,
     name: { ko: "GAN·Diffusion", en: "GAN & Diffusion" },
     topic: { ko: "생성 model", en: "Generative models" },
-    goal: { ko: "data의 분포에서 새 sample을 뽑는 두 방법: 경쟁으로 배우는 GAN과, noise를 더했다가 되돌리는 diffusion. 마지막으로 AI 윤리와 앞으로 공부하는 법.", en: "Two ways to draw new samples from a data distribution: GANs, which learn through competition, and diffusion, which adds noise and learns to undo it. Then AI ethics and how to keep learning." },
+    goal: { ko: "data의 distribution에서 새 sample을 뽑는 두 방법: 경쟁으로 배우는 GAN과, noise를 더했다가 되돌리는 diffusion. 마지막으로 AI 윤리와 앞으로 공부하는 법.", en: "Two ways to draw new samples from a data distribution: GANs, which learn through competition, and diffusion, which adds noise and learns to undo it. Then AI ethics and how to keep learning." },
     sections: [
-      ["생성 model이란: 분포에서 뽑기", "What generative models do: sampling from a distribution"],
+      ["생성 model이란: distribution에서 뽑기", "What generative models do: sampling from a distribution"],
       ["GAN: generator와 discriminator의 게임", "GANs: the generator–discriminator game"],
       ["linear GAN과 CNN GAN (MNIST, FMNIST, CIFAR)", "Linear and CNN GANs (MNIST, FMNIST, CIFAR)"],
       ["diffusion의 아이디어: noise를 더하고 되돌리기", "The idea of diffusion: add noise, then undo it"],
@@ -407,8 +407,8 @@ const DLEDU_PLAN = [
       ["AI 윤리와 앞으로 공부하는 법 (논문 읽기)", "AI ethics and how to keep learning (reading papers)"]
     ],
     figures: [
-      ["분포에서 뽑기: 키 분포와 새로 뽑은 20명", "Sampling a distribution: a height distribution and 20 new draws"],
-      ["1D GAN: generator 분포가 data 분포를 따라가는 animation (봉우리 하나·둘, D(x) 곡선)", "1D GAN: the generator's distribution chasing the data's, animated (one or two peaks, D(x) curve)"],
+      ["Distribution에서 뽑기: 키 distribution과 새로 뽑은 20명", "Sampling a distribution: a height distribution and 20 new draws"],
+      ["1D GAN: generator distribution이 data distribution을 따라가는 animation (peak 하나·둘, D(x) 곡선)", "1D GAN: the generator's distribution chasing the data's, animated (one or two peaks, D(x) curve)"],
       ["linear·CNN GAN이 만든 그림: MNIST, FMNIST, CIFAR10, epoch별", "Pictures from linear and CNN GANs: MNIST, FMNIST, CIFAR10, by epoch"],
       ["noise slider: 진짜 숫자에 noise를 더하는 forward process", "Noise slider: the forward process adding noise to a real digit"],
       ["2D 점 구름 diffusion: 퍼졌다가 되돌아오는 animation", "2D point-cloud diffusion: spreading out and coming back, animated"],
@@ -423,8 +423,8 @@ const DLEDU_PLAN = [
   {
     n: 16, label: "A", file: "appendix-ml-map", ready: true, appendix: true,
     name: { ko: "ML 지도", en: "ML map" },
-    topic: { ko: "딥러닝 밖의 machine learning 키워드", en: "Machine-learning keywords outside deep learning" },
-    goal: { ko: "machine learning 전체 지도(classic ML, tree와 ensemble, clustering, 압축과 이상 탐지, 강화학습, genetic algorithm)에서 본문에 없는 키워드를 한 줄 뜻, 핵심 식, 숫자 예제, browser에서 학습하는 그림으로 정리한다.", en: "From the whole machine-learning map (classic ML, trees and ensembles, clustering, compression and anomaly detection, reinforcement learning, genetic algorithms), summarise the keywords the chapters do not cover, each with a one-line meaning, a key formula, a numeric example and a figure that trains in the browser." },
+    topic: { ko: "Deep learning 밖의 machine learning 키워드", en: "Machine-learning keywords outside deep learning" },
+    goal: { ko: "machine learning 전체 지도(classic ML, tree와 ensemble, clustering, 압축과 이상 탐지, reinforcement learning, genetic algorithm)에서 본문에 없는 키워드를 한 줄 뜻, 핵심 식, 숫자 예제, browser에서 학습하는 그림으로 정리한다.", en: "From the whole machine-learning map (classic ML, trees and ensembles, clustering, compression and anomaly detection, reinforcement learning, genetic algorithms), summarise the keywords the chapters do not cover, each with a one-line meaning, a key formula, a numeric example and a figure that trains in the browser." },
     sections: [
       ["Classic ML: SVM, k-NN, Naive Bayes, logistic regression", "Classic ML: SVM, k-NN, Naive Bayes, logistic regression"],
       ["Trees & Ensembles: decision tree, random forest, AdaBoost, gradient boosting, XGBoost", "Trees & Ensembles: decision tree, random forest, AdaBoost, gradient boosting, XGBoost"],
@@ -440,12 +440,12 @@ const DLEDU_PLAN = [
       ["gradient boosting: round마다 stump를 더하는 model과 MSE", "Gradient boosting: the model after each added stump, and its MSE"],
       ["k-means, k-means++ 한 step씩, DBSCAN의 ε", "k-means and k-means++ step by step, DBSCAN's ε"],
       ["hierarchical clustering의 dendrogram과 자르는 높이", "Hierarchical clustering: the dendrogram and the cut height"],
-      ["PCA: 방향을 돌리며 남은 분산", "PCA: variance kept as the direction turns"],
+      ["PCA: 방향을 돌리며 남은 variance", "PCA: variance kept as the direction turns"],
       ["10차원 data의 PCA와 t-SNE", "PCA and t-SNE of 10-D data"],
       ["isolation forest: 고른 점을 혼자 남기는 무작위 자르기", "Isolation forest: random cuts that isolate a chosen point"],
       ["절벽 걷기: Q-learning과 SARSA의 경로와 보상", "Cliff walking: paths and returns of Q-learning and SARSA"],
       ["팔 3개 bandit의 policy gradient, critic 기준선 있음·없음", "Policy gradient on a 3-armed bandit, with and without a critic baseline"],
-      ["봉우리 셋인 지형의 genetic algorithm", "A genetic algorithm on a three-peak landscape"]
+      ["Peak 셋인 지형의 genetic algorithm", "A genetic algorithm on a three-peak landscape"]
     ],
     udemy: "",
     note: { ko: "machine learning 전체 지도에서 본문에 없는 키워드를 모은 부록.", en: "An appendix collecting the keywords of the whole machine-learning map that the chapters do not cover." }

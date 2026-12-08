@@ -25,7 +25,7 @@ function buildSide() {
   const cur = +(document.body.dataset.chapter || 0);
   const base = document.body.dataset.base || "index";
   const side = document.createElement("nav"); side.id = "side"; side.setAttribute("aria-label", tr("장과 절 목록", "Chapters and sections"));
-  let h = `<a class="site" href="${pageFile("index")}">DL-Edu<small>${tr("딥러닝을 그림으로 따라가기", "Deep learning, step by step in pictures")}</small></a>`;
+  let h = `<a class="site" href="${pageFile("index")}">DL-Edu<small>${tr("deep learning을 그림으로 따라가기", "Deep learning, step by step in pictures")}</small></a>`;
   h += `<a class="lang" href="${pageFile(base, LANG === "en" ? "ko" : "en")}" hreflang="${LANG === "en" ? "ko" : "en"}">${tr("English", "한국어")}</a>`;
   h += `<h4>${tr("장 (CHAPTERS)", "CHAPTERS")}</h4><ol>`;
   DLEDU_PLAN.forEach(c => {
@@ -102,7 +102,7 @@ function addCopyButtons() {
 }
 function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 
-/* 난수
+/* random number
    Random numbers */
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function makeRng(seed) {

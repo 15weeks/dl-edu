@@ -90,7 +90,7 @@ const F2 = fig("cv2", w => (w >= 640 ? 300 : 620), (ctx, w, h, c) => {
 function upd2() {
   paint(F2);
   const p = predict(pool14(prep(S2.a))), k = p.indexOf(Math.max(...p)), srt = p.map((v, d) => [v, d]).sort((a, b) => b[0] - a[0]);
-  $("r2").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%), 둘째: ${srt[1][1]} (${Math.round(srt[1][0] * 100)}%)\nnetwork 196-64-10 (parameter 13,258개), MNIST 시험 10,000장 정확도 ${(D8.net.acc * 100).toFixed(1)}%`,
+  $("r2").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%), 둘째: ${srt[1][1]} (${Math.round(srt[1][0] * 100)}%)\nnetwork 196-64-10 (parameter 13,258개), MNIST 시험 10,000장 accuracy ${(D8.net.acc * 100).toFixed(1)}%`,
     `answer: ${k} (${Math.round(p[k] * 100)}%), runner-up: ${srt[1][1]} (${Math.round(srt[1][0] * 100)}%)\nnetwork 196-64-10 (13,258 parameters), accuracy on the 10,000 MNIST test images ${(D8.net.acc * 100).toFixed(1)}%`);
 }
 function paint2(px, py) {
@@ -109,26 +109,26 @@ $("b2clear").addEventListener("click", () => { S2.a = new Array(784).fill(0); up
 $("b2sample").addEventListener("click", () => { S2.si = ((S2.si || 7) + 4) % NS; S2.a = sample28(S2.si); upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// 1층 weight: 학습 전후 분포, 그리고 weight를 14×14로 다시 접어 본 "무늬"
+// 1층 weight: 학습 전후 distribution, 그리고 weight를 14×14로 다시 접어 본 "무늬"
 // Layer-1 weights: distribution before and after training, and the weights folded back to 14×14 "patterns"
 const F3 = fig("cv3", w => (w >= 640 ? 260 : 520), (ctx, w, h, c) => {
   const wide = w >= 640, H = D8.hist, P = { x: 0, y: 0, w: wide ? w * 0.5 : w, h: 260 };
   const B = { l: P.x + 44, t: P.y + 30, w: P.w - 60, h: P.h - 76 }, mx = Math.max(...H.before, ...H.after);
   const A = axes(ctx, c, B, [-0.4, 0.4], [0, mx * 1.05], { xt: [-0.4, -0.2, 0, 0.2, 0.4], yt: ticksR(0, mx, 3), xlabel: "weight" });
-  panelTitle(ctx, c, tr("1층 weight 12,544개의 분포", "Distribution of the 12,544 layer-1 weights"), B.l, P.y + 14);
+  panelTitle(ctx, c, tr("1층 weight 12,544개의 distribution", "Distribution of the 12,544 layer-1 weights"), B.l, P.y + 14);
   const bw = (A.X(H.bins[1]) - A.X(H.bins[0]));
   H.before.forEach((v, i) => { ctx.fillStyle = c.muted; ctx.globalAlpha = 0.45; ctx.fillRect(A.X(H.bins[i]), A.Y(v), bw - 1, B.t + B.h - A.Y(v)); });
   H.after.forEach((v, i) => { ctx.fillStyle = c.sig; ctx.globalAlpha = 0.6; ctx.fillRect(A.X(H.bins[i]) + bw * 0.25, A.Y(v), bw * 0.5, B.t + B.h - A.Y(v)); });
   ctx.globalAlpha = 1;
-  txtBg(ctx, c, tr(`회색 = 학습 전 (표준편차 ${H.sd_before})`, `grey = before training (SD ${H.sd_before})`), B.l + 6, B.t + 14, { color: c.muted, size: 11.5, w: "600" });
-  txtBg(ctx, c, tr(`파랑 = 학습 뒤 (표준편차 ${H.sd_after})`, `blue = after training (SD ${H.sd_after})`), B.l + 6, B.t + 31, { color: c.sig, size: 11.5, w: "600" });
+  txtBg(ctx, c, tr(`회색 = 학습 전 (standard deviation ${H.sd_before})`, `grey = before training (SD ${H.sd_before})`), B.l + 6, B.t + 14, { color: c.muted, size: 11.5, w: "600" });
+  txtBg(ctx, c, tr(`파랑 = 학습 뒤 (standard deviation ${H.sd_after})`, `blue = after training (SD ${H.sd_after})`), B.l + 6, B.t + 31, { color: c.sig, size: 11.5, w: "600" });
   const tx = wide ? w * 0.5 + 24 : 16, ty = wide ? 30 : 290, cell = wide ? Math.min(5.5, (w * 0.5 - 60) / 4 / 15) : Math.min(5.5, (w - 40) / 4 / 15);
   panelTitle(ctx, c, tr("숨은 neuron 8개의 weight를 14 × 14로 (파랑 +, 빨강 −)", "8 hidden neurons' weights as 14 × 14 (blue +, red −)"), tx, ty - 14);
   D8.templates.forEach((t, i) => drawImg(ctx, c, t, 14, 14, tx + (i % 4) * (14 * cell + 12), ty + Math.floor(i / 4) * (14 * cell + 14), cell, { div: true }));
 });
 
 /* ================= 4절 / Section 4 ================= */
-// pixel 섞기: 사람에게는 잡음이지만 FFN에게는 순서가 상관없다
+// pixel 섞기: 사람에게는 noise이지만 FFN에게는 순서가 상관없다
 // Scrambled pixels: noise to a person, but the order does not matter to an FFN
 const S4 = { i: 12 };
 const PERM = D8.scramble.perm;
@@ -155,21 +155,21 @@ const F4b = fig("cv4b", w => (w >= 640 ? 260 : 560), (ctx, w, h, c) => {
   probBars(ctx, c, p, B, SY[S4b.i]);
   const C = wide ? { l: B.l + B.w + 54, t: y0, w: w - (B.l + B.w + 54) - 14, h: 28 * cell - 30 } : { l: 50, t: B.t + B.h + 50, w: w - 64, h: h - (B.t + B.h + 50) - 40 };
   const A = axes(ctx, c, C, [-0.3, 6.3], [0, 1], { xt: [0, 1, 2, 3, 4, 5, 6], yt: [[0, "0"], [0.5, "50%"], [1, "100%"]], xlabel: tr("민 칸 수", "pixels shifted") });
-  panelTitle(ctx, c, tr("시험 10,000장 정확도", "accuracy on 10,000 test images"), C.l, C.t - 12);
+  panelTitle(ctx, c, tr("시험 10,000장 accuracy", "accuracy on 10,000 test images"), C.l, C.t - 12);
   line(ctx, D8.shift.map((v, s) => [A.X(s), A.Y(v)]), c.fa, 2); D8.shift.forEach((v, s) => dot(ctx, A.X(s), A.Y(v), 3, c.fa));
   dot(ctx, A.X(S4b.s), A.Y(D8.shift[S4b.s]), 6.5, c.miss, c.bg);
 });
 function upd4b() {
   paint(F4b);
   const p = predict(pool14(shifted(sample28(S4b.i), S4b.s))), k = p.indexOf(Math.max(...p));
-  $("r4b").textContent = tr(`정답 ${SY[S4b.i]}, ${S4b.s}칸 민 숫자의 답 ${k} (${Math.round(p[k] * 100)}%)\n시험 10,000장을 ${S4b.s}칸 밀면 정확도 ${(D8.shift[S4b.s] * 100).toFixed(1)}% (안 밀면 ${(D8.shift[0] * 100).toFixed(1)}%)`,
+  $("r4b").textContent = tr(`정답 ${SY[S4b.i]}, ${S4b.s}칸 민 숫자의 답 ${k} (${Math.round(p[k] * 100)}%)\n시험 10,000장을 ${S4b.s}칸 밀면 accuracy ${(D8.shift[S4b.s] * 100).toFixed(1)}% (안 밀면 ${(D8.shift[0] * 100).toFixed(1)}%)`,
     `answer ${SY[S4b.i]}, the shifted digit is read as ${k} (${Math.round(p[k] * 100)}%)\nshifting all 10,000 test images by ${S4b.s} px: accuracy ${(D8.shift[S4b.s] * 100).toFixed(1)}% (unshifted ${(D8.shift[0] * 100).toFixed(1)}%)`);
 }
 bindRange("i4s", "o4s", v => String(v), v => { S4b.s = v; upd4b(); });
 $("b4bnext").addEventListener("click", () => { S4b.i = (S4b.i + 3) % NS; upd4b(); });
 
 /* ================= 5절 / Section 5 ================= */
-// universal approximation: 숨은 neuron N개의 sigmoid 계단을 더해 곡선 하나를 흉내 낸다 (출력 weight는 최소 제곱)
+// universal approximation: 숨은 neuron N개의 sigmoid 계단을 더해 곡선 하나를 흉내 낸다 (출력 weight는 least squares)
 // Universal approximation: add up N hidden sigmoid steps to imitate a curve (output weights by least squares)
 const target5 = x => Math.sin(2 * Math.PI * x) * 0.6 + 0.35 * Math.exp(-((x - 0.7) ** 2) / 0.004);
 const XS5 = Array.from({ length: 200 }, (_, i) => i / 199);
@@ -201,7 +201,7 @@ bindRange("i5n", "o5n", v => String(v), v => { S5.n = v; upd5(); });
 const F6 = fig("cv6", 290, (ctx, w, h, c) => {
   const G = D8.sizeGrid, B = { l: 50, t: 30, w: w - 66, h: h - 74 }, lx = v => Math.log10(v), cols = [c.muted, c.sig, c.miss];
   const A = axes(ctx, c, B, [2.4, 4.9], [0.75, 1], { xt: [[lx(300), "300"], [3, "1,000"], [lx(3000), "3,000"], [4, "10,000"], [lx(60000), "60,000"]], yt: [[0.8, "80%"], [0.9, "90%"], [1, "100%"]], xlabel: tr("학습 data 수 (log)", "training images (log)") });
-  panelTitle(ctx, c, tr("시험 정확도: data 수 × 숨은 neuron 수", "Test accuracy: data size × hidden neurons"), B.l, 16);
+  panelTitle(ctx, c, tr("시험 accuracy: data 수 × 숨은 neuron 수", "Test accuracy: data size × hidden neurons"), B.l, 16);
   G.widths.forEach((wd, k) => {
     line(ctx, G.sizes.map((n, i) => [A.X(lx(n)), A.Y(G.acc[k][i])]), cols[k], 2.2); G.sizes.forEach((n, i) => dot(ctx, A.X(lx(n)), A.Y(G.acc[k][i]), 3.2, cols[k]));
     txtBg(ctx, c, tr(`숨은 ${wd}개`, `${wd} hidden`), A.X(lx(60000)) - 4, A.Y(G.acc[k][4]) + (k === 0 ? 16 : -8), { color: cols[k], size: 11.5, w: "700", align: "right" });
@@ -209,7 +209,7 @@ const F6 = fig("cv6", 290, (ctx, w, h, c) => {
 });
 
 /* ================= 7절 / Section 7 ================= */
-// 불균형 data: 한 class가 아주 적다. 정확도는 높아 보여도 적은 class를 놓친다. oversampling으로 맞추기
+// 불균형 data: 한 class가 아주 적다. accuracy는 높아 보여도 적은 class를 놓친다. oversampling으로 맞추기
 // Unbalanced data: one class is rare. Accuracy looks high, yet the rare class is missed. Balance it with oversampling
 const S7 = { minor: 5, over: false, res: null };
 function data7() {
@@ -236,12 +236,12 @@ const F7a = fig("cv7a", w => Math.round(clamp(w * 0.5, 240, 340)), (ctx, w, h, c
 function upd7() {
   run7(); paint(F7a);
   const R = S7.res;
-  $("r7").textContent = tr(`정확도 ${Math.round(R.acc * 100)}%, 적은 class를 찾은 비율(recall) ${Math.round(R.recall * 100)}% (${Math.round(R.recall * R.n1)} / ${R.n1})\n→ ${R.recall < 0.6 ? "정확도는 높지만 적은 class를 거의 놓친다: \"전부 많은 class\"라고만 해도 정확도가 높기 때문" : "적은 class도 대부분 찾는다"}`,
+  $("r7").textContent = tr(`accuracy ${Math.round(R.acc * 100)}%, 적은 class를 찾은 비율(recall) ${Math.round(R.recall * 100)}% (${Math.round(R.recall * R.n1)} / ${R.n1})\n→ ${R.recall < 0.6 ? "accuracy는 높지만 적은 class를 거의 놓친다: \"전부 많은 class\"라고만 해도 accuracy가 높기 때문" : "적은 class도 대부분 찾는다"}`,
     `accuracy ${Math.round(R.acc * 100)}%, share of the rare class found (recall) ${Math.round(R.recall * 100)}% (${Math.round(R.recall * R.n1)} / ${R.n1})\n→ ${R.recall < 0.6 ? "accuracy is high but the rare class is mostly missed: answering \"common\" every time already scores high" : "most of the rare class is found too"}`);
 }
 bindRange("i7m", "o7m", v => v + "%", v => { S7.minor = v; upd7(); });
 bindSeg("g7o", v => { S7.over = v === "on"; upd7(); });
-// augmentation 미리보기: 숫자 하나를 조금씩 움직이고 돌리고 잡음을 넣는다
+// augmentation 미리보기: 숫자 하나를 조금씩 움직이고 돌리고 noise를 넣는다
 // Augmentation preview: shift, rotate and add noise to one digit, a little each time
 const S7b = { seed: 5, i: 15 };
 function augment(a, r) {
@@ -261,7 +261,7 @@ const F7b = fig("cv7b", w => (w >= 600 ? 130 : 230), (ctx, w, h, c) => {
 $("b7aug").addEventListener("click", () => { S7b.seed++; paint(F7b); });
 
 /* ================= 8절 / Section 8 ================= */
-// 가장 좋은 model 남기기: dev 정확도가 가장 높았던 epoch의 weight를 저장
+// 가장 좋은 model 남기기: dev accuracy가 가장 높았던 epoch의 weight를 저장
 // Keep the best model: save the weights from the epoch with the highest dev accuracy
 const F8 = fig("cv8", 280, (ctx, w, h, c) => {
   const L = D8.ckpt.log, best = D8.ckpt.best, B = { l: 48, t: 30, w: w - 62, h: h - 74 };
@@ -270,8 +270,8 @@ const F8 = fig("cv8", 280, (ctx, w, h, c) => {
   line(ctx, L.map(r => [A.X(r[0]), A.Y(r[1])]), c.sig, 2); line(ctx, L.map(r => [A.X(r[0]), A.Y(r[2])]), c.miss, 2);
   line(ctx, [[A.X(best[0]), B.t], [A.X(best[0]), B.t + B.h]], c.ok, 1.6, [5, 4]); dot(ctx, A.X(best[0]), A.Y(best[2]), 6, c.ok, c.bg);
   txtBg(ctx, c, tr(`가장 좋은 dev: epoch ${best[0]}, ${(best[2] * 100).toFixed(1)}% → 이 weight를 저장`, `best dev: epoch ${best[0]}, ${(best[2] * 100).toFixed(1)}% → save these weights`), A.X(best[0]) - 6, A.Y(best[2]) + 22, { color: c.ok, size: 11.5, w: "700", align: "right" });
-  txtBg(ctx, c, tr("학습 정확도", "training accuracy"), A.X(40) - 4, A.Y(L[L.length - 1][1]) - 8, { color: c.sig, size: 11.5, w: "700", align: "right" });
-  txtBg(ctx, c, tr("dev 정확도", "dev accuracy"), A.X(40) - 4, A.Y(L[L.length - 1][2]) - 8, { color: c.miss, size: 11.5, w: "700", align: "right" });
+  txtBg(ctx, c, tr("학습 accuracy", "training accuracy"), A.X(40) - 4, A.Y(L[L.length - 1][1]) - 8, { color: c.sig, size: 11.5, w: "700", align: "right" });
+  txtBg(ctx, c, tr("dev accuracy", "dev accuracy"), A.X(40) - 4, A.Y(L[L.length - 1][2]) - 8, { color: c.miss, size: 11.5, w: "700", align: "right" });
 });
 
 // 처음 그리기

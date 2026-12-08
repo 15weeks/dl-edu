@@ -16,13 +16,13 @@
   <p class="kicker">DL-EDU · 10장</p>
   <h1>Autoencoder</h1>
   <p class="topic">autoencoder와 latent 공간</p>
-  <p class="lead">그림을 숫자 몇 개로 줄였다가(encoder) 다시 그림으로 푸는(decoder) network. 정답 label이 필요 없다: 입력이 곧 정답이다. 잡음 지우기, 가린 곳 채우기, 그리고 15장 생성 model로 가는 latent 공간까지.</p>
+  <p class="lead">그림을 숫자 몇 개로 줄였다가(encoder) 다시 그림으로 푸는(decoder) network. 정답 label이 필요 없다: 입력이 즉 정답이다. noise 지우기, 가린 곳 채우기, 그리고 15장 생성 model로 가는 latent 공간까지.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 압축과 복원, 잡음 제거, bottleneck 크기, 가린 곳 복원, latent 공간" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 압축과 복원, denoising, bottleneck 크기, 가린 곳 복원, latent 공간" style="font-family: var(--sans);">
       <defs><marker id="m10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M30 48L62 60V78L30 90Z" fill="var(--surface)" stroke="var(--sig)"/><rect x="63" y="60" width="10" height="18" fill="var(--vio)" opacity="0.8"/><path d="M106 48L74 60V78L106 90Z" fill="var(--surface)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① 압축하고 풀기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1절</text></g></a>
-      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--muted)" opacity="0.6"><rect x="30" y="50" width="4" height="4"/><rect x="40" y="62" width="4" height="4"/><rect x="34" y="78" width="4" height="4"/><rect x="48" y="52" width="4" height="4"/><rect x="50" y="84" width="4" height="4"/></g><path d="M38 56Q46 48 50 70T38 88" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M60 69H76" stroke="var(--muted)" marker-end="url(#m10-arrow)"/><path d="M90 56Q98 48 102 70T90 88" fill="none" stroke="var(--ok)" stroke-width="3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② 잡음 지우기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">2절</text></g></a>
+      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--muted)" opacity="0.6"><rect x="30" y="50" width="4" height="4"/><rect x="40" y="62" width="4" height="4"/><rect x="34" y="78" width="4" height="4"/><rect x="48" y="52" width="4" height="4"/><rect x="50" y="84" width="4" height="4"/></g><path d="M38 56Q46 48 50 70T38 88" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M60 69H76" stroke="var(--muted)" marker-end="url(#m10-arrow)"/><path d="M90 56Q98 48 102 70T90 88" fill="none" stroke="var(--ok)" stroke-width="3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② noise 지우기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">2절</text></g></a>
       <a href="#s3"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M30 50Q44 80 104 86" fill="none" stroke="var(--fa)" stroke-width="2.2"/><circle cx="30" cy="50" r="3" fill="var(--fa)"/><circle cx="104" cy="86" r="3" fill="var(--fa)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ bottleneck 크기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">3절</text></g></a>
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="56" height="44" fill="none" stroke="var(--line)"/><path d="M58 50Q72 46 76 58T58 86" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="60" width="56" height="12" fill="var(--surface)" stroke="var(--fa)" stroke-dasharray="4 3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 가린 곳 채우기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">4절</text></g></a>
       <a href="#s5"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g opacity="0.8"><circle cx="38" cy="56" r="3" fill="var(--sig)"/><circle cx="44" cy="62" r="3" fill="var(--sig)"/><circle cx="36" cy="66" r="3" fill="var(--sig)"/><circle cx="84" cy="54" r="3" fill="var(--miss)"/><circle cx="92" cy="60" r="3" fill="var(--miss)"/><circle cx="88" cy="50" r="3" fill="var(--miss)"/><circle cx="62" cy="84" r="3" fill="var(--ok)"/><circle cx="70" cy="86" r="3" fill="var(--ok)"/><circle cx="66" cy="78" r="3" fill="var(--ok)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ latent 공간</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">5절</text></g></a>
@@ -40,11 +40,11 @@
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>encoder</dt><dd>그림 x를 짧은 code z로 줄이는 앞쪽 network.</dd>
     <dt>decoder</dt><dd>code z를 다시 그림 x̂으로 푸는 뒤쪽 network.</dd>
-    <dt>bottleneck, latent code</dt><dd>가운데 가장 좁은 층과 그 값 z (병목, 숨은 code).</dd>
+    <dt>bottleneck, latent code</dt><dd>가운데 가장 좁은 layer와 그 값 z (병목, 숨은 code).</dd>
   </dl></div>
   <div class="eq" data-tex="\Cv{z} = \text{enc}(\Cb{x}), \qquad \Co{\hat{x}} = \text{dec}(\Cv{z}), \qquad L = \frac{1}{196}\sum_{i} (\Co{\hat{x}_i} - \Cb{x_i})^2"></div>
   <ul class="legend"><li class="c-sig"><b>x</b> 입력 그림 (196 pixel)</li><li class="c-vio"><b>z</b> latent code (16개)</li><li class="c-miss"><b>x̂</b> 복원한 그림</li></ul>
-  <p class="say">말로: 정답 칸에 입력을 그대로 넣는다. 좁은 가운데를 지나야 하니 network는 "숫자 그림에서 중요한 것"만 16개 숫자에 담는 법을 배운다.</p>
+  <p class="say">쉽게 말하면: 정답 칸에 입력을 그대로 넣는다. 좁은 가운데를 지나야 하니 network는 "숫자 그림에서 중요한 것"만 16개 숫자에 담는 법을 배운다.</p>
   <div class="calc">
     <p class="h">예제: pixel 4개짜리 그림으로 loss 한 번</p>
     <p>196칸은 손으로 계산하기 길어서 4칸으로 줄였다. 입력 x와 복원 x̂의 칸마다 차이를 제곱해 평균 낸다.</p>
@@ -63,23 +63,23 @@
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="denoising"><span class="no">2</span>denoising autoencoder</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>입력에 잡음을 넣고 정답은 깨끗한 그림으로 두면?</p></div>
-  <div class="eq" data-tex="L = \big\| \text{dec}(\text{enc}(\Cr{\tilde{x}})) - \Cb{x} \big\|^2, \qquad \Cr{\tilde{x}} = \Cb{x} + \Cr{\text{잡음}}"></div>
-  <ul class="legend"><li class="c-fa"><b>x̃</b> 잡음 넣은 입력</li><li class="c-sig"><b>x</b> 깨끗한 정답</li></ul>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>입력에 noise를 넣고 정답은 깨끗한 그림으로 두면?</p></div>
+  <div class="eq" data-tex="L = \big\| \text{dec}(\text{enc}(\Cr{\tilde{x}})) - \Cb{x} \big\|^2, \qquad \Cr{\tilde{x}} = \Cb{x} + \Cr{\text{noise}}"></div>
+  <ul class="legend"><li class="c-fa"><b>x̃</b> noise 넣은 입력</li><li class="c-sig"><b>x</b> 깨끗한 정답</li></ul>
   <div class="calc">
     <p class="h">결과: 시험 10,000장, 원래 그림과의 MSE</p>
-    <div class="eq" data-tex="\text{잡음 } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
-    <div class="mean"><b>→ 뜻.</b> 잡음이 클수록 효과가 크다 (0.6이면 오차가 1/5로). 잡음은 "숫자다운 모양"에 들어맞지 않으니 좁은 code를 통과하지 못한다.</div>
+    <div class="eq" data-tex="\text{noise } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
+    <div class="mean"><b>→ 뜻.</b> noise가 클수록 효과가 크다 (0.6이면 오차가 1/5로). noise는 "숫자다운 모양"에 들어맞지 않으니 좁은 code를 통과하지 못한다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
-      <label>잡음 크기 <input type="range" id="i2s" min="0" max="0.8" step="0.02" value="0.4"><output id="o2s"></output></label>
+      <label>noise 크기 <input type="range" id="i2s" min="0" max="0.8" step="0.02" value="0.4"><output id="o2s"></output></label>
       <button type="button" id="b2next">다른 숫자</button>
     </div>
-    <canvas id="cv2" aria-label="잡음 넣은 입력, autoencoder 출력, 원래 그림"></canvas>
+    <canvas id="cv2" aria-label="noise 넣은 입력, autoencoder 출력, 원래 그림"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 입력은 망가뜨리고 정답은 깨끗하게: 그러면 autoencoder가 잡음 지우개가 된다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 입력은 망가뜨리고 정답은 깨끗하게: 그러면 autoencoder가 noise 지우개가 된다.</p>
 </section>
 
 <!-- 3 -->
@@ -102,7 +102,7 @@
   <div class="calc">
     <p class="h">결과: 6~9째 줄(4줄)을 가린 시험 10,000장</p>
     <div class="eq" data-tex="\text{가린 입력}: 0.043 \;\to\; \text{복원}: \Cg{0.023}"></div>
-    <div class="mean"><b>→ 뜻.</b> 2절의 network를 학습할 때 잡음과 함께 무작위로 2~5줄씩 가렸다. 그래서 남은 획을 보고 "이 숫자라면 가운데는 이랬겠다"를 채운다. 가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</div>
+    <div class="mean"><b>→ 뜻.</b> 2절의 network를 학습할 때 noise와 함께 무작위로 2~5줄씩 가렸다. 그래서 남은 획을 보고 "이 숫자라면 가운데는 이랬겠다"를 채운다. 가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -121,7 +121,7 @@
   <h2 data-short="latent 공간"><span class="no">5</span>latent code와 latent 공간</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>code를 2개로 줄이면 숫자들이 평면 위 어디에 놓일까?</p></div>
   <div class="eq" data-tex="\Cb{x} \in \mathbb{R}^{196} \;\xrightarrow{\text{enc}}\; \Cv{z} = (z_1, z_2) \in \mathbb{R}^{2} \;\xrightarrow{\text{dec}}\; \Co{\hat{x}} \in \mathbb{R}^{196}"></div>
-  <p class="say">말로: 그림마다 평면 위의 점 하나. 아래 평면을 누르거나 끌면 decoder가 그 자리의 그림을 그린다. 시험 MSE 0.030 (2개뿐이라 16개일 때보다 흐리다).</p>
+  <p class="say">쉽게 말하면: 그림마다 평면 위의 점 하나. 아래 평면을 누르거나 끌면 decoder가 그 자리의 그림을 그린다. 시험 MSE 0.030 (2개뿐이라 16개일 때보다 흐리다).</p>
   <div class="stage">
     <canvas id="cv5" aria-label="2D latent 공간과 그 자리를 decoder가 그린 그림"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
@@ -188,8 +188,8 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
   <div class="tbl"><table>
     <thead><tr><th>이 장의 autoencoder</th><th>15장의 생성 model</th></tr></thead>
     <tbody>
-      <tr><td>latent 공간에 빈 곳과 모양이 제멋대로</td><td>VAE: latent를 정규분포 모양으로 맞춘다 → 아무 점이나 뽑아도 된다</td></tr>
-      <tr><td>잡음을 한 번에 지운다 (2절)</td><td>diffusion: 잡음을 아주 조금씩 여러 번 지운다 → 순수한 잡음에서 새 그림</td></tr>
+      <tr><td>latent 공간에 빈 곳과 모양이 제멋대로</td><td>VAE: latent를 normal distribution 모양으로 맞춘다 → 아무 점이나 뽑아도 된다</td></tr>
+      <tr><td>noise를 한 번에 지운다 (2절)</td><td>diffusion: noise를 아주 조금씩 여러 번 지운다 → 순수한 noise에서 새 그림</td></tr>
     </tbody>
   </table></div>
   <p class="key"><b>기억할 한 줄.</b> data가 있는 곳 사이는 매끄럽게 그려지지만, 어디서 뽑아야 할지는 모른다. 그 규칙을 정하는 것이 생성 model의 일.</p>
@@ -203,7 +203,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
       <tr><td>1 autoencoder</td><td>encoder + decoder, 입력 = 정답</td><td>196 → 16 → 196, MSE 0.015</td></tr>
-      <tr><td>2 denoising</td><td>망가진 입력, 깨끗한 정답</td><td>잡음 0.6: 0.150 → 0.029</td></tr>
+      <tr><td>2 denoising</td><td>망가진 입력, 깨끗한 정답</td><td>noise 0.6: 0.150 → 0.029</td></tr>
       <tr><td>3 bottleneck</td><td>좁을수록 흐리다</td><td>1개 0.041, 64개 0.0027</td></tr>
       <tr><td>4 occlusion</td><td>가린 곳을 그럴듯하게 채운다</td><td>0.043 → 0.023</td></tr>
       <tr><td>5 latent 공간</td><td>비슷한 그림이 모인다</td><td>code 2개, MSE 0.030</td></tr>
@@ -217,14 +217,14 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>AE</b></td><td>autoencoder</td><td>자기 부호기</td><td>줄였다가 다시 푸는 network.</td><td class="num">1</td></tr>
-      <tr><td><b>bottleneck</b></td><td>bottleneck layer</td><td>병목 층</td><td>가운데 가장 좁은 층.</td><td class="num">1, 3</td></tr>
-      <tr><td><b>DAE</b></td><td>denoising autoencoder</td><td>잡음 제거 autoencoder</td><td>망가진 입력에서 깨끗한 그림을 복원.</td><td class="num">2</td></tr>
+      <tr><td><b>bottleneck</b></td><td>bottleneck layer</td><td>병목 층</td><td>가운데 가장 좁은 layer.</td><td class="num">1, 3</td></tr>
+      <tr><td><b>DAE</b></td><td>denoising autoencoder</td><td>denoising autoencoder</td><td>망가진 입력에서 깨끗한 그림을 복원.</td><td class="num">2</td></tr>
       <tr><td><b>decoder</b></td><td>decoder</td><td>복호기</td><td>code → 그림.</td><td class="num">1</td></tr>
       <tr><td><b>encoder</b></td><td>encoder</td><td>부호기</td><td>그림 → code.</td><td class="num">1</td></tr>
-      <tr><td><b>latent</b></td><td>latent code / space</td><td>숨은 code / 공간</td><td>가운데 층의 값과 그 값들이 사는 공간.</td><td class="num">5</td></tr>
+      <tr><td><b>latent</b></td><td>latent code / space</td><td>숨은 code / 공간</td><td>가운데 layer의 값과 그 값들이 사는 공간.</td><td class="num">5</td></tr>
       <tr><td><b>occlusion</b></td><td>occlusion</td><td>가림</td><td>그림 일부가 가려진 것.</td><td class="num">4</td></tr>
       <tr><td><b>tied</b></td><td>tied weights</td><td>묶은 weight</td><td>decoder가 encoder weight의 transpose를 쓴다.</td><td class="num">6</td></tr>
-      <tr><td><b>VAE</b></td><td>variational autoencoder</td><td>변분 autoencoder</td><td>latent를 정규분포에 맞춘 생성 model (15장).</td><td class="num">7</td></tr>
+      <tr><td><b>VAE</b></td><td>variational autoencoder</td><td>변분 autoencoder</td><td>latent를 normal distribution에 맞춘 생성 model (15장).</td><td class="num">7</td></tr>
     </tbody>
   </table></div>
 </section>

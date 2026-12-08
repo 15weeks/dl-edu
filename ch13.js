@@ -24,7 +24,7 @@ const F1 = fig("cv1", w => (w >= 600 ? 220 : 400), (ctx, w, h, c) => {
   const H = wide ? { l: w * 0.62 + 40, t: 30, w: w * 0.38 - 56, h: h - 64 } : { l: 40, t: B.t + B.h + 70, w: w - 56, h: 120 }, bins = new Array(10).fill(0);
   S1.s.forEach(v => bins[clamp(Math.floor((v + 1.6) / 3.2 * 10), 0, 9)]++);
   const A2 = axes(ctx, c, H, [-1.6, 1.6], [0, Math.max(...bins) + 1], { xt: [-1, 0, 1], yt: [], xlabel: tr("값", "value") });
-  panelTitle(ctx, c, tr("값의 분포 (섞어도 같다)", "distribution of values (same after shuffling)"), H.l, H.t - 14);
+  panelTitle(ctx, c, tr("값의 distribution (섞어도 같다)", "distribution of values (same after shuffling)"), H.l, H.t - 14);
   bins.forEach((n, k) => { const x0 = A2.X(-1.6 + k * 0.32), x1 = A2.X(-1.6 + (k + 1) * 0.32); ctx.fillStyle = c.vio; ctx.globalAlpha = 0.6; ctx.fillRect(x0 + 1, A2.Y(n), x1 - x0 - 2, A2.Y(0) - A2.Y(n)); ctx.globalAlpha = 1; });
 });
 function upd1() { paint(F1); $("r1").textContent = S1.shuf ? tr("값 60개는 그대로인데 다음 값을 짐작할 수 없게 되었다. 정보는 값이 아니라 순서에 있었다.", "The same 60 values, but the next value can no longer be guessed. The information was in the order, not in the values.") : tr("다음 값은 지금까지의 흐름을 보면 짐작할 수 있다. 같은 값들의 순서만 섞어 보자.", "The next value can be guessed from the flow so far. Now shuffle the order of the same values."); }
@@ -81,7 +81,7 @@ $("b2play").addEventListener("click", () => { S2.n = 1; upd2(); runSteps(S2, S2.
 const S3 = { N: 3, L: 5, Hin: 8, H: 16, nl: 2 };
 const pRNN = (k, Hin, H, nl) => { let s = 0; for (let l = 0; l < nl; l++) s += k * (H * (l ? H : Hin) + H * H + 2 * H); return s; };
 function box3(ctx, c, x, y, dims, labels, col, title, sc) {
-  // 상자 (깊이 = 첫 차원) / a box (depth = first dimension)
+  // 상자 (깊이 = 첫 dimension) / a box (depth = first dimension)
   const [a, b, d] = dims, wd = Math.max(8, d * sc), ht = Math.max(8, b * sc), off = Math.min(5, 26 / a);
   for (let k = a - 1; k >= 0; k--) { ctx.fillStyle = k ? c.bg : c.wash; ctx.fillRect(x + k * off, y - k * off, wd, ht); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.strokeRect(x + k * off + 0.5, y - k * off + 0.5, wd, ht); }
   txt(ctx, title, x, y - a * off - 8, { color: col, size: 12, w: "700" });
@@ -95,18 +95,18 @@ const F3 = fig("cv3", w => (w >= 640 ? 230 : 470), (ctx, w, h, c) => {
     let x = 20; const y = 90;
     x += box3(ctx, c, x, y, [N, L, Hin], tr("batch, 길이, 입력 크기", "batch, length, input size"), c.sig, tr("입력 x", "input x"), sc) + 70;
     arrowS(ctx, x - 62, y + 20, x - 14, y + 20, c.muted, 1.4, 6); txt(ctx, `nn.RNN × ${nl}`, x - 38, y + 8, { color: c.muted, size: 10.5, align: "center" });
-    x += box3(ctx, c, x, y, [N, L, H], tr("모든 칸의 마지막 층 h", "last layer's h at every step"), c.ok, tr("출력", "output"), sc) + 50;
-    box3(ctx, c, x, y, [nl, N, H], tr("층마다 마지막 칸의 h", "each layer's h at the last step"), c.miss, "h_n", sc);
+    x += box3(ctx, c, x, y, [N, L, H], tr("모든 칸의 마지막 layer h", "last layer's h at every step"), c.ok, tr("출력", "output"), sc) + 50;
+    box3(ctx, c, x, y, [nl, N, H], tr("layer마다 마지막 칸의 h", "each layer's h at the last step"), c.miss, "h_n", sc);
   } else {
     box3(ctx, c, 20, 70, [N, L, Hin], tr("batch, 길이, 입력 크기", "batch, length, input size"), c.sig, tr("입력 x", "input x"), sc);
-    box3(ctx, c, 20, 220, [N, L, H], tr("모든 칸의 마지막 층 h", "last layer's h at every step"), c.ok, tr("출력", "output"), sc);
-    box3(ctx, c, 20, 370, [nl, N, H], tr("층마다 마지막 칸의 h", "each layer's h at the last step"), c.miss, "h_n", sc);
+    box3(ctx, c, 20, 220, [N, L, H], tr("모든 칸의 마지막 layer h", "last layer's h at every step"), c.ok, tr("출력", "output"), sc);
+    box3(ctx, c, 20, 370, [nl, N, H], tr("layer마다 마지막 칸의 h", "each layer's h at the last step"), c.miss, "h_n", sc);
   }
 });
 function upd3() {
   paint(F3);
   const { Hin, H, nl } = S3;
-  $("r3").textContent = tr(`parameter 수 (입력 ${Hin}, hidden ${H}, ${nl}층): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\n한 층 = H·H_in + H·H + 2H (RNN). GRU는 gate가 3묶음이라 3배, LSTM은 4묶음이라 4배. 둘째 층부터는 H_in = H.`,
+  $("r3").textContent = tr(`parameter 수 (입력 ${Hin}, hidden ${H}, ${nl}layer): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\n한 layer = H·H_in + H·H + 2H (RNN). GRU는 gate가 3묶음이라 3배, LSTM은 4묶음이라 4배. 둘째 layer부터는 H_in = H.`,
     `parameters (input ${Hin}, hidden ${H}, ${nl} layer${nl > 1 ? "s" : ""}): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\nOne layer = H·H_in + H·H + 2H (RNN). A GRU has 3 sets of gates, so 3×; an LSTM has 4, so 4×. From the second layer on, H_in = H.`);
 }
 [["i3N", "N"], ["i3L", "L"], ["i3i", "Hin"], ["i3H", "H"], ["i3n", "nl"]].forEach(([id, k]) => bindRange(id, id.replace(/^i/, "o"), v => String(v), v => { S3[k] = v; upd3(); }));
@@ -204,7 +204,7 @@ const F7 = fig("cv7", 270, (ctx, w, h, c) => {
 const F7b = fig("cv7b", 260, (ctx, w, h, c) => {
   const B = { l: 52, t: 30, w: w - 70, h: h - 74 }, n = MEM.T.length, A = axes(ctx, c, B, [-0.5, n - 0.5], [0.4, 1.02], { xt: MEM.T.map((T, k) => [k, String(T)]), yt: [[0.5, "50%"], [0.75, "75%"], [1, "100%"]], xlabel: tr("기억해야 하는 거리 T", "distance to remember, T") });
   line(ctx, [[B.l, A.Y(0.5)], [B.l + B.w, A.Y(0.5)]], c.muted, 1, [4, 4]); txt(ctx, tr("찍기 (50%)", "guessing (50%)"), B.l + B.w - 4, A.Y(0.5) - 5, { color: c.muted, size: 10.5, align: "right" });
-  panelTitle(ctx, c, tr("첫 글자 기억하기: seed 3개의 시험 정확도 (점) — 2,000번 학습", "Recall the first bit: test accuracy of 3 seeds (dots) — 2,000 training steps"), B.l, 16);
+  panelTitle(ctx, c, tr("첫 글자 기억하기: seed 3개의 시험 accuracy (점) — 2,000번 학습", "Recall the first bit: test accuracy of 3 seeds (dots) — 2,000 training steps"), B.l, 16);
   [["RNN", c.fa, -0.2], ["LSTM", c.sig, 0], ["LSTM_f3", c.ok, 0.2]].forEach(([k, col, dx]) => MEM[k].forEach((accs, i) => accs.forEach(a => dot(ctx, A.X(i + dx), A.Y(a), 4, col, c.bg))));
   [["RNN", c.fa], [tr("LSTM (forget bias 1)", "LSTM (forget bias 1)"), c.sig], ["LSTM (forget bias 3)", c.ok]].forEach(([lab, col], k) => { const y = A.Y(0.8) + k * 16; dot(ctx, B.l + 12, y, 4, col); txt(ctx, lab, B.l + 22, y + 4, { color: col, size: 11, w: "600" }); });
 });

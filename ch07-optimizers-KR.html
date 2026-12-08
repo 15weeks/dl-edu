@@ -42,8 +42,8 @@
     <dt>SGD</dt><dd><b>stochastic gradient descent</b>. 무작위로 고른 batch로 걷는 GD.</dd>
     <dt>epoch</dt><dd>data 전체를 한 번 다 쓰는 것 = N / B 걸음.</dd>
   </dl></div>
-  <div class="eq" data-tex="\Cb{\mathbf g_B} = \frac{1}{\Co{B}} \sum_{i \in \text{batch}} \nabla L_i, \qquad \text{흔들림의 분산} \propto \frac{1}{\Co{B}}, \qquad \text{epoch마다 걸음} = \frac{N}{\Co{B}}"></div>
-  <ul class="legend"><li><b class="c-sig">g_B</b> batch로 잰 gradient (전체 gradient의 어림)</li><li><b class="c-miss">B</b> 작으면 걸음이 많고 흔들리고, 크면 걸음이 적고 곧다</li></ul>
+  <div class="eq" data-tex="\Cb{\mathbf g_B} = \frac{1}{\Co{B}} \sum_{i \in \text{batch}} \nabla L_i, \qquad \text{흔들림의 variance} \propto \frac{1}{\Co{B}}, \qquad \text{epoch마다 걸음} = \frac{N}{\Co{B}}"></div>
+  <ul class="legend"><li><b class="c-sig">g_B</b> batch로 잰 gradient (전체 gradient의 estimate)</li><li><b class="c-miss">B</b> 작으면 걸음이 많고 흔들리고, 크면 걸음이 적고 곧다</li></ul>
   <div class="calc">
     <p class="h">예제: N = 256</p>
     <div class="eq" data-tex="B = 1: 256\text{걸음/epoch} \qquad B = 32: 8\text{걸음} \qquad B = 256: 1\text{걸음}, \qquad B\ 4\text{배} \Rightarrow \text{흔들림 } \tfrac12"></div>
@@ -57,7 +57,7 @@
     <canvas id="cv1" aria-label="batch마다 다른 gradient와 3 epoch의 경로"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> mini-batch = 전체 gradient를 batch로 어림해 자주 걷는다. batch가 작을수록 흔들리고, 클수록 곧지만 비싸다.</p>
+  <p class="key"><b>기억할 한 줄.</b> mini-batch = 전체 gradient를 batch로 추정해 자주 걷는다. batch가 작을수록 흔들리고, 클수록 곧지만 비싸다.</p>
 </section>
 
 <!-- 2 -->
@@ -100,7 +100,7 @@
     <canvas id="cv3" aria-label="같은 골짜기에서 SGD, RMSprop, Adam의 경로"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> RMSprop·Adam = 방향마다 gradient 크기로 나눠 걸음을 맞춘다. Adam은 거기에 momentum까지. 대부분의 딥러닝의 기본값.</p>
+  <p class="key"><b>기억할 한 줄.</b> RMSprop·Adam = 방향마다 gradient 크기로 나눠 걸음을 맞춘다. Adam은 거기에 momentum까지. 대부분의 deep learning의 기본값.</p>
 </section>
 
 <!-- 4 -->
@@ -140,7 +140,7 @@
   <h2 data-short="Adam + L2, AdamW"><span class="no">5</span>Adam + L2와 AdamW</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>5장의 L2(weight decay)를 Adam과 같이 쓰면 그대로 작동하나?</p></div>
   <div class="eq" data-tex="\text{Adam + L2}: g \leftarrow g + \Cr{\lambda w} \;\;(\text{그 뒤 } \sqrt{\hat v}\text{로 나뉜다}), \qquad \text{AdamW}: w \leftarrow w - \eta\Big(\frac{\hat m}{\sqrt{\hat v} + \varepsilon} + \Cg{\lambda w}\Big)"></div>
-  <p class="say">말로: Adam + L2는 벌점도 gradient에 섞여 √v로 나뉜다. gradient가 큰 weight는 벌도 작게 받는다. AdamW는 벌을 따로 빼서 모든 weight에 똑같이 준다.</p>
+  <p class="say">쉽게 말하면: Adam + L2는 penalty도 gradient에 섞여 √v로 나뉜다. gradient가 큰 weight는 벌도 작게 받는다. AdamW는 벌을 따로 빼서 모든 weight에 똑같이 준다.</p>
   <div class="calc">
     <p class="h">예제: 그림과 같은 weight 두 개, 둘 다 w = 1, η = 0.001, λ = 0.01</p>
     <p>weight A는 gradient가 작고(크기 0.01) weight B는 크다(크기 1). √v̂는 gradient 크기의 평균이므로 A는 0.01, B는 1로 둔다. 벌 때문에 걸음마다 w가 줄어드는 양을 비교한다.</p>
@@ -191,7 +191,7 @@ for epoch in range(100):
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="metaparameter 고르기"><span class="no">7</span>metaparameter 고르는 법</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>η, batch, β, λ, 층 수 … 고를 것이 많다. 어떻게 찾나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>η, batch, β, λ, layer 수 … 고를 것이 많다. 어떻게 찾나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>metaparameter</dt><dd>hyperparameter라고도 한다. 학습이 아니라 사람이 정하는 설정.</dd>
     <dt>grid search</dt><dd>값을 격자로 정해 모두 시도.</dd>
@@ -229,7 +229,7 @@ for epoch in range(100):
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 mini-batch</td><td>batch로 어림해 자주 걷는다</td><td>N 256, B 32 → 8걸음/epoch</td></tr>
+      <tr><td>1 mini-batch</td><td>batch로 추정해 자주 걷는다</td><td>N 256, B 32 → 8걸음/epoch</td></tr>
       <tr><td>2 momentum</td><td>속도를 쌓아 완만한 방향으로 빨리</td><td>0.59 → 0.0066</td></tr>
       <tr><td>3 RMSprop, Adam</td><td>방향마다 크기로 나눈다</td><td>RMSprop 2.8×10⁻⁶</td></tr>
       <tr><td>4 비교</td><td>η를 각자 맞춰 비교, 기본은 Adam</td><td>굽은 골짜기 Adam 2.4×10⁻⁸</td></tr>
@@ -249,7 +249,7 @@ for epoch in range(100):
       <tr><td><b>β, β₁, β₂, ρ</b></td><td>beta, rho</td><td>–</td><td>이동 평균이 과거를 기억하는 정도.</td><td class="num">2, 3</td></tr>
       <tr><td><b>cosine schedule</b></td><td>cosine annealing</td><td>–</td><td>η를 cos 모양으로 줄이기.</td><td class="num">6</td></tr>
       <tr><td><b>metaparameter</b></td><td>hyperparameter</td><td>초매개변수</td><td>사람이 정하는 학습 설정.</td><td class="num">7</td></tr>
-      <tr><td><b>momentum</b></td><td>–</td><td>모멘텀</td><td>gradient의 이동 평균으로 걷기.</td><td class="num">2</td></tr>
+      <tr><td><b>momentum</b></td><td>–</td><td>momentum</td><td>gradient의 이동 평균으로 걷기.</td><td class="num">2</td></tr>
       <tr><td><b>plateau</b></td><td>–</td><td>평평한 구간</td><td>loss가 한동안 안 줄어드는 곳.</td><td class="num">4</td></tr>
       <tr><td><b>RMSprop</b></td><td>root mean square propagation</td><td>–</td><td>gradient 크기의 평균으로 나눈다.</td><td class="num">3</td></tr>
       <tr><td><b>SGD</b></td><td>stochastic gradient descent</td><td>확률적 경사 하강법</td><td>batch로 걷는 GD.</td><td class="num">1, 2</td></tr>

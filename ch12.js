@@ -26,7 +26,7 @@ function bars(ctx, c, B, items, yr, o = {}) {
 }
 
 /* ================= 2절 / Section 2 ================= */
-// 층별 freeze 스위치: 출발 data로 학습한 값(또는 무작위)에서 시작해 도착 data 500장으로 다시 학습 (3번 평균)
+// layer별 freeze 스위치: 출발 data로 학습한 값(또는 무작위)에서 시작해 도착 data 500장으로 다시 학습 (3번 평균)
 // Per-layer freeze switches: start from source-trained values (or random) and retrain on 500 target images (mean of 3 runs)
 const S2 = { dir: "mnist_fmnist", init: "pre", f1: 0, f2: 0 };
 const PC = [208, 3216, 7850];
@@ -42,12 +42,12 @@ const F2 = fig("cv2", w => (w >= 700 ? 330 : 640), (ctx, w, h, c) => {
     rrect(ctx, x, y0, bw, 96, 8, fr ? c.sigwash : isHead ? c.wash : c.okwash, col, 1.6);
     txt(ctx, name, x + bw / 2, y0 + 24, { color: c.ink, size: 12.5, w: "700", align: "center" });
     txt(ctx, sub, x + bw / 2, y0 + 42, { color: c.muted, size: 10.5, mono: true, align: "center" });
-    txt(ctx, isHead ? tr("새로, 학습", "new, trained") : fr ? tr("🔒 얼림", "🔒 frozen") : tr("학습", "trained"), x + bw / 2, y0 + 64, { color: col, size: 12, w: "700", align: "center" });
+    txt(ctx, isHead ? tr("새로, 학습", "new, trained") : fr ? tr("🔒 freeze", "🔒 frozen") : tr("학습", "trained"), x + bw / 2, y0 + 64, { color: col, size: 12, w: "700", align: "center" });
     txt(ctx, isHead ? tr("무작위 시작", "random start") : S2.init === "pre" ? tr(`${src} 값으로 시작`, `starts from ${src}`) : tr("무작위 시작", "random start"), x + bw / 2, y0 + 82, { color: c.muted, size: 10, align: "center" });
     txt(ctx, `${commas(p)} p`, x + bw / 2, y0 + 112, { color: c.vio, size: 10.5, mono: true, align: "center" });
     if (k < 2) arrowS(ctx, x + bw + 1, y0 + 48, x + bw + 11, y0 + 48, c.muted, 1.3, 5);
   });
-  // 오른쪽: 8가지 조합의 시험 정확도 (지금 고른 것 강조)
+  // 오른쪽: 8가지 조합의 시험 accuracy (지금 고른 것 강조)
   // Right: test accuracy of all 8 combinations (the current one highlighted)
   const order = [];
   ["pre", "rand"].forEach(init => [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([a, b]) => order.push([init, a, b])));
@@ -60,13 +60,13 @@ const F2 = fig("cv2", w => (w >= 700 ? 330 : 640), (ctx, w, h, c) => {
   txtBg(ctx, c, tr(`${dst} 60,000장 전부로 학습: ${pct(T.full)}`, `trained on all 60,000 ${dst}: ${pct(T.full)}`), B.l + B.w - 4, A.Y(T.full) - 6, { color: c.fa, size: 11, w: "600", align: "right" });
   txt(ctx, tr(`${src} 값으로 시작`, `start from ${src}`), B.l + B.w / 4, B.t + B.h + 44, { color: c.ok, size: 11, w: "700", align: "center" });
   txt(ctx, tr("무작위로 시작", "random start"), B.l + 3 * B.w / 4, B.t + B.h + 44, { color: c.muted, size: 11, w: "700", align: "center" });
-  txt(ctx, tr("● 얼림  ○ 학습 (1층, 2층)", "● frozen  ○ trained (layer 1, layer 2)"), B.l, B.t - 12, { color: c.muted, size: 10.5 });
+  txt(ctx, tr("● freeze  ○ 학습 (1층, 2층)", "● frozen  ○ trained (layer 1, layer 2)"), B.l, B.t - 12, { color: c.muted, size: 10.5 });
 });
 function upd2() {
   paint(F2);
   const T = D12.transfer[S2.dir], k = key2(S2.init, S2.f1, S2.f2), [m, sd] = T[k], tp = (S2.f1 ? 0 : PC[0]) + (S2.f2 ? 0 : PC[1]) + PC[2];
   const base = T.rand00[0];
-  $("r2").textContent = tr(`시험 정확도 ${pct(m)} ± ${(sd * 100).toFixed(1)} (3번 평균), 학습하는 parameter ${commas(tp)}개\n무작위로 시작해 모두 학습한 경우(${pct(base)})보다 ${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)}%p`,
+  $("r2").textContent = tr(`시험 accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)} (3번 평균), 학습하는 parameter ${commas(tp)}개\n무작위로 시작해 모두 학습한 경우(${pct(base)})보다 ${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)}%p`,
     `test accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)} (mean of 3 runs), ${commas(tp)} trained parameters\n${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)} points vs a random start with every layer trained (${pct(base)})`);
 }
 bindSeg("g2d", v => { S2.dir = v; upd2(); });
@@ -97,16 +97,16 @@ function gradNorms(s, residual, L = 30, n = 32, reps = 5) {
 }
 const F3 = fig("cv3", 280, (ctx, w, h, c) => {
   const P = gradNorms(S3.s, false), R = gradNorms(S3.s, true), lo = Math.min(-8, Math.floor(Math.min(...P, ...R))), hi = Math.max(2, Math.ceil(Math.max(...P, ...R)));
-  const B = { l: 58, t: 30, w: w - 76, h: h - 74 }, A = axes(ctx, c, B, [0, 30], [lo, hi], { xt: [0, 5, 10, 15, 20, 25, 30], yt: intTicks([lo, hi]).filter(v => v % 2 === 0).map(v => [v, v === 0 ? "1" : "10" + SUP(v)]), xlabel: tr("층 (0 = 입력 쪽, 30 = 출력 쪽)", "layer (0 = input side, 30 = output side)") });
+  const B = { l: 58, t: 30, w: w - 76, h: h - 74 }, A = axes(ctx, c, B, [0, 30], [lo, hi], { xt: [0, 5, 10, 15, 20, 25, 30], yt: intTicks([lo, hi]).filter(v => v % 2 === 0).map(v => [v, v === 0 ? "1" : "10" + SUP(v)]), xlabel: tr("layer (0 = 입력 쪽, 30 = 출력 쪽)", "layer (0 = input side, 30 = output side)") });
   panelTitle(ctx, c, tr("gradient 크기 ‖∂L/∂h‖ (log)", "gradient size ‖∂L/∂h‖ (log)"), B.l, 16);
   line(ctx, P.map((v, l) => [A.X(l), A.Y(v)]), c.fa, 2.2); line(ctx, R.map((v, l) => [A.X(l), A.Y(v)]), c.ok, 2.2);
-  txtBg(ctx, c, tr("보통 층: h ← tanh(Wh)", "plain: h ← tanh(Wh)"), A.X(4), A.Y(P[4]) + 18, { color: c.fa, size: 11.5, w: "700" });
+  txtBg(ctx, c, tr("보통 layer: h ← tanh(Wh)", "plain: h ← tanh(Wh)"), A.X(4), A.Y(P[4]) + 18, { color: c.fa, size: 11.5, w: "700" });
   txtBg(ctx, c, tr("residual: h ← h + tanh(Wh)", "residual: h ← h + tanh(Wh)"), A.X(4), A.Y(R[4]) - 10, { color: c.ok, size: 11.5, w: "700" });
 });
 function upd3() {
   paint(F3);
   const P = gradNorms(S3.s, false), R = gradNorms(S3.s, true), f = v => "10" + SUP(Math.round(v));
-  $("r3").textContent = tr(`weight 표준편차 ${fx(S3.s, 2)}/√32. 출력 쪽(30층)에서 입력 쪽(0층)까지 오면 gradient가: 보통 층 약 ×${f(P[0] - P[30])}, residual 약 ×${f(R[0] - R[30])}\n보통 층은 표준편차에 따라 gradient가 사라지거나 커진다. residual은 더하기 길(h + …)이 gradient를 적어도 1배로 넘겨 주어 사라지지 않는다.`,
+  $("r3").textContent = tr(`weight standard deviation ${fx(S3.s, 2)}/√32. 출력 쪽(30층)에서 입력 쪽(0층)까지 오면 gradient가: 보통 layer 약 ×${f(P[0] - P[30])}, residual 약 ×${f(R[0] - R[30])}\n보통 layer는 standard deviation에 따라 gradient가 사라지거나 커진다. residual은 더하기 길(h + …)이 gradient를 적어도 1배로 넘겨 주어 사라지지 않는다.`,
     `weight SD ${fx(S3.s, 2)}/√32. From the output side (layer 30) back to the input side (layer 0) the gradient changes by: plain about ×${f(P[0] - P[30])}, residual about ×${f(R[0] - R[30])}\nIn plain layers the gradient vanishes or grows depending on the SD. With residuals the addition path (h + …) passes at least ×1 of the gradient along, so it does not vanish.`);
 }
 bindRange("i3s", "o3s", v => fx(v, 2), v => { S3.s = v; upd3(); });
@@ -118,21 +118,21 @@ const F4 = fig("cv4", 290, (ctx, w, h, c) => {
   const C = D12.cifar;
   if (!C) { txt(ctx, tr("결과 없음 (tools/ch12_cifar.py를 실행)", "no results (run tools/ch12_cifar.py)"), 16, 40, { color: c.fa, size: 12.5 }); return; }
   const items = [[tr("작은 CNN\n처음부터", "small CNN\nfrom scratch"), C.scratch.acc, c.muted, `${commas(C.scratch.trained)} p`],
-    [tr("ResNet-18\n몸통 얼림", "ResNet-18\nbody frozen"), C.resnet_frozen.acc, c.sig, `${commas(C.resnet_frozen.trained)} p`],
+    [tr("ResNet-18\n몸통 freeze", "ResNet-18\nbody frozen"), C.resnet_frozen.acc, c.sig, `${commas(C.resnet_frozen.trained)} p`],
     [tr("ResNet-18\n전체 fine-tune", "ResNet-18\nfine-tuned"), C.resnet_tune.acc, c.ok, `${commas(C.resnet_tune.trained)} p`],
-    [tr("VGG-16\n몸통 얼림", "VGG-16\nbody frozen"), C.vgg_frozen.acc, c.vio, `${commas(C.vgg_frozen.trained)} p`]];
-  panelTitle(ctx, c, tr(`CIFAR10 학습 ${commas(C.n_train)}장 → 시험 ${commas(C.n_test)}장 정확도 (보라 = 학습한 parameter 수)`, `CIFAR10: ${commas(C.n_train)} training → accuracy on ${commas(C.n_test)} test images (violet = trained parameters)`), 16, 16);
+    [tr("VGG-16\n몸통 freeze", "VGG-16\nbody frozen"), C.vgg_frozen.acc, c.vio, `${commas(C.vgg_frozen.trained)} p`]];
+  panelTitle(ctx, c, tr(`CIFAR10 학습 ${commas(C.n_train)}장 → 시험 ${commas(C.n_test)}장 accuracy (보라 = 학습한 parameter 수)`, `CIFAR10: ${commas(C.n_train)} training → accuracy on ${commas(C.n_test)} test images (violet = trained parameters)`), 16, 16);
   bars(ctx, c, { l: 52, t: 36, w: w - 66, h: h - 100 }, items, [0, 1]);
 });
 
 /* ================= 5절 / Section 5 ================= */
-// autoencoder pretraining: FMNIST 500장의 정확도 (3번 평균)
+// autoencoder pretraining: FMNIST 500장의 accuracy (3번 평균)
 // Autoencoder pretraining: accuracy with 500 FMNIST images (mean of 3 runs)
 const F5 = fig("cv5", 270, (ctx, w, h, c) => {
   const P = D12.aepre, M = D12.transfer.mnist_fmnist.pre00;
   const items = [[tr("무작위로\n시작", "random\nstart"), P.rand[0], c.muted, null, P.rand[1]], [tr("AE 몸통\n얼림", "AE body\nfrozen"), P.ae_frozen[0], c.sig, null, P.ae_frozen[1]],
     [tr("AE 몸통\nfine-tune", "AE body\nfine-tuned"), P.ae_tune[0], c.ok, null, P.ae_tune[1]], [tr("MNIST 분류로\n배운 몸통", "body from\nMNIST classes"), M[0], c.vio, null, M[1]]];
-  panelTitle(ctx, c, tr("FMNIST label 500장으로 학습한 시험 정확도 (막대 위 선 = 표준편차)", "Test accuracy after training on 500 labelled FMNIST images (line = SD)"), 16, 16);
+  panelTitle(ctx, c, tr("FMNIST label 500장으로 학습한 시험 accuracy (막대 위 선 = standard deviation)", "Test accuracy after training on 500 labelled FMNIST images (line = SD)"), 16, 16);
   bars(ctx, c, { l: 52, t: 36, w: w - 66, h: h - 86 }, items, [0.7, 0.85]);
 });
 

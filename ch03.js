@@ -102,7 +102,7 @@ function learn3() {
       }
     }
     S3.pick = -1; upd3(tr("틀린 점이 없다: 직선 하나로 나뉜다", "no wrong points: one straight line separates them")); return false;
-  }, 260, () => { if (errs3() > 0) upd3(tr("60번 고쳐도 틀린 점이 남는다: 이 data는 직선 하나로 나눌 수 없다 (XOR). 그래서 층을 쌓는다", "still wrong after 60 updates: no single straight line separates this data (XOR). That is why we stack layers")); });
+  }, 260, () => { if (errs3() > 0) upd3(tr("60번 고쳐도 틀린 점이 남는다: 이 data는 직선 하나로 나눌 수 없다 (XOR). 그래서 layer를 쌓는다", "still wrong after 60 updates: no single straight line separates this data (XOR). That is why we stack layers")); });
 }
 bindRange("i3b", "o3b", v => fx(v), v => { stopRun(S3); S3.b = v; upd3(); });
 bindSeg("g3d", v => { S3.d = v; reset3(); });
@@ -131,7 +131,7 @@ const NET = { x: [1, 0.5], y: 1, W1: [[0.4, -0.6], [0.7, 0.2]], b1: [0.1, -0.3],
   N.sp = N.h.map(v => v * (1 - v)); N.d1 = N.back.map((v, j) => v * N.sp[j]);
   N.gW1 = N.d1.map(d => N.x.map(v => d * v));
 })();
-// 망 그림과 그 단계의 행렬 계산을 함께 그린다
+// 망 그림과 그 단계의 matrix 계산을 함께 그린다
 // Draw the network and that step's matrix arithmetic together
 function netPanel(ctx, c, w, h, o) {
   const wide = w >= 640, NB = wide ? { l: 44, t: 30, w: w * 0.42 - 60, h: h - 60 } : { l: 44, t: 30, w: w - 90, h: 190 };
@@ -327,7 +327,7 @@ function upd7() {
   paint(F7);
   const D = DATA7[S7.d], net = S7.net, L = S7.hist[S7.hist.length - 1], acc = net.accuracy(D.X, D.Y);
   $("r7").textContent = tr(
-    `epoch ${S7.ep}: loss ${fx(L, 3)}, 정확도 ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, parameter ${4 * S7.h + 1}개 (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`,
+    `epoch ${S7.ep}: loss ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, parameter ${4 * S7.h + 1}개 (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`,
     `epoch ${S7.ep}: loss ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, ${4 * S7.h + 1} parameters (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`);
   $("b7run").textContent = S7.timer ? tr("멈춤", "Pause") : tr("학습", "Train");
 }

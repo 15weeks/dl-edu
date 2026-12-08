@@ -2,9 +2,9 @@
    Shared figure and maths helpers for chapter 3 onwards. Load after dl.js and before chNN.js
    - 짧은 도구 (숫자 쓰기, 글자 배경, 화살표, timer)
      small helpers (number formatting, text with background, arrows, timers)
-   - 등고선 그림, 2D 분류 경계 그림, 신경망 그림, pixel 그림
+   - 등고선 그림, 2D 분류 경계 그림, neural network 그림, pixel 그림
      contour maps, 2D decision fields, network diagrams, pixel images
-   - TinyNet: browser 안에서 학습하는 작은 신경망 (backprop, SGD·momentum·RMSprop·Adam, L1·L2, dropout)
+   - TinyNet: browser 안에서 학습하는 작은 neural network (backprop, SGD·momentum·RMSprop·Adam, L1·L2, dropout)
      TinyNet: a small neural network that trains in the browser (backprop, SGD, momentum, RMSprop, Adam, L1, L2, dropout) */
 "use strict";
 
@@ -122,7 +122,7 @@ function drawPoints(ctx, c, A, X, Y, o = {}) {
   });
 }
 
-// 신경망 그림: layers = [2, 3, 1]. o.vals[l][i] = node 값, o.W[l][j][i] = weight (선 색 = 부호, 굵기 = 크기)
+// neural network 그림: layers = [2, 3, 1]. o.vals[l][i] = node 값, o.W[l][j][i] = weight (선 색 = 부호, 굵기 = 크기)
 // Network diagram: layers = [2, 3, 1]. o.vals[l][i] = node values, o.W[l][j][i] = weights (colour = sign, width = size)
 function drawNet(ctx, c, layers, B, o = {}) {
   const L = layers.length, r = o.r || Math.min(16, B.h / (Math.max(...layers) * 2.6));
@@ -156,7 +156,7 @@ function drawImg(ctx, c, data, w, h, x, y, cell, o = {}) {
   if (o.frame !== false) { ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w * cell + 1, h * cell + 1); }
 }
 
-// 행렬 그림: 칸마다 숫자. o.cw, o.ch = 칸 크기, o.col = 테두리 색, o.label = 아래 이름, o.hl(i, j) = 강조할 칸
+// matrix 그림: 칸마다 숫자. o.cw, o.ch = 칸 크기, o.col = 테두리 색, o.label = 아래 이름, o.hl(i, j) = 강조할 칸
 // Matrix picture: a number in each cell. o.cw, o.ch = cell size, o.col = border colour, o.label = name below, o.hl(i, j) = cells to highlight
 function drawMat(ctx, c, M, x, y, o = {}) {
   const rows = M.length, cols = M[0].length, cw = o.cw || 46, ch = o.ch || 24, col = o.col || c.ink, W = cols * cw, H = rows * ch;
@@ -208,8 +208,8 @@ function makeData(kind, n, rng, noise = 0.1) {
   return { X, Y };
 }
 
-/* ================= TinyNet: 작은 신경망 / a small neural network ================= */
-// sizes = [입력, 숨은 층..., 출력]. hidden = 숨은 층 activation. out = "sigmoid" | "softmax" | "linear". loss = "bce" | "ce" | "mse"
+/* ================= TinyNet: 작은 neural network / a small neural network ================= */
+// sizes = [입력, 숨은 layer..., 출력]. hidden = 숨은 layer activation. out = "sigmoid" | "softmax" | "linear". loss = "bce" | "ce" | "mse"
 // sizes = [input, hidden..., output]. hidden = hidden activation. out = "sigmoid" | "softmax" | "linear". loss = "bce" | "ce" | "mse"
 class TinyNet {
   constructor(sizes, o = {}) {
@@ -232,7 +232,7 @@ class TinyNet {
   }
   nParams() { return this.W.reduce((s, W, l) => s + W.length * W[0].length + this.b[l].length, 0); }
   act(l) { return l === this.W.length - 1 ? this.out : this.hidden; }
-  // 한 sample의 forward. train이면 dropout을 쓴다. 층마다 z(곱한 합)와 a(activation 뒤)를 돌려준다
+  // 한 sample의 forward. train이면 dropout을 쓴다. layer마다 z(곱한 합)와 a(activation 뒤)를 돌려준다
   // Forward pass for one sample. Uses dropout when train is true. Returns z (weighted sum) and a (after activation) per layer
   forward(x, train = false) {
     const zs = [], as = [x.slice()], masks = [];
@@ -274,7 +274,7 @@ class TinyNet {
     X.forEach((x, s) => {
       const t = this.target(Y[s]), { zs, as, masks } = this.forward(x, train), p = as[L];
       loss += this.lossOne(p, t);
-      // 출력층의 delta = dLoss/dz
+      // output layer의 delta = dLoss/dz
       // Output delta = dLoss/dz
       let delta;
       if ((this.out === "softmax" && this.lossName === "ce") || (this.out === "sigmoid" && this.lossName === "bce")) delta = p.map((v, i) => (v - t[i]) / (this.lossName === "bce" ? p.length : 1));
