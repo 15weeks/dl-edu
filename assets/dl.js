@@ -165,7 +165,7 @@ function txt(ctx, s, x, y, o = {}) {
    여기서는 JS가 만드는 글 (readout, 표, canvas 글자)을 맡는다. 두 글자 이상 아래첨자는 바로 선 글자, 한 글자는 기울임
    Subscripts of symbols in text: V_oc → V<sub>oc</sub>. Source text becomes KaTeX at build time (Knowledge-Wiki/tools/typeset.py);
    this handles text made by JS (readouts, tables, canvas labels). Subscripts of two or more letters are upright, single letters italic */
-const SYM_RX = /(?<![A-Za-z0-9_.\\@#&])([A-Za-z\u0391-\u03A9\u03B1-\u03C9ℓ])_(\{[^{}]+\}|[A-Za-z0-9⊥\u03b1-\u03c9]+(?:,(?:max|min))?)(?![A-Za-z0-9_])(?!\.[A-Za-z0-9])|(?<![A-Za-z0-9.])(10)\^(−?-?\d+)/g;
+const SYM_RX = /(?<![A-Za-z0-9_.\\@#&])([A-Za-z\u0391-\u03A9\u03B1-\u03C9ℓ])_(\{[^{}]+\}|[A-Za-z0-9⊥]+(?:,(?:max|min))?|[\u03b1-\u03c9]+)(?![A-Za-z0-9_])(?!\.[A-Za-z0-9])|(?<![A-Za-z0-9.])(10)\^(−?-?\d+)/g;
 function symRuns(s) {
   // 글 → [{t, k}] (k: "" 글, "it" 기울인 기호, "sub"/"subit" 아래첨자, "sup" 위첨자) / text → runs
   const out = []; let pos = 0, m;
