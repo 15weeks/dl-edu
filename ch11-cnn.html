@@ -82,7 +82,7 @@
     <div class="eq" data-tex="\text{Conv2d}(1, 8, 5): 8 \cdot 1 \cdot 25 + 8 = 208 \qquad \text{Conv2d}(8, 16, 5): 16 \cdot 8 \cdot 25 + 16 = 3{,}216"></div>
     <div class="mean"><b>→ Meaning.</b> One kernel makes one feature map (8 kernels → 8 maps). A second-layer kernel looks at all 8 maps of the layer before (5×5×8). The kernels above were not set by hand but learned. In the feature maps, some highlight whole strokes, some one side of a stroke, some the background.</div>
   </div>
-  <p class="key"><b>One line to remember.</b> Number of kernels = output channels = feature maps. The weight shape is (C_out, C_in, k, k).</p>
+  <p class="key"><b>One line to remember.</b> Number of kernels = output channels = feature maps. The weight shape is (<span class="mi" data-tex="C_{\mathrm{out}}">C_out</span>, <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span>, k, k).</p>
 </section>
 
 <!-- 3 -->
@@ -270,7 +270,7 @@ loader = torch.utils.data.DataLoader(
     <tbody>
       <tr><td>FMNIST (10 kinds of clothing)</td><td>(1, 28, 28)</td><td>10</td><td>Same shape as MNIST, harder</td><td>89.95% (5 epochs, 105,866 parameters)</td></tr>
       <tr><td>EMNIST letters (handwritten alphabet)</td><td>(1, 28, 28)</td><td>26</td><td>Last Linear to 26. torchvision labels run 1–26, so subtract 1</td><td>try it yourself</td></tr>
-      <tr><td>CIFAR10 (colour photos)</td><td>(3, 32, 32)</td><td>10</td><td>First conv C_in = 3; flatten = 32 × 8 × 8 = 2,048 (section 6)</td><td>try it yourself</td></tr>
+      <tr><td>CIFAR10 (colour photos)</td><td>(3, 32, 32)</td><td>10</td><td>First conv <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> = 3; flatten = 32 × 8 × 8 = 2,048 (section 6)</td><td>try it yourself</td></tr>
     </tbody>
   </table></div>
   <div class="stage">
@@ -300,7 +300,7 @@ loader = torch.utils.data.DataLoader(
       <tr><td>6 Shapes</td><td>channels ↑, H·W ↓, flatten = C·H·W</td><td>(16, 7, 7) → 784</td></tr>
       <tr><td>7 CNN vs FFN</td><td>fewer weights, more accurate, shift-robust</td><td>98.6% vs 96.2%</td></tr>
       <tr><td>8 Transforms</td><td>random changes on training data only</td><td>Rotation, Affine, Erasing</td></tr>
-      <tr><td>9 Design</td><td>C_in, flatten, number of classes</td><td>FMNIST 89.95%</td></tr>
+      <tr><td>9 Design</td><td><span class="mi" data-tex="C_{\mathrm{in}}">C_in</span>, flatten, number of classes</td><td>FMNIST 89.95%</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 12, CNN - II) borrows large pretrained CNNs (transfer learning) and looks at structures such as U-Net. The numbers were computed with <code>tools/ch11_numbers.py</code> (PyTorch); the drawing and feature-map figures run the same CNN weights (int8, test accuracy 98.56%) in the browser.</p>

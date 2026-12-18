@@ -158,7 +158,7 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
   <h2 data-short="Gram matrix"><span class="no">6</span>Style transfer and the Gram matrix</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can a picture's "pattern" (style) be written as numbers, leaving out what is where?</p></div>
   <div class="eq" data-tex="\Cv{G_{ij}} = \sum_{k} \Cb{F_{ik}} \, \Co{F_{jk}} \qquad (F: \text{feature map } i \text{ unrolled into a row, } k = \text{position})"></div>
-  <ul class="legend"><li class="c-vio"><b>G_ij</b> how much features i and j are on together at the same positions</li></ul>
+  <ul class="legend"><li class="c-vio"><b><span class="mi" data-tex="G_{ij}">G_ij</span></b> how much features i and j are on together at the same positions</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 3 feature maps of 4 cells each</p>
     <p>Each row of F is one map unrolled. G = F Fᵀ holds the dot products between rows.</p>

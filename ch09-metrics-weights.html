@@ -161,7 +161,7 @@ for name, p in net.named_parameters():
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>Xavier (Glorot)</dt><dd>X. Glorot and Y. Bengio (2010). An initialization suited to tanh and sigmoid.</dd>
     <dt>Kaiming (He)</dt><dd>K. He et al. (2015). An initialization suited to ReLU. ReLU zeroes half its inputs, halving the variance, so it doubles.</dd>
-    <dt>n_in, n_out</dt><dd>The number of inputs and outputs of a layer (fan-in, fan-out).</dd>
+    <dt><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></dt><dd>The number of inputs and outputs of a layer (fan-in, fan-out).</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Xavier}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}} + \Co{n_{\text{out}}}}, \qquad \text{Kaiming}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}}}"></div>
   <p class="say">In words: more inputs means more terms in the sum and a bigger total, so start the weights that much smaller. The aim is for the variance to stay the same from layer to layer.</p>
@@ -175,7 +175,7 @@ for name, p in net.named_parameters():
   </div>
   <div class="codebox"><pre><code>torch.nn.init.xavier_normal_(layer.weight)                         # tanh, sigmoid
 torch.nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")   # ReLU</code></pre></div>
-  <p class="key"><b>One line to remember.</b> Xavier (2/(n_in + n_out)) for tanh and sigmoid, Kaiming (2/n_in) for ReLU.</p>
+  <p class="key"><b>One line to remember.</b> Xavier (2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>)) for tanh and sigmoid, Kaiming (2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>) for ReLU.</p>
 </section>
 
 <!-- 8 -->
@@ -252,14 +252,14 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
       <tr><td><b>F1</b></td><td>F1 score</td><td>The harmonic mean of precision and recall.</td><td class="num">2</td></tr>
       <tr><td><b>FN</b></td><td>false negative</td><td>A missed positive.</td><td class="num">1</td></tr>
       <tr><td><b>FP</b></td><td>false positive</td><td>A false alarm.</td><td class="num">1</td></tr>
-      <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>Initialization for ReLU, Var = 2/n_in.</td><td class="num">7</td></tr>
-      <tr><td><b>n_in, n_out</b></td><td>fan-in, fan-out</td><td>Connections coming into and going out of a layer.</td><td class="num">7</td></tr>
+      <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>Initialization for ReLU, Var = 2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>.</td><td class="num">7</td></tr>
+      <tr><td><b><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></b></td><td>fan-in, fan-out</td><td>Connections coming into and going out of a layer.</td><td class="num">7</td></tr>
       <tr><td><b>precision</b></td><td>positive predictive value</td><td>Share of "positive" calls that are right.</td><td class="num">2</td></tr>
       <tr><td><b>recall</b></td><td>sensitivity, true positive rate</td><td>Share of real positives found.</td><td class="num">2</td></tr>
       <tr><td><b>requires_grad</b></td><td>–</td><td>If False, that weight is not trained.</td><td class="num">8</td></tr>
       <tr><td><b>TN, TP</b></td><td>true negative / positive</td><td>Correct calls.</td><td class="num">1</td></tr>
       <tr><td><b>threshold</b></td><td>decision threshold</td><td>Scores above it count as positive.</td><td class="num">1, 2</td></tr>
-      <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>Initialization for tanh, Var = 2/(n_in + n_out).</td><td class="num">7</td></tr>
+      <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>Initialization for tanh, Var = 2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>).</td><td class="num">7</td></tr>
     </tbody>
   </table></div>
 </section>

@@ -196,3 +196,8 @@ a.card:hover { border-color: var(--sig); }
 .plan .body ol, .plan .body ul { margin: 0; padding-left: 22px; display: grid; gap: 2px; }
 .plan .body .lab { font-size: 12px; font-weight: 700; color: var(--sig); letter-spacing: 0.04em; margin: 0; }
 .plan .open-link { font-weight: 600; color: var(--sig); }
+
+/* 글 속 수식: 기호 (x_t, B_mw …)를 span.mi (KaTeX, 글 속)로 바꾼다 (2026-12-18, Teaching msg 799) / inline math: symbols (x_t, B_mw …) as span.mi (KaTeX, inline) */
+span.mi .katex { font-size: 1.06em; }
+/* JS가 만든 글의 아래첨자 (symsIn) / subscripts in text made by JS (symsIn) */
+main sub, main sup, #side sub { font-size: 0.74em; line-height: 0; }

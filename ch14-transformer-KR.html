@@ -60,11 +60,11 @@
     <dt>Q (query)</dt><dd>내가 찾는 것 ("질문").</dd>
     <dt>K (key)</dt><dd>각 token의 label. Q와 dot product가 크면 잘 맞는다.</dd>
     <dt>V (value)</dt><dd>실제로 가져갈 내용.</dd>
-    <dt>d_k</dt><dd>Q, K vector의 길이.</dd>
+    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>Q, K vector의 길이.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Attention}(\Cb{Q}, \Cv{K}, \Cg{V}) = \Co{\operatorname{softmax}}\!\left( \frac{\Cb{Q} \Cv{K}^{\top}}{\sqrt{d_k}} \right) \Cg{V}"></div>
   <div class="calc">
-    <p class="h">예제: token 3개, d_k = 2</p>
+    <p class="h">예제: token 3개, <span class="mi" data-tex="d_k">d_k</span> = 2</p>
     <div class="eq" data-tex="\Cb{Q} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \; \Cv{K} = \begin{bmatrix} 2 & 0 \\ 0 & 2 \\ 1 & 1 \end{bmatrix}, \; \Cg{V} = \begin{bmatrix} 10 & 0 \\ 0 & 10 \\ 5 & 5 \end{bmatrix}"></div>
     <p>1행 한 줄만: 점수 → √2로 나누기 → softmax → value 섞기.</p>
     <div class="eq" data-tex="\begin{aligned} q_1 K^{\top} &= (2,\ 0,\ 1) \;\to\; \div\sqrt{2} = (1.414,\ 0,\ 0.707) \;\to\; \operatorname{softmax} = (\Co{0.576},\ 0.140,\ 0.284) \\ o_1 &= 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (\Cg{7.18},\ \Cg{2.82}) \end{aligned}"></div>
@@ -75,7 +75,7 @@
     <canvas id="cv2" aria-label="Q Kᵀ, √d로 나누기, softmax, V를 곱하기를 shape와 함께"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> softmax(QKᵀ/√d_k)V: 질문과 label의 dot product → 비율 → 내용의 가중 평균.</p>
+  <p class="key"><b>기억할 한 줄.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: 질문과 label의 dot product → 비율 → 내용의 가중 평균.</p>
 </section>
 
 <!-- 3 -->
@@ -83,7 +83,7 @@
   <h2 data-short="self, multi-head"><span class="no">3</span>self-attention과 multi-head attention</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>Q, K, V는 어디서 오나? 여러 종류의 관계(문법, 가리킴, 바로 앞)를 동시에 보려면?</p></div>
   <div class="eq" data-tex="\begin{aligned} &\Cb{Q} = X W^{Q},\ \ \Cv{K} = X W^{K},\ \ \Cg{V} = X W^{V} \quad (\text{head 하나}) \\ &\text{head}_i = \text{Attention}(X W^{Q}_i,\ X W^{K}_i,\ X W^{V}_i) \\ &\text{MultiHead}(X) = [\text{head}_1, \dots, \text{head}_h] \, W^{O} \quad (\text{head } h\text{개}) \end{aligned}"></div>
-  <ul class="legend"><li><b>X</b> token마다 한 행 (token 수 × d)</li><li><b>W^Q_i, W^K_i, W^V_i</b> head i의 weight, 크기 d × d/h</li><li><b>W^O</b> 이어 붙인 결과를 섞는 weight, d × d</li></ul>
+  <ul class="legend"><li><b>X</b> token마다 한 행 (token 수 × d)</li><li><b><span class="mi" data-tex="W^Q_i">W^Q_i</span>, <span class="mi" data-tex="W^K_i">W^K_i</span>, <span class="mi" data-tex="W^V_i">W^V_i</span></b> head i의 weight, 크기 d × d/h</li><li><b>W^O</b> 이어 붙인 결과를 섞는 weight, d × d</li></ul>
   <p class="say">쉽게 말하면: 같은 문장 X에서 세 가지 weight로 Q, K, V를 만든다 (self). d를 h조각으로 나눠 head마다 따로 attention을 하고 이어 붙인다. GPT-2 small: d = 768, head 12개 → head마다 64.</p>
   <div class="calc">
     <p class="h">예제: GPT-2 small 한 layer, 문장이 token 10개일 때</p>
@@ -238,7 +238,7 @@
   <h2 data-short="LLM"><span class="no">8</span>LLM: 다음 token 예측</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>ChatGPT 같은 LLM은 결국 무엇을 학습한 것인가?</p></div>
   <div class="eq" data-tex="p(\Co{x_{t+1}} \mid x_1, \dots, x_t) = \operatorname{softmax}\!\left( \frac{W h_t}{\Cr{T}} \right), \qquad L = -\log p(\text{진짜 다음 token})"></div>
-  <ul class="legend"><li class="c-miss"><b>x_{t+1}</b> 다음 token</li><li><b>h_t</b> 마지막 layer가 t번째 token 자리에서 낸 vector (GPT-2: 768개)</li><li><b>W</b> h_t를 token 종류마다 점수 하나로 바꾸는 matrix (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> 온도 (13장 5절과 같다)</li></ul>
+  <ul class="legend"><li class="c-miss"><b><span class="mi" data-tex="x_{t+1}">x_{t+1}</span></b> 다음 token</li><li><b><span class="mi" data-tex="h_t">h_t</span></b> 마지막 layer가 t번째 token 자리에서 낸 vector (GPT-2: 768개)</li><li><b>W</b> <span class="mi" data-tex="h_t">h_t</span>를 token 종류마다 점수 하나로 바꾸는 matrix (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> 온도 (13장 5절과 같다)</li></ul>
   <div class="stage">
     <canvas id="cv8b" aria-label="영어 문장과 한국어 문장을 GPT-2 token으로 나눈 것"></canvas>
   </div>

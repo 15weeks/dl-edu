@@ -160,7 +160,7 @@ tensor(0.4741)</code></pre></div>
     <dt>ε</dt><dd>epsilon. 0으로 나누지 않으려고 더하는 아주 작은 수.</dd>
   </dl></div>
   <div class="eq" data-tex="\hat x = \frac{x - \Cb{\mu_B}}{\sqrt{\Co{\sigma_B^2} + \varepsilon}}, \qquad y = \Cg{\gamma}\,\hat x + \Cg{\beta}"></div>
-  <ul class="legend"><li><b class="c-sig">μ_B</b>, <b class="c-miss">σ²_B</b> 이번 batch의 평균과 variance</li><li><b class="c-ok">γ, β</b> network가 배우는 수: 필요하면 원래 크기로 되돌릴 수도 있다</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> 이번 batch의 평균과 variance</li><li><b class="c-ok">γ, β</b> network가 배우는 수: 필요하면 원래 크기로 되돌릴 수도 있다</li></ul>
   <div class="calc">
     <p class="h">예제: batch = [2, 4, 6, 8]</p>
     <div class="eq" data-tex="\mu_B = 5,\ \sigma_B^2 = 5 \;\Rightarrow\; \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt 5} = [-1.342,\ -0.447,\ 0.447,\ 1.342]"></div>

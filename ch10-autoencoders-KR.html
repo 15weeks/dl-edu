@@ -169,12 +169,12 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
   <h2 data-short="latent에서 새 그림"><span class="no">7</span>생성 model로 가는 다리: latent에서 새 그림</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>latent 공간의 아무 점이나 decoder에 넣으면 새 숫자가 나올까?</p></div>
   <div class="eq" data-tex="\Cv{z}(t) = (1 - t)\,\Cb{z_A} + t\,\Co{z_B}, \qquad t = 0, \tfrac{1}{8}, \dots, 1"></div>
-  <ul class="legend"><li class="c-sig"><b>z_A</b> 숫자 A의 code</li><li class="c-miss"><b>z_B</b> 숫자 B의 code</li><li class="c-vio"><b>z(t)</b> 둘 사이 직선 위의 점</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="z_A">z_A</span></b> 숫자 A의 code</li><li class="c-miss"><b><span class="mi" data-tex="z_B">z_B</span></b> 숫자 B의 code</li><li class="c-vio"><b>z(t)</b> 둘 사이 직선 위의 점</li></ul>
   <div class="calc">
     <p class="h">예제: 5절처럼 code가 2개일 때, t = 1/4</p>
     <p>A의 code가 (−1, 2), B의 code가 (3, 0)이라 하자. t = 1/4이면 A 쪽으로 3/4, B 쪽으로 1/4만큼 섞는다. 칸마다 따로 계산한다.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
-    <div class="mean"><b>→ 뜻.</b> t = 0이면 z_A, t = 1이면 z_B, 그 사이는 두 점을 잇는 선분 위의 점이다. 이 점을 decoder에 넣으면 A에서 B로 바뀌어 가는 중간 그림이 나온다.</div>
+    <div class="mean"><b>→ 뜻.</b> t = 0이면 <span class="mi" data-tex="z_A">z_A</span>, t = 1이면 <span class="mi" data-tex="z_B">z_B</span>, 그 사이는 두 점을 잇는 선분 위의 점이다. 이 점을 decoder에 넣으면 A에서 B로 바뀌어 가는 중간 그림이 나온다.</div>
   </div>
   <div class="stage">
     <div class="ctl">

@@ -60,11 +60,11 @@
     <dt>Q (query)</dt><dd>What I am looking for (the "question").</dd>
     <dt>K (key)</dt><dd>Each token's label. A large dot product with Q means a good match.</dd>
     <dt>V (value)</dt><dd>The content actually taken.</dd>
-    <dt>d_k</dt><dd>Length of the Q and K vectors.</dd>
+    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>Length of the Q and K vectors.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Attention}(\Cb{Q}, \Cv{K}, \Cg{V}) = \Co{\operatorname{softmax}}\!\left( \frac{\Cb{Q} \Cv{K}^{\top}}{\sqrt{d_k}} \right) \Cg{V}"></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: 3 tokens, d_k = 2</p>
+    <p class="h">WORKED EXAMPLE: 3 tokens, <span class="mi" data-tex="d_k">d_k</span> = 2</p>
     <div class="eq" data-tex="\Cb{Q} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \; \Cv{K} = \begin{bmatrix} 2 & 0 \\ 0 & 2 \\ 1 & 1 \end{bmatrix}, \; \Cg{V} = \begin{bmatrix} 10 & 0 \\ 0 & 10 \\ 5 & 5 \end{bmatrix}"></div>
     <p>Row 1 only: scores → divide by √2 → softmax → mix the values.</p>
     <div class="eq" data-tex="\begin{aligned} q_1 K^{\top} &= (2,\ 0,\ 1) \;\to\; \div\sqrt{2} = (1.414,\ 0,\ 0.707) \;\to\; \operatorname{softmax} = (\Co{0.576},\ 0.140,\ 0.284) \\ o_1 &= 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (\Cg{7.18},\ \Cg{2.82}) \end{aligned}"></div>
@@ -75,7 +75,7 @@
     <canvas id="cv2" aria-label="Q Kᵀ, division by √d, softmax and multiplication by V, with shapes"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> softmax(QKᵀ/√d_k)V: dot products of questions and labels → shares → a weighted average of contents.</p>
+  <p class="key"><b>One line to remember.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: dot products of questions and labels → shares → a weighted average of contents.</p>
 </section>
 
 <!-- 3 -->
@@ -83,7 +83,7 @@
   <h2 data-short="Self, multi-head"><span class="no">3</span>Self-attention and multi-head attention</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Where do Q, K and V come from? How can several kinds of relation (grammar, reference, the previous word) be seen at once?</p></div>
   <div class="eq" data-tex="\begin{aligned} &\Cb{Q} = X W^{Q},\ \ \Cv{K} = X W^{K},\ \ \Cg{V} = X W^{V} \quad (\text{one head}) \\ &\text{head}_i = \text{Attention}(X W^{Q}_i,\ X W^{K}_i,\ X W^{V}_i) \\ &\text{MultiHead}(X) = [\text{head}_1, \dots, \text{head}_h] \, W^{O} \quad (h \text{ heads}) \end{aligned}"></div>
-  <ul class="legend"><li><b>X</b> one row per token (tokens × d)</li><li><b>W^Q_i, W^K_i, W^V_i</b> head i's weights, size d × d/h</li><li><b>W^O</b> weights that mix the joined result, d × d</li></ul>
+  <ul class="legend"><li><b>X</b> one row per token (tokens × d)</li><li><b><span class="mi" data-tex="W^Q_i">W^Q_i</span>, <span class="mi" data-tex="W^K_i">W^K_i</span>, <span class="mi" data-tex="W^V_i">W^V_i</span></b> head i's weights, size d × d/h</li><li><b>W^O</b> weights that mix the joined result, d × d</li></ul>
   <p class="say">In words: Q, K and V are made from the same sentence X with three sets of weights (self). Split d into h pieces, run attention separately in each head, and join the results. GPT-2 small: d = 768 and 12 heads → 64 per head.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one GPT-2 small layer, a sentence of 10 tokens</p>
@@ -238,7 +238,7 @@
   <h2 data-short="LLM"><span class="no">8</span>LLMs: predicting the next token</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What, in the end, has an LLM like ChatGPT learned?</p></div>
   <div class="eq" data-tex="p(\Co{x_{t+1}} \mid x_1, \dots, x_t) = \operatorname{softmax}\!\left( \frac{W h_t}{\Cr{T}} \right), \qquad L = -\log p(\text{the true next token})"></div>
-  <ul class="legend"><li class="c-miss"><b>x_{t+1}</b> next token</li><li><b>h_t</b> the vector the last layer gives at token position t (GPT-2: 768 numbers)</li><li><b>W</b> a matrix that turns h_t into one score per kind of token (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> temperature (as in chapter 13, section 5)</li></ul>
+  <ul class="legend"><li class="c-miss"><b><span class="mi" data-tex="x_{t+1}">x_{t+1}</span></b> next token</li><li><b><span class="mi" data-tex="h_t">h_t</span></b> the vector the last layer gives at token position t (GPT-2: 768 numbers)</li><li><b>W</b> a matrix that turns <span class="mi" data-tex="h_t">h_t</span> into one score per kind of token (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> temperature (as in chapter 13, section 5)</li></ul>
   <div class="stage">
     <canvas id="cv8b" aria-label="An English and a Korean sentence split into GPT-2 tokens"></canvas>
   </div>

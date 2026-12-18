@@ -42,7 +42,7 @@
     <dt>generalization</dt><dd>Doing well on data the model has never seen.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{generalization gap} = \Co{E_{\text{test}}} - \Cb{E_{\text{train}}}"></div>
-  <ul class="legend"><li><b class="c-sig">E_train</b> error on the training data</li><li><b class="c-miss">E_test</b> error on unseen data</li><li>a large gap = overfitting</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> error on the training data</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> error on unseen data</li><li>a large gap = overfitting</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: fitting polynomials to 15 points (200 test points)</p>
     <div class="eq" data-tex="\text{degree 1}: \Cb{0.086} / \Co{0.196} \qquad \text{degree 3}: \Cb{0.024} / \Co{0.095} \qquad \text{degree 14}: \Cb{0.003} / \Co{4.9\times10^{6}}"></div>
@@ -93,7 +93,7 @@
     <dt>LOO</dt><dd><b>leave-one-out</b>. k = the number of data points: leave each one out in turn.</dd>
   </dl></div>
   <div class="eq" data-tex="E_{\text{CV}} = \frac{1}{\Co{k}} \sum_{f=1}^{\Co{k}} \Cg{E_{\text{val}}^{(f)}}"></div>
-  <ul class="legend"><li><b class="c-miss">k</b> number of folds = number of training runs</li><li><b class="c-ok">E_val⁽ᶠ⁾</b> error on fold f of the model trained without fold f</li></ul>
+  <ul class="legend"><li><b class="c-miss">k</b> number of folds = number of training runs</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> error on fold f of the model trained without fold f</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: choosing the degree for section 1's 15 points with k = 5</p>
     <div class="eq" data-tex="\text{degree 3}: E_{\text{CV}} = 0.102, \quad \text{degree 5}: E_{\text{CV}} = 0.080 \;(\text{smallest}), \quad \text{degree 8}: E_{\text{CV}} = 4.1\times10^{4}"></div>

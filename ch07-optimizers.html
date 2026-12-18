@@ -43,7 +43,7 @@
     <dt>epoch</dt><dd>One pass over all the data = N / B steps.</dd>
   </dl></div>
   <div class="eq" data-tex="\Cb{\mathbf g_B} = \frac{1}{\Co{B}} \sum_{i \in \text{batch}} \nabla L_i, \qquad \text{variance of the wobble} \propto \frac{1}{\Co{B}}, \qquad \text{steps per epoch} = \frac{N}{\Co{B}}"></div>
-  <ul class="legend"><li><b class="c-sig">g_B</b> the gradient measured on a batch (an estimate of the full gradient)</li><li><b class="c-miss">B</b> small: many wobbly steps; large: few straight steps</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="g_B">g_B</span></b> the gradient measured on a batch (an estimate of the full gradient)</li><li><b class="c-miss">B</b> small: many wobbly steps; large: few straight steps</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: N = 256</p>
     <div class="eq" data-tex="B = 1: 256\text{ steps/epoch} \qquad B = 32: 8\text{ steps} \qquad B = 256: 1\text{ step}, \qquad B \times 4 \Rightarrow \text{wobble} \times \tfrac12"></div>
@@ -163,10 +163,10 @@ torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)   # AdamW (pen
   <h2 data-short="Learning-rate schedules"><span class="no">6</span>Learning-rate decay and schedules</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What shape should chapter 2, section 6's "big steps first, small steps later" take?</p></div>
   <div class="eq" data-tex="\text{step}: \eta_0\,\gamma^{\lfloor t/s \rfloor}, \qquad \text{exp}: \eta_0\,\gamma^{t}, \qquad \text{cosine}: \eta_{\min} + \tfrac12(\eta_0 - \eta_{\min})\Big(1 + \cos\frac{\pi t}{T}\Big)"></div>
-  <ul class="legend"><li><b>η₀</b> starting η</li><li><b>t</b> current epoch</li><li><b>γ</b> shrink factor</li><li><b>s</b> step length: shrink every s epochs</li><li><b>η_min</b> the η cosine ends at</li><li><b>T</b> total epochs</li><li><b>warmup</b> ramp up from 0 over the first few epochs (common with Adam and Transformers)</li></ul>
+  <ul class="legend"><li><b>η₀</b> starting η</li><li><b>t</b> current epoch</li><li><b>γ</b> shrink factor</li><li><b>s</b> step length: shrink every s epochs</li><li><b><span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span></b> the η cosine ends at</li><li><b>T</b> total epochs</li><li><b>warmup</b> ramp up from 0 over the first few epochs (common with Adam and Transformers)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the figure's settings, η₀ = 0.1, T = 100 epochs</p>
-    <p>Step multiplies by γ = 0.5 every s = 25 epochs, exponential by γ = 0.97 every epoch, and cosine goes down to η_min = 0.001. Compute η at t = 10 and t = 50.</p>
+    <p>Step multiplies by γ = 0.5 every s = 25 epochs, exponential by γ = 0.97 every epoch, and cosine goes down to <span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span> = 0.001. Compute η at t = 10 and t = 50.</p>
     <div class="eq" data-tex="\begin{aligned} \text{step}: \eta_{10} &= 0.1 \times 0.5^{\lfloor 10/25 \rfloor} = 0.1 \times 0.5^{0} = 0.1 \\ \eta_{50} &= 0.1 \times 0.5^{\lfloor 50/25 \rfloor} = 0.1 \times 0.5^{2} = 0.025 \end{aligned}"></div>
     <div class="eq" data-tex="\text{exp}: \eta_{10} = 0.1 \times 0.97^{10} = 0.0737, \qquad \eta_{50} = 0.1 \times 0.97^{50} = 0.0218"></div>
     <div class="eq" data-tex="\begin{aligned} \text{cosine}: \eta_{10} &= 0.001 + \tfrac12 (0.1 - 0.001)\big(1 + \cos(0.1\pi)\big) \\ &= 0.001 + 0.0495 \times 1.951 = 0.0976 \\ \eta_{50} &= 0.001 + 0.0495 \times \big(1 + \cos(0.5\pi)\big) = 0.0505 \end{aligned}"></div>

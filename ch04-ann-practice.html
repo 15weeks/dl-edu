@@ -273,7 +273,7 @@ class Net(nn.Module):
       <tr><td>3 Learning rate</td><td>sweep on a log scale, average seeds</td><td>0.001: 65%, 0.1–2: 98%</td></tr>
       <tr><td>4 Nonlinearity</td><td>several linear layers = one matrix</td><td>W₂W₁ = [[1.1, −0.2], [0.2, 1.1]]</td></tr>
       <tr><td>5 Several classes</td><td>K outputs + softmax + CE</td><td>iris about 96%</td></tr>
-      <tr><td>6 Depth, breadth</td><td>per layer n_in × n_out + n_out</td><td>2-16-16-3 = 371</td></tr>
+      <tr><td>6 Depth, breadth</td><td>per layer <span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> × <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></td><td>2-16-16-3 = 371</td></tr>
       <tr><td>7 PyTorch</td><td>Sequential or a class</td><td>371 = 371</td></tr>
       <tr><td>8 Understanding</td><td>the numbers are visible, the meaning is not</td><td>51 weights</td></tr>
     </tbody>

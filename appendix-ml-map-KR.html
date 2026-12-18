@@ -50,7 +50,7 @@
       <tr><td><b>supervised learning</b></td><td>정답이 있는 예제로 x → y를 배운다</td><td>min Σ L(f(xᵢ), yᵢ)</td><td>3~9장 전체</td></tr>
       <tr><td><b>logistic regression</b></td><td>선형 점수를 sigmoid로 확률로 바꾼다</td><td>p = σ(w·x + b)</td><td>3장의 neuron 하나와 같다</td></tr>
       <tr><td><b>SVM</b></td><td>여백이 가장 넓은 선. 경계 가까운 점(support vector)만 경계를 정한다</td><td>max 2/‖w‖, yᵢ(w·xᵢ + b) ≥ 1</td><td>hinge loss. kernel을 쓰면 곡선 경계</td></tr>
-      <tr><td><b>k-NN</b></td><td>가장 가까운 k개의 다수결. 학습 단계가 없다</td><td>ŷ = 다수결(N_k(x))</td><td>k가 작으면 overfitting (5장)</td></tr>
+      <tr><td><b>k-NN</b></td><td>가장 가까운 k개의 다수결. 학습 단계가 없다</td><td>ŷ = 다수결(<span class="mi" data-tex="N_k">N_k</span>(x))</td><td>k가 작으면 overfitting (5장)</td></tr>
       <tr><td><b>Naive Bayes</b></td><td>class마다 특징의 확률을 곱해 비교</td><td>P(y | x) ∝ P(y) Π P(xⱼ | y)</td><td>spam filter의 고전</td></tr>
     </tbody>
   </table></div>
@@ -100,15 +100,15 @@
   <div class="tbl"><table>
     <thead><tr><th>키워드</th><th>한 줄 뜻</th><th>핵심 식</th><th>특징</th></tr></thead>
     <tbody>
-      <tr><td><b>decision tree</b></td><td>축에 평행한 질문으로 한 번에 한 칸씩 나눈다</td><td>Gini = 1 − Σ p_k²을 가장 많이 줄이는 질문</td><td>읽기 쉽다. 깊으면 overfitting</td></tr>
-      <tr><td><b>random forest</b></td><td>다시 뽑은 data + 무작위 특징으로 tree 여러 개, 평균</td><td>p = (1/B) Σ p_b</td><td>bagging. 흔들림(variance)을 줄인다</td></tr>
+      <tr><td><b>decision tree</b></td><td>축에 평행한 질문으로 한 번에 한 칸씩 나눈다</td><td>Gini = 1 − Σ <span class="mi" data-tex="p_k^2">p_k²</span>을 가장 많이 줄이는 질문</td><td>읽기 쉽다. 깊으면 overfitting</td></tr>
+      <tr><td><b>random forest</b></td><td>다시 뽑은 data + 무작위 특징으로 tree 여러 개, 평균</td><td>p = (1/B) Σ <span class="mi" data-tex="p_b">p_b</span></td><td>bagging. 흔들림(variance)을 줄인다</td></tr>
       <tr><td><b>AdaBoost</b></td><td>틀린 점의 weight를 키워 다음 model이 거기에 집중</td><td>α = ½ ln((1 − ε)/ε)</td><td>boosting의 시작 (1995)</td></tr>
-      <tr><td><b>gradient boosting</b></td><td>남은 오차(= −gradient)에 작은 tree를 더해 간다</td><td>F_m = F_{m−1} + η h_m</td><td>함수 공간의 gradient descent (2·7장)</td></tr>
+      <tr><td><b>gradient boosting</b></td><td>남은 오차(= −gradient)에 작은 tree를 더해 간다</td><td><span class="mi" data-tex="F_m">F_m</span> = <span class="mi" data-tex="F_{m−1}">F_{m−1}</span> + η <span class="mi" data-tex="h_m">h_m</span></td><td>함수 공간의 gradient descent (2·7장)</td></tr>
       <tr><td><b>XGBoost</b></td><td>gradient boosting + second derivative + tree 크기 penalty</td><td>Obj = Σ L + Σ (γT + ½λ‖w‖²)</td><td>표 형태 data의 강자</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="\text{Gini} = 1 - \sum_k \Cb{p_k}^2 \qquad\qquad F_m(x) = F_{m-1}(x) + \Cg{\eta}\, \Co{h_m}(x), \quad \Co{h_m} \approx y - F_{m-1}(x)"></div>
-  <ul class="legend"><li class="c-sig"><b>p_k</b> 한 node 안 class k의 비율</li><li class="c-ok"><b>η</b> 한 번에 더하는 크기 (learning rate)</li><li class="c-miss"><b>h_m</b> m번째 작은 tree (남은 오차를 배운다)</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_k">p_k</span></b> 한 node 안 class k의 비율</li><li class="c-ok"><b>η</b> 한 번에 더하는 크기 (learning rate)</li><li class="c-miss"><b><span class="mi" data-tex="h_m">h_m</span></b> m번째 작은 tree (남은 오차를 배운다)</li></ul>
   <p class="say">쉽게 말하면: tree는 섞임(Gini)이 가장 많이 주는 질문을 고른다. boosting은 "지금 model이 틀린 만큼"을 다음 tree가 배워서 조금씩 더한다.</p>
   <div class="calc">
     <p class="h">예제 ①: 질문 하나의 점수 (Gini)</p>
@@ -169,14 +169,14 @@
   <div class="tbl"><table>
     <thead><tr><th>키워드</th><th>한 줄 뜻</th><th>핵심 식</th><th>특징</th></tr></thead>
     <tbody>
-      <tr><td><b>k-means</b></td><td>"가까운 중심에 배정" ↔ "중심을 평균으로 이동"을 반복</td><td>J = Σ ‖x − μ_c(x)‖²</td><td>k를 미리 정한다. 둥근 무리에 맞다</td></tr>
+      <tr><td><b>k-means</b></td><td>"가까운 중심에 배정" ↔ "중심을 평균으로 이동"을 반복</td><td>J = Σ ‖x − <span class="mi" data-tex="\mu_c">μ_c</span>(x)‖²</td><td>k를 미리 정한다. 둥근 무리에 맞다</td></tr>
       <tr><td><b>k-means++</b></td><td>시작 중심을 서로 멀리 퍼뜨려 뽑는다</td><td>P(x) ∝ D(x)²</td><td>나쁜 시작을 줄인다</td></tr>
       <tr><td><b>hierarchical</b></td><td>가장 가까운 두 무리를 계속 합쳐 tree(dendrogram)를 만든다</td><td>single / complete / average linkage</td><td>자르는 높이로 무리 수를 고른다</td></tr>
-      <tr><td><b>DBSCAN</b></td><td>반지름 ε 안에 이웃이 minPts 이상인 core에서 무리가 퍼진다</td><td>|N_ε(x)| ≥ minPts</td><td>모양이 자유롭고, noise를 따로 표시한다</td></tr>
+      <tr><td><b>DBSCAN</b></td><td>반지름 ε 안에 이웃이 minPts 이상인 core에서 무리가 퍼진다</td><td>|<span class="mi" data-tex="N_{\varepsilon}">N_ε</span>(x)| ≥ minPts</td><td>모양이 자유롭고, noise를 따로 표시한다</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="J = \sum_i \big\| x_i - \Cb{\mu}_{c(i)} \big\|^2 \qquad \text{(1) } c(i) = \arg\min_k \|x_i - \Cb{\mu_k}\| \qquad \text{(2) } \Cb{\mu_k} = \text{mean}\{x_i : c(i) = k\}"></div>
-  <ul class="legend"><li class="c-sig"><b>μ_k</b> k번째 무리의 중심</li><li><b>c(i)</b> 점 i가 속한 무리</li><li><b>J</b> 점과 자기 중심 사이 거리²의 합</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\mu_k">μ_k</span></b> k번째 무리의 중심</li><li><b>c(i)</b> 점 i가 속한 무리</li><li><b>J</b> 점과 자기 중심 사이 거리²의 합</li></ul>
   <p class="say">쉽게 말하면: (1) 배정과 (2) 이동 모두 J를 줄이거나 그대로 둔다. 그래서 반드시 멈춘다. 다만 멈춘 곳이 가장 좋은 답이라는 보장은 없다(시작에 따라 다르다).</p>
   <div class="calc">
     <p class="h">예제: 1차원 k-means (점 1, 2, 3, 9, 10, 11, 시작 중심 1과 4)</p>
@@ -314,7 +314,7 @@
       <tr><td><b>MDP</b></td><td>강화학습 문제를 적는 틀</td><td>(S, A, P, R, γ)</td><td>γ = 미래 보상의 할인율</td></tr>
       <tr><td><b>Q-learning</b></td><td>다음 상태의 <b>최고</b> 값으로 Q를 고친다 (off-policy)</td><td>Q ← Q + α[r + γ max Q(s′, ·) − Q]</td><td>탐험과 상관없이 최적 경로를 배운다</td></tr>
       <tr><td><b>SARSA</b></td><td>실제로 고른 다음 행동의 값으로 고친다 (on-policy)</td><td>Q ← Q + α[r + γ Q(s′, a′) − Q]</td><td>탐험의 위험까지 반영해 조심스럽다</td></tr>
-      <tr><td><b>DQN</b></td><td>Q를 neural network로 + replay buffer + target network</td><td>L = (r + γ max Q_target − Q_θ)²</td><td>8·11장의 network를 Q에 쓴 것</td></tr>
+      <tr><td><b>DQN</b></td><td>Q를 neural network로 + replay buffer + target network</td><td>L = (r + γ max <span class="mi" data-tex="Q_{\mathrm{target}}">Q_target</span> − <span class="mi" data-tex="Q_{\theta}">Q_θ</span>)²</td><td>8·11장의 network를 Q에 쓴 것</td></tr>
       <tr><td><b>policy gradient</b></td><td>정책 π(a | s)를 보상이 커지는 쪽으로 직접 미분해 올린다</td><td>∇J = E[∇ log π(a | s) · G]</td><td>연속 행동, 확률적 정책</td></tr>
       <tr><td><b>actor-critic</b></td><td>actor = 정책, critic = 가치 V. 기준선을 빼서 흔들림을 줄인다</td><td>A = r + γV(s′) − V(s)</td><td>A2C, PPO. LLM의 RLHF도 이 계열</td></tr>
     </tbody>
@@ -380,7 +380,7 @@
       <tr><td><b>population</b></td><td>후보 답 여러 개 (그림에서는 점 20개)</td><td>세대마다 새로 만든다</td></tr>
       <tr><td><b>selection</b></td><td>점수가 높은 답을 부모로 뽑는다</td><td>roulette: Pᵢ = fᵢ / Σf, tournament: 몇 개 중 최고</td></tr>
       <tr><td><b>crossover</b></td><td>두 부모의 일부를 섞어 자식을 만든다</td><td>한 점 crossover, 섞는 비율 u</td></tr>
-      <tr><td><b>mutation</b></td><td>자식을 조금 무작위로 바꾼다. 갇힌 곳에서 빠져나오게 한다</td><td>bit 뒤집기 확률 p_m, 또는 + σ·noise</td></tr>
+      <tr><td><b>mutation</b></td><td>자식을 조금 무작위로 바꾼다. 갇힌 곳에서 빠져나오게 한다</td><td>bit 뒤집기 확률 <span class="mi" data-tex="p_m">p_m</span>, 또는 + σ·noise</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="P_i = \frac{\Cg{f_i}}{\sum_j \Cg{f_j}} \qquad \text{child} = \Cb{a} + u\,(\Co{b} - \Cb{a}) + \Cr{\sigma}\, \epsilon"></div>

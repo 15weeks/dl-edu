@@ -161,7 +161,7 @@ for name, p in net.named_parameters():
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>Xavier (Glorot)</dt><dd>X. Glorot, Y. Bengio (2010). tanh·sigmoid에 맞춘 초기화.</dd>
     <dt>Kaiming (He)</dt><dd>K. He 외 (2015). ReLU에 맞춘 초기화. ReLU는 절반을 0으로 만들어 variance가 반으로 주니 2배.</dd>
-    <dt>n_in, n_out</dt><dd>layer의 입력 수, 출력 수 (fan-in, fan-out).</dd>
+    <dt><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></dt><dd>layer의 입력 수, 출력 수 (fan-in, fan-out).</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Xavier}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}} + \Co{n_{\text{out}}}}, \qquad \text{Kaiming}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}}}"></div>
   <p class="say">쉽게 말하면: 입력이 많을수록 더하는 항이 많아 합이 커지니, weight를 그만큼 작게 시작한다. 목표는 layer를 지나도 variance가 그대로인 것.</p>
@@ -175,7 +175,7 @@ for name, p in net.named_parameters():
   </div>
   <div class="codebox"><pre><code>torch.nn.init.xavier_normal_(layer.weight)                         # tanh, sigmoid
 torch.nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")   # ReLU</code></pre></div>
-  <p class="key"><b>기억할 한 줄.</b> tanh·sigmoid에는 Xavier(2/(n_in + n_out)), ReLU에는 Kaiming(2/n_in).</p>
+  <p class="key"><b>기억할 한 줄.</b> tanh·sigmoid에는 Xavier(2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>)), ReLU에는 Kaiming(2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>).</p>
 </section>
 
 <!-- 8 -->
@@ -252,14 +252,14 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
       <tr><td><b>F1</b></td><td>F1 score</td><td>F1 점수</td><td>precision과 recall의 조화 평균.</td><td class="num">2</td></tr>
       <tr><td><b>FN</b></td><td>false negative</td><td>거짓 음성</td><td>positive를 놓침.</td><td class="num">1</td></tr>
       <tr><td><b>FP</b></td><td>false positive</td><td>거짓 양성</td><td>false alarm.</td><td class="num">1</td></tr>
-      <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>–</td><td>ReLU용 초기화, Var = 2/n_in.</td><td class="num">7</td></tr>
-      <tr><td><b>n_in, n_out</b></td><td>fan-in, fan-out</td><td>입력 수, 출력 수</td><td>한 layer에 들어오고 나가는 연결 수.</td><td class="num">7</td></tr>
+      <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>–</td><td>ReLU용 초기화, Var = 2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>.</td><td class="num">7</td></tr>
+      <tr><td><b><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></b></td><td>fan-in, fan-out</td><td>입력 수, 출력 수</td><td>한 layer에 들어오고 나가는 연결 수.</td><td class="num">7</td></tr>
       <tr><td><b>precision</b></td><td>positive predictive value</td><td>정밀도</td><td>"positive"이라 한 것 중 진짜 비율.</td><td class="num">2</td></tr>
       <tr><td><b>recall</b></td><td>sensitivity, true positive rate</td><td>재현율</td><td>진짜 positive 중 찾아낸 비율.</td><td class="num">2</td></tr>
       <tr><td><b>requires_grad</b></td><td>–</td><td>–</td><td>False면 그 weight는 학습하지 않는다.</td><td class="num">8</td></tr>
       <tr><td><b>TN, TP</b></td><td>true negative / positive</td><td>참 음성 / 양성</td><td>맞힌 것.</td><td class="num">1</td></tr>
       <tr><td><b>threshold</b></td><td>decision threshold</td><td>문턱</td><td>이 점수보다 크면 positive.</td><td class="num">1, 2</td></tr>
-      <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>–</td><td>tanh용 초기화, Var = 2/(n_in + n_out).</td><td class="num">7</td></tr>
+      <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>–</td><td>tanh용 초기화, Var = 2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>).</td><td class="num">7</td></tr>
     </tbody>
   </table></div>
 </section>

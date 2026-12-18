@@ -169,12 +169,12 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
   <h2 data-short="New pictures from latent"><span class="no">7</span>Bridge to generative models: new images from latent space</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If any point in latent space goes into the decoder, does a new digit come out?</p></div>
   <div class="eq" data-tex="\Cv{z}(t) = (1 - t)\,\Cb{z_A} + t\,\Co{z_B}, \qquad t = 0, \tfrac{1}{8}, \dots, 1"></div>
-  <ul class="legend"><li class="c-sig"><b>z_A</b> code of digit A</li><li class="c-miss"><b>z_B</b> code of digit B</li><li class="c-vio"><b>z(t)</b> a point on the line between them</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="z_A">z_A</span></b> code of digit A</li><li class="c-miss"><b><span class="mi" data-tex="z_B">z_B</span></b> code of digit B</li><li class="c-vio"><b>z(t)</b> a point on the line between them</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: a 2-number code as in section 5, t = 1/4</p>
     <p>Say A's code is (−1, 2) and B's is (3, 0). With t = 1/4 we take 3/4 of A and 1/4 of B, one number at a time.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
-    <div class="mean"><b>→ Meaning.</b> t = 0 gives z_A, t = 1 gives z_B, and values in between give points on the segment joining them. Fed to the decoder, such a point draws a picture partway from A to B.</div>
+    <div class="mean"><b>→ Meaning.</b> t = 0 gives <span class="mi" data-tex="z_A">z_A</span>, t = 1 gives <span class="mi" data-tex="z_B">z_B</span>, and values in between give points on the segment joining them. Fed to the decoder, such a point draws a picture partway from A to B.</div>
   </div>
   <div class="stage">
     <div class="ctl">

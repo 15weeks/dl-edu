@@ -50,7 +50,7 @@
       <tr><td><b>supervised learning</b></td><td>Learn x → y from examples with answers</td><td>min Σ L(f(xᵢ), yᵢ)</td><td>All of chapters 3–9</td></tr>
       <tr><td><b>logistic regression</b></td><td>A linear score turned into a probability by a sigmoid</td><td>p = σ(w·x + b)</td><td>The same as one neuron in chapter 3</td></tr>
       <tr><td><b>SVM</b></td><td>The widest road between the groups; only points near the boundary (support vectors) set it</td><td>max 2/‖w‖, yᵢ(w·xᵢ + b) ≥ 1</td><td>Hinge loss; kernels give curved boundaries</td></tr>
-      <tr><td><b>k-NN</b></td><td>Majority vote of the k nearest points; no training step</td><td>ŷ = majority(N_k(x))</td><td>Small k overfits (chapter 5)</td></tr>
+      <tr><td><b>k-NN</b></td><td>Majority vote of the k nearest points; no training step</td><td>ŷ = majority(<span class="mi" data-tex="N_k">N_k</span>(x))</td><td>Small k overfits (chapter 5)</td></tr>
       <tr><td><b>Naive Bayes</b></td><td>Multiply each feature's probability per class and compare</td><td>P(y | x) ∝ P(y) Π P(xⱼ | y)</td><td>The classic spam filter</td></tr>
     </tbody>
   </table></div>
@@ -88,7 +88,7 @@
 
 <!-- 2 -->
 <section id="s2">
-  <h2 data-short="Trees & Ensembles"><span class="no">2</span>Trees &amp; Ensembles: twenty questions, and crowds of them</h2>
+  <h2 data-short="Trees &amp;amp; Ensembles"><span class="no">2</span>Trees &amp; Ensembles: twenty questions, and crowds of them</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the data are split by asking one question at a time, such as "is x₁ &lt; 0.3?" And why does a collection of such trees do better?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>CART</dt><dd>Classification and regression tree. The most common way to build a decision tree.</dd>
@@ -100,15 +100,15 @@
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td><b>decision tree</b></td><td>Split one cell at a time with axis-parallel questions</td><td>the question that lowers Gini = 1 − Σ p_k² the most</td><td>Easy to read; deep trees overfit</td></tr>
-      <tr><td><b>random forest</b></td><td>Many trees on resampled data with random features, averaged</td><td>p = (1/B) Σ p_b</td><td>Bagging; reduces the wobble (variance)</td></tr>
+      <tr><td><b>decision tree</b></td><td>Split one cell at a time with axis-parallel questions</td><td>the question that lowers Gini = 1 − Σ <span class="mi" data-tex="p_k^2">p_k²</span> the most</td><td>Easy to read; deep trees overfit</td></tr>
+      <tr><td><b>random forest</b></td><td>Many trees on resampled data with random features, averaged</td><td>p = (1/B) Σ <span class="mi" data-tex="p_b">p_b</span></td><td>Bagging; reduces the wobble (variance)</td></tr>
       <tr><td><b>AdaBoost</b></td><td>Raise the weight of misclassified points so the next model focuses there</td><td>α = ½ ln((1 − ε)/ε)</td><td>The first boosting method (1995)</td></tr>
-      <tr><td><b>gradient boosting</b></td><td>Keep adding small trees fitted to the remaining error (= −gradient)</td><td>F_m = F_{m−1} + η h_m</td><td>Gradient descent in function space (chapters 2, 7)</td></tr>
+      <tr><td><b>gradient boosting</b></td><td>Keep adding small trees fitted to the remaining error (= −gradient)</td><td><span class="mi" data-tex="F_m">F_m</span> = <span class="mi" data-tex="F_{m−1}">F_{m−1}</span> + η <span class="mi" data-tex="h_m">h_m</span></td><td>Gradient descent in function space (chapters 2, 7)</td></tr>
       <tr><td><b>XGBoost</b></td><td>Gradient boosting + second derivatives + a penalty on tree size</td><td>Obj = Σ L + Σ (γT + ½λ‖w‖²)</td><td>The workhorse for tabular data</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="\text{Gini} = 1 - \sum_k \Cb{p_k}^2 \qquad\qquad F_m(x) = F_{m-1}(x) + \Cg{\eta}\, \Co{h_m}(x), \quad \Co{h_m} \approx y - F_{m-1}(x)"></div>
-  <ul class="legend"><li class="c-sig"><b>p_k</b> share of class k in a node</li><li class="c-ok"><b>η</b> how much is added each round (learning rate)</li><li class="c-miss"><b>h_m</b> the m-th small tree (learns the remaining error)</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_k">p_k</span></b> share of class k in a node</li><li class="c-ok"><b>η</b> how much is added each round (learning rate)</li><li class="c-miss"><b><span class="mi" data-tex="h_m">h_m</span></b> the m-th small tree (learns the remaining error)</li></ul>
   <p class="say">In words: a tree picks the question that lowers the mixing (Gini) the most. Boosting lets the next tree learn "how wrong the current model is" and adds a little of it.</p>
   <div class="calc">
     <p class="h">Example ①: the score of one question (Gini)</p>
@@ -169,14 +169,14 @@
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td><b>k-means</b></td><td>Repeat "assign to the nearest centre" ↔ "move each centre to its mean"</td><td>J = Σ ‖x − μ_c(x)‖²</td><td>k is fixed in advance; suits round groups</td></tr>
+      <tr><td><b>k-means</b></td><td>Repeat "assign to the nearest centre" ↔ "move each centre to its mean"</td><td>J = Σ ‖x − <span class="mi" data-tex="\mu_c">μ_c</span>(x)‖²</td><td>k is fixed in advance; suits round groups</td></tr>
       <tr><td><b>k-means++</b></td><td>Pick starting centres spread far apart</td><td>P(x) ∝ D(x)²</td><td>Fewer bad starts</td></tr>
       <tr><td><b>hierarchical</b></td><td>Keep merging the two closest groups into a tree (dendrogram)</td><td>single / complete / average linkage</td><td>The cut height picks the number of groups</td></tr>
-      <tr><td><b>DBSCAN</b></td><td>Groups spread from core points that have at least minPts neighbours within ε</td><td>|N_ε(x)| ≥ minPts</td><td>Any shape; marks noise separately</td></tr>
+      <tr><td><b>DBSCAN</b></td><td>Groups spread from core points that have at least minPts neighbours within ε</td><td>|<span class="mi" data-tex="N_{\varepsilon}">N_ε</span>(x)| ≥ minPts</td><td>Any shape; marks noise separately</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="J = \sum_i \big\| x_i - \Cb{\mu}_{c(i)} \big\|^2 \qquad \text{(1) } c(i) = \arg\min_k \|x_i - \Cb{\mu_k}\| \qquad \text{(2) } \Cb{\mu_k} = \text{mean}\{x_i : c(i) = k\}"></div>
-  <ul class="legend"><li class="c-sig"><b>μ_k</b> centre of group k</li><li><b>c(i)</b> the group of point i</li><li><b>J</b> sum of squared distances from points to their centres</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\mu_k">μ_k</span></b> centre of group k</li><li><b>c(i)</b> the group of point i</li><li><b>J</b> sum of squared distances from points to their centres</li></ul>
   <p class="say">In words: both (1) assigning and (2) moving lower J or leave it unchanged, so the loop always stops. There is no guarantee that where it stops is the best answer; it depends on the start.</p>
   <div class="calc">
     <p class="h">Example: k-means in 1-D (points 1, 2, 3, 9, 10, 11, starting centres 1 and 4)</p>
@@ -223,7 +223,7 @@
 
 <!-- 4 -->
 <section id="s4">
-  <h2 data-short="Compress & Detect"><span class="no">4</span>Compress &amp; Detect: shrinking to see, finding odd points</h2>
+  <h2 data-short="Compress &amp;amp; Detect"><span class="no">4</span>Compress &amp; Detect: shrinking to see, finding odd points</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>To look at 10-dimensional data we must shrink it to 2 dimensions. What do we keep? And how do we find points that are "not like the rest" without labels?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>PCA</dt><dd>Principal component analysis. Projects onto the directions of largest variance (principal components, PCs).</dd>
@@ -314,7 +314,7 @@
       <tr><td><b>MDP</b></td><td>The frame for writing down an RL problem</td><td>(S, A, P, R, γ)</td><td>γ = discount on future rewards</td></tr>
       <tr><td><b>Q-learning</b></td><td>Update Q with the <b>best</b> value of the next state (off-policy)</td><td>Q ← Q + α[r + γ max Q(s′, ·) − Q]</td><td>Learns the optimal path regardless of exploration</td></tr>
       <tr><td><b>SARSA</b></td><td>Update with the value of the next action actually taken (on-policy)</td><td>Q ← Q + α[r + γ Q(s′, a′) − Q]</td><td>Accounts for the risk of exploring, so it is cautious</td></tr>
-      <tr><td><b>DQN</b></td><td>Q as a neural network + replay buffer + target network</td><td>L = (r + γ max Q_target − Q_θ)²</td><td>The networks of chapters 8 and 11 used for Q</td></tr>
+      <tr><td><b>DQN</b></td><td>Q as a neural network + replay buffer + target network</td><td>L = (r + γ max <span class="mi" data-tex="Q_{\mathrm{target}}">Q_target</span> − <span class="mi" data-tex="Q_{\theta}">Q_θ</span>)²</td><td>The networks of chapters 8 and 11 used for Q</td></tr>
       <tr><td><b>policy gradient</b></td><td>Push the policy π(a | s) directly uphill on reward</td><td>∇J = E[∇ log π(a | s) · G]</td><td>Continuous actions, stochastic policies</td></tr>
       <tr><td><b>actor-critic</b></td><td>Actor = policy, critic = value V; subtracting a baseline cuts the wobble</td><td>A = r + γV(s′) − V(s)</td><td>A2C, PPO; RLHF for LLMs belongs to this family</td></tr>
     </tbody>
@@ -380,7 +380,7 @@
       <tr><td><b>population</b></td><td>Many candidate answers (20 points in the figure)</td><td>Rebuilt every generation</td></tr>
       <tr><td><b>selection</b></td><td>Answers with high scores become parents</td><td>roulette: Pᵢ = fᵢ / Σf; tournament: the best of a few</td></tr>
       <tr><td><b>crossover</b></td><td>Mix parts of two parents into a child</td><td>one-point crossover, mixing ratio u</td></tr>
-      <tr><td><b>mutation</b></td><td>Change the child a little at random; lets the search escape traps</td><td>bit-flip probability p_m, or + σ·noise</td></tr>
+      <tr><td><b>mutation</b></td><td>Change the child a little at random; lets the search escape traps</td><td>bit-flip probability <span class="mi" data-tex="p_m">p_m</span>, or + σ·noise</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="P_i = \frac{\Cg{f_i}}{\sum_j \Cg{f_j}} \qquad \text{child} = \Cb{a} + u\,(\Co{b} - \Cb{a}) + \Cr{\sigma}\, \epsilon"></div>

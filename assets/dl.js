@@ -37,7 +37,7 @@ function buildSide() {
         const id = el.tagName === "H2" ? el.parentElement.id : el.id;
         const copy = el.cloneNode(true), no = copy.querySelector(".no");
         if (no) no.remove();
-        const short = el.dataset.short || copy.textContent.trim();
+        const short = el.dataset.short || copy.innerHTML.trim();  // 제목 속 수식 span도 그대로 (renderMath가 그린다) / keep math spans in titles (drawn by renderMath)
         const label = (no ? no.textContent.trim() + " " : "") + short;
         h += `<li${el.tagName === "H3" ? ' class="sub"' : ""}><a href="#${id}" data-sec="${id}">${label}</a></li>`;
       });
@@ -140,9 +140,80 @@ function resize(f) {
 function paint(f) { if (!f.w) resize(f); if (!f.w) return; const c = col(); f.ctx.clearRect(0, 0, f.w, f.h); f.draw(f.ctx, f.w, f.h, c); }
 const repaintAll = () => figs.forEach(paint);
 function txt(ctx, s, x, y, o = {}) {
-  ctx.save(); ctx.font = (o.w || "400") + " " + (o.size || 11.5) + "px " + (o.mono ? FM : FS);
+  // 기호 아래첨자 (R_in)와 10^e 위첨자는 작게 내리거나 올려 그린다 (2026-12-18, Teaching msg 799)
+  // symbol subscripts (R_in) and 10^e exponents are drawn small and lowered or raised (2026-12-18, Teaching msg 799)
+  const size = o.size || 11.5, w = o.w || "400", fam = o.mono ? FM : FS;
+  ctx.save(); ctx.font = w + " " + size + "px " + fam;
   ctx.fillStyle = o.color || "#000"; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "alphabetic";
-  ctx.fillText(s, x, y); ctx.restore();
+  const runs = symRuns(String(s));
+  if (runs.length === 1 && runs[0].k === "") { ctx.fillText(s, x, y); ctx.restore(); return; }
+  const small = k => k === "sub" || k === "subit" || k === "sup";
+  const fontOf = k => (k === "it" || k === "subit" ? "italic " : "") + w + " " + (small(k) ? size * 0.72 : size) + "px " + fam;
+  let total = 0;
+  runs.forEach(r => { ctx.font = fontOf(r.k); r.wd = ctx.measureText(r.t).width; total += r.wd; });
+  const al = o.align || "left";
+  let cx = al === "center" ? x - total / 2 : (al === "right" || al === "end") ? x - total : x;
+  ctx.textAlign = "left";
+  runs.forEach(r => {
+    ctx.font = fontOf(r.k);
+    ctx.fillText(r.t, cx, y + (r.k === "sup" ? -size * 0.38 : small(r.k) ? size * 0.28 : 0));
+    cx += r.wd;
+  });
+  ctx.restore();
+}
+/* 글 속 기호의 아래첨자: V_oc → V<sub>oc</sub>. src 글은 build 때 KaTeX로 바뀌고 (Knowledge-Wiki/tools/typeset.py),
+   여기서는 JS가 만드는 글 (readout, 표, canvas 글자)을 맡는다. 두 글자 이상 아래첨자는 바로 선 글자, 한 글자는 기울임
+   Subscripts of symbols in text: V_oc → V<sub>oc</sub>. Source text becomes KaTeX at build time (Knowledge-Wiki/tools/typeset.py);
+   this handles text made by JS (readouts, tables, canvas labels). Subscripts of two or more letters are upright, single letters italic */
+const SYM_RX = /(?<![A-Za-z0-9_.\\@#&])([A-Za-z\u0391-\u03A9\u03B1-\u03C9ℓ])_(\{[^{}]+\}|[A-Za-z0-9⊥\u03b1-\u03c9]+(?:,(?:max|min))?)(?![A-Za-z0-9_])(?!\.[A-Za-z0-9])|(?<![A-Za-z0-9.])(10)\^(−?-?\d+)/g;
+function symRuns(s) {
+  // 글 → [{t, k}] (k: "" 글, "it" 기울인 기호, "sub"/"subit" 아래첨자, "sup" 위첨자) / text → runs
+  const out = []; let pos = 0, m;
+  SYM_RX.lastIndex = 0;
+  while ((m = SYM_RX.exec(s))) {
+    if (m.index > pos) out.push({ t: s.slice(pos, m.index), k: "" });
+    if (m[3]) { out.push({ t: "10", k: "" }, { t: m[4], k: "sup" }); }
+    else {
+      const sub = m[2].replace(/^\{|\}$/g, "");
+      out.push({ t: m[1], k: /[A-Za-z]/.test(m[1]) ? "it" : "" }, { t: sub, k: /^[A-Za-z]$/.test(sub) ? "subit" : "sub" });
+    }
+    pos = m.index + m[0].length;
+  }
+  if (pos < s.length || !out.length) out.push({ t: s.slice(pos), k: "" });
+  return out;
+}
+function symsIn(root) {
+  // root 아래 글 node의 날 기호를 <i>/<sub>로 / turn raw symbols in the text nodes under root into <i>/<sub>
+  if (!root || root.nodeType !== 1) return;
+  const skip = "script,style,pre,code,textarea,svg,canvas,.katex,[data-tex],.nosub";
+  if (root.closest(skip)) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement && !n.parentElement.closest(skip) && n.nodeValue.includes("_") || /10\^/.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+  });
+  const hits = []; while (tw.nextNode()) hits.push(tw.currentNode);
+  hits.forEach(n => {
+    if (!n.parentElement || n.parentElement.closest(skip)) return;
+    const runs = symRuns(n.nodeValue);
+    if (runs.length === 1 && runs[0].k === "") return;
+    const f = document.createDocumentFragment();
+    runs.forEach(r => {
+      if (!r.k) { f.append(r.t); return; }
+      const e = document.createElement(r.k === "it" ? "i" : r.k === "sup" ? "sup" : "sub");
+      if (r.k === "subit") { const i = document.createElement("i"); i.textContent = r.t; e.append(i); } else e.textContent = r.t;
+      f.append(e);
+    });
+    n.replaceWith(f);
+  });
+}
+function watchSyms() {
+  // JS가 나중에 바꾸는 글 (slider readout 등)도 / also text that JS changes later (slider readouts …)
+  symsIn(document.body);
+  if (!("MutationObserver" in window)) return;
+  new MutationObserver(ms => {
+    const roots = new Set();
+    ms.forEach(m => roots.add(m.type === "characterData" ? m.target.parentElement : m.target));
+    roots.forEach(r => symsIn(r));
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });
 }
 function fmtNum(v) {
   const a = Math.abs(v);
@@ -220,7 +291,7 @@ function dragOn(f, pick, move) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  buildSide(); renderMath(); addCopyButtons();
+  buildSide(); renderMath(); addCopyButtons(); watchSyms();
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaintAll);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(repaintAll);
 });

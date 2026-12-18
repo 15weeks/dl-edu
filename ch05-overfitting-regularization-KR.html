@@ -42,7 +42,7 @@
     <dt>generalization</dt><dd>(일반화). 처음 보는 data에서도 잘 맞히는 것.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{일반화 차이} = \Co{E_{\text{test}}} - \Cb{E_{\text{train}}}"></div>
-  <ul class="legend"><li><b class="c-sig">E_train</b> 학습 data의 오차</li><li><b class="c-miss">E_test</b> 처음 보는 data의 오차</li><li>차이가 크면 overfitting</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> 학습 data의 오차</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> 처음 보는 data의 오차</li><li>차이가 크면 overfitting</li></ul>
   <div class="calc">
     <p class="h">예제: 점 15개에 다항식 맞추기 (시험 점 200개)</p>
     <div class="eq" data-tex="\text{degree 1}: \Cb{0.086} / \Co{0.196} \qquad \text{degree 3}: \Cb{0.024} / \Co{0.095} \qquad \text{degree 14}: \Cb{0.003} / \Co{4.9\times10^{6}}"></div>
@@ -93,7 +93,7 @@
     <dt>LOO</dt><dd><b>leave-one-out</b>. k = data 수. 하나씩 빼 보기.</dd>
   </dl></div>
   <div class="eq" data-tex="E_{\text{CV}} = \frac{1}{\Co{k}} \sum_{f=1}^{\Co{k}} \Cg{E_{\text{val}}^{(f)}}"></div>
-  <ul class="legend"><li><b class="c-miss">k</b> 묶음 수 = 학습 횟수</li><li><b class="c-ok">E_val⁽ᶠ⁾</b> f번째 묶음을 뺀 model의, 그 묶음에서의 오차</li></ul>
+  <ul class="legend"><li><b class="c-miss">k</b> 묶음 수 = 학습 횟수</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> f번째 묶음을 뺀 model의, 그 묶음에서의 오차</li></ul>
   <div class="calc">
     <p class="h">예제: 1절의 점 15개, k = 5로 degree 고르기</p>
     <div class="eq" data-tex="\text{degree 3}: E_{\text{CV}} = 0.102, \quad \text{degree 5}: E_{\text{CV}} = 0.080 \;(\text{최소}), \quad \text{degree 8}: E_{\text{CV}} = 4.1\times10^{4}"></div>

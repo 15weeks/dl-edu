@@ -355,7 +355,7 @@
   <h2 data-short="Vanishing, exploding"><span class="no">9</span>A first look at vanishing and exploding gradients</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With 10 layers, the chain rule multiplies 10 stretch factors together. What if each factor is below 1, or above 1?</p></div>
   <div class="eq" data-tex="\Cr{g_1} = \underbrace{\Co{a} \times \Co{a} \times \cdots \times \Co{a}}_{10\text{ layers}} \times g_{\text{out}} = \Co{a}^{10}\, g_{\text{out}}"></div>
-  <ul class="legend"><li><b class="c-miss">a</b> one layer's factor</li><li><b class="c-fa">g₁</b> the gradient reaching layer 1</li><li><b>g_out</b> the gradient at the output (= 1)</li></ul>
+  <ul class="legend"><li><b class="c-miss">a</b> one layer's factor</li><li><b class="c-fa">g₁</b> the gradient reaching layer 1</li><li><b><span class="mi" data-tex="g_{\mathrm{out}}">g_out</span></b> the gradient at the output (= 1)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE</p>
     <div class="eq" data-tex="0.25^{10} = 9.5 \times 10^{-7}, \qquad 1^{10} = 1, \qquad 1.5^{10} = 57.7"></div>

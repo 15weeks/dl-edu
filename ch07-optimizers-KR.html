@@ -43,7 +43,7 @@
     <dt>epoch</dt><dd>data 전체를 한 번 다 쓰는 것 = N / B 걸음.</dd>
   </dl></div>
   <div class="eq" data-tex="\Cb{\mathbf g_B} = \frac{1}{\Co{B}} \sum_{i \in \text{batch}} \nabla L_i, \qquad \text{흔들림의 variance} \propto \frac{1}{\Co{B}}, \qquad \text{epoch마다 걸음} = \frac{N}{\Co{B}}"></div>
-  <ul class="legend"><li><b class="c-sig">g_B</b> batch로 잰 gradient (전체 gradient의 estimate)</li><li><b class="c-miss">B</b> 작으면 걸음이 많고 흔들리고, 크면 걸음이 적고 곧다</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="g_B">g_B</span></b> batch로 잰 gradient (전체 gradient의 estimate)</li><li><b class="c-miss">B</b> 작으면 걸음이 많고 흔들리고, 크면 걸음이 적고 곧다</li></ul>
   <div class="calc">
     <p class="h">예제: N = 256</p>
     <div class="eq" data-tex="B = 1: 256\text{걸음/epoch} \qquad B = 32: 8\text{걸음} \qquad B = 256: 1\text{걸음}, \qquad B\ 4\text{배} \Rightarrow \text{흔들림 } \tfrac12"></div>
@@ -163,10 +163,10 @@ torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)   # AdamW (벌
   <h2 data-short="learning rate schedule"><span class="no">6</span>learning rate decay와 schedule</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>2장 6절의 "처음엔 크게, 나중엔 작게"를 어떤 모양으로?</p></div>
   <div class="eq" data-tex="\text{step}: \eta_0\,\gamma^{\lfloor t/s \rfloor}, \qquad \text{exp}: \eta_0\,\gamma^{t}, \qquad \text{cosine}: \eta_{\min} + \tfrac12(\eta_0 - \eta_{\min})\Big(1 + \cos\frac{\pi t}{T}\Big)"></div>
-  <ul class="legend"><li><b>η₀</b> 처음 η</li><li><b>t</b> 지금 epoch</li><li><b>γ</b> 줄이는 비율</li><li><b>s</b> 계단 길이: 몇 epoch마다 줄이나</li><li><b>η_min</b> cosine이 끝에 닿는 η</li><li><b>T</b> 전체 epoch</li><li><b>warmup</b> 처음 몇 epoch은 0에서 천천히 올린다 (Adam·Transformer에서 흔함)</li></ul>
+  <ul class="legend"><li><b>η₀</b> 처음 η</li><li><b>t</b> 지금 epoch</li><li><b>γ</b> 줄이는 비율</li><li><b>s</b> 계단 길이: 몇 epoch마다 줄이나</li><li><b><span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span></b> cosine이 끝에 닿는 η</li><li><b>T</b> 전체 epoch</li><li><b>warmup</b> 처음 몇 epoch은 0에서 천천히 올린다 (Adam·Transformer에서 흔함)</li></ul>
   <div class="calc">
     <p class="h">예제: 그림의 설정, η₀ = 0.1, T = 100 epoch</p>
-    <p>계단은 s = 25 epoch마다 γ = 0.5배, 지수는 epoch마다 γ = 0.97배, cosine은 η_min = 0.001까지 내려간다. t = 10과 t = 50에서 η를 구한다.</p>
+    <p>계단은 s = 25 epoch마다 γ = 0.5배, 지수는 epoch마다 γ = 0.97배, cosine은 <span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span> = 0.001까지 내려간다. t = 10과 t = 50에서 η를 구한다.</p>
     <div class="eq" data-tex="\begin{aligned} \text{step}: \eta_{10} &= 0.1 \times 0.5^{\lfloor 10/25 \rfloor} = 0.1 \times 0.5^{0} = 0.1 \\ \eta_{50} &= 0.1 \times 0.5^{\lfloor 50/25 \rfloor} = 0.1 \times 0.5^{2} = 0.025 \end{aligned}"></div>
     <div class="eq" data-tex="\text{exp}: \eta_{10} = 0.1 \times 0.97^{10} = 0.0737, \qquad \eta_{50} = 0.1 \times 0.97^{50} = 0.0218"></div>
     <div class="eq" data-tex="\begin{aligned} \text{cosine}: \eta_{10} &= 0.001 + \tfrac12 (0.1 - 0.001)\big(1 + \cos(0.1\pi)\big) \\ &= 0.001 + 0.0495 \times 1.951 = 0.0976 \\ \eta_{50} &= 0.001 + 0.0495 \times \big(1 + \cos(0.5\pi)\big) = 0.0505 \end{aligned}"></div>

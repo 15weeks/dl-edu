@@ -17,7 +17,7 @@ setTimeout(()=>{try{
  document.querySelectorAll('.seg button[aria-pressed=true]').forEach(b=>b.click());
 }catch(e){__errs.push('exercise: '+e.message)}
 setTimeout(()=>{const w=document.documentElement.scrollWidth;
- const wide=[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.mapstage,.tbl,.eq,.codebox,pre')).slice(0,4).map(e=>e.tagName+'.'+e.className);
+ const wide=[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.mapstage,.tbl,.eq,.codebox,pre')&&!e.closest('.katex-mathml')&&!(e.closest('.katex')&&e.closest('svg'))).slice(0,4).map(e=>e.tagName+'.'+e.className);
  document.body.setAttribute('data-result',JSON.stringify({errors:__errs,width:w+'/'+innerWidth,wide,sections:document.querySelectorAll('#side .secs a').length}));},7000);},700);
 </script>"""
 h = h.replace("<head>", "<head>" + head, 1).replace("</body>", ex + "</body>")

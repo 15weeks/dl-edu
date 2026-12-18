@@ -273,7 +273,7 @@ class Net(nn.Module):
       <tr><td>3 learning rate</td><td>log 눈금으로 훑고 seed 평균</td><td>0.001: 65%, 0.1~2: 98%</td></tr>
       <tr><td>4 nonlinearity</td><td>선형 layer 여러 개 = matrix 하나</td><td>W₂W₁ = [[1.1, −0.2], [0.2, 1.1]]</td></tr>
       <tr><td>5 여러 class</td><td>출력 K개 + softmax + CE</td><td>iris 약 96%</td></tr>
-      <tr><td>6 깊이·너비</td><td>layer마다 n_in × n_out + n_out</td><td>2-16-16-3 = 371</td></tr>
+      <tr><td>6 깊이·너비</td><td>layer마다 <span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> × <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></td><td>2-16-16-3 = 371</td></tr>
       <tr><td>7 PyTorch</td><td>Sequential 또는 class</td><td>371 = 371</td></tr>
       <tr><td>8 이해</td><td>숫자는 보여도 뜻은 안 보인다</td><td>weight 51개</td></tr>
     </tbody>

@@ -37,7 +37,7 @@
   <h2 data-short="Sample a distribution"><span class="no">1</span>What generative models do: sampling from a distribution</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>A classifier answers "what is this?". What does it take to answer "make me a plausible new one"?</p></div>
   <div class="eq" data-tex="\text{learn}: \; \Cb{p_\theta(x)} \approx p_{\text{data}}(x) \qquad \text{generate}: \; \Co{x_{\text{new}}} \sim \Cb{p_\theta}"></div>
-  <ul class="legend"><li class="c-sig"><b>p_θ</b> the distribution the model learned</li><li class="c-miss"><b>x_new</b> a new sample drawn from it</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_{\theta}">p_θ</span></b> the distribution the model learned</li><li class="c-miss"><b><span class="mi" data-tex="x_{\mathrm{new}}">x_new</span></b> a new sample drawn from it</li></ul>
   <div class="stage">
     <div class="ctl"><button type="button" id="b1draw">Draw 20 again</button></div>
     <canvas id="cv1" aria-label="A height distribution and 20 people drawn from it"></canvas>
@@ -115,10 +115,10 @@
   <h2 data-short="Diffusion idea"><span class="no">4</span>The idea of diffusion: add noise, then undo it</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Turning a picture into noise is easy. What if a network could learn the reverse, turning noise into a picture?</p></div>
   <div class="eq" data-tex="\Co{x_t} = \Cb{\sqrt{\bar\alpha_t}} \, x_0 + \Cr{\sqrt{1 - \bar\alpha_t}} \, \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I)"></div>
-  <ul class="legend"><li class="c-sig"><b>√ᾱ_t</b> the picture's share (1 → 0)</li><li class="c-fa"><b>√(1−ᾱ_t)</b> the noise's share (0 → 1)</li><li><b>ᾱ_t</b> a number computed from β_t in section 5; here we borrow section 5's values</li><li><b>ε</b> noise drawn from a standard normal, the same size as the picture</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span></b> the picture's share (1 → 0)</li><li class="c-fa"><b><span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span></b> the noise's share (0 → 1)</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> a number computed from <span class="mi" data-tex="\beta_t">β_t</span> in section 5; here we borrow section 5's values</li><li><b>ε</b> noise drawn from a standard normal, the same size as the picture</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one white pixel x₀ = 1, drawn noise ε = −0.5</p>
-    <p>Borrow section 5's values ᾱ₁₀₀ = 0.897 and ᾱ₅₀₀ = 0.0786 and compute at t = 100 and t = 500.</p>
+    <p>Borrow section 5's values <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> = 0.897 and <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> = 0.0786 and compute at t = 100 and t = 500.</p>
     <div class="eq" data-tex="\begin{aligned} t = 100: \; x_{100} &= \sqrt{0.897} \times 1 + \sqrt{1 - 0.897} \times (-0.5) \\ &= 0.947 - 0.321 \times 0.5 = \Co{0.787} \end{aligned}"></div>
     <div class="eq" data-tex="\begin{aligned} t = 500: \; x_{500} &= \sqrt{0.0786} \times 1 + \sqrt{1 - 0.0786} \times (-0.5) \\ &= 0.280 - 0.960 \times 0.5 = \Co{-0.200} \end{aligned}"></div>
     <div class="mean"><b>→ Meaning.</b> At t = 100 the original value 1 still shows as 0.79, but at t = 500 the result is −0.20 and the noise dominates. The two shares squared always add to 1 (0.947² + 0.321² = 1): only the mixing ratio changes.</div>
@@ -151,10 +151,10 @@
   <div class="calc">
     <p class="h">WORKED EXAMPLE: T = 1000, β rising linearly from 0.0001 to 0.02 (DDPM, Ho et al. 2020)</p>
     <div class="eq" data-tex="\bar\alpha_{100} = 0.897, \quad \bar\alpha_{250} = 0.524, \quad \bar\alpha_{500} = \Co{0.0786}, \quad \bar\alpha_{750} = 0.0034, \quad \bar\alpha_{1000} = \Cr{0.00004}"></div>
-    <div class="mean"><b>→ Meaning.</b> At t = 500 the picture's share is only √0.0786 = 0.28; at 1000 it is 0.0064, practically pure noise. Because the products stack up, one can jump straight to x_t (the formula of section 4): training never has to walk all 1000 steps.</div>
+    <div class="mean"><b>→ Meaning.</b> At t = 500 the picture's share is only √0.0786 = 0.28; at 1000 it is 0.0064, practically pure noise. Because the products stack up, one can jump straight to <span class="mi" data-tex="x_t">x_t</span> (the formula of section 4): training never has to walk all 1000 steps.</div>
   </div>
   <div class="stage"><canvas id="cv5" aria-label="Noise-schedule plots: β_t, ᾱ_t, √ᾱ_t, √(1−ᾱ_t)"></canvas></div>
-  <p class="key"><b>One line to remember.</b> The per-step noise β_t is small; the accumulated ᾱ_t goes from 1 to 0. x_t can be made from x₀ in one jump.</p>
+  <p class="key"><b>One line to remember.</b> The per-step noise <span class="mi" data-tex="\beta_t">β_t</span> is small; the accumulated <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> goes from 1 to 0. <span class="mi" data-tex="x_t">x_t</span> can be made from x₀ in one jump.</p>
 </section>
 
 <!-- 6 -->
@@ -162,12 +162,12 @@
   <h2 data-short="DDPM loss"><span class="no">6</span>The denoising network and its training (DDPM loss)</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What does the network learn to predict?</p></div>
   <div class="eq" data-tex="L = \mathbb{E}_{x_0,\, t,\, \varepsilon} \Big\| \, \Cr{\varepsilon} - \Cb{\varepsilon_\theta}\big( \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \Cr{\varepsilon},\; t \big) \Big\|^2"></div>
-  <p class="say">In words: pick any picture x₀ and any time t, mix in noise ε to make x_t. The network ε_θ looks at x_t and t and guesses "what noise was mixed in". The same idea as chapter 10's denoising autoencoder, done for every noise level.</p>
+  <p class="say">In words: pick any picture x₀ and any time t, mix in noise ε to make <span class="mi" data-tex="x_t">x_t</span>. The network <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> looks at <span class="mi" data-tex="x_t">x_t</span> and t and guesses "what noise was mixed in". The same idea as chapter 10's denoising autoencoder, done for every noise level.</p>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: a 2-pixel picture x₀ = (1, −1), t = 500 (√ᾱ = 0.280, √(1−ᾱ) = 0.960)</p>
+    <p class="h">WORKED EXAMPLE: a 2-pixel picture x₀ = (1, −1), t = 500 (<span class="mi" data-tex="\sqrt{\bar\alpha}">√ᾱ</span> = 0.280, <span class="mi" data-tex="\sqrt{1-\bar\alpha}">√(1−ᾱ)</span> = 0.960)</p>
     <p>Draw noise ε = (0.3, −1.2) and mix it in.</p>
     <div class="eq" data-tex="\begin{aligned} x_{500} &= 0.280 \times (1,\ -1) + 0.960 \times (\Cr{0.3},\ \Cr{-1.2}) \\ &= (0.280 + 0.288,\ -0.280 - 1.152) = (0.568,\ -1.432) \end{aligned}"></div>
-    <p>Say the network looks at x₅₀₀ and t = 500 and guesses the noise as ε_θ = (0.5, −1.0). Square the difference in each pixel.</p>
+    <p>Say the network looks at x₅₀₀ and t = 500 and guesses the noise as <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = (0.5, −1.0). Square the difference in each pixel.</p>
     <div class="eq" data-tex="\begin{aligned} \big\| \Cr{\varepsilon} - \Cb{\varepsilon_\theta} \big\|^2 &= (0.3 - 0.5)^2 + \big(-1.2 - (-1.0)\big)^2 = 0.04 + 0.04 = 0.08 \\ \text{mse\_loss} &= 0.08 \div 2 = 0.04 \end{aligned}"></div>
     <div class="mean"><b>→ Meaning.</b> The network predicts the mixed-in noise, not x₀. The formula's ‖·‖² is a sum over pixels, while F.mse_loss in the code below is the mean, so with 2 pixels it is half: a different size, the same thing being minimised.</div>
   </div>
@@ -175,7 +175,7 @@
     <svg viewBox="0 0 700 200" role="img" aria-label="This chapter's U-Net: down from 28 to 14 and 7, back up to 28, joining equal sizes" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m15-a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <g font-size="11" text-anchor="middle">
-        <rect x="20" y="30" width="60" height="60" fill="var(--sigwash)" stroke="var(--sig)"/><text x="50" y="64" fill="var(--sig)">x_t 1×28²</text>
+        <rect x="20" y="30" width="60" height="60" fill="var(--sigwash)" stroke="var(--sig)"/><text x="50" y="64" fill="var(--sig)"><tspan font-style="italic">x</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">t</tspan><tspan dy="-3.3"> 1×28²</tspan></text>
         <rect x="110" y="30" width="60" height="60" fill="var(--surface)" stroke="var(--sig)"/><text x="140" y="64" fill="var(--ink)">32×28²</text>
         <rect x="200" y="70" width="44" height="44" fill="var(--surface)" stroke="var(--sig)"/><text x="222" y="96" fill="var(--ink)">64×14²</text>
         <rect x="276" y="110" width="30" height="30" fill="var(--wash)" stroke="var(--miss)"/><text x="291" y="160" fill="var(--miss)">128×7²</text>
@@ -202,13 +202,13 @@ loss.backward(); opt.step()</code></pre></div>
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="Sampling"><span class="no">7</span>Sampling: from noise to an image</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With a trained ε_θ, how is a new picture made?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With a trained <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>, how is a new picture made?</p></div>
   <div class="eq" data-tex="x_T \sim \mathcal{N}(0, I), \qquad \Co{x_{t-1}} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar\alpha_t}} \, \Cb{\varepsilon_\theta(x_t, t)} \right) + \sqrt{\beta_t}\, z, \quad t = T, \dots, 1"></div>
-  <ul class="legend"><li><b>α_t</b> = 1 − β_t, the share kept in one step (α without the bar; ᾱ_t is α multiplied from 1 to t)</li><li class="c-sig"><b>ε_θ(x_t, t)</b> the noise the network guesses</li><li><b>z</b> fresh noise drawn at each step, 𝒩(0, I)</li></ul>
+  <ul class="legend"><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span>, the share kept in one step (α without the bar; <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> is α multiplied from 1 to t)</li><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> the noise the network guesses</li><li><b>z</b> fresh noise drawn at each step, 𝒩(0, I)</li></ul>
   <p class="say">In words: start from pure noise; 1000 times, subtract a little of the noise the network guesses and add a little fresh noise (z). The last step adds no z.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: take section 4's pixel one step back from t = 500</p>
-    <p>x₅₀₀ = −0.1996 (section 4's −0.200), β₅₀₀ = 0.01004, α₅₀₀ = 1 − 0.01004 = 0.98996 and √(1 − ᾱ₅₀₀) = 0.9599. Say the network guessed the noise exactly, ε_θ = −0.5, and the fresh noise drawn is z = 0.1. First the factor on the noise to subtract:</p>
+    <p>x₅₀₀ = −0.1996 (section 4's −0.200), β₅₀₀ = 0.01004, α₅₀₀ = 1 − 0.01004 = 0.98996 and √(1 − <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span>) = 0.9599. Say the network guessed the noise exactly, <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = −0.5, and the fresh noise drawn is z = 0.1. First the factor on the noise to subtract:</p>
     <div class="eq" data-tex="\frac{\beta_{500}}{\sqrt{1 - \bar\alpha_{500}}} = \frac{0.01004}{0.9599} = 0.01046"></div>
     <p>Put everything into the formula.</p>
     <div class="eq" data-tex="\begin{aligned} x_{499} &= \frac{-0.1996 - 0.01046 \times (\Cb{-0.5})}{\sqrt{0.98996}} + \sqrt{0.01004} \times 0.1 \\[4pt] &= \frac{-0.1996 + 0.0052}{0.9950} + 0.1002 \times 0.1 = -0.1954 + 0.0100 = \Co{-0.1854} \end{aligned}"></div>
@@ -222,7 +222,7 @@ loss.backward(); opt.step()</code></pre></div>
     <canvas id="cv7" aria-label="Snapshots on the way from noise to digits"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Sampling = start from noise and step back 1000 times with ε_θ. Slower than a GAN's single pass, but stable and varied.</p>
+  <p class="key"><b>One line to remember.</b> Sampling = start from noise and step back 1000 times with <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>. Slower than a GAN's single pass, but stable and varied.</p>
 </section>
 
 <!-- 8 -->
@@ -298,8 +298,8 @@ loss.backward(); opt.step()</code></pre></div>
       <tr><td>2 GAN</td><td>G fools, D catches</td><td>D(x) → 0.5</td></tr>
       <tr><td>3 Image GANs</td><td>transpose-conv G, conv D</td><td>MNIST, FMNIST, CIFAR10</td></tr>
       <tr><td>4 Diffusion</td><td>reverse the noising</td><td>x₀ = 1 → x₅₀₀ = −0.200</td></tr>
-      <tr><td>5 Schedule</td><td>ᾱ_t: 1 → 0</td><td>ᾱ₅₀₀ = 0.0786</td></tr>
-      <tr><td>6 DDPM loss</td><td>guess the mixed-in noise</td><td>‖ε − ε_θ‖² = 0.08</td></tr>
+      <tr><td>5 Schedule</td><td><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>: 1 → 0</td><td><span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> = 0.0786</td></tr>
+      <tr><td>6 DDPM loss</td><td>guess the mixed-in noise</td><td>‖ε − <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>‖² = 0.08</td></tr>
       <tr><td>7 Sampling</td><td>step back 1000 times</td><td>x₅₀₀ −0.200 → x₄₉₉ −0.185</td></tr>
       <tr><td>8 Guidance</td><td>follow the condition w times harder</td><td>w 0 → 3: 90% → 100%</td></tr>
       <tr><td>9 Ethics, learning</td><td>sources, per-group performance, rebuild</td><td>three passes</td></tr>
@@ -310,8 +310,8 @@ loss.backward(); opt.step()</code></pre></div>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b>ᾱ_t</b></td><td>alpha bar (cumulative product)</td><td>(The square of) the picture's share left at t.</td><td class="num">4, 5</td></tr>
-      <tr><td><b>β_t</b></td><td>noise schedule</td><td>How much noise one step adds.</td><td class="num">5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b></td><td>alpha bar (cumulative product)</td><td>(The square of) the picture's share left at t.</td><td class="num">4, 5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\beta_t">β_t</span></b></td><td>noise schedule</td><td>How much noise one step adds.</td><td class="num">5</td></tr>
       <tr><td><b>CFG</b></td><td>classifier-free guidance</td><td>Pushing the with/without-condition difference w times further.</td><td class="num">8</td></tr>
       <tr><td><b>CLIP</b></td><td>Contrastive Language–Image Pre-training</td><td>A model that puts text and pictures in the same space.</td><td class="num">8</td></tr>
       <tr><td><b>D</b></td><td>discriminator</td><td>The network that tells real from fake.</td><td class="num">2</td></tr>

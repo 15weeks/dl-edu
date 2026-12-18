@@ -158,7 +158,7 @@ v.classifier[6] = nn.Linear(4096, 10)        # 마지막 Linear만 새로 (40,97
   <h2 data-short="Gram matrix"><span class="no">6</span>style transfer와 Gram matrix</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>그림의 "무늬(style)"를 숫자로 나타낼 수 있나? 무엇이 어디에 있는지는 빼고?</p></div>
   <div class="eq" data-tex="\Cv{G_{ij}} = \sum_{k} \Cb{F_{ik}} \, \Co{F_{jk}} \qquad (F: \text{feature map } i\text{를 한 줄로 편 것, } k = \text{자리})"></div>
-  <ul class="legend"><li class="c-vio"><b>G_ij</b> feature i와 j가 같은 자리에서 함께 켜진 정도</li></ul>
+  <ul class="legend"><li class="c-vio"><b><span class="mi" data-tex="G_{ij}">G_ij</span></b> feature i와 j가 같은 자리에서 함께 켜진 정도</li></ul>
   <div class="calc">
     <p class="h">예제: feature map 3장, 각 4칸</p>
     <p>F의 행 = 지도 하나를 편 것. G = F Fᵀ는 행끼리의 dot product이다.</p>

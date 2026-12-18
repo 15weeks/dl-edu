@@ -160,7 +160,7 @@ tensor(0.4741)</code></pre></div>
     <dt>ε</dt><dd>epsilon. A tiny number added so we never divide by 0.</dd>
   </dl></div>
   <div class="eq" data-tex="\hat x = \frac{x - \Cb{\mu_B}}{\sqrt{\Co{\sigma_B^2} + \varepsilon}}, \qquad y = \Cg{\gamma}\,\hat x + \Cg{\beta}"></div>
-  <ul class="legend"><li><b class="c-sig">μ_B</b>, <b class="c-miss">σ²_B</b> this batch's mean and variance</li><li><b class="c-ok">γ, β</b> learned by the network: it can even undo the rescaling if that helps</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> this batch's mean and variance</li><li><b class="c-ok">γ, β</b> learned by the network: it can even undo the rescaling if that helps</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: batch = [2, 4, 6, 8]</p>
     <div class="eq" data-tex="\mu_B = 5,\ \sigma_B^2 = 5 \;\Rightarrow\; \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt 5} = [-1.342,\ -0.447,\ 0.447,\ 1.342]"></div>
