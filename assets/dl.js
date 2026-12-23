@@ -10,8 +10,8 @@ const pageFile = (base, lang = LANG) => base + (lang === "en" ? ".html" : "-KR.h
 
 /* 다른 사이트 (DLEDU_PLAN의 장 목록은 assets/plan.js에 있다)
    Other sites (the chapter list DLEDU_PLAN lives in assets/plan.js) */
-// 2026-11-22: 예전 claude.ai artifact 3개는 지워졌다 (Drive의 Y:/Teaching/Study-Pages로 옮김). 다른 사이트가 생기면 여기에 넣는다
-// 2026-11-22: the three old claude.ai artifacts were deleted (moved to Y:/Teaching/Study-Pages on Drive). Add other sites here when there are any
+// 다른 사이트가 생기면 여기에 넣는다
+// Add other sites here when there are any
 const DLEDU_LINKS = [];
 
 function dleduStore(key, val) {
