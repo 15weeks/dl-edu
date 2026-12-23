@@ -10,6 +10,10 @@ const SUB = n => String(n).split("").map(d => String.fromCharCode(0x2080 + +d)).
 function fx(v, d = 2) { let s = (+v).toFixed(d); if (/^-0(\.0*)?$/.test(s)) s = s.slice(1); return s.replace("-", "−"); }
 function fnum(v, d = 2) { let s = fx(v, d); if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, ""); return s; }
 const paren = v => (v < 0 ? "(" + fnum(v) + ")" : fnum(v));
+// 반올림해 쓴 값이면 "≈", 그대로 맞으면 "=" (readout의 '='가 글자 그대로 맞게)
+// "≈" when the printed value is rounded, "=" when it is exact (so every '=' in a readout holds as written)
+const EQ = (v, d) => (Math.abs(v - Math.round(v * 10 ** d) / 10 ** d) < 1e-9 ? "=" : "≈");
+const EQS = (a, d) => (a.every(v => EQ(v, d) === "=") ? "=" : "≈");
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const varOf = (a, dd = 1) => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - dd); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -125,7 +129,7 @@ function upd1() {
   const nz = S1.px.filter(v => v > 0).length, sum = S1.px.reduce((a, b) => a + b, 0);
   const flat = S1.px.slice(0, 24).map(v => (v === 0.5 ? "0.5" : String(v))).join(", ");
   $("r1").textContent = tr(
-    `shape (8, 8) = 숫자 64개 · 0이 아닌 칸 ${nz}개 · 밝기 합 ${fnum(sum, 1)}\n한 줄로 펴면(flatten) shape (64,): [${flat}, …]\n→ 사람에게는 그림이지만 model에게는 숫자 64개짜리 vector다.`,
+    `shape (8, 8) = 숫자 64개 · 0이 아닌 칸 ${nz}개 · 진하기 합 ${fnum(sum, 1)}\n한 줄로 펴면(flatten) shape (64,): [${flat}, …]\n→ 사람에게는 그림이지만 model에게는 숫자 64개짜리 vector다.`,
     `shape (8, 8) = 64 numbers · ${nz} non-zero cells · total ink ${fnum(sum, 1)}\nflattened into one row, shape (64,): [${flat}, …]\n→ A picture to people, a vector of 64 numbers to the model.`);
 }
 dragOn(F1, (x, y) => { const i = cell1(x, y); if (i < 0) return null; const v = S1.px[i]; return { v: v === 0 ? 0.5 : v === 0.5 ? 1 : 0 }; },
@@ -237,7 +241,7 @@ function upd3() {
   const say = Math.abs(d) < 1e-9 ? tr("θ = 90°: 직각이다. 서로 상관없는 방향 (a · b = 0)", "θ = 90°: perpendicular, unrelated directions (a · b = 0)")
     : d > 0 ? tr("θ < 90°: 같은 쪽을 본다 (a · b > 0)", "θ < 90°: pointing the same way (a · b > 0)")
     : tr("θ > 90°: 반대쪽을 본다 (a · b < 0)", "θ > 90°: pointing opposite ways (a · b < 0)");
-  $("r3").textContent = `a = (${fnum(a1)}, ${fnum(a2)}), b = (${fnum(b1)}, ${fnum(b2)})\na · b = ${paren(a1)}×${paren(b1)} + ${paren(a2)}×${paren(b2)} = ${fnum(d)}\n|a| = ${fx(na, 3)}, |b| = ${fx(nb, 3)}, cos θ = ${fnum(d)} ÷ (${fx(na, 3)} × ${fx(nb, 3)}) = ${fx(cs, 3)}, θ = ${fx(th, 1)}°\n→ ${say}\n${tr("그림자 길이", "shadow length")} = a · b ÷ |a| = ${fx(d / na, 3)}`;
+  $("r3").textContent = `a = (${fnum(a1)}, ${fnum(a2)}), b = (${fnum(b1)}, ${fnum(b2)})\na · b = ${paren(a1)}×${paren(b1)} + ${paren(a2)}×${paren(b2)} = ${fnum(d)}\n|a| ${EQ(na, 3)} ${fx(na, 3)}, |b| ${EQ(nb, 3)} ${fx(nb, 3)}, cos θ = ${fnum(d)} ÷ (|a| × |b|) ${EQ(cs, 3)} ${fx(cs, 3)}, θ ${EQ(th, 1)} ${fx(th, 1)}°\n→ ${say}\n${tr("그림자 길이", "shadow length")} = a · b ÷ |a| ${EQ(d / na, 3)} ${fx(d / na, 3)}`;
 }
 dragOn(F3, (x, y) => {
   const B = lay3(F3.w).plane; let best = null, bd = 24;
@@ -326,8 +330,8 @@ function upd5() {
   const zt = S5.z.map(v => v / S5.T), e = zt.map(Math.exp), s = e.reduce((a, b) => a + b, 0), p = softmaxT(S5.z, S5.T), am = argmaxOf(p);
   const f = v => (v >= 1e4 || v < 1e-3 ? fmtNum(v) : fx(v, 3));
   $("r5").textContent = tr(
-    `z ÷ T = (${zt.map(v => fx(v, 2)).join(", ")})\ne^(z/T) = (${e.map(f).join(", ")}), 합 = ${f(s)}\nsoftmax = 각 값 ÷ 합 = (${p.map(v => fx(v, 3)).join(", ")}), 합 = 1\n가장 큰 확률: ${NAMES5[am]} (argmax = ${am})`,
-    `z ÷ T = (${zt.map(v => fx(v, 2)).join(", ")})\ne^(z/T) = (${e.map(f).join(", ")}), sum = ${f(s)}\nsoftmax = each value ÷ sum = (${p.map(v => fx(v, 3)).join(", ")}), sum = 1\nLargest probability: ${NAMES5[am]} (argmax = ${am})`);
+    `z ÷ T ${EQS(zt, 2)} (${zt.map(v => fx(v, 2)).join(", ")})\ne^(z/T) ${EQS(e, 3)} (${e.map(f).join(", ")}), 합 ${EQ(s, 3)} ${f(s)}\nsoftmax = 각 값 ÷ 합 ${EQS(p, 3)} (${p.map(v => fx(v, 3)).join(", ")}), 합 = 1\n가장 큰 확률: ${NAMES5[am]} (argmax = ${am})`,
+    `z ÷ T ${EQS(zt, 2)} (${zt.map(v => fx(v, 2)).join(", ")})\ne^(z/T) ${EQS(e, 3)} (${e.map(f).join(", ")}), sum ${EQ(s, 3)} ${f(s)}\nsoftmax = each value ÷ sum ${EQS(p, 3)} (${p.map(v => fx(v, 3)).join(", ")}), sum = 1\nLargest probability: ${NAMES5[am]} (argmax = ${am})`);
 }
 [["i5a", "o5a", 0], ["i5b", "o5b", 1], ["i5c", "o5c", 2]].forEach(([id, out, k]) => bindRange(id, out, v => fx(v, 1), v => { S5.z[k] = v; upd5(); }));
 bindRange("i5t", "o5t", v => fx(v, 1), v => { S5.T = v; upd5(); });
@@ -359,13 +363,13 @@ const F6 = fig("cv6", w => lay6(w).h, (ctx, w, h, c) => {
 });
 function upd6() {
   paint(F6);
-  const x = S6.x, lx = Math.log(x);
+  const x = S6.x, lx = Math.log(x), bk = Math.exp(Math.round(lx * 1000) / 1000);
   const tail = x <= 1
-    ? tr(`x를 확률로 보면: ln ${fx(x, 2)} = ${fx(lx, 3)} (0 이하). 놀람 −ln x = ${fx(-lx, 3)} (7절)`, `Read x as a probability: ln ${fx(x, 2)} = ${fx(lx, 3)} (zero or below). Surprise −ln x = ${fx(-lx, 3)} (section 7)`)
+    ? tr(`x를 확률로 보면: ln ${fx(x, 2)} ${EQ(lx, 3)} ${fx(lx, 3)} (0 이하). 놀람 −ln x ${EQ(lx, 3)} ${fx(-lx, 3)} (7절)`, `Read x as a probability: ln ${fx(x, 2)} ${EQ(lx, 3)} ${fx(lx, 3)} (zero or below). Surprise −ln x ${EQ(lx, 3)} ${fx(-lx, 3)} (section 7)`)
     : tr("x > 1이면 ln x > 0. 확률은 1을 넘지 않으므로 deep learning의 log 확률은 늘 0 이하다.", "For x > 1, ln x > 0. Probabilities never exceed 1, so log-probabilities in deep learning are always zero or below.");
   $("r6").textContent = tr(
-    `x = ${fx(x, 2)} → ln x = ${fx(lx, 3)}   (e를 ${fx(lx, 3)}번 곱하면 ${fx(x, 2)})\n되돌리기: e^${fx(lx, 3)} = ${fx(Math.exp(lx), 2)}\n${tail}`,
-    `x = ${fx(x, 2)} → ln x = ${fx(lx, 3)}   (e raised to the power ${fx(lx, 3)} gives ${fx(x, 2)})\nUndo: e^${fx(lx, 3)} = ${fx(Math.exp(lx), 2)}\n${tail}`);
+    `x = ${fx(x, 2)} → ln x ${EQ(lx, 3)} ${fx(lx, 3)}   (eʸ = ${fx(x, 2)}이 되는 y)\n되돌리기: e^${fx(lx, 3)} ${EQ(bk, 2)} ${fx(bk, 2)}\n${tail}`,
+    `x = ${fx(x, 2)} → ln x ${EQ(lx, 3)} ${fx(lx, 3)}   (the power y with eʸ = ${fx(x, 2)})\nUndo: e^${fx(lx, 3)} ${EQ(bk, 2)} ${fx(bk, 2)}\n${tail}`);
 }
 bindRange("i6x", "o6x", v => fx(v, 2), v => { S6.x = v; upd6(); });
 
@@ -382,7 +386,7 @@ const F7 = fig("cv7", w => (stacked(w, 250, 2, 28) ? 500 : 260), (ctx, w, h, c) 
   panelTitle(ctx, c, tr("동전의 entropy H(p)", "Entropy of a coin, H(p)"), P[0].x + 4, P[0].y + 16);
   const A = axes(ctx, c, b0, [0, 1], [0, 0.8], { xt, yt: [0, 0.2, 0.4, 0.6, 0.8], xlabel: tr("앞면 확률 p", "probability of heads p") });
   line(ctx, [[b0.l, A.Y(Math.LN2)], [b0.l + b0.w, A.Y(Math.LN2)]], c.muted, 1, [4, 3]);
-  txt(ctx, tr("최대 0.693 nat = 1 bit", "max 0.693 nat = 1 bit"), b0.l + b0.w - 4, A.Y(Math.LN2) - 5, { color: c.muted, align: "right", size: 10.5 });
+  txt(ctx, tr("최대 1 bit ≈ 0.693 nat", "max 1 bit ≈ 0.693 nat"), b0.l + b0.w - 4, A.Y(Math.LN2) - 5, { color: c.muted, align: "right", size: 10.5 });
   const pts = []; for (let i = 1; i < 200; i++) { const p = i / 200; pts.push([A.X(p), A.Y(Hc(p))]); }
   line(ctx, pts, c.sig, 2.4);
   line(ctx, [[A.X(S7.p), A.Y(0)], [A.X(S7.p), A.Y(Hc(S7.p))]], c.sig, 1, [3, 3]);
@@ -403,8 +407,8 @@ function upd7() {
   paint(F7);
   const p = S7.p, s1 = -Math.log(p), s0 = -Math.log(1 - p), H = Hc(p), q = S7.q;
   $("r7").textContent = tr(
-    `동전 p = ${fx(p, 2)}: 앞면 놀람 −ln ${fx(p, 2)} = ${fx(s1, 3)}, 뒷면 놀람 −ln ${fx(1 - p, 2)} = ${fx(s0, 3)}\nH = ${fx(p, 2)}×${fx(s1, 3)} + ${fx(1 - p, 2)}×${fx(s0, 3)} = ${fx(H, 3)} nat = ${fx(H / Math.LN2, 3)} bit\n정답 확률 q = ${fx(q, 2)}: cross-entropy = −ln ${fx(q, 2)} = ${fx(-Math.log(q), 3)}${q >= 0.995 ? "  (정답에 확률 1 → loss 0)" : ""}`,
-    `coin p = ${fx(p, 2)}: surprise at heads −ln ${fx(p, 2)} = ${fx(s1, 3)}, at tails −ln ${fx(1 - p, 2)} = ${fx(s0, 3)}\nH = ${fx(p, 2)}×${fx(s1, 3)} + ${fx(1 - p, 2)}×${fx(s0, 3)} = ${fx(H, 3)} nat = ${fx(H / Math.LN2, 3)} bit\nprobability on the right answer q = ${fx(q, 2)}: cross-entropy = −ln ${fx(q, 2)} = ${fx(-Math.log(q), 3)}${q >= 0.995 ? "  (probability 1 on the answer → loss 0)" : ""}`);
+    `동전 p = ${fx(p, 2)}: 앞면 놀람 −ln ${fx(p, 2)} ${EQ(s1, 3)} ${fx(s1, 3)}, 뒷면 놀람 −ln ${fx(1 - p, 2)} ${EQ(s0, 3)} ${fx(s0, 3)}\nH ≈ ${fx(p, 2)}×${fx(s1, 3)} + ${fx(1 - p, 2)}×${fx(s0, 3)} ≈ ${fx(H, 3)} nat ≈ ${fx(H / Math.LN2, 3)} bit\n정답 확률 q = ${fx(q, 2)}: cross-entropy = −ln ${fx(q, 2)} ${EQ(-Math.log(q), 3)} ${fx(-Math.log(q), 3)}${q >= 0.995 ? "  (정답에 확률 1 → loss 0)" : ""}`,
+    `coin p = ${fx(p, 2)}: surprise at heads −ln ${fx(p, 2)} ${EQ(s1, 3)} ${fx(s1, 3)}, at tails −ln ${fx(1 - p, 2)} ${EQ(s0, 3)} ${fx(s0, 3)}\nH ≈ ${fx(p, 2)}×${fx(s1, 3)} + ${fx(1 - p, 2)}×${fx(s0, 3)} ≈ ${fx(H, 3)} nat ≈ ${fx(H / Math.LN2, 3)} bit\nprobability on the right answer q = ${fx(q, 2)}: cross-entropy = −ln ${fx(q, 2)} ${EQ(-Math.log(q), 3)} ${fx(-Math.log(q), 3)}${q >= 0.995 ? "  (probability 1 on the answer → loss 0)" : ""}`);
 }
 bindRange("i7p", "o7p", v => fx(v, 2), v => { S7.p = v; upd7(); });
 bindRange("i7q", "o7q", v => fx(v, 2), v => { S7.q = v; upd7(); });
@@ -445,9 +449,10 @@ function upd9() {
   paint(F9);
   const xs = S9.x, n = xs.length, s = xs.reduce((a, b) => a + b, 0), m = s / n, sq = xs.map(v => (v - m) ** 2), ss = sq.reduce((a, b) => a + b, 0);
   const list = xs.map(v => fnum(v, 1)).join(", "), sql = sq.map(v => fnum(v)).join(", ");
+  const vn = ss / n, vs = ss / (n - 1), e1 = EQ(ss, 2), q2 = v => (e1 === "=" ? EQ(v, 2) : "≈");
   $("r9").textContent = tr(
-    `data: ${list}  (n = ${n})\n평균 = ${fnum(s, 1)} ÷ ${n} = ${fx(m, 2)}\n(x − 평균)² = ${sql} → 합 ${fx(ss, 2)}\n분산 (÷n) = ${fx(ss, 2)} ÷ ${n} = ${fx(ss / n, 2)}, SD = ${fx(Math.sqrt(ss / n), 2)}\n표본 variance (÷(n−1)) = ${fx(ss, 2)} ÷ ${n - 1} = ${fx(ss / (n - 1), 2)}, SD = ${fx(Math.sqrt(ss / (n - 1)), 2)}`,
-    `data: ${list}  (n = ${n})\nmean = ${fnum(s, 1)} ÷ ${n} = ${fx(m, 2)}\n(x − mean)² = ${sql} → sum ${fx(ss, 2)}\nvariance (÷n) = ${fx(ss, 2)} ÷ ${n} = ${fx(ss / n, 2)}, SD = ${fx(Math.sqrt(ss / n), 2)}\nsample variance (÷(n−1)) = ${fx(ss, 2)} ÷ ${n - 1} = ${fx(ss / (n - 1), 2)}, SD = ${fx(Math.sqrt(ss / (n - 1)), 2)}`);
+    `data: ${list}  (n = ${n})\n평균 = ${fnum(s, 1)} ÷ ${n} ${EQ(m, 2)} ${fx(m, 2)}\n(x − 평균)² ${EQS(sq, 2)} ${sql} → 합 ${fx(ss, 2)}\nvariance (÷n) ${e1} ${fx(ss, 2)} ÷ ${n} ${q2(vn)} ${fx(vn, 2)}, SD ${EQ(Math.sqrt(vn), 2)} ${fx(Math.sqrt(vn), 2)}\nsample variance (÷(n−1)) ${e1} ${fx(ss, 2)} ÷ ${n - 1} ${q2(vs)} ${fx(vs, 2)}, SD ${EQ(Math.sqrt(vs), 2)} ${fx(Math.sqrt(vs), 2)}`,
+    `data: ${list}  (n = ${n})\nmean = ${fnum(s, 1)} ÷ ${n} ${EQ(m, 2)} ${fx(m, 2)}\n(x − mean)² ${EQS(sq, 2)} ${sql} → sum ${fx(ss, 2)}\nvariance (÷n) ${e1} ${fx(ss, 2)} ÷ ${n} ${q2(vn)} ${fx(vn, 2)}, SD ${EQ(Math.sqrt(vn), 2)} ${fx(Math.sqrt(vn), 2)}\nsample variance (÷(n−1)) ${e1} ${fx(ss, 2)} ÷ ${n - 1} ${q2(vs)} ${fx(vs, 2)}, SD ${EQ(Math.sqrt(vs), 2)} ${fx(Math.sqrt(vs), 2)}`);
 }
 dragOn(F9, (x, y) => {
   const { top } = lay9(F9.w); let best = null, bd = 16;
@@ -503,8 +508,8 @@ function upd10() {
     lines.push(tr(`마지막 sample (n = ${L.length}${sd}): ${show}\n→ 이 sample의 평균 ${fx(mean(L), 2)}`, `last sample (n = ${L.length}${sd}): ${show}\n→ this sample's mean ${fx(mean(L), 2)}`));
   }
   if (N > 1) lines.push(tr(
-    `쌓인 sample 평균 ${N.toLocaleString()}개: 평균 ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (이론 SE = 10 ÷ √${S10.n} = ${fx(10 / Math.sqrt(S10.n), 2)})`,
-    `${N.toLocaleString()} sample means collected: mean ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (theory SE = 10 ÷ √${S10.n} = ${fx(10 / Math.sqrt(S10.n), 2)})`));
+    `쌓인 sample 평균 ${N.toLocaleString()}개: 평균 ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (이론 SE = 10 ÷ √${S10.n} ${EQ(10 / Math.sqrt(S10.n), 2)} ${fx(10 / Math.sqrt(S10.n), 2)})`,
+    `${N.toLocaleString()} sample means collected: mean ${fx(mean(S10.means), 2)}, SD ${fx(Math.sqrt(varOf(S10.means)), 2)}  (theory SE = 10 ÷ √${S10.n} ${EQ(10 / Math.sqrt(S10.n), 2)} ${fx(10 / Math.sqrt(S10.n), 2)})`));
   $("r10").textContent = lines.length ? lines.join("\n") : tr(`sample 하나 = population에서 ${S10.n}명을 무작위로 뽑은 것. 뽑기 버튼을 눌러 보세요.`, `One sample = ${S10.n} people drawn at random from the population. Press a draw button.`);
 }
 function add10(r, seed) { const v = sample10(r); S10.last = v; S10.lastSeed = seed; S10.means.push(mean(v)); }
@@ -529,7 +534,7 @@ function welch(A, B) {
   const df = (qa + qb) ** 2 / (qa * qa / (nA - 1) + qb * qb / (nB - 1));
   return { mA, mB, sA: Math.sqrt(vA), sB: Math.sqrt(vB), seA: Math.sqrt(qa), seB: Math.sqrt(qb), se, t, df, p: tTwoSided(t, df) };
 }
-const fp = p => (p < 0.001 ? "< 0.001" : fx(p, 3));
+const fp = p => (p < 0.001 ? "< 0.001" : EQ(p, 3) + " " + fx(p, 3));
 const F11 = fig("cv11", w => (stacked(w, 280, 2, 28) ? 540 : 270), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 280), D = data11(), W = welch(D.A, D.B);
   const b0 = { l: P[0].x + 28, t: P[0].y + 34, w: P[0].w - 40, h: P[0].h - 34 - 44 };
@@ -568,20 +573,22 @@ const F11 = fig("cv11", w => (stacked(w, 280, 2, 28) ? 540 : 270), (ctx, w, h, c
   if (at < 6) {
     line(ctx, [[T.X(W.t), b1.t + 40], [T.X(W.t), T.Y(0)]], c.fa, 2.2);
     const out = W.t > 0 ? T.X(W.t) + 70 < b1.l + b1.w : T.X(W.t) - 70 > b1.l;
-    txtBg(ctx, c, `t = ${fx(W.t, 2)}`, T.X(W.t) + (W.t > 0 === out ? 5 : -5), b1.t + 52, { color: c.fa, align: W.t > 0 === out ? "left" : "right", w: "700", size: 12 });
-  } else txt(ctx, `t = ${fx(W.t, 2)} ${W.t > 0 ? "→" : "←"} ${tr("(그림 밖)", "(off the chart)")}`, W.t > 0 ? b1.l + b1.w : b1.l, b1.t + 52, { color: c.fa, align: W.t > 0 ? "right" : "left", w: "700", size: 12 });
-  txt(ctx, `${tr("빨간 넓이", "red area")} = p = ${fp(W.p)}`, b1.l + 2, b1.t + 10, { color: c.fa, w: "700", size: 12 });
+    txtBg(ctx, c, `t ${EQ(W.t, 2)} ${fx(W.t, 2)}`, T.X(W.t) + (W.t > 0 === out ? 5 : -5), b1.t + 52, { color: c.fa, align: W.t > 0 === out ? "left" : "right", w: "700", size: 12 });
+  } else txt(ctx, `t ${EQ(W.t, 2)} ${fx(W.t, 2)} ${W.t > 0 ? "→" : "←"} ${tr("(그림 밖)", "(off the chart)")}`, W.t > 0 ? b1.l + b1.w : b1.l, b1.t + 52, { color: c.fa, align: W.t > 0 ? "right" : "left", w: "700", size: 12 });
+  txt(ctx, `${tr("빨간 넓이", "red area")} = p ${fp(W.p)}`, b1.l + 2, b1.t + 10, { color: c.fa, w: "700", size: 12 });
 });
 function upd11() {
   paint(F11);
   const D = data11(), W = welch(D.A, D.B), n = S11.n;
+  const sq = EQ(W.sA, 4) === "=" && EQ(W.sB, 4) === "=" ? "=" : "≈", sq2 = sq === "=" ? EQ(W.se, 4) : "≈";
+  const tq = EQ(W.mB - W.mA, 4) === "=" && EQ(W.se, 4) === "=" ? "=" : "≈", tq2 = tq === "=" ? EQ(W.t, 2) : "≈";
   const list = a => a.slice(0, 8).map(v => fx(v, 3)).join(", ") + (a.length > 8 ? ", …" : "");
   const verdict = W.p < 0.05 ? tr("0.05보다 작다: 우연이라 보기 어렵다", "below 0.05: hard to explain by chance") : tr("0.05보다 크다: 우연일 수도 있다", "above 0.05: could be chance");
   const M = tr("평균", "mean"), lines = [
     `A: ${list(D.A)} → ${M} ${fx(W.mA, 4)}, SD ${fx(W.sA, 4)}`,
     `B: ${list(D.B)} → ${M} ${fx(W.mB, 4)}, SD ${fx(W.sB, 4)}`,
-    `${tr("차이", "difference")} = ${fx(W.mB - W.mA, 4)}, SE = √(${fx(W.sA, 4)}²/${n} + ${fx(W.sB, 4)}²/${n}) = ${fx(W.se, 4)}`,
-    `t = ${fx(W.mB - W.mA, 4)} ÷ ${fx(W.se, 4)} = ${fx(W.t, 2)}, df = ${fx(W.df, 1)}, p = ${fp(W.p)} → ${verdict}`];
+    `${tr("차이", "difference")} ${EQ(W.mB - W.mA, 4)} ${fx(W.mB - W.mA, 4)}, SE ${sq} √(${fx(W.sA, 4)}²/${n} + ${fx(W.sB, 4)}²/${n}) ${sq2} ${fx(W.se, 4)}`,
+    `t ${tq} ${fx(W.mB - W.mA, 4)} ÷ ${fx(W.se, 4)} ${tq2} ${fx(W.t, 2)}, df ${EQ(W.df, 1)} ${fx(W.df, 1)}, p ${fp(W.p)} → ${verdict}`];
   if (S11.rep) {
     const R = S11.rep, pc = Math.round(R.k / 2);
     lines.push(tr(
@@ -640,7 +647,7 @@ function show12(k) {
 bindSeg("g12", v => show12(+v));
 
 /* ================= 13절 / Section 13 ================= */
-// derivative: tangent line(초록)과 할선(주황). h가 작아지면 둘이 붙는다
+// derivative: tangent line(초록)과 secant line(주황). h가 작아지면 둘이 붙는다
 // Derivative: tangent (green) and secant (orange). They meet as h shrinks
 const S13 = { x: 3, h: 2 };
 const F13 = fig("cv13", 320, (ctx, w, h, c) => {
@@ -660,7 +667,7 @@ const F13 = fig("cv13", 320, (ctx, w, h, c) => {
   if (A.Y(y0) - A.Y(y1) > 22) txt(ctx, "Δy", A.X(x1) + 5, (A.Y(y0) + A.Y(y1)) / 2 + 4, { color: c.miss, size: 11.5, w: "600" });
   txt(ctx, "y = x²", A.X(-1.75), A.Y(3.06) - 8, { color: c.sig, w: "700", size: 12 });
   txt(ctx, tr("초록 = tangent line (gradient 2x)", "green = tangent (slope 2x)"), B.l + 8, B.t + 14, { color: c.ok, w: "600", size: 11.5 });
-  txt(ctx, tr("주황 = 할선 (x와 x + h를 잇는 선)", "orange = secant (through x and x + h)"), B.l + 8, B.t + 30, { color: c.miss, w: "600", size: 11.5 });
+  txt(ctx, tr("주황 = secant line (x와 x + h를 잇는 선)", "orange = secant (through x and x + h)"), B.l + 8, B.t + 30, { color: c.miss, w: "600", size: 11.5 });
   const ya = A.Y(-3.4);
   if (Math.abs(mt) > 1e-9) {
     const dir = -Math.sign(mt), xe = clamp(x0 + dir * 1.1, xr[0] + 0.1, xr[1] - 0.1);
@@ -671,12 +678,13 @@ const F13 = fig("cv13", 320, (ctx, w, h, c) => {
 function upd13() {
   paint(F13);
   const x = S13.x, hh = S13.h, f0 = x * x, f1 = (x + hh) ** 2, sec = (f1 - f0) / hh, tan = 2 * x;
+  const d1 = hh < 0.1 ? 4 : 2, s1 = EQ(f1, d1) === "=" && EQ(f0, 2) === "=" ? "=" : "≈", s2 = s1 === "=" ? EQ(sec, 2) : "≈";
   const dir = Math.abs(tan) < 1e-9 ? tr("gradient 0 → 여기가 바닥이다. 더 내려갈 곳이 없다", "slope 0 → this is the bottom; there is nowhere lower to go")
     : tan > 0 ? tr("gradient가 양수 → y를 줄이려면 x를 줄인다 (왼쪽으로)", "positive slope → to make y smaller, make x smaller (move left)")
     : tr("gradient가 음수 → y를 줄이려면 x를 늘린다 (오른쪽으로)", "negative slope → to make y smaller, make x larger (move right)");
   $("r13").textContent = tr(
-    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\n할선 gradient = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} = (${fx(f1, hh < 0.1 ? 4 : 2)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} = ${fx(sec, 2)}\n접선 gradient f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (차이 = h = ${fx(hh, 2)})\n→ ${dir}`,
-    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\nsecant slope = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} = (${fx(f1, hh < 0.1 ? 4 : 2)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} = ${fx(sec, 2)}\ntangent slope f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (difference = h = ${fx(hh, 2)})\n→ ${dir}`);
+    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\nsecant line의 slope = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} ${s1} (${fx(f1, d1)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} ${s2} ${fx(sec, 2)}\ntangent line의 slope f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (차이 = h = ${fx(hh, 2)})\n→ ${dir}`,
+    `x = ${fx(x, 1)}, h = ${fx(hh, 2)}\nsecant slope = (f(${fx(x + hh, 2)}) − f(${fx(x, 1)})) ÷ ${fx(hh, 2)} ${s1} (${fx(f1, d1)} − ${fx(f0, 2)}) ÷ ${fx(hh, 2)} ${s2} ${fx(sec, 2)}\ntangent slope f′(${fx(x, 1)}) = 2 × ${paren(x)} = ${fx(tan, 2)}   (difference = h = ${fx(hh, 2)})\n→ ${dir}`);
 }
 bindRange("i13x", "o13x", v => fx(v, 1), v => { S13.x = v; upd13(); });
 bindRange("i13h", "o13h", v => fx(v, 2), v => { S13.h = v; upd13(); });

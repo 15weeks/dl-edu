@@ -27,7 +27,7 @@
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="56" height="44" fill="none" stroke="var(--line)"/><path d="M58 50Q72 46 76 58T58 86" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="60" width="56" height="12" fill="var(--surface)" stroke="var(--fa)" stroke-dasharray="4 3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Filling in</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
       <a href="#s5"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g opacity="0.8"><circle cx="38" cy="56" r="3" fill="var(--sig)"/><circle cx="44" cy="62" r="3" fill="var(--sig)"/><circle cx="36" cy="66" r="3" fill="var(--sig)"/><circle cx="84" cy="54" r="3" fill="var(--miss)"/><circle cx="92" cy="60" r="3" fill="var(--miss)"/><circle cx="88" cy="50" r="3" fill="var(--miss)"/><circle cx="62" cy="84" r="3" fill="var(--ok)"/><circle cx="70" cy="86" r="3" fill="var(--ok)"/><circle cx="66" cy="78" r="3" fill="var(--ok)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Latent space</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 5</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m10-arrow)"/><path d="M304 85H318" marker-end="url(#m10-arrow)"/><path d="M456 85H470" marker-end="url(#m10-arrow)"/><path d="M608 85H622" marker-end="url(#m10-arrow)"/></g>
-      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Tied weights: decoder = encoder flipped</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 6</text></a>
+      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Tied weights: decoder = encoder's Wᵀ</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 6</text></a>
       <a href="#s7"><rect x="320" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="540" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">New pictures from latent space: a bridge to chapter 15</text><text x="540" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
     </svg>
   </div>
@@ -50,7 +50,7 @@
     <p>196 pixels are too many to do by hand, so use 4. Square the difference between input x and rebuild x̂ in each pixel and average.</p>
     <div class="eq" data-tex="\Cb{x} = (0,\ 1,\ 1,\ 0), \qquad \Co{\hat x} = (0.1,\ 0.8,\ 0.9,\ 0.0)"></div>
     <div class="eq" data-tex="\begin{aligned} L &= \frac{(0.1 - 0)^2 + (0.8 - 1)^2 + (0.9 - 1)^2 + (0 - 0)^2}{4} \\[4pt] &= \frac{0.01 + 0.04 + 0.01 + 0}{4} = 0.015 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> Each pixel is off by about 0.12 on average (√0.015). The results from section 2 on (test MSE 0.0147 and so on) are the same formula averaged over 196 pixels and 10,000 test pictures.</div>
+    <div class="mean"><b>→ Meaning.</b> The plain mean of the differences is (0.1 + 0.2 + 0.1 + 0)/4 = 0.10; √0.015 ≈ 0.12 (root mean square) is a 'typical difference' that weighs large differences more. The figure's MSE 0.0147 below is the same formula averaged over 196 pixels and 10,000 test pictures. Each section trains its own network: sections 1, 2 and 4 use 196-64-16-64-196, section 3 uses 196-128-k-128-196, sections 5 and 7 use 196-128-2-128-196.</div>
   </div>
   <div class="stage">
     <div class="ctl"><button type="button" id="b1next">Other digits</button></div>
@@ -64,12 +64,13 @@
 <section id="s2">
   <h2 data-short="Denoising"><span class="no">2</span>Denoising autoencoders</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if noise goes into the input while the target stays clean?</p></div>
-  <div class="eq" data-tex="L = \big\| \text{dec}(\text{enc}(\Cr{\tilde{x}})) - \Cb{x} \big\|^2, \qquad \Cr{\tilde{x}} = \Cb{x} + \Cr{\text{noise}}"></div>
-  <ul class="legend"><li class="c-fa"><b>x̃</b> noisy input</li><li class="c-sig"><b>x</b> clean target</li></ul>
+  <div class="eq" data-tex="L = \frac{1}{196}\sum_{i} \big(\text{dec}(\text{enc}(\Cr{\tilde{x}}))_i - \Cb{x_i}\big)^2, \qquad \Cr{\tilde{x}} = \text{clip}(\Cb{x} + s\,\Cr{\varepsilon},\ 0,\ 1)"></div>
+  <ul class="legend"><li class="c-fa"><b>x̃</b> noisy input</li><li class="c-sig"><b>x</b> clean target</li><li><b>ε</b> a random number per pixel (mean 0, standard deviation 1)</li><li><b>s</b> noise size (the number that multiplies ε)</li><li><b>clip</b> cuts values outside 0–1 to 0 or 1</li></ul>
+  <p class="say">In training, each picture gets a random s between 0 and 0.6, and half of the pictures also have 2–5 rows erased (section 4). The target is always the clean original. The slider below goes up to 0.8, beyond what training saw.</p>
   <div class="calc">
-    <p class="h">RESULTS: 10,000 test images, MSE against the original</p>
+    <p class="h">RESULTS: 10,000 test images, MSE against the original (noisy input → autoencoder output)</p>
     <div class="eq" data-tex="\text{noise } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
-    <div class="mean"><b>→ Meaning.</b> The more noise, the bigger the gain (at 0.6 the error drops to a fifth). Noise does not fit the "shape of a digit", so it cannot squeeze through the narrow code.</div>
+    <div class="mean"><b>→ Meaning.</b> The more noise, the bigger the gain (at 0.6 the error drops to about a fifth: 0.150 → 0.029). Noise does not fit the "shape of a digit", so it cannot squeeze through the narrow code.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -87,22 +88,22 @@
   <h2 data-short="Bottleneck size"><span class="no">3</span>How many units the bottleneck needs</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much better is the rebuild with 1, 2, …, 64 units in the middle?</p></div>
   <div class="calc">
-    <p class="h">RESULTS: network 196-128-k-128-196, 6 epochs, test MSE</p>
+    <p class="h">RESULTS: network 196-128-k-128-196 (k = units in the middle), 6 epochs, test MSE</p>
     <div class="eq" data-tex="k = 1: \Cr{0.041} \quad 2: 0.032 \quad 4: 0.021 \quad 8: 0.013 \quad 16: 0.0075 \quad 32: 0.0038 \quad 64: \Cg{0.0027}"></div>
-    <div class="mean"><b>→ Meaning.</b> The first few units bring the biggest gains; beyond 32 little changes. Too narrow gives a blurry "average digit"; wider is sharper but compresses less.</div>
+    <div class="mean"><b>→ Meaning.</b> Each doubling of k lowers the error, but by less and less (1 → 2: down 0.009; 32 → 64: down 0.0011). Too narrow gives a blurry "average digit"; wider is sharper but compresses less.</div>
   </div>
   <div class="stage"><canvas id="cv3" aria-label="Rebuild error against bottleneck size, and the rebuilt digits"></canvas></div>
-  <p class="key"><b>One line to remember.</b> A narrower bottleneck compresses harder and blurs more. The bend in the error curve marks a good size.</p>
+  <p class="key"><b>One line to remember.</b> A narrower bottleneck compresses harder and blurs more. A good size is where adding more units barely lowers the error (here 16–32).</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="Filling in"><span class="no">4</span>Restoring occluded parts</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If part of the picture is blacked out, can the network bring the shape back?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If part of the picture is erased (pixels set to 0, the background colour), can the network bring the shape back?</p></div>
   <div class="calc">
     <p class="h">RESULTS: 10,000 test images with rows 6–9 (4 rows) hidden</p>
     <div class="eq" data-tex="\text{hidden input}: 0.043 \;\to\; \text{restored}: \Cg{0.023}"></div>
-    <div class="mean"><b>→ Meaning.</b> When training the network of section 2, random bands of 2–5 rows were hidden along with the noise. So it reads the remaining strokes and fills in "for this digit, the middle should look like this". If the hidden part is what decides the digit, it may fill in a different digit.</div>
+    <div class="mean"><b>→ Meaning.</b> When training the network of section 2, random bands of 2–5 rows were erased along with the noise. So it reads the remaining strokes and fills in "for this digit, the middle should look like this". If the hidden part is what decides the digit, it may fill in a different digit.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -121,7 +122,7 @@
   <h2 data-short="Latent space"><span class="no">5</span>The latent code and latent space</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With a code of only 2 numbers, where on a plane do the digits land?</p></div>
   <div class="eq" data-tex="\Cb{x} \in \mathbb{R}^{196} \;\xrightarrow{\text{enc}}\; \Cv{z} = (z_1, z_2) \in \mathbb{R}^{2} \;\xrightarrow{\text{dec}}\; \Co{\hat{x}} \in \mathbb{R}^{196}"></div>
-  <p class="say">In words: each picture becomes one point on a plane. Click or drag on the plane below and the decoder draws the picture at that spot. Test MSE 0.030 (blurrier than with 16 numbers, since there are only 2).</p>
+  <p class="say">In words: each picture becomes one point on a plane. Click or drag on the plane below and the decoder draws the picture at that spot. Test MSE 0.030 (blurrier than with 16 numbers, since there are only 2). ℝ¹⁹⁶ = a vector of 196 numbers, ℝ² = 2 numbers.</p>
   <div class="stage">
     <canvas id="cv5" aria-label="The 2-D latent space and the picture the decoder draws at the chosen spot"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
@@ -132,7 +133,7 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="Tied weights"><span class="no">6</span>Tied weights</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the decoder has no weights of its own and reuses the encoder weights, flipped (transposed)?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the decoder has no weights of its own and reuses the encoder weights with rows and columns swapped (transposed)?</p></div>
   <div class="stage">
     <svg viewBox="0 0 640 190" role="img" aria-label="Tied weights: the encoder uses W, the decoder uses the transpose of W" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m10-a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -143,7 +144,7 @@
       <rect x="180" y="70" width="40" height="50" rx="6" fill="var(--wash)" stroke="var(--vio)"/><text x="200" y="100" font-size="13" text-anchor="middle" fill="var(--vio)" font-weight="700">z</text><text x="200" y="138" font-size="11" text-anchor="middle" fill="var(--muted)">32</text>
       <path d="M224 95H336" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#m10-a6)"/>
       <rect x="246" y="62" width="70" height="26" rx="5" fill="var(--okwash)" stroke="var(--ok)"/><text x="281" y="80" font-size="13" text-anchor="middle" fill="var(--ok)" font-family="var(--mono)">Wᵀ</text>
-      <text x="281" y="116" font-size="10.5" text-anchor="middle" fill="var(--muted)">same numbers, flipped</text>
+      <text x="281" y="116" font-size="10.5" text-anchor="middle" fill="var(--muted)">same numbers, rows ↔ columns</text>
       <rect x="340" y="40" width="40" height="110" rx="6" fill="var(--wash)" stroke="var(--miss)"/><text x="360" y="100" font-size="13" text-anchor="middle" fill="var(--miss)" font-weight="700">x</text><text x="360" y="90" font-size="11" text-anchor="middle" fill="var(--miss)" font-weight="700">^</text><text x="360" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">196</text>
       <path d="M121 58C121 26 281 26 281 58" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="201" y="26" font-size="11" text-anchor="middle" fill="var(--ok)">one matrix, shared</text>
       <g font-size="12" fill="var(--ink)"><text x="410" y="56" font-weight="700">Test MSE, 8 epochs</text>
@@ -154,14 +155,15 @@
     </svg>
   </div>
   <div class="eq" data-tex="\Cv{z} = \text{ReLU}(\Cb{W} x + b_1), \qquad \Co{\hat{x}} = \sigma(\Cg{W^{\top}} \Cv{z} + b_2)"></div>
+  <ul class="legend"><li class="c-sig"><b>W</b> encoder weight (32×196)</li><li class="c-ok"><b>Wᵀ</b> W with rows and columns swapped (196×32)</li><li><b>b₁, b₂</b> biases</li><li><b>σ</b> sigmoid (squeezes the output to 0–1)</li><li>In code x is one row, so W x is written x @ W.T</li></ul>
   <div class="calc">
     <p class="h">RESULTS: 196-32-196, same training settings</p>
     <div class="eq" data-tex="\text{tied}: 6{,}500 \text{ parameters}, \ \text{MSE } \Cg{0.0053} \qquad \text{separate}: 12{,}772, \ \text{MSE } 0.0058"></div>
-    <div class="mean"><b>→ Meaning.</b> Half the parameters, and in this experiment the error was even slightly smaller. Tying forces the encoder and decoder to fit each other, which acts like regularization (chapter 5).</div>
+    <div class="mean"><b>→ Meaning.</b> About half the parameters (6,500/12,772 ≈ 0.51), and in this experiment the error was even slightly smaller. With fewer free numbers to adjust, tying acts like regularization (chapter 5).</div>
   </div>
   <div class="codebox"><pre><code>z    = torch.relu(x @ W.T + b1)          # encoder: W (32×196)
 xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code></pre></div>
-  <p class="key"><b>One line to remember.</b> Tied weights: decoder = Wᵀ. Half the parameters, similar or better results.</p>
+  <p class="key"><b>One line to remember.</b> Tied weights: decoder = Wᵀ. About half the parameters; in this experiment the error was even slightly smaller (0.0053 vs 0.0058).</p>
 </section>
 
 <!-- 7 -->
@@ -172,7 +174,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="z_A">z_A</span></b> code of digit A</li><li class="c-miss"><b><span class="mi" data-tex="z_B">z_B</span></b> code of digit B</li><li class="c-vio"><b>z(t)</b> a point on the line between them</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: a 2-number code as in section 5, t = 1/4</p>
-    <p>Say A's code is (−1, 2) and B's is (3, 0). With t = 1/4 we take 3/4 of A and 1/4 of B, one number at a time.</p>
+    <p>Say A's code is (−1, 2) and B's is (3, 0). With t = 1/4 we take 3/4 of A's code and 1/4 of B's (the point 1/4 of the way from A to B), one number at a time.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
     <div class="mean"><b>→ Meaning.</b> t = 0 gives <span class="mi" data-tex="z_A">z_A</span>, t = 1 gives <span class="mi" data-tex="z_B">z_B</span>, and values in between give points on the segment joining them. Fed to the decoder, such a point draws a picture partway from A to B.</div>
   </div>
@@ -188,11 +190,11 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
   <div class="tbl"><table>
     <thead><tr><th>This chapter's autoencoder</th><th>Chapter 15's generative models</th></tr></thead>
     <tbody>
-      <tr><td>Latent space has gaps and an arbitrary shape</td><td>VAE: shapes latent space like a normal distribution → any sampled point works</td></tr>
+      <tr><td>Latent space has gaps, and the codes' layout has no set shape</td><td>VAE: trains the codes into a bell shape (normal distribution), densest near (0, 0) and rarer farther out → sampling from that shape seldom lands in a gap</td></tr>
       <tr><td>Removes noise in one go (section 2)</td><td>Diffusion: removes noise a little at a time, many times → a new picture from pure noise</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>One line to remember.</b> Between the data the pictures change smoothly, but nothing says where to sample. Setting that rule is the job of a generative model.</p>
+  <p class="key"><b>One line to remember.</b> The answer: a point on a cluster of data gives a digit, but a point in a gap between clusters or at the edge gives a blur or a mix of two digits. Deciding where to sample is the job of a generative model.</p>
 </section>
 
 <!-- 8 -->
@@ -202,7 +204,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Autoencoder</td><td>encoder + decoder, input = target</td><td>196 → 16 → 196, MSE 0.015</td></tr>
+      <tr><td>1 Autoencoder</td><td>encoder + decoder, input = target</td><td>196 → 16 → 196, MSE ≈ 0.015</td></tr>
       <tr><td>2 Denoising</td><td>spoiled input, clean target</td><td>noise 0.6: 0.150 → 0.029</td></tr>
       <tr><td>3 Bottleneck</td><td>narrower is blurrier</td><td>1 unit 0.041, 64 units 0.0027</td></tr>
       <tr><td>4 Occlusion</td><td>fills hidden parts plausibly</td><td>0.043 → 0.023</td></tr>
@@ -211,7 +213,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
       <tr><td>7 Bridge to generation</td><td>smooth in between, no sampling rule</td><td>chapter 15: VAE, diffusion</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 11, CNN - I) covers convolution, which looks at a picture as a 2-D grid instead of one long row. The numbers were computed with <code>tools/ch10_numbers.py</code> (PyTorch, MNIST shrunk to 14×14); the page's figures recompute them in the browser from the same weights (int8).</p>
+  <p class="note">The next chapter (chapter 11, CNN - I) covers convolution, which looks at a picture as a 2-D grid instead of one long row. The numbers were computed with PyTorch on MNIST shrunk to 14×14; the page's figures recompute them in the browser from the same weights.</p>
   <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>

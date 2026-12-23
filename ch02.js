@@ -8,6 +8,11 @@ const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fx(v, d = 2) { let s = (+v).toFixed(d); if (/^-0(\.0*)?$/.test(s)) s = s.slice(1); return s.replace("-", "−"); }
 const paren = (v, d = 2) => (v < 0 ? "(" + fx(v, d) + ")" : fx(v, d));
+// 보이는 자리수에서 정확하면 "=", 반올림한 값이면 "≈"
+// "=" when the value is exact at the printed precision, "≈" when it is rounded
+const isEx = (v, d = 2) => Math.abs(v - Number((+v).toFixed(d))) < 1e-9;
+const eqv = (v, d = 2) => (isEx(v, d) ? "= " : "≈ ") + fx(v, d);
+const rel = (vs, d = 2) => (vs.every(v => isEx(v, d)) ? "=" : "≈");
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const SUP = n => String(n).replace(/./g, ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(ch)] || (ch === "-" ? "⁻" : ch));
 function sci(v) {
@@ -100,7 +105,7 @@ const F1 = fig("cv1", w => (stacked(w, 260, 2, 28) ? 580 : 300), (ctx, w, h, c) 
     ctx.restore();
     X1.forEach((x, i) => dot(ctx, A.X(x), A.Y(Y1[i]), 5, c.ink));
     txtBg(ctx, c, tr("● 정답 y   빨강 = 오차   연한 사각형 = 오차²", "● answer y   red = error   pale square = error²"), B.l + 6, B.t + 13, { color: c.fa, size: 11, w: "600" });
-    txtBg(ctx, c, `w = ${fx(S1.w)}`, A.X(4.4), clamp(A.Y(4.4 * S1.w) + (S1.w > 2.2 ? 16 : -8), B.t + 30, B.t + B.h - 6), { color: c.sig, size: 12, w: "700", align: "right" });
+    txtBg(ctx, c, `w ${eqv(S1.w)}`, A.X(4.4), clamp(A.Y(4.4 * S1.w) + (S1.w > 2.2 ? 16 : -8), B.t + 30, B.t + B.h - 6), { color: c.sig, size: 12, w: "700", align: "right" });
   }
   {
     const p = P[1], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 76 };
@@ -126,11 +131,11 @@ const F1 = fig("cv1", w => (stacked(w, 260, 2, 28) ? 580 : 300), (ctx, w, h, c) 
 });
 function upd1() {
   paint(F1);
-  const w = S1.w, yh = X1.map(x => w * x), e = yh.map((v, i) => v - Y1[i]), L = loss1(w), g = grad1(w), wn = w - ETA1 * g;
+  const w = S1.w, yh = X1.map(x => w * x), e = yh.map((v, i) => v - Y1[i]), sq = e.map(v => v * v), L = loss1(w), g = grad1(w), wn = w - ETA1 * g;
   const dir = Math.abs(g) < 0.05 ? tr("거의 0 → 바닥에 왔다", "almost 0 → we are at the bottom") : g < 0 ? tr("음수 → w를 키우면 loss가 준다", "negative → making w larger lowers the loss") : tr("양수 → w를 줄이면 loss가 준다", "positive → making w smaller lowers the loss");
   $("r1").textContent = tr(
-    `w = ${fx(w)} → 예측 ŷ = ${yh.map(v => fx(v)).join(", ")}\n오차 ŷ − y = ${e.map(v => fx(v)).join(", ")}\nloss = 평균(오차²) = (${e.map(v => fx(v * v)).join(" + ")}) ÷ 4 = ${fx(L, 3)}\n기울기 dL/dw = ${fx(g)} (${dir})\n다음 w = ${fx(w)} − ${ETA1} × ${paren(g)} = ${fx(wn)}   (지금까지 ${S1.hist.length} 걸음)`,
-    `w = ${fx(w)} → predictions ŷ = ${yh.map(v => fx(v)).join(", ")}\nerrors ŷ − y = ${e.map(v => fx(v)).join(", ")}\nloss = mean(error²) = (${e.map(v => fx(v * v)).join(" + ")}) ÷ 4 = ${fx(L, 3)}\nslope dL/dw = ${fx(g)} (${dir})\nnext w = ${fx(w)} − ${ETA1} × ${paren(g)} = ${fx(wn)}   (${S1.hist.length} steps so far)`);
+    `w ${eqv(w)} → 예측 ŷ ${rel(yh)} ${yh.map(v => fx(v)).join(", ")}\n오차 ŷ − y ${rel(e)} ${e.map(v => fx(v)).join(", ")}\nloss = 평균(오차²) ${rel(sq)} (${sq.map(v => fx(v)).join(" + ")}) ÷ 4 ${eqv(L, 3)}\ngradient dL/dw ${eqv(g)} (${dir})\n다음 w ${rel([w, g])} ${fx(w)} − ${ETA1} × ${paren(g)} ${eqv(wn)}   (지금까지 ${S1.hist.length} 걸음)`,
+    `w ${eqv(w)} → predictions ŷ ${rel(yh)} ${yh.map(v => fx(v)).join(", ")}\nerrors ŷ − y ${rel(e)} ${e.map(v => fx(v)).join(", ")}\nloss = mean(error²) ${rel(sq)} (${sq.map(v => fx(v)).join(" + ")}) ÷ 4 ${eqv(L, 3)}\nslope dL/dw ${eqv(g)} (${dir})\nnext w ${rel([w, g])} ${fx(w)} − ${ETA1} × ${paren(g)} ${eqv(wn)}   (${S1.hist.length} steps so far)`);
 }
 function step1() { S1.hist.push(S1.w); S1.w = clamp(S1.w - ETA1 * grad1(S1.w), 0, 4); setRange("i1w", S1.w); upd1(); }
 bindRange("i1w", "o1w", v => fx(v), v => { stopRun(S1); S1.w = v; S1.hist = []; upd1(); });
@@ -159,7 +164,7 @@ const F2 = fig("cv2", 420, (ctx, w, h, c) => {
   line(ctx, [[A1.X(x - dx), A1.Y(fx0 - m * dx)], [A1.X(x + dx), A1.Y(fx0 + m * dx)]], c.ok, 2.6);
   ctx.restore();
   dot(ctx, A1.X(x), A1.Y(fx0), 5.5, c.ok);
-  txt(ctx, tr(`초록 tangent line의 gradient = ${fx(m)}`, `slope of the green tangent = ${fx(m)}`), B1.l + B1.w, 16, { color: c.ok, size: 11.5, w: "700", align: "right" });
+  txt(ctx, tr(`초록 tangent line의 gradient ${eqv(m)}`, `slope of the green tangent ${eqv(m)}`), B1.l + B1.w, 16, { color: c.ok, size: 11.5, w: "700", align: "right" });
   const A2 = axes(ctx, c, B2, xr, F.dr, { xt: [-2, -1, 0, 1, 2], yt: F.dt, xlabel: "x" });
   panelTitle(ctx, c, tr(`f′(x) = ${F.nm[1]}: 위 그래프의 gradient`, `f′(x) = ${F.nm[1]}: the slope of the graph above`), B2.l, B2.t - 12);
   clipBox(ctx, B2);
@@ -180,10 +185,10 @@ const F2 = fig("cv2", 420, (ctx, w, h, c) => {
 function upd2() {
   paint(F2);
   const F = FN2[S2.k], x = S2.x, m = F.d(x);
-  const dir = Math.abs(m) < 0.005 ? tr("평평 → 바닥 또는 꼭대기", "flat → a bottom or a top") : m > 0 ? tr("오르막 (x를 늘리면 f가 는다)", "uphill (f grows as x grows)") : tr("내리막 (x를 늘리면 f가 준다)", "downhill (f shrinks as x grows)");
+  const dir = Math.abs(m) < 0.005 ? (S2.k === "x3" ? tr("평평 → 하지만 바닥도 꼭대기도 아니다 (양쪽이 모두 오르막: 잠깐 평평한 곳)", "flat → but neither a bottom nor a top (uphill on both sides: just a flat spot)") : tr("평평 → 바닥 또는 꼭대기", "flat → a bottom or a top")) : m > 0 ? tr("오르막 (x를 늘리면 f가 는다)", "uphill (f grows as x grows)") : tr("내리막 (x를 늘리면 f가 준다)", "downhill (f shrinks as x grows)");
   $("r2").textContent = tr(
-    `f(x) = ${F.nm[0]} → f′(x) = ${F.nm[1]}   (규칙: xⁿ → n·xⁿ⁻¹)\nx = ${fx(x)}: f = ${fx(F.f(x))}, gradient f′ = ${F.ex(x)} = ${fx(m)} → ${dir}`,
-    `f(x) = ${F.nm[0]} → f′(x) = ${F.nm[1]}   (rule: xⁿ → n·xⁿ⁻¹)\nx = ${fx(x)}: f = ${fx(F.f(x))}, slope f′ = ${F.ex(x)} = ${fx(m)} → ${dir}`);
+    `f(x) = ${F.nm[0]} → f′(x) = ${F.nm[1]}   (규칙: xⁿ → n·xⁿ⁻¹)\nx = ${fx(x)}: f ${eqv(F.f(x))}, gradient f′ = ${F.ex(x)} ${eqv(m)} → ${dir}`,
+    `f(x) = ${F.nm[0]} → f′(x) = ${F.nm[1]}   (rule: xⁿ → n·xⁿ⁻¹)\nx = ${fx(x)}: f ${eqv(F.f(x))}, slope f′ = ${F.ex(x)} ${eqv(m)} → ${dir}`);
 }
 bindSeg("g2f", v => { S2.k = v; S2.tr = null; stopRun(S2); upd2(); });
 bindRange("i2x", "o2x", v => fx(v), v => { stopRun(S2); S2.tr = null; S2.x = v; upd2(); });
@@ -241,11 +246,11 @@ const F3 = fig("cv3", 350, (ctx, w, h, c) => {
 function upd3() {
   paint(F3);
   const F = FN3[S3.k], x = S3.x, m = F.d(x);
-  const where = F.z.map(z => { const k = kind3(F, z); return `x = ${fx(z)} (${k === "min" ? tr("바닥", "bottom") : k === "max" ? tr("꼭대기", "top") : tr("평평", "flat")}, f = ${fx(F.f(z))})`; }).join(", ");
+  const where = F.z.map(z => { const k = kind3(F, z); return `x ${eqv(z)} (${k === "min" ? tr("바닥", "bottom") : k === "max" ? tr("꼭대기", "top") : tr("평평", "flat")}, f ${eqv(F.f(z))})`; }).join(", ");
   const dir = Math.abs(m) < 0.02 ? tr("거의 0 → 평평한 곳", "almost 0 → a flat spot") : m > 0 ? tr("양수 → 오르막. 더 낮은 곳은 왼쪽", "positive → uphill. Lower ground is to the left") : tr("음수 → 내리막. 더 낮은 곳은 오른쪽", "negative → downhill. Lower ground is to the right");
   $("r3").textContent = tr(
-    `f′(x) = ${F.nm[1]}\nx = ${fx(x)}: f′ = ${fx(m)} → ${dir}\nf′ = 0인 곳: ${where}`,
-    `f′(x) = ${F.nm[1]}\nx = ${fx(x)}: f′ = ${fx(m)} → ${dir}\nwhere f′ = 0: ${where}`);
+    `f′(x) = ${F.nm[1]}\nx = ${fx(x)}: f′ ${eqv(m)} → ${dir}\nf′ = 0인 곳: ${where}`,
+    `f′(x) = ${F.nm[1]}\nx = ${fx(x)}: f′ ${eqv(m)} → ${dir}\nwhere f′ = 0: ${where}`);
 }
 bindSeg("g3f", v => {
   S3.k = v; const F = FN3[v], el = $("i3x");
@@ -254,34 +259,6 @@ bindSeg("g3f", v => {
 bindRange("i3x", "o3x", v => fx(v), v => { S3.x = v; upd3(); });
 
 /* ================= 4절 / Section 4 ================= */
-// product rule: 직사각형 u × v가 커질 때 늘어난 넓이 = 오른쪽 띠 + 위쪽 띠 + 작은 모서리
-// Product rule: when the rectangle u × v grows, the new area = right strip + top strip + a tiny corner
-const S4 = { x: 2, d: 0.3 };
-const F4a = fig("cv4a", 300, (ctx, w, h, c) => {
-  const x = S4.x, d = S4.d, u = x * x, v = x + 1, u2 = (x + d) ** 2, v2 = x + d + 1;
-  const s = Math.min((w - 150) / 12.25, (h - 74) / 4.5), ox = 64, oy = h - 40;
-  const R = (x0, y0, x1, y1, fill, stroke, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = fill; ctx.fillRect(ox + x0 * s, oy - y1 * s, (x1 - x0) * s, (y1 - y0) * s); ctx.globalAlpha = 1; ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.strokeRect(ox + x0 * s, oy - y1 * s, (x1 - x0) * s, (y1 - y0) * s); ctx.restore(); };
-  R(0, 0, u, v, c.sigwash, c.sig, 1);
-  if (d > 0) { R(u, 0, u2, v, c.sig, c.sig, 0.35); R(0, v, u, v2, c.ok, c.ok, 0.35); R(u, v, u2, v2, c.miss, c.miss, 0.6); }
-  txt(ctx, `u·v = ${fx(u)} × ${fx(v)} = ${fx(u * v)}`, ox + u * s / 2, oy - v * s / 2 + 4, { color: c.ink, size: 12.5, w: "600", align: "center" });
-  txt(ctx, `u = x² = ${fx(u)}`, ox + u * s / 2, oy + 18, { color: c.sig, size: 11.5, w: "600", align: "center" });
-  txt(ctx, `v = ${fx(v)}`, ox - 8, oy - v * s / 2 + 4, { color: c.ok, size: 11.5, w: "600", align: "right" });
-  if (d > 0) {
-    txtBg(ctx, c, `v·Δu = ${fx(v * (u2 - u))}`, ox + u2 * s + 8, oy - v * s / 2 + 4, { color: c.sig, size: 11.5, w: "700" });
-    txtBg(ctx, c, `u·Δv = ${fx(u * (v2 - v))}`, ox + u * s / 2, oy - v2 * s - 8, { color: c.ok, size: 11.5, w: "700", align: "center" });
-    txtBg(ctx, c, `Δu·Δv = ${fx((u2 - u) * (v2 - v))}`, ox + u2 * s + 8, oy - v2 * s - 4, { color: c.miss, size: 11.5, w: "700" });
-  }
-});
-function upd4a() {
-  paint(F4a);
-  const x = S4.x, d = S4.d, u = x * x, v = x + 1, du = (x + d) ** 2 - u, dv = d, a = v * du, b = u * dv, cc = du * dv;
-  $("r4a").textContent = tr(
-    `u = x² = ${fx(u)}, v = x + 1 = ${fx(v)}, Δx = ${fx(d)} → Δu = ${fx(du)}, Δv = ${fx(dv)}\n늘어난 넓이 = v·Δu + u·Δv + Δu·Δv = ${fx(a)} + ${fx(b)} + ${fx(cc)} = ${fx(a + b + cc)}\n÷ Δx = ${d > 0 ? fx((a + b + cc) / d) : "–"}. Δx → 0이면 모서리는 사라지고 u′·v + u·v′ = ${fx(2 * x)} × ${fx(v)} + ${fx(u)} × 1 = ${fx(2 * x * v + u)}`,
-    `u = x² = ${fx(u)}, v = x + 1 = ${fx(v)}, Δx = ${fx(d)} → Δu = ${fx(du)}, Δv = ${fx(dv)}\nnew area = v·Δu + u·Δv + Δu·Δv = ${fx(a)} + ${fx(b)} + ${fx(cc)} = ${fx(a + b + cc)}\n÷ Δx = ${d > 0 ? fx((a + b + cc) / d) : "–"}. As Δx → 0 the corner vanishes and u′·v + u·v′ = ${fx(2 * x)} × ${fx(v)} + ${fx(u)} × 1 = ${fx(2 * x * v + u)}`);
-}
-bindRange("i4x", "o4x", v => fx(v, 1), v => { S4.x = v; upd4a(); });
-bindRange("i4d", "o4d", v => fx(v), v => { S4.d = v; upd4a(); });
-
 // chain rule: 같은 눈금의 자 세 개. x의 작은 변화 dx가 u에서 3배, y에서 다시 2u배가 된다
 // Chain rule: three rulers with the same scale. A small change dx becomes 3 times larger in u, then 2u times larger in y
 const S4b = { x: 1, d: 0.1, timer: 0 };
@@ -304,7 +281,7 @@ const F4b = fig("cv4b", 290, (ctx, w, h, c) => {
     }
     ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = r.col; ctx.fillRect(px(r.v), y0 - 9, r.d * ppu, 18); ctx.restore();
     ctx.strokeStyle = r.col; ctx.lineWidth = 2; ctx.strokeRect(px(r.v), y0 - 9, r.d * ppu, 18);
-    txtBg(ctx, c, `${r.dn} = ${fx(r.d)}`, px(r.v) + Math.max(r.d * ppu, 0) + 8, y0 - 12, { color: r.col, size: 11.5, w: "700" });
+    txtBg(ctx, c, `${r.dn} ${eqv(r.d)}`, px(r.v) + Math.max(r.d * ppu, 0) + 8, y0 - 12, { color: r.col, size: 11.5, w: "700" });
     r.px = px;
   });
   for (let i = 0; i < 2; i++) {
@@ -321,8 +298,8 @@ function upd4b() {
   paint(F4b);
   const x = S4b.x, dx = S4b.d, u = 3 * x + 1, du = 3 * dx, y = u * u, dy = (u + du) ** 2 - y;
   $("r4b").textContent = tr(
-    `x: ${fx(x)} → ${fx(x + dx)}   dx = ${fx(dx)}\nu: ${fx(u)} → ${fx(u + du)}   du = 3 × dx = ${fx(du)}\ny: ${fx(y)} → ${fx(y + dy)}   dy = ${fx(dy)} ≈ 2u × du = ${fx(2 * u)} × ${fx(du)} = ${fx(2 * u * du)}\ndy/dx ≈ ${fx(dy)} ÷ ${fx(dx)} = ${fx(dy / dx, 1)}. dx → 0이면 정확히 3 × ${fx(2 * u)} = ${fx(6 * u)} (배율끼리 곱한다)`,
-    `x: ${fx(x)} → ${fx(x + dx)}   dx = ${fx(dx)}\nu: ${fx(u)} → ${fx(u + du)}   du = 3 × dx = ${fx(du)}\ny: ${fx(y)} → ${fx(y + dy)}   dy = ${fx(dy)} ≈ 2u × du = ${fx(2 * u)} × ${fx(du)} = ${fx(2 * u * du)}\ndy/dx ≈ ${fx(dy)} ÷ ${fx(dx)} = ${fx(dy / dx, 1)}. As dx → 0 it is exactly 3 × ${fx(2 * u)} = ${fx(6 * u)} (the stretch factors multiply)`);
+    `x: ${fx(x)} → ${fx(x + dx)}   dx = ${fx(dx)}\nu: ${fx(u)} → ${fx(u + du)}   du = 3 × dx = ${fx(du)}\ny: ${fx(y)} → ${fx(y + dy)}   dy ${eqv(dy)} ≈ 2u × du = ${fx(2 * u)} × ${fx(du)} ${eqv(2 * u * du)}\ndy/dx ≈ ${fx(dy)} ÷ ${fx(dx)} ${isEx(dy) && isEx(dy / dx, 1) ? "=" : "≈"} ${fx(dy / dx, 1)}. dx → 0이면 정확히 3 × ${fx(2 * u)} = ${fx(6 * u)} (배율끼리 곱한다)`,
+    `x: ${fx(x)} → ${fx(x + dx)}   dx = ${fx(dx)}\nu: ${fx(u)} → ${fx(u + du)}   du = 3 × dx = ${fx(du)}\ny: ${fx(y)} → ${fx(y + dy)}   dy ${eqv(dy)} ≈ 2u × du = ${fx(2 * u)} × ${fx(du)} ${eqv(2 * u * du)}\ndy/dx ≈ ${fx(dy)} ÷ ${fx(dx)} ${isEx(dy) && isEx(dy / dx, 1) ? "=" : "≈"} ${fx(dy / dx, 1)}. As dx → 0 it is exactly 3 × ${fx(2 * u)} = ${fx(6 * u)} (the stretch factors multiply)`);
 }
 bindRange("i4bx", "o4bx", v => fx(v), v => { stopRun(S4b); S4b.x = v; upd4b(); });
 bindRange("i4bd", "o4bd", v => fx(v), v => { S4b.d = v; upd4b(); });
@@ -350,11 +327,11 @@ const F5 = fig("cv5", w => (w < 620 ? 560 : 320), (ctx, w, h, c) => {
   ctx.restore();
   S5.hist.forEach((v, i) => dot(ctx, A.X(v), A.Y(f5(v)), 4, c.bg, c.miss));
   dot(ctx, A.X(x), A.Y(f5(x)), 8, c.miss);
-  txtBg(ctx, c, tr(`gradient f′ = ${fx(m)}`, `slope f′ = ${fx(m)}`), A.X(x) + (x > 2 ? -14 : 14), A.Y(f5(x)) - 10, { color: c.ok, size: 12, w: "700", align: x > 2 ? "right" : "left" });
+  txtBg(ctx, c, tr(`gradient f′ ${eqv(m)}`, `slope f′ ${eqv(m)}`), A.X(x) + (x > 2 ? -14 : 14), A.Y(f5(x)) - 10, { color: c.ok, size: 12, w: "700", align: x > 2 ? "right" : "left" });
   const xn = x - S5.eta * m, ya = B.t + B.h - 14;
   if (Math.abs(A.X(xn) - A.X(x)) > 6) {
     arrow(ctx, A.X(x), ya, A.X(clamp(xn, xr[0], xr[1])), ya, c.ok, 2.4);
-    txtBg(ctx, c, tr(`한 걸음 = η × f′ = ${fx(S5.eta * m)}`, `one step = η × f′ = ${fx(S5.eta * m)}`), (A.X(x) + A.X(clamp(xn, xr[0], xr[1]))) / 2, ya - 8, { color: c.ok, size: 11.5, w: "600", align: "center" });
+    txtBg(ctx, c, tr(`한 걸음 = η × f′ ${eqv(S5.eta * m)}`, `one step = η × f′ ${eqv(S5.eta * m)}`), (A.X(x) + A.X(clamp(xn, xr[0], xr[1]))) / 2, ya - 8, { color: c.ok, size: 11.5, w: "600", align: "center" });
   }
   txt(ctx, tr("공을 끌어서 시작점을 바꾼다", "drag the ball to change the start"), B.l + 6, B.t + 12, { color: c.muted, size: 11 });
   // 걸음마다 loss
@@ -373,8 +350,8 @@ function upd5() {
   const x = S5.x, m = d5(x), e = S5.eta, xn = x - e * m;
   const side = Math.abs(m) < 1e-6 ? tr("gradient 0 → 멈춘다", "slope 0 → it stops") : m > 0 ? tr("gradient가 양수 → 왼쪽으로", "positive slope → move left") : tr("gradient가 음수 → 오른쪽으로", "negative slope → move right");
   $("r5").textContent = tr(
-    `x = ${fx(x)}, gradient f′(x) = 2 × (${fx(x)} − 2) = ${fx(m)}\n한 걸음 = η × f′ = ${fx(e)} × ${paren(m)} = ${fx(e * m)}   (${side})\n새 x = ${fx(x)} − ${paren(e * m)} = ${fx(xn)}, loss ${fx(f5(x))} → ${fx(f5(xn))}   (지금까지 ${S5.hist.length} 걸음)`,
-    `x = ${fx(x)}, slope f′(x) = 2 × (${fx(x)} − 2) = ${fx(m)}\none step = η × f′ = ${fx(e)} × ${paren(m)} = ${fx(e * m)}   (${side})\nnew x = ${fx(x)} − ${paren(e * m)} = ${fx(xn)}, loss ${fx(f5(x))} → ${fx(f5(xn))}   (${S5.hist.length} steps so far)`);
+    `x ${eqv(x)}, gradient f′(x) ${rel([x])} 2 × (${fx(x)} − 2) ${eqv(m)}\n한 걸음 = η × f′ ${rel([m])} ${fx(e)} × ${paren(m)} ${eqv(e * m)}   (${side})\n새 x ${rel([x, e * m])} ${fx(x)} − ${paren(e * m)} ${eqv(xn)}, loss ${fx(f5(x))} → ${fx(f5(xn))}   (지금까지 ${S5.hist.length} 걸음)`,
+    `x ${eqv(x)}, slope f′(x) ${rel([x])} 2 × (${fx(x)} − 2) ${eqv(m)}\none step = η × f′ ${rel([m])} ${fx(e)} × ${paren(m)} ${eqv(e * m)}   (${side})\nnew x ${rel([x, e * m])} ${fx(x)} − ${paren(e * m)} ${eqv(xn)}, loss ${fx(f5(x))} → ${fx(f5(xn))}   (${S5.hist.length} steps so far)`);
 }
 function step5() { if (S5.hist.length >= 30) return false; S5.hist.push(S5.x); S5.x = S5.x - S5.eta * d5(S5.x); upd5(); }
 bindRange("i5e", "o5e", v => fx(v), v => { S5.eta = v; upd5(); });
@@ -407,15 +384,14 @@ const F6a = fig("cv6a", w => (w >= 720 ? 220 : 440), (ctx, w, h, c) => {
     line(ctx, pts, col, 1.4);
     pts.forEach((p, k) => { ctx.globalAlpha = 0.35 + 0.65 * k / 10; dot(ctx, p[0], p[1], k ? 3 : 4.5, col); ctx.globalAlpha = 1; });
     ctx.restore();
-    txt(ctx, tr(`10걸음 뒤 x = ${fx(x)}`, `after 10 steps x = ${fx(x)}`), B.l, B.t + B.h + 30, { color: c.muted, size: 11, mono: false });
+    txt(ctx, tr(`10걸음 뒤 x ${eqv(x)}`, `after 10 steps x ${eqv(x)}`), B.l, B.t + B.h + 30, { color: c.muted, size: 11, mono: false });
     if (Math.abs(x) > 7) txt(ctx, tr("→ 그림 밖으로", "→ off the chart"), px + cw - 4, py + 31, { color: c.fa, size: 11, w: "600", align: "right" });
   });
 });
-// 걸음마다 x: 고정 learning rate 또는 점점 줄어드는 learning rate
-// x at each step: a fixed learning rate or one that shrinks over time
-const S6 = { eta: 0.9, mode: "fixed" };
-const eta6 = t => (S6.mode === "fixed" ? S6.eta : S6.eta / (1 + t / 5));
-function path6() { const xs = [5]; for (let t = 0; t < 30; t++) { const x = xs[t]; xs.push(Math.abs(x) > 1e6 ? x : x - eta6(t) * d5(x)); } return xs; }
+// 걸음마다 x (고정 learning rate)
+// x at each step (fixed learning rate)
+const S6 = { eta: 0.9 };
+function path6() { const xs = [5]; for (let t = 0; t < 30; t++) { const x = xs[t]; xs.push(Math.abs(x) > 1e6 ? x : x - S6.eta * d5(x)); } return xs; }
 const F6b = fig("cv6b", 290, (ctx, w, h, c) => {
   const B = { l: 44, t: 28, w: w - 60, h: h - 72 };
   const A = axes(ctx, c, B, [0, 30], [-4, 8], { xt: [0, 5, 10, 15, 20, 25, 30], yt: [-4, -2, 0, 2, 4, 6, 8], xlabel: tr("걸음 t", "step t") });
@@ -431,18 +407,16 @@ const F6b = fig("cv6b", 290, (ctx, w, h, c) => {
 function upd6() {
   paint(F6b);
   const e = S6.eta, k = 1 - 2 * e, xs = path6(), last = xs[30];
-  const state = Math.abs(k) >= 1 ? tr("|배율| ≥ 1 → 거리가 커진다: divergence", "|factor| ≥ 1 → the distance grows: divergence")
+  const state = Math.abs(Math.abs(k) - 1) < 1e-9 ? tr("|배율| = 1 → 거리가 그대로: 바닥을 사이에 두고 영원히 왔다 갔다", "|factor| = 1 → the distance stays the same: it bounces across the bottom forever")
+    : Math.abs(k) > 1 ? tr("|배율| > 1 → 거리가 커진다: divergence", "|factor| > 1 → the distance grows: divergence")
     : k < 0 ? tr("음수 → 바닥을 넘나들며(지그재그) 줄어든다", "negative → it jumps across the bottom (zigzag) while shrinking")
-    : k > 0.9 ? tr("1에 가깝다 → 아주 천천히 줄어든다", "close to 1 → it shrinks very slowly") : tr("0과 1 사이 → 곧게 줄어든다", "between 0 and 1 → it shrinks steadily");
-  const end = Math.abs(last) > 1e5 ? tr("아주 멀리 (divergence)", "very far away (diverged)") : fx(last, 3);
-  $("r6").textContent = S6.mode === "fixed" ? tr(
-    `η = ${fx(e)} → 걸음마다 바닥까지 거리 × (1 − 2η) = × ${paren(k)}\n${state}\n30걸음 뒤 x = ${end}`,
-    `η = ${fx(e)} → each step multiplies the distance to the bottom by (1 − 2η) = ${paren(k)}\n${state}\nafter 30 steps x = ${end}`) : tr(
-    `ηₜ = ${fx(e)} ÷ (1 + t/5): η₀ = ${fx(eta6(0))}, η₁₀ = ${fx(eta6(10))}, η₂₉ = ${fx(eta6(29))}\n처음에는 크게, 나중에는 작게 걷는다\n30걸음 뒤 x = ${end}`,
-    `ηₜ = ${fx(e)} ÷ (1 + t/5): η₀ = ${fx(eta6(0))}, η₁₀ = ${fx(eta6(10))}, η₂₉ = ${fx(eta6(29))}\nbig steps first, small steps later\nafter 30 steps x = ${end}`);
+    : k > 0.9 ? tr("1에 가깝다 → 아주 천천히 줄어든다", "close to 1 → it shrinks very slowly") : tr("0과 1 사이 → 한쪽에서 꾸준히 줄어든다 (부호가 안 바뀜)", "between 0 and 1 → it shrinks steadily from one side (no sign change)");
+  const far = v => (Math.abs(v) > 1e5 ? tr(": 아주 멀리 (divergence)", ": very far away (diverged)") : " " + eqv(v, 3));
+  $("r6").textContent = tr(
+    `η = ${fx(e)} → 걸음마다 바닥까지 거리 × (1 − 2η) = × ${paren(k)}\n${state}\n10걸음 뒤 x${far(xs[10])}, 30걸음 뒤 x${far(last)}`,
+    `η = ${fx(e)} → each step multiplies the distance to the bottom by (1 − 2η) = ${paren(k)}\n${state}\nafter 10 steps x${far(xs[10])}; after 30 steps x${far(last)}`);
 }
 bindRange("i6e", "o6e", v => fx(v), v => { S6.eta = v; upd6(); });
-bindSeg("g6m", v => { S6.mode = v; upd6(); });
 
 /* ================= 7절 / Section 7 ================= */
 // 골짜기가 두 개인 loss. 아래 띠 = 시작점 지도 (그곳에서 출발하면 어느 골짜기에 도착하나)
@@ -475,10 +449,10 @@ const F7a = fig("cv7a", 340, (ctx, w, h, c) => {
 function upd7() {
   paint(F7a);
   const e = end7(S7.x0, S7.eta), k = cls7(e), frac = S7.map ? S7.map.filter(v => v === "l").length / S7.map.length : 0;
-  const res = k === "g" ? tr("global minimum (가장 낮은 바닥)에 도착", "reached the global minimum (the lowest valley)") : k === "l" ? tr(`local minimum에 갇혔다 (가장 낮은 바닥은 x = ${fx(G7)}, loss ${fx(f7(G7))})`, `trapped in the local minimum (the lowest valley is at x = ${fx(G7)}, loss ${fx(f7(G7))})`) : tr("바닥에 닿지 못했다 (튀어 나감)", "did not settle in a valley (bounced away)");
+  const res = k === "g" ? tr("global minimum (가장 낮은 바닥)에 도착", "reached the global minimum (the lowest valley)") : k === "l" ? tr(`local minimum에 갇혔다 (가장 낮은 바닥은 x ≈ ${fx(G7)}, loss ${fx(f7(G7))})`, `trapped in the local minimum (the lowest valley is at x ≈ ${fx(G7)}, loss ${fx(f7(G7))})`) : tr("바닥에 닿지 못했다 (튀어 나감)", "did not settle in a valley (bounced away)");
   $("r7").textContent = tr(
-    `시작 x = ${fx(S7.x0)} → 도착 x = ${isFinite(e) ? fx(e) : "∞"}${isFinite(e) ? `, loss ${fx(f7(e))}` : ""}\n→ ${res}\nη = ${fx(S7.eta)}일 때 시작점의 ${Math.round(frac * 100)}%가 local minimum으로 간다`,
-    `start x = ${fx(S7.x0)} → end x = ${isFinite(e) ? fx(e) : "∞"}${isFinite(e) ? `, loss ${fx(f7(e))}` : ""}\n→ ${res}\nwith η = ${fx(S7.eta)}, ${Math.round(frac * 100)}% of starting points end in the local minimum`);
+    `시작 x = ${fx(S7.x0)} → 도착 x ${isFinite(e) ? eqv(e) : "= ∞"}${isFinite(e) ? `, loss ${fx(f7(e))}` : ""}\n→ ${res}\nη = ${fx(S7.eta)}일 때 시작점의 ${Math.round(frac * 100)}%가 local minimum으로 간다`,
+    `start x = ${fx(S7.x0)} → end x ${isFinite(e) ? eqv(e) : "= ∞"}${isFinite(e) ? `, loss ${fx(f7(e))}` : ""}\n→ ${res}\nwith η = ${fx(S7.eta)}, ${Math.round(frac * 100)}% of starting points end in the local minimum`);
 }
 function roll7(starts) {
   S7.balls = starts.slice();
@@ -587,8 +561,8 @@ function upd8() {
   const [x, y] = S8.p0, g = g8(x, y), e = S8.eta, s = S8.dir, n = [x + s * e * g[0], y + s * e * g[1]], P = S8.path, last = P[P.length - 1];
   const far = Math.hypot(...last) > 50;
   $("r8").textContent = tr(
-    `시작 (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² = ${fx(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) = (${fx(g[0])}, ${fx(g[1])}) → 가장 가파른 오르막 방향 (빨강)\n한 걸음 = ${s < 0 ? "−" : "+"}η∇f = (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\n${P.length - 1} 걸음 뒤 ${far ? "아주 멀리 (divergence)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`,
-    `start (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² = ${fx(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) = (${fx(g[0])}, ${fx(g[1])}) → the steepest uphill direction (red)\none step = ${s < 0 ? "−" : "+"}η∇f = (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\nafter ${P.length - 1} steps ${far ? "very far away (diverged)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`);
+    `시작 (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → 가장 가파른 오르막 방향 (빨강)\n한 걸음 = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\n${P.length - 1} 걸음 뒤 ${far ? "아주 멀리 (divergence)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`,
+    `start (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → the steepest uphill direction (red)\none step = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\nafter ${P.length - 1} steps ${far ? "very far away (diverged)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`);
 }
 function roll8() {
   S8.path = [S8.p0.slice()];
@@ -627,16 +601,20 @@ const F9 = fig("cv9", 320, (ctx, w, h, c) => {
     ctx.fillStyle = col; ctx.globalAlpha = 0.75; ctx.fillRect(xc - bw / 2, Math.min(yTop, A.Y(-7)), bw, Math.abs(A.Y(-7) - yTop)); ctx.globalAlpha = 1;
     if (cw > 44 || k === 0 || k === n - 1) txt(ctx, sci(v), xc, Math.max(B.t + 10, yTop - 5), { color: col, size: 10, mono: true, align: "center" });
   }
-  txt(ctx, tr("layer 번호 (1층 = 입력 쪽)", "layer (1 = the input side)"), B.l + B.w / 2, B.t + B.h + 34, { color: c.muted, size: 11.5, align: "center" });
+  txt(ctx, tr("layer 번호 (layer 1 = 입력 쪽)", "layer (layer 1 = the input side)"), B.l + B.w / 2, B.t + B.h + 34, { color: c.muted, size: 11.5, align: "center" });
 });
 function upd9() {
   paint(F9);
   const a = S9.a, v = a ** 10;
-  const st = v < 1e-2 ? tr("거의 0 → 1층은 거의 배우지 못한다 (vanishing gradient)", "almost 0 → layer 1 barely learns (vanishing gradient)")
-    : v > 10 ? tr("너무 크다 → 1층의 걸음이 너무 커서 튄다 (exploding gradient)", "far too large → layer 1 takes huge jumps (exploding gradient)") : tr("적당하다 → 모든 layer가 비슷하게 배운다", "reasonable → every layer learns at a similar pace");
+  const st = v < 1e-2 ? tr("거의 0 → layer 1은 거의 배우지 못한다 (vanishing gradient)", "almost 0 → layer 1 barely learns (vanishing gradient)")
+    : v > 10 ? tr("너무 크다 → layer 1의 걸음이 너무 커서 튄다 (exploding gradient)", "far too large → layer 1 takes huge jumps (exploding gradient)")
+    : v >= 0.5 && v <= 2 ? tr("1에 가깝다 → 모든 layer가 비슷하게 배운다", "close to 1 → every layer learns at a similar pace")
+    : v < 1 ? tr(`줄어든다 → layer 1의 gradient는 출력 쪽의 약 1/${Math.round(1 / v)}`, `shrinking → layer 1 gets about 1/${Math.round(1 / v)} of the output's gradient`)
+    : tr(`커진다 → layer 1의 gradient는 출력 쪽의 약 ${fx(v, 1)}배`, `growing → layer 1 gets about ${fx(v, 1)} times the output's gradient`);
+  const rr = Math.abs(a - 1) < 1e-9 ? "=" : "≈";
   $("r9").textContent = tr(
-    `layer마다 × ${fx(a)}${Math.abs(a - 0.25) < 1e-9 ? " (sigmoid의 gradient는 최대 0.25)" : ""}\n1층이 받는 gradient = ${fx(a)}¹⁰ = ${sci(v)}\n→ ${st}`,
-    `× ${fx(a)} at every layer${Math.abs(a - 0.25) < 1e-9 ? " (the slope of a sigmoid is at most 0.25)" : ""}\ngradient reaching layer 1 = ${fx(a)}¹⁰ = ${sci(v)}\n→ ${st}`);
+    `layer마다 × ${fx(a)}${Math.abs(a - 0.25) < 1e-9 ? " (sigmoid의 gradient는 최대 0.25)" : ""}\nlayer 1이 받는 gradient = ${fx(a)}¹⁰ ${rr} ${sci(v)}\n→ ${st}`,
+    `× ${fx(a)} at every layer${Math.abs(a - 0.25) < 1e-9 ? " (the slope of a sigmoid is at most 0.25)" : ""}\ngradient reaching layer 1 = ${fx(a)}¹⁰ ${rr} ${sci(v)}\n→ ${st}`);
 }
 bindRange("i9a", "o9a", v => fx(v), v => { stopRun(S9); S9.a = v; S9.shown = 11; upd9(); });
 bindSeg("g9p", v => { stopRun(S9); S9.a = +v; S9.shown = 11; setRange("i9a", S9.a); upd9(); });
@@ -644,5 +622,5 @@ $("b9play").addEventListener("click", () => { S9.shown = 0; upd9(); runSteps(S9,
 
 // 처음 그리기
 // First paint
-upd1(); upd2(); upd3(); upd4a(); upd4b(); upd5(); paint(F6a); upd6(); map7(); upd7(); roll7b([1.5, 0]); roll8(); upd9();
+upd1(); upd2(); upd3(); upd4b(); upd5(); paint(F6a); upd6(); map7(); upd7(); roll7b([1.5, 0]); roll8(); upd9();
 repaintAll();

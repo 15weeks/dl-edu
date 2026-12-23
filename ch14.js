@@ -36,13 +36,13 @@ const F1 = fig("cv1", w => (w >= 640 ? 250 : 360), (ctx, w, h, c) => {
     txt(ctx, tokLab(t), px + pw / 2, py + 6, { color: k > S1.q ? c.muted : c.ink, size: 13, mono: true, align: "center", w: "600" });
     if (k <= S1.q && a >= 0.05) txt(ctx, Math.round(a * 100) + "%", px + pw / 2, py + 30, { color: c.miss, size: 10.5, mono: true, align: "center" });
   });
-  panelTitle(ctx, c, tr(`GPT-2 small, ${S1.l}layer head ${S1.h}: 파랑 단어가 앞 단어들을 보는 비율 (단어를 누른다)`, `GPT-2 small, layer ${S1.l} head ${S1.h}: how much the blue word looks at each earlier word (click a word)`), 16, 18);
+  panelTitle(ctx, c, tr(`GPT-2 small, layer ${S1.l}, head ${S1.h}: 파랑 단어가 앞 단어들을 보는 비율 (단어를 누른다)`, `GPT-2 small, layer ${S1.l}, head ${S1.h}: how much the blue word looks at each earlier word (click a word)`), 16, 18);
 });
 function upd1() {
   paint(F1);
   const W = attW(S1.l, S1.h)[S1.q], top = W.map((a, k) => [a, k]).slice(0, S1.q + 1).sort((p, q) => q[0] - p[0]).slice(0, 3);
-  $("r1").textContent = tr(`"${tokLab(TOK[S1.q])}"가 가장 많이 보는 단어: ` + top.map(([a, k]) => `"${tokLab(TOK[k])}" ${Math.round(a * 100)}%`).join(", ") + `\nGPT-2는 앞만 본다 (뒤 단어는 회색). 합은 늘 100%.`,
-    `Words "${tokLab(TOK[S1.q])}" looks at most: ` + top.map(([a, k]) => `"${tokLab(TOK[k])}" ${Math.round(a * 100)}%`).join(", ") + `\nGPT-2 only looks back (later words are grey). The shares always add up to 100%.`);
+  $("r1").textContent = tr(`"${tokLab(TOK[S1.q])}"가 가장 많이 보는 단어: ` + top.map(([a, k]) => `"${tokLab(TOK[k])}" ${Math.round(a * 100)}%`).join(", ") + `\nGPT-2는 앞만 본다 (뒤 단어는 회색, 이유는 6절). 합은 늘 100%.`,
+    `Words "${tokLab(TOK[S1.q])}" looks at most: ` + top.map(([a, k]) => `"${tokLab(TOK[k])}" ${Math.round(a * 100)}%`).join(", ") + `\nGPT-2 only looks back (later words are grey; why: section 6). The shares always add up to 100%.`);
 }
 F1.cv.addEventListener("click", ev => {
   const r = F1.cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
@@ -77,10 +77,10 @@ const F2 = fig("cv2", w => (w >= 700 ? 250 : 520), (ctx, w, h, c) => {
 function upd2() {
   paint(F2);
   const msg = {
-    1: tr("1) 점수 = Q Kᵀ: query와 key의 dot product. 행 i = token i의 질문이 각 token의 label과 얼마나 맞나. (3×2)(2×3) → (3×3)", "1) scores = Q Kᵀ: dot products of queries and keys. Row i = how well token i's question matches each token's label. (3×2)(2×3) → (3×3)"),
-    2: tr("2) √d_k = √2로 나눈다: d가 크면 dot product가 커져 softmax가 한 칸에 몰리므로 크기를 맞춘다.", "2) Divide by √d_k = √2: with large d the dot products grow and softmax piles onto one cell, so rescale."),
-    3: tr("3) 행마다 softmax: 각 행의 합 = 1. 1행 = (0.576, 0.140, 0.284): token 1은 자기 자신을 가장 많이 본다. 3행은 점수가 같아 1/3씩.", "3) Softmax per row: every row sums to 1. Row 1 = (0.576, 0.140, 0.284): token 1 looks at itself most. Row 3 has equal scores, so 1/3 each."),
-    4: tr("4) 출력 = A V: value의 가중 평균. 1행 = 0.576·(10, 0) + 0.140·(0, 10) + 0.284·(5, 5) = (7.18, 2.82).", "4) output = A V: a weighted average of the values. Row 1 = 0.576·(10, 0) + 0.140·(0, 10) + 0.284·(5, 5) = (7.18, 2.82).")
+    1: tr("1) 점수 = Q Kᵀ: query와 key의 dot product. 행 i = token i의 질문이 각 token의 tag(key)와 얼마나 맞나. (3×2)(2×3) → (3×3)", "1) scores = Q Kᵀ: dot products of queries and keys. Row i = how well token i's question matches each token's name tag (key). (3×2)(2×3) → (3×3)"),
+    2: tr("2) √d_k = √2로 나눈다: d_k가 크면 dot product가 커져 softmax가 한 칸에 몰리므로 크기를 맞춘다.", "2) Divide by √d_k = √2: with large d_k the dot products grow and softmax piles onto one cell, so rescale."),
+    3: tr("3) 행마다 softmax: 각 행의 합 = 1. 1행 ≈ (0.576, 0.140, 0.284): token 1은 자기 자신을 가장 많이 본다. 3행은 점수가 같아 1/3씩.", "3) Softmax per row: every row sums to 1. Row 1 ≈ (0.576, 0.140, 0.284): token 1 looks at itself most. Row 3 has equal scores, so 1/3 each."),
+    4: tr("4) 출력 = A V: value의 weighted average. 1행 ≈ 0.576·(10, 0) + 0.140·(0, 10) + 0.284·(5, 5) = (7.18, 2.82).", "4) output = A V: a weighted average of the values. Row 1 ≈ 0.576·(10, 0) + 0.140·(0, 10) + 0.284·(5, 5) = (7.18, 2.82).")
   }[S2.step];
   $("r2").textContent = msg;
 }
@@ -92,7 +92,7 @@ $("b2step").addEventListener("click", () => { S2.step = S2.step >= 4 ? 1 : S2.st
 const S3 = { l: AT.prev[0], h: AT.prev[1] };
 const F3 = fig("cv3", 440, (ctx, w, h, c) => {
   const W = attW(S3.l, S3.h), n = TOK.length, lw = 74, cell = Math.min(24, (w - lw - 30) / n), x0 = lw + 10, y0 = 84, bg = rgb(c.bg), mc = rgb(c.miss);
-  panelTitle(ctx, c, tr(`${S3.l}layer head ${S3.h}: 행 = 보는 단어 (query), 열 = 보이는 단어 (key)`, `layer ${S3.l} head ${S3.h}: row = the word looking (query), column = the word looked at (key)`), 16, 18);
+  panelTitle(ctx, c, tr(`layer ${S3.l}, head ${S3.h}: 행 = 보는 단어 (query), 열 = 보이는 단어 (key)`, `layer ${S3.l}, head ${S3.h}: row = the word looking (query), column = the word looked at (key)`), 16, 18);
   for (let i = 0; i < n; i++) {
     txt(ctx, tokLab(TOK[i]), x0 - 6, y0 + i * cell + cell / 2 + 4, { color: c.ink, size: 10.5, mono: true, align: "right" });
     ctx.save(); ctx.translate(x0 + i * cell + cell / 2 + 3, y0 - 6); ctx.rotate(-Math.PI / 3); txt(ctx, tokLab(TOK[i]), 0, 0, { color: c.ink, size: 10.5, mono: true }); ctx.restore();
@@ -100,7 +100,7 @@ const F3 = fig("cv3", 440, (ctx, w, h, c) => {
       ctx.fillStyle = j > i ? c.wash : cssRGB(mixRGB(bg, mc, Math.min(1, W[i][j]) * 0.9)); ctx.fillRect(x0 + j * cell, y0 + i * cell, cell - 1, cell - 1);
     }
   }
-  txt(ctx, tr("연한 회색 칸 = 미래 (mask로 가림)", "pale grey cells = the future (hidden by the mask)"), x0, y0 + n * cell + 18, { color: c.muted, size: 10.5 });
+  txt(ctx, tr("연한 회색 칸 = 미래 (mask로 가림, 6절)", "pale grey cells = the future (hidden by the mask, section 6)"), x0, y0 + n * cell + 18, { color: c.muted, size: 10.5 });
 });
 function upd3() {
   paint(F3);
@@ -116,7 +116,7 @@ $("b3it").addEventListener("click", () => preset3(AT.it_animal[0], AT.it_animal[
 $("b3first").addEventListener("click", () => preset3(FIRST[0], FIRST[1]));
 
 /* ================= 4절 / Section 4 ================= */
-// 사인 위치 encoding: 자리(가로) × dimension(세로) 물결, 고른 자리의 vector
+// sin 식 positional encoding: 자리(가로) × dimension(세로) 물결, 고른 자리의 vector
 // Sinusoidal positional encoding: waves over position (across) × dimension (down), and the chosen position's vector
 const DPE = 64, NPOS = 64, S4 = { p: 10 };
 const pe = (pos, i) => (i % 2 === 0 ? Math.sin(pos / Math.pow(10000, i / DPE)) : Math.cos(pos / Math.pow(10000, (i - 1) / DPE)));
@@ -135,9 +135,9 @@ const F4b = fig("cv4b", 220, (ctx, w, h, c) => {
   const lrn = G2.pos_cos[S4.p].map(v => v / 100);
   line(ctx, sin.map((v, q) => [A.X(q), A.Y(v)]), c.sig, 2); line(ctx, lrn.map((v, q) => [A.X(q), A.Y(v)]), c.miss, 2, [6, 3]);
   line(ctx, [[A.X(S4.p), B.t], [A.X(S4.p), B.t + B.h]], c.ink, 1, [3, 3]);
-  panelTitle(ctx, c, tr(`자리 ${S4.p}와 다른 자리의 cosine 유사도: 파랑 = 사인 (d 64), 주황 점선 = GPT-2가 학습한 위치 embedding`, `Cosine similarity of position ${S4.p} with every other: blue = sinusoidal (d 64), orange dashed = GPT-2's learned position embedding`), B.l, 16);
+  panelTitle(ctx, c, tr(`자리 ${S4.p}와 다른 자리의 cosine 유사도: 파랑 = sin 식 (d 64), 주황 점선 = GPT-2가 학습한 위치 embedding`, `Cosine similarity of position ${S4.p} with every other: blue = sinusoidal (d 64), orange dashed = GPT-2's learned position embedding`), B.l, 16);
 });
-function upd4() { paint(F4); paint(F4b); $("r4").textContent = tr(`자리 ${S4.p}: PE(${S4.p}, 0) = sin(${S4.p}) = ${fx(pe(S4.p, 0), 4)}, PE(${S4.p}, 1) = cos(${S4.p}) = ${fx(pe(S4.p, 1), 4)}. 가까운 자리일수록 vector가 비슷하다 (아래 그림).`, `Position ${S4.p}: PE(${S4.p}, 0) = sin(${S4.p}) = ${fx(pe(S4.p, 0), 4)}, PE(${S4.p}, 1) = cos(${S4.p}) = ${fx(pe(S4.p, 1), 4)}. Nearby positions have similar vectors (lower figure).`); }
+function upd4() { paint(F4); paint(F4b); $("r4").textContent = tr(`자리 ${S4.p}: PE(${S4.p}, 0) = sin(${S4.p}) ≈ ${fx(pe(S4.p, 0), 4)}, PE(${S4.p}, 1) = cos(${S4.p}) ≈ ${fx(pe(S4.p, 1), 4)}. 가까운 자리일수록 vector가 비슷하다 (아래 그림).`, `Position ${S4.p}: PE(${S4.p}, 0) = sin(${S4.p}) ≈ ${fx(pe(S4.p, 0), 4)}, PE(${S4.p}, 1) = cos(${S4.p}) ≈ ${fx(pe(S4.p, 1), 4)}. Nearby positions have similar vectors (lower figure).`); }
 bindRange("i4p", "o4p", v => String(v), v => { S4.p = v; upd4(); });
 
 /* ================= 6절 / Section 6 ================= */
@@ -170,7 +170,7 @@ const F7 = fig("cv7", w => (w >= 640 ? 260 : 480), (ctx, w, h, c) => {
   // 오른쪽: CLS attention을 patch 자리에 칠한 것
   // Right: the CLS attention painted onto the patch positions
   const ax = wide ? x0 + 196 + 50 : x0, ay = wide ? y0 : y0 + 196 + 50;
-  panelTitle(ctx, c, tr(`CLS가 patch를 보는 비율 (${S7.l + 1}layer, ${S7.h ? "head " + S7.h : "head 4개 평균"})`, `How much CLS looks at each patch (layer ${S7.l + 1}, ${S7.h ? "head " + S7.h : "mean of 4 heads"})`), ax, ay - 12);
+  panelTitle(ctx, c, tr(`CLS가 patch를 보는 비율 (layer ${S7.l + 1}, ${S7.h ? "head " + S7.h : "head 4개 평균"})`, `How much CLS looks at each patch (layer ${S7.l + 1}, ${S7.h ? "head " + S7.h : "mean of 4 heads"})`), ax, ay - 12);
   drawImg(ctx, c, img, 28, 28, ax, ay, cell, { frame: true });
   for (let k = 0; k < 16; k++) { const r = Math.floor(k / 4), q = k % 4; ctx.fillStyle = c.miss; ctx.globalAlpha = 0.75 * att[k] / mx; ctx.fillRect(ax + q * 49, ay + r * 49, 49, 49); ctx.globalAlpha = 1; txt(ctx, Math.round(att[k] * 100) + "%", ax + q * 49 + 24.5, ay + r * 49 + 29, { color: c.ink, size: 10.5, mono: true, align: "center", w: "600" }); }
   // token 줄: CLS + patch 16개
@@ -181,19 +181,19 @@ const F7 = fig("cv7", w => (w >= 640 ? 260 : 480), (ctx, w, h, c) => {
     for (let k = 0; k < 17; k++) { rrect(ctx, tx + k * tw + 1, ay + 80, tw - 2, 36, 3, k ? c.sigwash : c.okwash, k ? c.sig : c.ok, 1); if (tw > 14) txt(ctx, k ? String(k) : "C", tx + k * tw + tw / 2, ay + 102, { color: c.ink, size: 9.5, mono: true, align: "center" }); }
   }
 });
-function upd7() { paint(F7); $("r7").textContent = tr(`ViT의 답: ${VT.pred[S7.i]} (정답 ${VT.y[S7.i]}). ViT d 64, head 4, 2층, parameter ${commas(VT.params)}개, MNIST 시험 accuracy ${(VT.acc * 100).toFixed(1)}% (4 epoch).\n11장의 CNN은 parameter ${"11,274"}개로 98.6%: 작은 data에서는 "가까운 칸끼리"라는 가정이 있는 CNN이 유리하다.`, `ViT answer: ${VT.pred[S7.i]} (truth ${VT.y[S7.i]}). ViT d 64, 4 heads, 2 layers, ${commas(VT.params)} parameters, MNIST test accuracy ${(VT.acc * 100).toFixed(1)}% (4 epochs).\nChapter 11's CNN: 98.6% with 11,274 parameters. On small data the CNN, with its built-in "nearby cells" assumption, has the edge.`); }
+function upd7() { paint(F7); $("r7").textContent = tr(`ViT의 답: ${VT.pred[S7.i]} (정답 ${VT.y[S7.i]}). ViT d 64, head 4, layer 2개, parameter ${commas(VT.params)}개, MNIST 시험 accuracy ${(VT.acc * 100).toFixed(1)}% (4 epoch).\n11장의 CNN은 parameter ${"11,274"}개로 98.6% (3 epoch): 작은 data에서는 "가까운 칸끼리"라는 가정이 있는 CNN이 유리하다.`, `ViT answer: ${VT.pred[S7.i]} (truth ${VT.y[S7.i]}). ViT d 64, 4 heads, 2 layers, ${commas(VT.params)} parameters, MNIST test accuracy ${(VT.acc * 100).toFixed(1)}% (4 epochs).\nChapter 11's CNN: 98.6% with 11,274 parameters (3 epochs). On small data the CNN, with its built-in "nearby cells" assumption, has the edge.`); }
 $("b7next").addEventListener("click", () => { S7.i = (S7.i + 1) % 10; upd7(); });
 bindSeg("g7l", v => { S7.l = +v; upd7(); });
 bindSeg("g7h", v => { S7.h = +v; upd7(); });
 
 /* ================= 8절 / Section 8 ================= */
-// LLM: 다음 token 확률 (GPT-2 small). 온도는 위 50개 안에서 다시 계산
+// LLM: 다음 token 확률 (GPT-2 small). temperature는 위 50개 안에서 다시 계산
 // LLM: next-token probabilities (GPT-2 small). Temperature is recomputed within the top 50
 const S8 = { p: 1, t: 1 };
 const F8 = fig("cv8", 270, (ctx, w, h, c) => {
   const N = G2.next[S8.p], lo = N.logits.map(v => v / S8.t), mx = Math.max(...lo), e = lo.map(v => Math.exp(v - mx)), s = e.reduce((a, b) => a + b, 0), p = e.map(v => (v / s) * N.p50);
   const B = { l: 110, t: 30, w: w - 170, h: h - 44 }, bh = B.h / 10;
-  panelTitle(ctx, c, tr(`"${N.prompt}" 다음 token, 위 10개 (온도 ${fx(S8.t, 2)})`, `Next token after "${N.prompt}", top 10 (temperature ${fx(S8.t, 2)})`), 16, 16);
+  panelTitle(ctx, c, tr(`"${N.prompt}" 다음 token, 위 10개 (temperature ${fx(S8.t, 2)})`, `Next token after "${N.prompt}", top 10 (temperature ${fx(S8.t, 2)})`), 16, 16);
   for (let k = 0; k < 10; k++) {
     const y = B.t + k * bh, wd = Math.min(1, p[k] / Math.max(0.3, p[0])) * B.w;
     txt(ctx, tokLab(N.pieces[k]), B.l - 8, y + bh / 2 + 4, { color: c.ink, size: 12, mono: true, align: "right", w: "600" });
@@ -204,7 +204,7 @@ const F8 = fig("cv8", 270, (ctx, w, h, c) => {
 function upd8() {
   paint(F8);
   const N = G2.next[S8.p];
-  $("r8").textContent = tr(`온도 1에서의 진짜 확률: ${N.pieces.slice(0, 3).map((t, k) => `"${tokLab(t)}" ${(N.p[k] * 100).toFixed(1)}%`).join(", ")}. 위 50개의 확률 합 ${(N.p50 * 100).toFixed(1)}%.\n온도를 바꾼 막대는 위 50개 안에서 다시 나눈 근사다. 온도가 낮으면 1등에 몰리고, 높으면 고르게 퍼진다.`,
+  $("r8").textContent = tr(`temperature 1에서의 진짜 확률: ${N.pieces.slice(0, 3).map((t, k) => `"${tokLab(t)}" ${(N.p[k] * 100).toFixed(1)}%`).join(", ")}. 위 50개의 확률 합 ${(N.p50 * 100).toFixed(1)}%.\ntemperature를 바꾼 막대는 위 50개 안에서 다시 나눈 근사다. temperature가 낮으면 1등에 몰리고, 높으면 고르게 퍼진다.`,
     `True probabilities at temperature 1: ${N.pieces.slice(0, 3).map((t, k) => `"${tokLab(t)}" ${(N.p[k] * 100).toFixed(1)}%`).join(", ")}. The top 50 together hold ${(N.p50 * 100).toFixed(1)}%.\nWith other temperatures the bars are an approximation re-split within the top 50. Low temperature piles onto the winner; high temperature spreads out.`);
 }
 bindSeg("g8p", v => { S8.p = +v; upd8(); });

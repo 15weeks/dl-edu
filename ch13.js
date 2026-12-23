@@ -63,8 +63,8 @@ const F2 = fig("cv2", w => (w >= 640 ? 330 : 420), (ctx, w, h, c) => {
 function upd2() {
   paint(F2);
   const hs = run2(), t = S2.n - 1, hp = t ? hs[t - 1] : 0;
-  $("r2").textContent = tr(`h${SUB(t + 1)} = tanh(${fx(S2.wx, 2)} × ${S2.x[t]} + ${fx(S2.wh, 2)} × ${fx(hp, 4)}) = tanh(${fx(S2.wx * S2.x[t] + S2.wh * hp, 4)}) = ${fx(hs[t], 4)}\n같은 w_x, w_h를 모든 칸에서 쓴다. w_h가 0이면 앞을 잊고, 1에 가까우면 오래 기억한다.`,
-    `h${SUB(t + 1)} = tanh(${fx(S2.wx, 2)} × ${S2.x[t]} + ${fx(S2.wh, 2)} × ${fx(hp, 4)}) = tanh(${fx(S2.wx * S2.x[t] + S2.wh * hp, 4)}) = ${fx(hs[t], 4)}\nThe same w_x and w_h are used at every step. With w_h at 0 it forgets the past; near 1 it remembers long.`);
+  $("r2").textContent = tr(`h${SUB(t)} ${t ? "≈ " + fx(hp, 4) : "= 0"} → h${SUB(t + 1)} = tanh(${fx(S2.wx, 2)} × ${S2.x[t]} + ${fx(S2.wh, 2)} × h${SUB(t)}) ≈ tanh(${fx(S2.wx * S2.x[t] + S2.wh * hp, 4)}) ≈ ${fx(hs[t], 4)}\n같은 w_x, w_h를 모든 칸에서 쓴다. w_h가 0이면 앞을 잊고, 1에 가까우면 오래 기억한다.`,
+    `h${SUB(t)} ${t ? "≈ " + fx(hp, 4) : "= 0"} → h${SUB(t + 1)} = tanh(${fx(S2.wx, 2)} × ${S2.x[t]} + ${fx(S2.wh, 2)} × h${SUB(t)}) ≈ tanh(${fx(S2.wx * S2.x[t] + S2.wh * hp, 4)}) ≈ ${fx(hs[t], 4)}\nThe same w_x and w_h are used at every step. With w_h at 0 it forgets the past; near 1 it remembers long.`);
 }
 F2.cv.addEventListener("click", ev => {
   const L = S2.lay; if (!L) return; const r = F2.cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
@@ -76,7 +76,7 @@ $("b2step").addEventListener("click", () => { stopRun(S2); S2.n = S2.n >= S2.x.l
 $("b2play").addEventListener("click", () => { S2.n = 1; upd2(); runSteps(S2, S2.x.length - 1, () => { S2.n++; upd2(); }, 450); });
 
 /* ================= 3절 / Section 3 ================= */
-// nn.RNN의 shape: 입력 (N, L, H_in) → 출력 (N, L, H), h_n (층, N, H)
+// nn.RNN의 shape: 입력 (N, L, H_in) → 출력 (N, L, H), h_n (layer 수, N, H)
 // Shapes of nn.RNN: input (N, L, H_in) → output (N, L, H), h_n (layers, N, H)
 const S3 = { N: 3, L: 5, Hin: 8, H: 16, nl: 2 };
 const pRNN = (k, Hin, H, nl) => { let s = 0; for (let l = 0; l < nl; l++) s += k * (H * (l ? H : Hin) + H * H + 2 * H); return s; };
@@ -106,13 +106,13 @@ const F3 = fig("cv3", w => (w >= 640 ? 230 : 470), (ctx, w, h, c) => {
 function upd3() {
   paint(F3);
   const { Hin, H, nl } = S3;
-  $("r3").textContent = tr(`parameter 수 (입력 ${Hin}, hidden ${H}, ${nl}layer): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\n한 layer = H·H_in + H·H + 2H (RNN). GRU는 gate가 3묶음이라 3배, LSTM은 4묶음이라 4배. 둘째 layer부터는 H_in = H.`,
-    `parameters (input ${Hin}, hidden ${H}, ${nl} layer${nl > 1 ? "s" : ""}): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\nOne layer = H·H_in + H·H + 2H (RNN). A GRU has 3 sets of gates, so 3×; an LSTM has 4, so 4×. From the second layer on, H_in = H.`);
+  $("r3").textContent = tr(`parameter 수 (입력 ${Hin}, hidden ${H}, layer ${nl}개): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\n한 layer = H·H_in + H·H + 2H (RNN). GRU는 weight가 3묶음(gate 2 + 후보)이라 3배, LSTM은 4묶음(gate 3 + 후보)이라 4배. 둘째 layer부터는 H_in = H.`,
+    `parameters (input ${Hin}, hidden ${H}, ${nl} layer${nl > 1 ? "s" : ""}): RNN ${commas(pRNN(1, Hin, H, nl))}, GRU ${commas(pRNN(3, Hin, H, nl))}, LSTM ${commas(pRNN(4, Hin, H, nl))}\nOne layer = H·H_in + H·H + 2H (RNN). A GRU has 3 weight sets (2 gates + candidate), so 3×; an LSTM has 4 (3 gates + candidate), so 4×. From the second layer on, H_in = H.`);
 }
 [["i3N", "N"], ["i3L", "L"], ["i3i", "Hin"], ["i3H", "H"], ["i3n", "nl"]].forEach(([id, k]) => bindRange(id, id.replace(/^i/, "o"), v => String(v), v => { S3[k] = v; upd3(); }));
 
 /* ================= 4절 / Section 4 ================= */
-// sine 외삽: 200칸으로 학습, 그 뒤 150칸은 자기 예측을 다시 넣어 이어 그린다
+// sine 이어 그리기(extrapolation): 200칸으로 학습, 그 뒤 150칸은 자기 예측을 다시 넣어 이어 그린다
 // Sine extrapolation: trained on 200 steps; the next 150 are drawn by feeding its own predictions back
 const SN = D13.sine, S4 = { H: "4" };
 const F4 = fig("cv4", 270, (ctx, w, h, c) => {
@@ -148,9 +148,10 @@ function generate(n, temp, seed) {
 const VOW = "aeiou";
 const F5 = fig("cv5", w => (w >= 600 ? 300 : 340), (ctx, w, h, c) => {
   const P = CH.emb2d, xs = P.map(p => p[0]), ys = P.map(p => p[1]), pad = 0.15, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const B = { l: 20, t: 30, w: w - 40, h: h - 50 }, X = v => B.l + (v - x0 + pad * (x1 - x0)) / ((1 + 2 * pad) * (x1 - x0)) * B.w, Y = v => B.t + B.h - (v - y0 + pad * (y1 - y0)) / ((1 + 2 * pad) * (y1 - y0)) * B.h;
+  const B = { l: 20, t: 44, w: w - 40, h: h - 64 }, X = v => B.l + (v - x0 + pad * (x1 - x0)) / ((1 + 2 * pad) * (x1 - x0)) * B.w, Y = v => B.t + B.h - (v - y0 + pad * (y1 - y0)) / ((1 + 2 * pad) * (y1 - y0)) * B.h;
   rrect(ctx, B.l, B.t, B.w, B.h, 6, c.bg, c.line);
-  panelTitle(ctx, c, tr(`글자 ${VOC.length}개의 embedding (8차원 → 2D로 PCA). 파랑 = 모음, 회색 = 자음, 주황 = 띄어쓰기·문장부호`, `Embeddings of the ${VOC.length} characters (8-D → 2-D by PCA). Blue = vowels, grey = consonants, orange = space and punctuation`), B.l, 16);
+  panelTitle(ctx, c, tr(`글자 ${VOC.length}개의 embedding (8개 숫자 → 2개, PCA)`, `Embeddings of the ${VOC.length} characters (8 numbers → 2, PCA)`), B.l, 16);
+  txt(ctx, tr("파랑 = 모음, 회색 = 자음, 주황 = 띄어쓰기·문장부호", "blue = vowels, grey = consonants, orange = space and punctuation"), B.l, 34, { color: c.muted, size: 11 });
   [...VOC].forEach((ch, k) => {
     const col = VOW.includes(ch) ? c.sig : /[a-z]/.test(ch) ? c.muted : c.miss;
     txtBg(ctx, c, ch === " " ? "␣" : ch, X(P[k][0]), Y(P[k][1]) + 5, { color: col, size: 15, w: "700", align: "center", mono: true });
@@ -158,11 +159,11 @@ const F5 = fig("cv5", w => (w >= 600 ? 300 : 340), (ctx, w, h, c) => {
 });
 function upd5() {
   paint(F5);
-  $("r5").textContent = tr(`온도 ${fx(S5.temp, 2)}로 만든 200글자 (browser 안의 LSTM, int8 weight):\n`, `200 characters generated at temperature ${fx(S5.temp, 2)} (the LSTM in the browser, int8 weights):\n`) + generate(200, S5.temp, S5.seed);
+  $("r5").textContent = tr(`temperature T = ${fx(S5.temp, 2)}에서 만든 200글자 (browser 안의 LSTM):\n`, `200 characters generated at temperature T = ${fx(S5.temp, 2)} (the LSTM in the browser):\n`) + generate(200, S5.temp, S5.seed);
 }
 bindRange("i5t", "o5t", v => fx(v, 2), v => { S5.temp = v; upd5(); });
 $("b5gen").addEventListener("click", () => { S5.seed++; upd5(); });
-// 학습 단계별로 만든 글 (Python, 온도 0.8)
+// 학습 단계별로 만든 글 (Python, temperature 0.8)
 // Text generated at each training stage (Python, temperature 0.8)
 $("t5").innerHTML = Object.entries(CH.snaps).map(([st, v]) => `<tr><td class="num">${st}</td><td class="num">${v.loss.toFixed(3)}</td><td><code>${v.text.slice(0, 110).replace(/&/g, "&amp;").replace(/</g, "&lt;")}…</code></td></tr>`).join("");
 
@@ -194,17 +195,17 @@ bindRange("i6o", "o6o", v => fx(v, 2), v => { S6.o = v; upd6(); });
 // Gradient against distance (before training), and the long-memory experiment (after training)
 const GR = D13.grads, MEM = D13.memory;
 const F7 = fig("cv7", 270, (ctx, w, h, c) => {
-  const B = { l: 58, t: 30, w: w - 76, h: h - 74 }, A = axes(ctx, c, B, [0, 99], [-26, 1], { xt: [0, 20, 40, 60, 80, 99], yt: [0, -5, -10, -15, -20, -25].map(v => [v, v ? "10" + SUP(v) : "1"]), xlabel: tr("거리 T − t (몇 칸 앞의 입력인가)", "distance T − t (how many steps back the input is)") });
-  panelTitle(ctx, c, tr("마지막 출력에 대한 t번째 입력의 gradient 크기 (log, 학습 전)", "Size of the gradient of the last output w.r.t. input t (log, before training)"), B.l, 16);
+  const B = { l: 58, t: 30, w: w - 76, h: h - 74 }, A = axes(ctx, c, B, [0, 99], [-26, 1], { xt: [0, 20, 40, 60, 80, 99], yt: [0, -5, -10, -15, -20, -25].map(v => [v, v ? "10" + SUP(v) : "1"]), xlabel: tr("거리 (몇 칸 앞의 입력인가)", "distance (how many steps back the input is)") });
+  panelTitle(ctx, c, tr("입력을 조금 바꿀 때 마지막 출력이 변하는 정도 (gradient, log, 학습 전)", "How much an input moves the last output (gradient, log)"), B.l, 16);
   [[GR.RNN, c.fa, "RNN"], [GR.LSTM, c.sig, tr("LSTM (기본값)", "LSTM (default)")], [GR.LSTM_f3, c.ok, tr("LSTM, forget bias 3", "LSTM, forget bias 3")]].forEach(([g, col, lab], k) => {
     line(ctx, g.map((v, d) => [A.X(d), A.Y(Math.max(-26, v))]), col, 2.2);
     txtBg(ctx, c, lab, A.X(k === 2 ? 70 : 30 + 22 * k), A.Y(Math.max(-26, g[k === 2 ? 70 : 30 + 22 * k])) + (k === 2 ? -10 : 16), { color: col, size: 11.5, w: "700" });
   });
 });
 const F7b = fig("cv7b", 260, (ctx, w, h, c) => {
-  const B = { l: 52, t: 30, w: w - 70, h: h - 74 }, n = MEM.T.length, A = axes(ctx, c, B, [-0.5, n - 0.5], [0.4, 1.02], { xt: MEM.T.map((T, k) => [k, String(T)]), yt: [[0.5, "50%"], [0.75, "75%"], [1, "100%"]], xlabel: tr("기억해야 하는 거리 T", "distance to remember, T") });
+  const B = { l: 52, t: 30, w: w - 70, h: h - 74 }, n = MEM.T.length, A = axes(ctx, c, B, [-0.5, n - 0.5], [0.4, 1.02], { xt: MEM.T.map((T, k) => [k, String(T)]), yt: [[0.5, "50%"], [0.75, "75%"], [1, "100%"]], xlabel: tr("기억해야 하는 거리 D", "distance to remember, D") });
   line(ctx, [[B.l, A.Y(0.5)], [B.l + B.w, A.Y(0.5)]], c.muted, 1, [4, 4]); txt(ctx, tr("찍기 (50%)", "guessing (50%)"), B.l + B.w - 4, A.Y(0.5) - 5, { color: c.muted, size: 10.5, align: "right" });
-  panelTitle(ctx, c, tr("첫 글자 기억하기: seed 3개의 시험 accuracy (점) — 2,000번 학습", "Recall the first bit: test accuracy of 3 seeds (dots) — 2,000 training steps"), B.l, 16);
+  panelTitle(ctx, c, tr("첫 값 기억하기: seed 3개의 시험 accuracy (점) — 2,000번 학습", "Recall the first bit: test accuracy, 3 seeds (dots), 2,000 steps"), B.l, 16);
   [["RNN", c.fa, -0.2], ["LSTM", c.sig, 0], ["LSTM_f3", c.ok, 0.2]].forEach(([k, col, dx]) => MEM[k].forEach((accs, i) => accs.forEach(a => dot(ctx, A.X(i + dx), A.Y(a), 4, col, c.bg))));
   [["RNN", c.fa], [tr("LSTM (forget bias 1)", "LSTM (forget bias 1)"), c.sig], ["LSTM (forget bias 3)", c.ok]].forEach(([lab, col], k) => { const y = A.Y(0.8) + k * 16; dot(ctx, B.l + 12, y, 4, col); txt(ctx, lab, B.l + 22, y + 4, { color: col, size: 11, w: "600" }); });
 });

@@ -43,8 +43,8 @@ const F1 = fig("cv1", w => (w >= 640 ? 300 : 600), (ctx, w, h, c) => {
     }
   }
 });
-function upd1() { paint(F1); $("r1").textContent = tr(`숫자 196개 → code 16개(보라 막대) → 다시 196개. 시험 10,000장 평균 복원 오차 MSE ${D10.dae.mse} (pixel 0~1).\nnetwork 196-64-16-64-196, parameter 27,476개. 정답 label 없이 "입력 = 정답"으로 학습한다.`,
-  `196 numbers → a 16-number code (violet bars) → 196 again. Mean rebuild error over 10,000 test images: MSE ${D10.dae.mse} (pixels 0–1).\nNetwork 196-64-16-64-196, 27,476 parameters. Trained with no labels: "input = target".`); }
+function upd1() { paint(F1); $("r1").textContent = tr(`숫자 196개 → code 16개(보라 막대) → 다시 196개. 시험 10,000장 평균 복원 오차 MSE ${D10.dae.mse} (pixel 0~1).\nnetwork 196-64-16-64-196, parameter 27,476개. 정답 label 없이 깨끗한 원래 그림을 정답으로 학습했다 (이 network는 2절의 denoising 학습도 함께 했다).`,
+  `196 numbers → a 16-number code (violet bars) → 196 again. Mean rebuild error over 10,000 test images: MSE ${D10.dae.mse} (pixels 0–1).\nNetwork 196-64-16-64-196, 27,476 parameters. Trained with no labels, the clean original as the target (this network also had the denoising training of section 2).`); }
 $("b1next").addEventListener("click", () => { S1.start = (S1.start + 7) % NS; upd1(); });
 
 /* ================= 2절 / Section 2 ================= */
@@ -140,9 +140,9 @@ const F5 = fig("cv5", w => (w >= 600 ? 340 : 600), (ctx, w, h, c) => {
   const cell = wide ? Math.min(12, (w - side - 70) / 14) : 10, x0 = wide ? B.l + side + 40 : 16, y0 = wide ? 60 : B.t + side + 40;
   panelTitle(ctx, c, tr(`+ 자리를 decoder가 그린 것`, `what the decoder draws at +`), x0, y0 - 12);
   drawImg(ctx, c, decode2(S5.z), 14, 14, x0, y0, cell);
-  txt(ctx, `z = (${fx(S5.z[0], 1)}, ${fx(S5.z[1], 1)})`, x0, y0 + 14 * cell + 18, { color: c.muted, size: 11.5, mono: true });
+  txt(ctx, `z ≈ (${fx(S5.z[0], 1)}, ${fx(S5.z[1], 1)})`, x0, y0 + 14 * cell + 18, { color: c.muted, size: 11.5, mono: true });
 });
-function upd5() { paint(F5); $("r5").textContent = tr(`z = (${fx(S5.z[0], 2)}, ${fx(S5.z[1], 2)}): 숫자 2개만으로 196 pixel 그림 하나를 그린다. 같은 숫자는 latent 공간에서 모여 있고, 무리 사이를 지나면 그림이 서서히 바뀐다.`, `z = (${fx(S5.z[0], 2)}, ${fx(S5.z[1], 2)}): two numbers are enough to draw a 196-pixel picture. Digits of the same kind gather together in latent space, and moving between groups changes the picture gradually.`); }
+function upd5() { paint(F5); $("r5").textContent = tr(`z ≈ (${fx(S5.z[0], 2)}, ${fx(S5.z[1], 2)}): 숫자 2개만으로 196 pixel 그림 하나를 그린다. 같은 숫자는 latent 공간에서 모여 있고, 무리 사이를 지나면 그림이 서서히 바뀐다.`, `z ≈ (${fx(S5.z[0], 2)}, ${fx(S5.z[1], 2)}): two numbers are enough to draw a 196-pixel picture. Digits of the same kind gather together in latent space, and moving between groups changes the picture gradually.`); }
 dragOn(F5, (px, py) => { const L = S5.lay; return L && px >= L.B.l && px <= L.B.l + L.B.w && py >= L.B.t && py <= L.B.t + L.B.h ? 1 : null; }, (k, px, py) => { S5.z = S5.lay.inv(px, py); upd5(); });
 
 /* ================= 7절 / Section 7 ================= */
@@ -157,7 +157,7 @@ const F7 = fig("cv7", w => (w >= 600 ? 300 : 520), (ctx, w, h, c) => {
     if (S7.rand) S7.rand.forEach(z => { line(ctx, [[X(z[0]) - 5, Y(z[1]) - 5], [X(z[0]) + 5, Y(z[1]) + 5]], c.fa, 2); line(ctx, [[X(z[0]) - 5, Y(z[1]) + 5], [X(z[0]) + 5, Y(z[1]) - 5]], c.fa, 2); });
   });
   const x0 = wide ? B.l + side + 30 : 16, y0 = wide ? 50 : B.t + side + 40, n = 9, cell = Math.min(5.5, (w - x0 - 20) / n / 15.5);
-  panelTitle(ctx, c, tr(`${SY[S7.a]}에서 ${SY[S7.b]}까지 9걸음`, `From ${SY[S7.a]} to ${SY[S7.b]} in 9 steps`), x0, y0 - 12);
+  panelTitle(ctx, c, tr(`${SY[S7.a]}에서 ${SY[S7.b]}까지 그림 9장 (t = 0, 1/8, …, 1)`, `From ${SY[S7.a]} to ${SY[S7.b]}: 9 pictures (t = 0, 1/8, …, 1)`), x0, y0 - 12);
   for (let k = 0; k < n; k++) { const t = k / (n - 1), z = [za[0] + (zb[0] - za[0]) * t, za[1] + (zb[1] - za[1]) * t]; drawImg(ctx, c, decode2(z), 14, 14, x0 + k * 15.5 * cell, y0, cell); }
   if (S7.rand) {
     panelTitle(ctx, c, tr("무작위 점 (빨간 ×)을 decoder로", "Random points (red ×) through the decoder"), x0, y0 + 14 * cell + 40);

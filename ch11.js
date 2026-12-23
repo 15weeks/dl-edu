@@ -89,9 +89,12 @@ function upd1() {
   paint(F1);
   const K = KER[S1.k], pi = Math.floor(S1.p / 5), pj = S1.p % 5, terms = [];
   for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) { const x = X1[(pi + u) * 7 + pj + v]; if (x && K[u * 3 + v]) terms.push(`${x}·(${S1.k === "blur" ? "1/9" : String(K[u * 3 + v]).replace("-", "−")})`); }
-  const y = conv3(X1, 7, K, pi, pj);
-  $("r1").textContent = tr(`출력 (${pi}, ${pj}) = 창 안 9칸의 (입력 × kernel) 합 = ${terms.length ? terms.join(" + ") : "0"} = ${fx(y, S1.k === "blur" ? 2 : 0)}  (0인 곱은 뺐다)`,
-    `output (${pi}, ${pj}) = sum over the 9 cells in the window of (input × kernel) = ${terms.length ? terms.join(" + ") : "0"} = ${fx(y, S1.k === "blur" ? 2 : 0)}  (zero products left out)`);
+  const y = conv3(X1, 7, K, pi, pj), nT = terms.length;
+  // 흐리기: 합을 n/9로 쓰고, 나누어떨어지지 않으면 ≈ 뒤에 반올림 값
+  // Blur: write the sum as n/9, with the rounded value after ≈ when it is not exact
+  const res = S1.k === "blur" && nT ? ` = ${nT}/9 ${nT % 9 ? "≈" : "="} ${fx(y, 2)}` : ` = ${fx(y, 0)}`;
+  $("r1").textContent = tr(`출력 (${pi}, ${pj}) = 창 안 9칸의 (입력 × kernel) 합 = ${nT ? terms.join(" + ") : "0"}${res}  (0인 곱은 뺐다)`,
+    `output (${pi}, ${pj}) = sum over the 9 cells in the window of (input × kernel) = ${nT ? terms.join(" + ") : "0"}${res}  (zero products left out)`);
 }
 bindSeg("g1k", v => { S1.k = v; upd1(); });
 $("b1step").addEventListener("click", () => { stopRun(S1); S1.p = (S1.p + 1) % 25; upd1(); });
@@ -114,9 +117,9 @@ const F2 = fig("cv2", w => (w >= 640 ? 230 : 470), (ctx, w, h, c) => {
 });
 function upd2() {
   paint(F2); paint(F2b);
-  const y = conv28(mnist(S2.i), S2.k), s = S2.k.reduce((a, b) => a + b, 0);
-  $("r2").textContent = tr(`kernel 9칸의 합 = ${fx(s, 2)}, 출력 범위 ${fx(Math.min(...y), 2)} ~ ${fx(Math.max(...y), 2)}\n합이 0이면 고른 곳은 0이 되고 바뀌는 곳(경계)만 남는다. 합이 1이면 밝기는 그대로 두고 모양만 바꾼다.`,
-    `sum of the 9 kernel cells = ${fx(s, 2)}, output range ${fx(Math.min(...y), 2)} to ${fx(Math.max(...y), 2)}\nA sum of 0 turns flat areas into 0 and keeps only changes (edges). A sum of 1 keeps the brightness and only reshapes.`);
+  const y = conv28(mnist(S2.i), S2.k), s = S2.k.reduce((a, b) => a + b, 0), eq = Math.abs(s * 100 - Math.round(s * 100)) < 1e-6 ? "=" : "≈";
+  $("r2").textContent = tr(`kernel 9칸의 합 ${eq} ${fx(s, 2)}, 출력 범위 ${fx(Math.min(...y), 2)} ~ ${fx(Math.max(...y), 2)}\n합이 0이면 값이 평평한 곳은 0이 되고 값이 바뀌는 곳(경계)만 남는다. 합이 1이면 밝기는 그대로 두고 모양만 바꾼다.`,
+    `sum of the 9 kernel cells ${eq} ${fx(s, 2)}, output range ${fx(Math.min(...y), 2)} to ${fx(Math.max(...y), 2)}\nA sum of 0 turns flat areas into 0 and keeps only changes (edges). A sum of 1 keeps the brightness and only reshapes.`);
 }
 F2.cv.addEventListener("click", ev => {
   const L = S2.lay; if (!L) return; const r = F2.cv.getBoundingClientRect(), j = Math.floor((ev.clientX - r.left - L.kx) / L.kc), i = Math.floor((ev.clientY - r.top - L.ky) / L.kc);
@@ -129,7 +132,7 @@ $("b2next").addEventListener("click", () => { S2.i = (S2.i + 3) % NM; upd2(); })
 // The 8 kernels of the trained CNN's first layer and their feature maps
 const F2b = fig("cv2b", w => (w >= 640 ? 200 : 380), (ctx, w, h, c) => {
   const per = w >= 640 ? 8 : 4, colW = (w - 24) / per, kc = Math.min(7, (colW - 10) / 5), mc = Math.min(3.6, (colW - 8) / 28), f = cnnForward(mnist(S2.i));
-  panelTitle(ctx, c, tr("학습한 CNN 1층: kernel 5×5 (위)와 feature map 28×28 (아래, ReLU 뒤)", "Trained CNN, layer 1: 5×5 kernels (top) and 28×28 feature maps (below, after ReLU)"), 12, 16);
+  panelTitle(ctx, c, tr("첫 layer: kernel 5×5 (위), feature map 28×28 (아래, ReLU 뒤)", "Layer 1: 5×5 kernels (top), 28×28 feature maps (below, after ReLU)"), 12, 16);
   for (let o = 0; o < 8; o++) {
     const col = o % per, row = Math.floor(o / per), x0 = 12 + col * colW, y0 = 30 + row * (5 * kc + 28 * mc + 30);
     drawImg(ctx, c, Array.from(NET[0].W.subarray(o * 25, o * 25 + 25)), 5, 5, x0 + (28 * mc - 5 * kc) / 2, y0, kc, { div: true });
@@ -209,7 +212,7 @@ $("b4step").addEventListener("click", () => { S4.n = S4.n >= 4 ? 1 : S4.n + 1; u
 $("b4all").addEventListener("click", () => { S4.n = 4; upd4(); });
 
 /* ================= 5절 / Section 5 ================= */
-// pooling: 1층 feature map 28×28 → 14×14 → 7×7, max와 mean을 나란히
+// pooling: 첫 layer feature map 28×28 → 14×14 → 7×7, max와 mean을 나란히
 // Pooling: a layer-1 feature map 28×28 → 14×14 → 7×7, max and mean side by side
 const S5 = { i: 10, ch: 2 };
 const F5 = fig("cv5", w => (w >= 600 ? 380 : 340), (ctx, w, h, c) => {
@@ -226,7 +229,7 @@ const F5 = fig("cv5", w => (w >= 600 ? 380 : 340), (ctx, w, h, c) => {
     });
   });
 });
-function upd5() { paint(F5); $("r5").textContent = tr(`숫자 ${MY[S5.i]}, 1층 feature map ${S5.ch + 1}번 (ReLU 뒤). 2×2 칸마다 하나로: max는 가장 센 반응을 남겨 획이 굵고 또렷하다, mean은 평균이라 흐려진다.\n크기는 한 번에 가로·세로 반, 칸 수는 1/4. 학습할 parameter는 0개.`, `Digit ${MY[S5.i]}, layer-1 feature map no. ${S5.ch + 1} (after ReLU). One value per 2×2 block: max keeps the strongest response, so strokes stay thick and sharp; mean averages, so they blur.\nEach step halves width and height (a quarter of the cells). No parameters to learn.`); }
+function upd5() { paint(F5); $("r5").textContent = tr(`숫자 ${MY[S5.i]}, 첫 layer feature map ${S5.ch + 1}번 (ReLU 뒤). 2×2 칸마다 하나로: max는 가장 센 반응을 남겨 획이 굵고 또렷하다, mean은 평균이라 흐려진다.\n크기는 한 번에 가로·세로 반, 칸 수는 1/4. 학습할 parameter는 0개.`, `Digit ${MY[S5.i]}, layer-1 feature map no. ${S5.ch + 1} (after ReLU). One value per 2×2 block: max keeps the strongest response, so strokes stay thick and sharp; mean averages, so they blur.\nEach step halves width and height (a quarter of the cells). No parameters to learn.`); }
 $("b5ch").addEventListener("click", () => { S5.ch = (S5.ch + 1) % 8; upd5(); });
 $("b5next").addEventListener("click", () => { S5.i = (S5.i + 3) % NM; upd5(); });
 
@@ -274,7 +277,7 @@ function upd6() {
 bindSeg("g6n", v => { S6.n = v; upd6(); });
 
 /* ================= 7절 / Section 7 ================= */
-// 숫자 그리기 → CNN 확률과 2층 feature map 16장
+// 숫자 그리기 → CNN 확률과 둘째 layer feature map 16장
 // Draw a digit → CNN probabilities and the 16 layer-2 feature maps
 const S7 = { a: mnist(14), lay: null, prev: null, si: 14 };
 function prep(a) {
@@ -310,7 +313,7 @@ const F7 = fig("cv7", w => (w >= 700 ? 330 : 720), (ctx, w, h, c) => {
   panelTitle(ctx, c, tr("여기에 숫자를 그린다 (끌기)", "Draw a digit here (drag)"), G.l, 18);
   drawImg(ctx, c, S7.a, 28, 28, G.l, G.t, cell);
   const mx = wide ? G.l + G.s + 30 : 16, my = wide ? G.t : G.t + G.s + 40, per = wide ? 4 : 8, mc = wide ? Math.min(4, (w - mx - 250 - per * 6) / per / 14) : Math.min(3.6, (w - 32 - per * 6) / per / 14);
-  panelTitle(ctx, c, tr("2층 feature map 16장 (14×14)", "16 layer-2 feature maps (14×14)"), mx, my - 12);
+  panelTitle(ctx, c, tr("둘째 layer feature map 16장 (14×14)", "16 layer-2 feature maps (14×14)"), mx, my - 12);
   f.c2.forEach((m, o) => drawImg(ctx, c, m, 14, 14, mx + (o % per) * (14 * mc + 6), my + Math.floor(o / per) * (14 * mc + 6), mc, { max: Math.max(1e-6, ...m) }));
   const B = wide ? { l: mx + per * (14 * mc + 6) + 24, t: G.t, w: w - (mx + per * (14 * mc + 6) + 24) - 12, h: G.s } : { l: 16, t: my + (16 / per) * (14 * mc + 6) + 30, w: w - 32, h: 190 };
   panelTitle(ctx, c, tr("CNN의 softmax 확률", "CNN softmax probabilities"), B.l, B.t - 12);
@@ -319,7 +322,7 @@ const F7 = fig("cv7", w => (w >= 700 ? 330 : 720), (ctx, w, h, c) => {
 function upd7() {
   paint(F7);
   const p = cnnForward(prep(S7.a)).probs, k = p.indexOf(Math.max(...p));
-  $("r7").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%). CNN parameter ${commas(D11.cnn.params)}개, MNIST 시험 accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (page의 int8 weight로)\n8장의 FFN 196-64-10은 parameter 13,258개로 95.8%.`, `Answer: ${k} (${Math.round(p[k] * 100)}%). CNN with ${commas(D11.cnn.params)} parameters, MNIST test accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (with the page's int8 weights)\nChapter 8's FFN 196-64-10: 13,258 parameters, 95.8%.`);
+  $("r7").textContent = tr(`답: ${k} (${Math.round(p[k] * 100)}%). CNN parameter ${commas(D11.cnn.params)}개, MNIST 시험 accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (page의 8-bit weight로)\n8장의 FFN 196-64-10 (14×14로 줄인 입력): parameter 13,258개, 95.8%.`, `Answer: ${k} (${Math.round(p[k] * 100)}%). CNN with ${commas(D11.cnn.params)} parameters, MNIST test accuracy ${(D11.cnn.acc * 100).toFixed(1)}% (with the page's 8-bit weights)\nChapter 8's FFN 196-64-10 (inputs shrunk to 14×14): 13,258 parameters, 95.8%.`);
 }
 function paint7(px, py) {
   const { G, cell } = S7.lay, cx = (px - G.l) / cell, cy = (py - G.t) / cell;
@@ -378,7 +381,7 @@ function warp(a, ang, sc, dx, dy, flip) {
 }
 const F8 = fig("cv8", w => (w >= 640 ? 170 : 330), (ctx, w, h, c) => {
   const a = fmn(S8.i), r = makeRng(S8.seed), per = w >= 640 ? 7 : 4, cell = Math.min(3.4, (w - 24 - per * 14) / per / 28);
-  const ang = (r.u() - 0.5) * 40, dx = (r.u() - 0.5) * 5.6, dy = (r.u() - 0.5) * 5.6, sc = 0.8 + 0.4 * r.u(), ex = Math.floor(r.u() * 18), ey = Math.floor(r.u() * 18), ew = 6 + Math.floor(r.u() * 5);
+  const ang = (r.u() - 0.5) * 30, dx = (r.u() - 0.5) * 5.6, dy = (r.u() - 0.5) * 5.6, sc = 0.8 + 0.4 * r.u(), ex = Math.floor(r.u() * 18), ey = Math.floor(r.u() * 18), ew = 6 + Math.floor(r.u() * 5);
   const items = [
     [tr("원래", "original"), a, null],
     [`Rotation(${Math.round(ang)}°)`, warp(a, ang * Math.PI / 180, 1, 0, 0, false), null],
@@ -394,7 +397,7 @@ const F8 = fig("cv8", w => (w >= 640 ? 170 : 330), (ctx, w, h, c) => {
     txt(ctx, lab, x0 + 14 * cell, y0 + 28 * cell + 15, { color: k ? c.ink : c.miss, size: 10.5, mono: true, align: "center", w: k ? "400" : "700" });
   });
 });
-function upd8() { paint(F8); $("r8").textContent = tr(`${fname(S8.i)} 한 장. 학습 때마다 무작위로 바꿔 보여 주면 data가 늘어난 효과가 난다 (5장 data augmentation). Normalize는 모양은 그대로, 숫자 범위만 0~1에서 −1~1로.\n좌우 뒤집기는 옷에는 괜찮지만 숫자(MNIST)에는 안 된다: 바꾼 뒤에도 정답이 같아야 한다.`, `One ${fname(S8.i)}. Showing a different random version every time it is used for training acts like more data (chapter 5, data augmentation). Normalize keeps the shape and only moves the range from 0–1 to −1–1.\nA horizontal flip is fine for clothes but not for digits (MNIST): the label must still be right after the change.`); }
+function upd8() { paint(F8); $("r8").textContent = tr(`${fname(S8.i)} 한 장. 학습 때마다 무작위로 바꿔 보여 주면 data가 늘어난 효과가 난다 (8장 7절 data augmentation). Normalize는 모양은 그대로, 숫자 범위만 0~1에서 −1~1로.\n좌우 뒤집기는 옷에는 괜찮지만 숫자(MNIST)에는 안 된다: 바꾼 뒤에도 정답이 같아야 한다.\n그림의 이름은 torchvision의 RandomRotation, RandomAffine(translate, scale), RandomHorizontalFlip, RandomErasing (ToTensor 뒤에 넣는다), Normalize. 아래 code는 회전(±15°)과 이동만 쓴다.`, `One ${fname(S8.i)}. Showing a different random version every time it is used for training acts like more data (data augmentation, chapter 8 section 7). Normalize keeps the shape and only moves the range from 0–1 to −1–1.\nA horizontal flip is fine for clothes but not for digits (MNIST): the label must still be right after the change.\nThe panels are torchvision's RandomRotation, RandomAffine (translate, scale), RandomHorizontalFlip, RandomErasing (goes after ToTensor) and Normalize. The code below uses only rotation (±15°) and shift.`); }
 $("b8roll").addEventListener("click", () => { S8.seed++; upd8(); });
 $("b8next").addEventListener("click", () => { S8.i = (S8.i + 1) % 10; upd8(); });
 

@@ -26,7 +26,7 @@ function bars(ctx, c, B, items, yr, o = {}) {
 }
 
 /* ================= 2절 / Section 2 ================= */
-// layer별 freeze 스위치: 출발 data로 학습한 값(또는 무작위)에서 시작해 도착 data 500장으로 다시 학습 (3번 평균)
+// layer별 freeze 스위치: source data로 학습한 값(또는 무작위)에서 시작해 target data 500장으로 다시 학습 (3번 평균)
 // Per-layer freeze switches: start from source-trained values (or random) and retrain on 500 target images (mean of 3 runs)
 const S2 = { dir: "mnist_fmnist", init: "pre", f1: 0, f2: 0 };
 const PC = [208, 3216, 7850];
@@ -36,7 +36,7 @@ const F2 = fig("cv2", w => (w >= 700 ? 330 : 640), (ctx, w, h, c) => {
   // 왼쪽: network 그림과 스위치 상태
   // Left: the network and the switch states
   const blocks = [["conv1", "5×5 × 8", S2.f1, PC[0]], ["conv2", "5×5 × 16", S2.f2, PC[1]], ["head", "Linear 784→10", 0, PC[2]]], bw = wide ? 92 : (w - 60) / 3, x0 = 16, y0 = 52;
-  panelTitle(ctx, c, tr(`${src}로 배운 몸통 → ${dst} 500장`, `body learned on ${src} → 500 ${dst} images`), x0, 18);
+  panelTitle(ctx, c, tr(`${src}로 배운 body → ${dst} 500장`, `body learned on ${src} → 500 ${dst} images`), x0, 18);
   blocks.forEach(([name, sub, fr, p], k) => {
     const x = x0 + k * (bw + 12), isHead = k === 2, col = isHead ? c.miss : fr ? c.sig : c.ok;
     rrect(ctx, x, y0, bw, 96, 8, fr ? c.sigwash : isHead ? c.wash : c.okwash, col, 1.6);
@@ -60,14 +60,18 @@ const F2 = fig("cv2", w => (w >= 700 ? 330 : 640), (ctx, w, h, c) => {
   txtBg(ctx, c, tr(`${dst} 60,000장 전부로 학습: ${pct(T.full)}`, `trained on all 60,000 ${dst}: ${pct(T.full)}`), B.l + B.w - 4, A.Y(T.full) - 6, { color: c.fa, size: 11, w: "600", align: "right" });
   txt(ctx, tr(`${src} 값으로 시작`, `start from ${src}`), B.l + B.w / 4, B.t + B.h + 44, { color: c.ok, size: 11, w: "700", align: "center" });
   txt(ctx, tr("무작위로 시작", "random start"), B.l + 3 * B.w / 4, B.t + B.h + 44, { color: c.muted, size: 11, w: "700", align: "center" });
-  txt(ctx, tr("● freeze  ○ 학습 (1층, 2층)", "● frozen  ○ trained (layer 1, layer 2)"), B.l, B.t - 12, { color: c.muted, size: 10.5 });
+  txt(ctx, tr("● freeze  ○ 학습 (layer 1, layer 2)", "● frozen  ○ trained (layer 1, layer 2)"), B.l, B.t - 12, { color: c.muted, size: 10.5 });
+  // 막대 위 선과 세로축 시작 알림 (세로축이 0에서 시작하지 않는다)
+  // Notes on the lines above the bars and on where the vertical axis starts (not at 0)
+  [tr("막대 위 선 = 3번의 standard deviation", "line on a bar = SD of the 3 runs"), tr(`세로축은 ${Math.round(lo * 100)}%에서 시작`, `vertical axis starts at ${Math.round(lo * 100)}%`)]
+    .forEach((s, j) => txt(ctx, s, x0, y0 + 130 + j * 15, { color: c.muted, size: 10.5 }));
 });
 function upd2() {
   paint(F2);
   const T = D12.transfer[S2.dir], k = key2(S2.init, S2.f1, S2.f2), [m, sd] = T[k], tp = (S2.f1 ? 0 : PC[0]) + (S2.f2 ? 0 : PC[1]) + PC[2];
   const base = T.rand00[0];
-  $("r2").textContent = tr(`시험 accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)} (3번 평균), 학습하는 parameter ${commas(tp)}개\n무작위로 시작해 모두 학습한 경우(${pct(base)})보다 ${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)}%p`,
-    `test accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)} (mean of 3 runs), ${commas(tp)} trained parameters\n${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)} points vs a random start with every layer trained (${pct(base)})`);
+  $("r2").textContent = tr(`시험 accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)}%p (3번의 평균 ± standard deviation), 학습하는 parameter ${commas(tp)}개\n무작위로 시작해 모두 학습한 경우(${pct(base)})보다 ${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)}%p`,
+    `test accuracy ${pct(m)} ± ${(sd * 100).toFixed(1)} points (mean ± SD of 3 runs), ${commas(tp)} trained parameters\n${m >= base ? "+" : "−"}${Math.abs((m - base) * 100).toFixed(1)} points vs a random start with every layer trained (${pct(base)})`);
 }
 bindSeg("g2d", v => { S2.dir = v; upd2(); });
 bindSeg("g2i", v => { S2.init = v; upd2(); });
@@ -75,7 +79,7 @@ bindSeg("g2a", v => { S2.f1 = +v; upd2(); });
 bindSeg("g2b", v => { S2.f2 = +v; upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// residual connection: 30층을 거꾸로 지나는 gradient의 크기 (너비 32, tanh, 무작위 weight 5번 평균)
+// residual connection: layer 30개를 거꾸로 지나는 gradient의 크기 (너비 32, tanh, 무작위 weight 5번 평균)
 // Residual connections: size of the gradient travelling back through 30 layers (width 32, tanh, mean of 5 random weight draws)
 const S3 = { s: 0.5 };
 function gradNorms(s, residual, L = 30, n = 32, reps = 5) {
@@ -103,11 +107,19 @@ const F3 = fig("cv3", 280, (ctx, w, h, c) => {
   txtBg(ctx, c, tr("보통 layer: h ← tanh(Wh)", "plain: h ← tanh(Wh)"), A.X(4), A.Y(P[4]) + 18, { color: c.fa, size: 11.5, w: "700" });
   txtBg(ctx, c, tr("residual: h ← h + tanh(Wh)", "residual: h ← h + tanh(Wh)"), A.X(4), A.Y(R[4]) - 10, { color: c.ok, size: 11.5, w: "700" });
 });
+// 배수(log10 값 v)를 유효숫자 2자리로: 5.28 → 5.3, 5.8e-10 → 5.8×10⁻¹⁰
+// A factor (log10 value v) to 2 significant figures: 5.28 → 5.3, 5.8e-10 → 5.8×10⁻¹⁰
+function fX(v) {
+  if (v >= -2 && v < 3) return String(Number(Math.pow(10, v).toPrecision(2)));
+  let e = Math.floor(v), m = Number(Math.pow(10, v - e).toPrecision(2));
+  if (m >= 10) { m = 1; e += 1; }
+  return `${m.toFixed(1)}×10${SUP(e)}`;
+}
 function upd3() {
   paint(F3);
-  const P = gradNorms(S3.s, false), R = gradNorms(S3.s, true), f = v => "10" + SUP(Math.round(v));
-  $("r3").textContent = tr(`weight standard deviation ${fx(S3.s, 2)}/√32. 출력 쪽(30층)에서 입력 쪽(0층)까지 오면 gradient가: 보통 layer 약 ×${f(P[0] - P[30])}, residual 약 ×${f(R[0] - R[30])}\n보통 layer는 standard deviation에 따라 gradient가 사라지거나 커진다. residual은 더하기 길(h + …)이 gradient를 적어도 1배로 넘겨 주어 사라지지 않는다.`,
-    `weight SD ${fx(S3.s, 2)}/√32. From the output side (layer 30) back to the input side (layer 0) the gradient changes by: plain about ×${f(P[0] - P[30])}, residual about ×${f(R[0] - R[30])}\nIn plain layers the gradient vanishes or grows depending on the SD. With residuals the addition path (h + …) passes at least ×1 of the gradient along, so it does not vanish.`);
+  const P = gradNorms(S3.s, false), R = gradNorms(S3.s, true), f = fX;
+  $("r3").textContent = tr(`weight standard deviation ${fx(S3.s, 2)}/√32 (1/√32 = 9장의 Xavier 값). 출력 쪽(layer 30)에서 입력 쪽(layer 0)까지 오면 gradient가: 보통 layer 약 ×${f(P[0] - P[30])}, residual 약 ×${f(R[0] - R[30])}\n보통 layer는 standard deviation에 따라 gradient가 사라지거나 커진다. residual은 shortcut(h + …)이 gradient를 1배 그대로 넘겨 주는 길이 늘 있어 0으로 줄어들기 어렵다. 대신 커질 수는 있다 (slider를 키워 보라).`,
+    `weight SD ${fx(S3.s, 2)}/√32 (1/√32 = the Xavier value of chapter 9). From the output side (layer 30) back to the input side (layer 0) the gradient changes by: plain about ×${f(P[0] - P[30])}, residual about ×${f(R[0] - R[30])}\nIn plain layers the gradient vanishes or grows depending on the SD. With residuals the shortcut (h + …) always offers a path that passes the gradient on unchanged (×1), so it hardly shrinks to 0. It can grow, though (try a larger slider value).`);
 }
 bindRange("i3s", "o3s", v => fx(v, 2), v => { S3.s = v; upd3(); });
 
@@ -116,11 +128,11 @@ bindRange("i3s", "o3s", v => fx(v, 2), v => { S3.s = v; upd3(); });
 // CIFAR10 with 5,000 images: from scratch vs borrowing ImageNet-trained networks
 const F4 = fig("cv4", 290, (ctx, w, h, c) => {
   const C = D12.cifar;
-  if (!C) { txt(ctx, tr("결과 없음 (tools/ch12_cifar.py를 실행)", "no results (run tools/ch12_cifar.py)"), 16, 40, { color: c.fa, size: 12.5 }); return; }
+  if (!C) { txt(ctx, tr("결과 없음", "no results"), 16, 40, { color: c.fa, size: 12.5 }); return; }
   const items = [[tr("작은 CNN\n처음부터", "small CNN\nfrom scratch"), C.scratch.acc, c.muted, `${commas(C.scratch.trained)} p`],
-    [tr("ResNet-18\n몸통 freeze", "ResNet-18\nbody frozen"), C.resnet_frozen.acc, c.sig, `${commas(C.resnet_frozen.trained)} p`],
+    [tr("ResNet-18\nbody freeze", "ResNet-18\nbody frozen"), C.resnet_frozen.acc, c.sig, `${commas(C.resnet_frozen.trained)} p`],
     [tr("ResNet-18\n전체 fine-tune", "ResNet-18\nfine-tuned"), C.resnet_tune.acc, c.ok, `${commas(C.resnet_tune.trained)} p`],
-    [tr("VGG-16\n몸통 freeze", "VGG-16\nbody frozen"), C.vgg_frozen.acc, c.vio, `${commas(C.vgg_frozen.trained)} p`]];
+    [tr("VGG-16\nbody freeze", "VGG-16\nbody frozen"), C.vgg_frozen.acc, c.vio, `${commas(C.vgg_frozen.trained)} p`]];
   panelTitle(ctx, c, tr(`CIFAR10 학습 ${commas(C.n_train)}장 → 시험 ${commas(C.n_test)}장 accuracy (보라 = 학습한 parameter 수)`, `CIFAR10: ${commas(C.n_train)} training → accuracy on ${commas(C.n_test)} test images (violet = trained parameters)`), 16, 16);
   bars(ctx, c, { l: 52, t: 36, w: w - 66, h: h - 100 }, items, [0, 1]);
 });
@@ -130,16 +142,17 @@ const F4 = fig("cv4", 290, (ctx, w, h, c) => {
 // Autoencoder pretraining: accuracy with 500 FMNIST images (mean of 3 runs)
 const F5 = fig("cv5", 270, (ctx, w, h, c) => {
   const P = D12.aepre, M = D12.transfer.mnist_fmnist.pre00;
-  const items = [[tr("무작위로\n시작", "random\nstart"), P.rand[0], c.muted, null, P.rand[1]], [tr("AE 몸통\n얼림", "AE body\nfrozen"), P.ae_frozen[0], c.sig, null, P.ae_frozen[1]],
-    [tr("AE 몸통\nfine-tune", "AE body\nfine-tuned"), P.ae_tune[0], c.ok, null, P.ae_tune[1]], [tr("MNIST 분류로\n배운 몸통", "body from\nMNIST classes"), M[0], c.vio, null, M[1]]];
+  const items = [[tr("무작위로\n시작", "random\nstart"), P.rand[0], c.muted, null, P.rand[1]], [tr("AE body\nfreeze", "AE body\nfrozen"), P.ae_frozen[0], c.sig, null, P.ae_frozen[1]],
+    [tr("AE body\nfine-tune", "AE body\nfine-tuned"), P.ae_tune[0], c.ok, null, P.ae_tune[1]], [tr("MNIST 분류로\n배운 body", "body from\nMNIST classes"), M[0], c.vio, null, M[1]]];
   panelTitle(ctx, c, tr("FMNIST label 500장으로 학습한 시험 accuracy (막대 위 선 = standard deviation)", "Test accuracy after training on 500 labelled FMNIST images (line = SD)"), 16, 16);
   bars(ctx, c, { l: 52, t: 36, w: w - 66, h: h - 86 }, items, [0.7, 0.85]);
+  txt(ctx, tr("세로축은 70%에서 시작", "vertical axis starts at 70%"), w - 14, 31, { color: c.muted, size: 10, align: "right" });
 });
 
 /* ================= 6절 / Section 6 ================= */
-// Gram matrix: feature map 3장(4×4)의 칸을 누르면 켜고 끈다. G_ij = 두 지도가 같이 켜진 정도
-// Gram matrix: click cells of the three 4×4 feature maps to switch them. G_ij = how much two maps are on together
-const F6INIT = [[1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0], [1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]];
+// Gram matrix: feature map 3장(4×4)의 칸을 누르면 켜고 끈다. 처음 모습 = 본문 예제 (각 map의 첫 줄 4칸). G_ij = 두 feature map이 같이 켜진 정도
+// Gram matrix: click cells of the three 4×4 feature maps to switch them. Start = the worked example in the text (first row of 4 cells of each map). G_ij = how much two maps are on together
+const F6INIT = [[1, 0, 1, 0], [1, 1, 0, 0], [0, 1, 0, 1]].map(r => [...r, ...new Array(12).fill(0)]);
 const S6 = { F: F6INIT.map(r => [...r]), lay: null, seed: 1 };
 const gram6 = F => F.map(a => F.map(b => a.reduce((s, v, k) => s + v * b[k], 0)));
 const F6 = fig("cv6", w => (w >= 640 ? 230 : 440), (ctx, w, h, c) => {
@@ -147,7 +160,7 @@ const F6 = fig("cv6", w => (w >= 640 ? 230 : 440), (ctx, w, h, c) => {
   S6.lay = { cell, xs: [], y0 };
   S6.F.forEach((m, k) => {
     const x = 16 + k * (4 * cell + 24); S6.lay.xs.push(x);
-    txt(ctx, tr(`지도 ${k + 1}`, `map ${k + 1}`), x, y0 - 10, { color: cols[k], size: 12, w: "700" });
+    txt(ctx, tr(`feature map ${k + 1}`, `feature map ${k + 1}`), x, y0 - 10, { color: cols[k], size: 12, w: "700" });
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
       const v = m[i * 4 + j]; ctx.fillStyle = v ? cols[k] : c.bg; ctx.globalAlpha = v ? 0.75 : 1; ctx.fillRect(x + j * cell, y0 + i * cell, cell, cell); ctx.globalAlpha = 1;
       ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(x + j * cell + 0.5, y0 + i * cell + 0.5, cell - 1, cell - 1);
@@ -160,7 +173,7 @@ const F6 = fig("cv6", w => (w >= 640 ? 230 : 440), (ctx, w, h, c) => {
     txt(ctx, String(i + 1), gx - 8, gy + i * gc + gc / 2 + 4, { color: cols[i], size: 11, w: "700", align: "right" });
     txt(ctx, String(i + 1), gx + i * gc + gc / 2, gy + 3 * gc + 14, { color: cols[i], size: 11, w: "700", align: "center" });
   }
-  gridNums(ctx, c, G.flat(), 3, 3, gx, gy, gc, { max: 8 });
+  gridNums(ctx, c, G.flat(), 3, 3, gx, gy, gc, { max: 4 });
 });
 // 숫자가 적힌 칸 그림 (11장과 같은 모양)
 // Grid of numbered cells (same look as chapter 11)
@@ -176,8 +189,8 @@ function gridNums(ctx, c, M, n, m, x, y, cell, o = {}) {
 function upd6() {
   paint(F6);
   const G = gram6(S6.F);
-  $("r6").textContent = tr(`G₁₂ = ${G[0][1]}: 지도 1과 2가 같은 칸에서 같이 켜진 수. G₁₁ = ${G[0][0]}: 지도 1이 켜진 칸 수.\n"자리 섞기"는 세 지도의 칸을 똑같이 섞는다: 그림은 달라져도 G는 그대로다. Gram matrix는 "어디에"를 버리고 "무엇이 무엇과 같이"만 남긴다 = style.`,
-    `G₁₂ = ${G[0][1]}: cells where maps 1 and 2 are on together. G₁₁ = ${G[0][0]}: cells where map 1 is on.\n"Shuffle positions" moves the cells of all three maps the same way: the pictures change but G stays the same. The Gram matrix drops "where" and keeps only "what goes with what" = style.`);
+  $("r6").textContent = tr(`칸을 누르면 켜지고 꺼진다 (처음 모습은 위 예제: 첫 줄 4칸). G₁₂ = ${G[0][1]}: feature map 1과 2가 같은 칸에서 같이 켜진 칸 수. G₁₁ = ${G[0][0]}: feature map 1이 켜진 칸 수.\n"자리 섞기"는 세 feature map의 칸을 똑같이 섞는다: 그림은 달라져도 G는 그대로다. Gram matrix는 "어디에"를 버리고 "무엇이 무엇과 같이"만 남긴다 → style.`,
+    `Click a cell to switch it on or off (the start is the example above: the first row of 4 cells). G₁₂ = ${G[0][1]}: cells where feature maps 1 and 2 are on together. G₁₁ = ${G[0][0]}: cells where feature map 1 is on.\n"Shuffle positions" moves the cells of all three maps the same way: the pictures change but G stays the same. The Gram matrix drops "where" and keeps only "what goes with what" → style.`);
 }
 F6.cv.addEventListener("click", ev => {
   const L = S6.lay; if (!L) return; const r = F6.cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
@@ -207,9 +220,13 @@ const F7 = fig("cv7", w => (w >= 640 ? 230 : 420), (ctx, w, h, c) => {
   putImg(ctx, c, IMG[`out${S7.s}_${S7.b}`], pos[2][0], pos[2][1], sz, tr(`결과 (β = 10${SUP(Math.log10(ST.beta[S7.b]))})`, `result (β = 10${SUP(Math.log10(ST.beta[S7.b]))})`), c.ok);
   if (wide) { txt(ctx, "+", pos[0][0] + sz + 20, y0 + sz / 2 + 6, { color: c.muted, size: 20, align: "center" }); arrowS(ctx, pos[1][0] + sz + 14, y0 + sz / 2, pos[2][0] - 14, y0 + sz / 2, c.muted, 1.6, 7); }
 });
-const F7b = fig("cv7b", w => (w >= 640 ? 150 : 270), (ctx, w, h, c) => {
-  const its = Object.keys(ST.snaps).map(Number).sort((a, b) => a - b), per = w >= 640 ? its.length : 3, sz = Math.min(120, (w - 32 - (per - 1) * 12) / per);
-  its.forEach((it, k) => putImg(ctx, c, IMG["snap" + it], 16 + (k % per) * (sz + 12), 8 + Math.floor(k / per) * (sz + 34), sz, tr(`반복 ${it}`, `iteration ${it}`), c.muted));
+// 띠 높이: 제목 한 줄 + 그림 줄 수 (넓으면 한 줄에 6장, 좁으면 3장)
+// Strip height: one title line + rows of pictures (6 per row when wide, 3 when narrow)
+const NS7 = Object.keys(ST.snaps).length, per7 = w => (w >= 640 ? NS7 : 3), sz7 = w => Math.min(120, (w - 32 - (per7(w) - 1) * 12) / per7(w));
+const F7b = fig("cv7b", w => 16 + Math.ceil(NS7 / per7(w)) * (sz7(w) + 34), (ctx, w, h, c) => {
+  const its = Object.keys(ST.snaps).map(Number).sort((a, b) => a - b), per = per7(w), sz = sz7(w);
+  panelTitle(ctx, c, tr(`색유리, β = 10${SUP(5)}: 반복 0 → 300 (x는 c에서 시작)`, `stained glass, β = 10${SUP(5)}: iteration 0 → 300 (x starts from c)`), 16, 16);
+  its.forEach((it, k) => putImg(ctx, c, IMG["snap" + it], 16 + (k % per) * (sz + 12), 28 + Math.floor(k / per) * (sz + 34), sz, tr(`반복 ${it}`, `iteration ${it}`), c.muted));
 });
 function upd7() {
   paint(F7); paint(F7b);

@@ -3,6 +3,9 @@
 "use strict";
 
 const sigm = z => 1 / (1 + Math.exp(-z));
+// 소수 d자리로 쓰고 끝의 0을 지운다 (정확한 값을 "="로 쓸 때)
+// Write with d decimals and drop trailing zeros (for exact values after "=")
+const ft = (v, d) => fx(v, d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 
 /* ================= 2절 / Section 2 ================= */
 // neuron 하나: 입력 × weight를 더하고(Σ) activation을 지나 출력
@@ -21,7 +24,7 @@ const F2 = fig("cv2", 250, (ctx, w, h, c) => {
   line(ctx, [[xs, 40], [xs, yc - 28]], c.vio, 1.6, [4, 3]);
   txtBg(ctx, c, `+ b = ${fx(S2.b)}`, xs, 34, { color: c.vio, size: 12, w: "700", align: "center" });
   dot(ctx, xs, yc, 28, c.wash, c.ink); txt(ctx, "Σ", xs, yc - 4, { color: c.ink, size: 17, align: "center", w: "700" });
-  txtBg(ctx, c, `z = ${fx(z)}`, xs, yc + 46, { color: c.ink, size: 11.5, mono: true, align: "center", w: "600" });
+  txtBg(ctx, c, `z = ${ft(z, 3)}`, xs, yc + 46, { color: c.ink, size: 11.5, mono: true, align: "center", w: "600" });
   arrowS(ctx, xs + 30, yc, xa - 50, yc, c.muted, 1.6, 7);
   // activation 상자: 작은 그래프 위에 z의 위치
   // Activation box: where z sits on a small plot
@@ -41,8 +44,8 @@ function upd2() {
   paint(F2);
   const [x1, x2] = S2.x, [w1, w2] = S2.w, z = w1 * x1 + w2 * x2 + S2.b, a = S2.act === "sig" ? sigm(z) : z > 0 ? 1 : 0;
   $("r2").textContent = tr(
-    `z = w₁x₁ + w₂x₂ + b = ${fx(w1)} × ${paren(x1, 1)} + ${paren(w2)} × ${paren(x2, 1)} + ${paren(S2.b)} = ${fx(z)}\nŷ = ${S2.act === "sig" ? `σ(${fx(z)}) = 1 ÷ (1 + e^${paren(-z)}) = ${fx(a, 3)}` : `step(${fx(z)}) = ${a}  (z > 0이면 1, 아니면 0)`}`,
-    `z = w₁x₁ + w₂x₂ + b = ${fx(w1)} × ${paren(x1, 1)} + ${paren(w2)} × ${paren(x2, 1)} + ${paren(S2.b)} = ${fx(z)}\nŷ = ${S2.act === "sig" ? `σ(${fx(z)}) = 1 ÷ (1 + e^${paren(-z)}) = ${fx(a, 3)}` : `step(${fx(z)}) = ${a}  (1 if z > 0, else 0)`}`);
+    `z = w₁x₁ + w₂x₂ + b = ${fx(w1)} × ${paren(x1, 1)} + ${paren(w2)} × ${paren(x2, 1)} + ${paren(S2.b)} = ${ft(z, 3)}\nŷ = ${S2.act === "sig" ? `σ(${ft(z, 3)}) = 1 ÷ (1 + e^${-z < 0 ? "(" + ft(-z, 3) + ")" : ft(-z, 3)}) ≈ ${fx(a, 3)}` : `step(${ft(z, 3)}) = ${a}  (z > 0이면 1, 아니면 0)`}`,
+    `z = w₁x₁ + w₂x₂ + b = ${fx(w1)} × ${paren(x1, 1)} + ${paren(w2)} × ${paren(x2, 1)} + ${paren(S2.b)} = ${ft(z, 3)}\nŷ = ${S2.act === "sig" ? `σ(${ft(z, 3)}) = 1 ÷ (1 + e^${-z < 0 ? "(" + ft(-z, 3) + ")" : ft(-z, 3)}) ≈ ${fx(a, 3)}` : `step(${ft(z, 3)}) = ${a}  (1 if z > 0, else 0)`}`);
 }
 bindRange("i2x1", "o2x1", v => fx(v, 1), v => { S2.x[0] = v; upd2(); });
 bindRange("i2x2", "o2x2", v => fx(v, 1), v => { S2.x[1] = v; upd2(); });
@@ -183,9 +186,9 @@ function upd4() {
   const lines = [
     tr(`x = (${N.x.join(", ")}), 정답 y = 1`, `x = (${N.x.join(", ")}), answer y = 1`),
     `z₁ = (0.4·1 − 0.6·0.5 + 0.1, 0.7·1 + 0.2·0.5 − 0.3) = (${fx(N.z1[0])}, ${fx(N.z1[1])})`,
-    `h = σ(z₁) = (σ(${fx(N.z1[0])}), σ(${fx(N.z1[1])})) = (${fx(N.h[0], 4)}, ${fx(N.h[1], 4)})`,
-    `z₂ = 0.9 × ${fx(N.h[0], 4)} − 0.5 × ${fx(N.h[1], 4)} + 0.2 = ${fx(N.z2[0], 4)}`,
-    tr(`ŷ = σ(${fx(N.z2[0], 4)}) = ${fx(N.yh[0], 4)}  → 정답 1에 59% 확신`, `ŷ = σ(${fx(N.z2[0], 4)}) = ${fx(N.yh[0], 4)}  → 59% sure of the answer 1`)
+    `h = σ(z₁) = (σ(${fx(N.z1[0])}), σ(${fx(N.z1[1])})) ≈ (${fx(N.h[0], 4)}, ${fx(N.h[1], 4)})`,
+    `z₂ ≈ 0.9 × ${fx(N.h[0], 4)} − 0.5 × ${fx(N.h[1], 4)} + 0.2 ≈ ${fx(N.z2[0], 4)}`,
+    tr(`ŷ = σ(z₂) ≈ σ(${fx(N.z2[0], 4)}) ≈ ${fx(N.yh[0], 4)}  → 정답 1에 약 59% 확신`, `ŷ = σ(z₂) ≈ σ(${fx(N.z2[0], 4)}) ≈ ${fx(N.yh[0], 4)}  → about 59% sure of the answer 1`)
   ];
   $("r4").textContent = lines.slice(0, k + 1).join("\n");
   $("b4next").disabled = k >= STEPS4;
@@ -216,7 +219,7 @@ const F5 = fig("cv5", w => (stacked(w, 280, 2, 28) ? 560 : 290), (ctx, w, h, c) 
     dot(ctx, A.X(S5.p), A.Y(Math.min(L, 4.6)), 6.5, S5.y ? c.sig : c.miss, c.bg);
     line(ctx, [[A.X(S5.p), A.Y(0)], [A.X(S5.p), A.Y(Math.min(L, 4.6))]], c.muted, 1, [3, 3]);
     line(ctx, [[A.X(S5.y), B.t + B.h - 4], [A.X(S5.p), B.t + B.h - 4]], c.fa, 4);
-    txtBg(ctx, c, tr(`오차 ŷ − y = ${fx(S5.p - S5.y)}`, `error ŷ − y = ${fx(S5.p - S5.y)}`), (A.X(S5.y) + A.X(S5.p)) / 2, B.t + B.h - 12, { color: c.fa, size: 11, w: "700", align: "center" });
+    txtBg(ctx, c, tr(`error ŷ − y ≈ ${fx(S5.p - S5.y)}`, `error ŷ − y ≈ ${fx(S5.p - S5.y)}`), (A.X(S5.y) + A.X(S5.p)) / 2, B.t + B.h - 12, { color: c.fa, size: 11, w: "700", align: "center" });
   }
   {
     const p = P[1], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 76 }, S = [[S5.y, S5.p], ...OTHERS5], L = S.map(([y, q]) => bce(y, q)), cost = L.reduce((a, b) => a + b, 0) / L.length;
@@ -231,15 +234,15 @@ const F5 = fig("cv5", w => (stacked(w, 280, 2, 28) ? 560 : 290), (ctx, w, h, c) 
       txt(ctx, `y=${y}, ŷ=${fx(q, 2)}`, x, B.t + B.h + 14, { color: i === 0 ? c.ink : c.muted, size: 10, align: "center", mono: true });
     });
     line(ctx, [[B.l, A.Y(cost)], [B.l + B.w, A.Y(cost)]], c.ok, 2, [6, 4]);
-    txtBg(ctx, c, `cost = ${fx(cost, 3)}`, B.l + B.w / 2, A.Y(cost) - 6, { color: c.ok, size: 11.5, w: "700", align: "center" });
+    txtBg(ctx, c, `cost ≈ ${fx(cost, 3)}`, B.l + B.w / 2, A.Y(cost) - 6, { color: c.ok, size: 11.5, w: "700", align: "center" });
   }
 });
 function upd5() {
   paint(F5);
   const S = [[S5.y, S5.p], ...OTHERS5], L = S.map(([y, q]) => bce(y, q)), cost = L.reduce((a, b) => a + b, 0) / 4;
   $("r5").textContent = tr(
-    `오차 (error) = ŷ − y = ${fx(S5.p, 3)} − ${S5.y} = ${fx(S5.p - S5.y, 3)}\nloss (이 sample) = ${S5.y ? `−ln ${fx(S5.p, 3)}` : `−ln(1 − ${fx(S5.p, 3)})`} = ${fx(L[0], 3)}\ncost (sample 4개 평균) = (${L.map(v => fx(v, 3)).join(" + ")}) ÷ 4 = ${fx(cost, 3)}`,
-    `error = ŷ − y = ${fx(S5.p, 3)} − ${S5.y} = ${fx(S5.p - S5.y, 3)}\nloss (this sample) = ${S5.y ? `−ln ${fx(S5.p, 3)}` : `−ln(1 − ${fx(S5.p, 3)})`} = ${fx(L[0], 3)}\ncost (mean of 4 samples) = (${L.map(v => fx(v, 3)).join(" + ")}) ÷ 4 = ${fx(cost, 3)}`);
+    `error = ŷ − y = ${ft(S5.p, 4)} − ${S5.y} = ${ft(S5.p - S5.y, 4)}\nloss (이 sample) = ${S5.y ? `−ln ${ft(S5.p, 4)}` : `−ln(1 − ${ft(S5.p, 4)})`} ≈ ${fx(L[0], 3)}\ncost (sample 4개 평균) ≈ (${L.map(v => fx(v, 3)).join(" + ")}) ÷ 4 ≈ ${fx(cost, 3)}`,
+    `error = ŷ − y = ${ft(S5.p, 4)} − ${S5.y} = ${ft(S5.p - S5.y, 4)}\nloss (this sample) = ${S5.y ? `−ln ${ft(S5.p, 4)}` : `−ln(1 − ${ft(S5.p, 4)})`} ≈ ${fx(L[0], 3)}\ncost (mean of 4 samples) ≈ (${L.map(v => fx(v, 3)).join(" + ")}) ÷ 4 ≈ ${fx(cost, 3)}`);
 }
 bindRange("i5p", "o5p", v => fx(v, 3), v => { S5.p = v; upd5(); });
 bindSeg("g5y", v => { S5.y = +v; upd5(); });
@@ -254,7 +257,7 @@ const F6 = fig("cv6", w => (w >= 640 ? 270 : 420), (ctx, w, h, c) => {
     vals: vals.map(v => v.map(u => (typeof u === "number" ? fx(u, 2) : u))), valSize: 9.5,
     hl: (l, j, i) => (k === 0 ? null : (k <= 2 && l === 2) || (k >= 3 && l === 1)),
     fill: (l, i) => (l === 2 && k >= 1) || (l === 1 && k >= 3) ? c.okwash : c.bg,
-    title: [tr("0. forward 결과 ŷ = 0.595, 정답 y = 1", "0. Forward result ŷ = 0.595, answer y = 1"), tr("1. 출력의 δ₂ = ŷ − y", "1. Output δ₂ = ŷ − y"), tr("2. ∂L/∂W₂ = δ₂ · hᵀ", "2. ∂L/∂W₂ = δ₂ · hᵀ"), tr("3. 거꾸로: δ₁ = (W₂ᵀδ₂) ⊙ σ′(z₁)", "3. Going back: δ₁ = (W₂ᵀδ₂) ⊙ σ′(z₁)"), tr("4. ∂L/∂W₁ = δ₁ · xᵀ", "4. ∂L/∂W₁ = δ₁ · xᵀ")][k],
+    title: [tr("0. forward 결과 ŷ ≈ 0.595, 정답 y = 1", "0. Forward result ŷ ≈ 0.595, answer y = 1"), tr("1. 출력의 δ₂ = ŷ − y", "1. Output δ₂ = ŷ − y"), tr("2. ∂L/∂W₂ = δ₂ · hᵀ", "2. ∂L/∂W₂ = δ₂ · hᵀ"), tr("3. 거꾸로: δ₁ = (W₂ᵀδ₂) ⊙ σ′(z₁)", "3. Going back: δ₁ = (W₂ᵀδ₂) ⊙ σ′(z₁)"), tr("4. ∂L/∂W₁ = δ₁ · xᵀ", "4. ∂L/∂W₁ = δ₁ · xᵀ")][k],
     edgeLab: pos => {
       const y = pos[0][1][1] + 44;
       if (k >= 1) { arrowS(ctx, pos[2][0][0] - 8, y, pos[1][0][0] + 8, y, c.fa, 2, 8); txtBg(ctx, c, "δ₂", (pos[1][0][0] + pos[2][0][0]) / 2, y - 6, { color: c.fa, size: 11, w: "700", align: "center" }); }
@@ -262,7 +265,7 @@ const F6 = fig("cv6", w => (w >= 640 ? 270 : 420), (ctx, w, h, c) => {
     },
     mats: (x, y) => {
       const op = (s, xx, yy = y + 30) => txt(ctx, s, xx, yy, { color: c.muted, size: 15, align: "center", w: "600" });
-      if (k === 0) [tr("loss L = −ln 0.5947 = 0.520", "loss L = −ln 0.5947 = 0.520"), tr("이 loss를 줄이려면 weight를 어느 쪽으로", "Which way should each weight move"), tr("고쳐야 하나? 출력에서 거꾸로 계산한다.", "to lower it? Work back from the output.")].forEach((s, i) => txt(ctx, s, x, y + 16 + i * 20, { color: i ? c.muted : c.ink, size: 12, w: i ? "400" : "600" }));
+      if (k === 0) [tr("loss L = −ln 0.5947 ≈ 0.520", "loss L = −ln 0.5947 ≈ 0.520"), tr("이 loss를 줄이려면 weight를 어느 쪽으로", "Which way should each weight move"), tr("고쳐야 하나? 출력에서 거꾸로 계산한다.", "to lower it? Work back from the output.")].forEach((s, i) => txt(ctx, s, x, y + 16 + i * 20, { color: i ? c.muted : c.ink, size: 12, w: i ? "400" : "600" }));
       if (k === 1) { let xx = x; xx += drawMat(ctx, c, [N.yh], xx, y + 12, { label: "ŷ", dp: 4 }).w + 24; op("−", xx - 12, y + 42); xx += drawMat(ctx, c, [[1]], xx, y + 12, { label: "y", dp: 0 }).w + 24; op("=", xx - 12, y + 42); drawMat(ctx, c, [N.d2], xx, y + 12, { label: "δ₂", col: c.fa, hl: () => c.okwash, dp: 4 }); }
       if (k === 2) { let xx = x; xx += drawMat(ctx, c, [N.d2], xx, y + 12, { label: "δ₂ (1×1)", col: c.fa, dp: 4 }).w + 24; op("·", xx - 12, y + 42); xx += drawMat(ctx, c, [N.h], xx, y + 12, { label: "hᵀ (1×2)", dp: 4 }).w + 24; op("=", xx - 12, y + 42); drawMat(ctx, c, N.gW2, xx, y + 12, { label: "∂L/∂W₂ (1×2)", col: c.fa, hl: () => c.okwash, dp: 4, cw: 58 }); }
       if (k === 3) {
@@ -282,11 +285,11 @@ function upd6() {
   paint(F6);
   const N = NET, k = S6.k;
   const lines = [
-    `L = −ln ŷ = −ln ${fx(N.yh[0], 4)} = ${fx(N.L, 4)}`,
-    tr(`δ₂ = ŷ − y = ${fx(N.yh[0], 4)} − 1 = ${fx(N.d2[0], 4)}   (음수 → ŷ를 키워야 한다)`, `δ₂ = ŷ − y = ${fx(N.yh[0], 4)} − 1 = ${fx(N.d2[0], 4)}   (negative → ŷ should go up)`),
-    `∂L/∂W₂ = δ₂ · hᵀ = ${fx(N.d2[0], 4)} × (${fx(N.h[0], 4)}, ${fx(N.h[1], 4)}) = (${fx(N.gW2[0][0], 4)}, ${fx(N.gW2[0][1], 4)})`,
-    `δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h) = (${fx(N.back[0], 4)}, ${fx(N.back[1], 4)}) ⊙ (${fx(N.sp[0], 4)}, ${fx(N.sp[1], 4)}) = (${fx(N.d1[0], 4)}, ${fx(N.d1[1], 4)})`,
-    `∂L/∂W₁ = δ₁ · xᵀ = [[${fx(N.gW1[0][0], 4)}, ${fx(N.gW1[0][1], 4)}], [${fx(N.gW1[1][0], 4)}, ${fx(N.gW1[1][1], 4)}]]`
+    `L = −ln ŷ ≈ −ln ${fx(N.yh[0], 4)} ≈ ${fx(N.L, 4)}`,
+    tr(`δ₂ = ŷ − y ≈ ${fx(N.yh[0], 4)} − 1 = ${fx(N.d2[0], 4)}   (음수 → ŷ를 키워야 한다)`, `δ₂ = ŷ − y ≈ ${fx(N.yh[0], 4)} − 1 = ${fx(N.d2[0], 4)}   (negative → ŷ should go up)`),
+    `∂L/∂W₂ = δ₂ · hᵀ ≈ ${fx(N.d2[0], 4)} × (${fx(N.h[0], 4)}, ${fx(N.h[1], 4)}) ≈ (${fx(N.gW2[0][0], 4)}, ${fx(N.gW2[0][1], 4)})`,
+    `δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h) ≈ (${fx(N.back[0], 4)}, ${fx(N.back[1], 4)}) ⊙ (${fx(N.sp[0], 4)}, ${fx(N.sp[1], 4)}) ≈ (${fx(N.d1[0], 4)}, ${fx(N.d1[1], 4)})`,
+    `∂L/∂W₁ = δ₁ · xᵀ ≈ [[${fx(N.gW1[0][0], 4)}, ${fx(N.gW1[0][1], 4)}], [${fx(N.gW1[1][0], 4)}, ${fx(N.gW1[1][1], 4)}]]`
   ];
   $("r6").textContent = lines.slice(0, k + 1).join("\n");
   $("b6next").disabled = k >= STEPS6;
@@ -296,8 +299,8 @@ $("b6reset").addEventListener("click", () => { stopRun(S6); S6.k = 0; upd6(); })
 $("b6play").addEventListener("click", () => { S6.k = 0; upd6(); runSteps(S6, STEPS6, () => { S6.k++; upd6(); }, 1300); });
 
 /* ================= 7절 / Section 7 ================= */
-// browser 안에서 학습: 왼쪽 = 경계 (점선 = 숨은 neuron 하나하나의 선), 오른쪽 = epoch마다 loss
-// Training in the browser: left = the boundary (dashed = each hidden neuron's own line), right = the loss at each epoch
+// browser 안에서 학습: 왼쪽 = 경계 (점선 = hidden neuron 하나하나의 선), 오른쪽 = epoch마다 cost J (점 120개 loss의 평균)
+// Training in the browser: left = the boundary (dashed = each hidden neuron's own line), right = the cost J at each epoch (mean loss of the 120 points)
 const DATA7 = { blobs: makeData("blobs", 120, makeRng(21), 0.08), xor: makeData("xor", 120, makeRng(21), 0.08), circles: makeData("circles", 120, makeRng(21), 0.08) };
 const S7 = { d: "xor", h: 4, eta: 1.5, lines: true, timer: 0, net: null, hist: [], ep: 0 };
 function new7() { S7.net = new TinyNet([2, S7.h, 1], { hidden: "sigmoid", seed: 3, opt: { name: "sgd", lr: S7.eta } }); S7.hist = [S7.net.loss(DATA7[S7.d].X, DATA7[S7.d].Y)]; S7.ep = 0; }
@@ -306,7 +309,7 @@ const F7 = fig("cv7", w => (w >= 640 ? 330 : 640), (ctx, w, h, c) => {
   const B = { l: 36, t: 24, w: side, h: side }, R = { xr: [-1.6, 1.6], yr: [-1.6, 1.6] }, D = DATA7[S7.d], net = S7.net;
   drawField(ctx, c, B, R.xr, R.yr, (x, y) => net.probs([x, y]), { alpha: 0.4 });
   const A = axes(ctx, c, B, R.xr, R.yr, { xt: [-1, 0, 1], yt: [-1, 0, 1], grid: false });
-  panelTitle(ctx, c, tr(`경계 (숨은 neuron ${S7.h}개)`, `Boundary (${S7.h} hidden neurons)`), B.l, 14);
+  panelTitle(ctx, c, tr(`경계 (hidden neuron ${S7.h}개)`, `Boundary (${S7.h} hidden neurons)`), B.l, 14);
   if (S7.lines) {
     clipBox(ctx, B);
     net.W[0].forEach((r, j) => {
@@ -320,15 +323,15 @@ const F7 = fig("cv7", w => (w >= 640 ? 330 : 640), (ctx, w, h, c) => {
   const C = wide ? { l: B.l + B.w + 64, t: 24, w: w - (B.l + B.w + 64) - 14, h: side } : { l: 44, t: B.t + B.h + 50, w: w - 58, h: h - (B.t + B.h + 50) - 40 };
   const n = Math.max(100, S7.hist.length), top = Math.max(0.8, ...S7.hist) * 1.05;
   const A2 = axes(ctx, c, C, [0, n], [0, top], { xt: ticksR(0, n, 4), yt: ticksR(0, top, 4), xlabel: "epoch" });
-  panelTitle(ctx, c, tr("epoch마다 loss", "Loss per epoch"), C.l, C.t - 10);
+  panelTitle(ctx, c, tr("epoch마다 cost J (120개 loss 평균)", "Cost J per epoch (mean of 120 losses)"), C.l, C.t - 10);
   line(ctx, S7.hist.map((v, i) => [A2.X(i), A2.Y(v)]), c.fa, 2);
 });
 function upd7() {
   paint(F7);
   const D = DATA7[S7.d], net = S7.net, L = S7.hist[S7.hist.length - 1], acc = net.accuracy(D.X, D.Y);
   $("r7").textContent = tr(
-    `epoch ${S7.ep}: loss ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, parameter ${4 * S7.h + 1}개 (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`,
-    `epoch ${S7.ep}: loss ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, ${4 * S7.h + 1} parameters (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`);
+    `epoch ${S7.ep}: cost J ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, parameter ${4 * S7.h + 1}개 (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`,
+    `epoch ${S7.ep}: cost J ${fx(L, 3)}, accuracy ${Math.round(acc * 100)}%\nnetwork 2-${S7.h}-1, ${4 * S7.h + 1} parameters (W₁ ${2 * S7.h} + b₁ ${S7.h} + W₂ ${S7.h} + b₂ 1), η = ${fx(S7.eta)}`);
   $("b7run").textContent = S7.timer ? tr("멈춤", "Pause") : tr("학습", "Train");
 }
 function train7(n) { const D = DATA7[S7.d]; for (let i = 0; i < n; i++) { S7.hist.push(S7.net.step(D.X, D.Y)); S7.ep++; } S7.hist[S7.hist.length - 1] = S7.net.loss(D.X, D.Y); }

@@ -27,7 +27,7 @@
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="56" height="44" fill="none" stroke="var(--line)"/><path d="M58 50Q72 46 76 58T58 86" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="60" width="56" height="12" fill="var(--surface)" stroke="var(--fa)" stroke-dasharray="4 3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 가린 곳 채우기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">4절</text></g></a>
       <a href="#s5"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g opacity="0.8"><circle cx="38" cy="56" r="3" fill="var(--sig)"/><circle cx="44" cy="62" r="3" fill="var(--sig)"/><circle cx="36" cy="66" r="3" fill="var(--sig)"/><circle cx="84" cy="54" r="3" fill="var(--miss)"/><circle cx="92" cy="60" r="3" fill="var(--miss)"/><circle cx="88" cy="50" r="3" fill="var(--miss)"/><circle cx="62" cy="84" r="3" fill="var(--ok)"/><circle cx="70" cy="86" r="3" fill="var(--ok)"/><circle cx="66" cy="78" r="3" fill="var(--ok)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ latent 공간</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">5절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m10-arrow)"/><path d="M304 85H318" marker-end="url(#m10-arrow)"/><path d="M456 85H470" marker-end="url(#m10-arrow)"/><path d="M608 85H622" marker-end="url(#m10-arrow)"/></g>
-      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">tied weights: decoder = encoder 뒤집기</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">6절</text></a>
+      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">tied weights: decoder = encoder의 Wᵀ</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">6절</text></a>
       <a href="#s7"><rect x="320" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="540" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">latent에서 새 그림: 15장 생성 model로 가는 다리</text><text x="540" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">7절</text></a>
     </svg>
   </div>
@@ -50,7 +50,7 @@
     <p>196칸은 손으로 계산하기 길어서 4칸으로 줄였다. 입력 x와 복원 x̂의 칸마다 차이를 제곱해 평균 낸다.</p>
     <div class="eq" data-tex="\Cb{x} = (0,\ 1,\ 1,\ 0), \qquad \Co{\hat x} = (0.1,\ 0.8,\ 0.9,\ 0.0)"></div>
     <div class="eq" data-tex="\begin{aligned} L &= \frac{(0.1 - 0)^2 + (0.8 - 1)^2 + (0.9 - 1)^2 + (0 - 0)^2}{4} \\[4pt] &= \frac{0.01 + 0.04 + 0.01 + 0}{4} = 0.015 \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 칸마다 평균 0.12 정도(√0.015) 틀렸다는 뜻이다. 2절 이후의 결과(시험 MSE 0.0147 등)도 같은 식을 196칸, 시험 그림 10,000장에 대해 평균 낸 값이다.</div>
+    <div class="mean"><b>→ 뜻.</b> 차이의 그냥 평균은 (0.1 + 0.2 + 0.1 + 0)/4 = 0.10이고, √0.015 ≈ 0.12 (root mean square)는 큰 차이에 무게를 더 둔 '전형적인 차이'다. 아래 그림의 MSE 0.0147도 같은 식을 196칸, 시험 그림 10,000장에 대해 평균 낸 값이다. 절마다 network를 따로 학습했다: 1·2·4절은 196-64-16-64-196, 3절은 196-128-k-128-196, 5·7절은 196-128-2-128-196.</div>
   </div>
   <div class="stage">
     <div class="ctl"><button type="button" id="b1next">다른 숫자</button></div>
@@ -64,12 +64,13 @@
 <section id="s2">
   <h2 data-short="denoising"><span class="no">2</span>denoising autoencoder</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>입력에 noise를 넣고 정답은 깨끗한 그림으로 두면?</p></div>
-  <div class="eq" data-tex="L = \big\| \text{dec}(\text{enc}(\Cr{\tilde{x}})) - \Cb{x} \big\|^2, \qquad \Cr{\tilde{x}} = \Cb{x} + \Cr{\text{noise}}"></div>
-  <ul class="legend"><li class="c-fa"><b>x̃</b> noise 넣은 입력</li><li class="c-sig"><b>x</b> 깨끗한 정답</li></ul>
+  <div class="eq" data-tex="L = \frac{1}{196}\sum_{i} \big(\text{dec}(\text{enc}(\Cr{\tilde{x}}))_i - \Cb{x_i}\big)^2, \qquad \Cr{\tilde{x}} = \text{clip}(\Cb{x} + s\,\Cr{\varepsilon},\ 0,\ 1)"></div>
+  <ul class="legend"><li class="c-fa"><b>x̃</b> noise 넣은 입력</li><li class="c-sig"><b>x</b> 깨끗한 정답</li><li><b>ε</b> pixel마다 뽑은 무작위 수 (평균 0, standard deviation 1)</li><li><b>s</b> noise 크기 (ε에 곱하는 수)</li><li><b>clip</b> 0~1 밖의 값을 0이나 1로 자른다</li></ul>
+  <p class="say">학습 때는 그림마다 s를 0~0.6에서 무작위로 고르고, 그림의 절반은 2~5줄을 지웠다 (4절). 정답은 늘 깨끗한 원래 그림이다. 아래 그림의 slider는 학습 때 안 본 0.8까지 간다.</p>
   <div class="calc">
-    <p class="h">결과: 시험 10,000장, 원래 그림과의 MSE</p>
+    <p class="h">결과: 시험 10,000장, 원래 그림과의 MSE (noise 넣은 입력 → autoencoder 출력)</p>
     <div class="eq" data-tex="\text{noise } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
-    <div class="mean"><b>→ 뜻.</b> noise가 클수록 효과가 크다 (0.6이면 오차가 1/5로). noise는 "숫자다운 모양"에 들어맞지 않으니 좁은 code를 통과하지 못한다.</div>
+    <div class="mean"><b>→ 뜻.</b> noise가 클수록 효과가 크다 (0.6이면 오차가 약 1/5로: 0.150 → 0.029). noise는 "숫자다운 모양"에 들어맞지 않으니 좁은 code를 통과하지 못한다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -87,22 +88,22 @@
   <h2 data-short="bottleneck 크기"><span class="no">3</span>bottleneck에 unit 몇 개가 필요한가</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>가운데를 1개, 2개, …, 64개로 바꾸면 복원이 얼마나 좋아지나?</p></div>
   <div class="calc">
-    <p class="h">결과: network 196-128-k-128-196, 6 epoch, 시험 MSE</p>
+    <p class="h">결과: network 196-128-k-128-196 (k = 가운데 unit 수), 6 epoch, 시험 MSE</p>
     <div class="eq" data-tex="k = 1: \Cr{0.041} \quad 2: 0.032 \quad 4: 0.021 \quad 8: 0.013 \quad 16: 0.0075 \quad 32: 0.0038 \quad 64: \Cg{0.0027}"></div>
-    <div class="mean"><b>→ 뜻.</b> 처음 몇 개를 늘릴 때 가장 크게 좋아지고 32 너머로는 거의 그대로다. 너무 좁으면 흐릿한 "평균 숫자"가 되고, 넓을수록 또렷하지만 압축은 덜 된다.</div>
+    <div class="mean"><b>→ 뜻.</b> k를 두 배로 늘릴 때마다 오차가 줄지만, 줄어드는 양은 점점 작아진다 (1 → 2: 0.009 줄고, 32 → 64: 0.0011 줄어든다). 너무 좁으면 흐릿한 "평균 숫자"가 되고, 넓을수록 또렷하지만 압축은 덜 된다.</div>
   </div>
   <div class="stage"><canvas id="cv3" aria-label="bottleneck 크기에 따른 복원 오차 곡선과 복원 모습"></canvas></div>
-  <p class="key"><b>기억할 한 줄.</b> bottleneck이 좁을수록 압축은 세고 그림은 흐려진다. 오차 곡선이 꺾이는 곳이 알맞은 크기.</p>
+  <p class="key"><b>기억할 한 줄.</b> bottleneck이 좁을수록 압축은 세고 그림은 흐려진다. 더 늘려도 오차가 조금밖에 안 줄어드는 곳(여기서는 16~32)이 알맞은 크기.</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="가린 곳 복원"><span class="no">4</span>가려진 부분 복원 (occlusion)</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>그림 일부를 검게 가리고 넣어도 원래 모양을 되살릴까?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>그림 일부를 지우고(pixel 값 0, 배경과 같은 색) 넣어도 원래 모양을 되살릴까?</p></div>
   <div class="calc">
     <p class="h">결과: 6~9째 줄(4줄)을 가린 시험 10,000장</p>
     <div class="eq" data-tex="\text{가린 입력}: 0.043 \;\to\; \text{복원}: \Cg{0.023}"></div>
-    <div class="mean"><b>→ 뜻.</b> 2절의 network를 학습할 때 noise와 함께 무작위로 2~5줄씩 가렸다. 그래서 남은 획을 보고 "이 숫자라면 가운데는 이랬겠다"를 채운다. 가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</div>
+    <div class="mean"><b>→ 뜻.</b> 2절의 network를 학습할 때 noise와 함께 무작위로 2~5줄씩 지웠다. 그래서 남은 획을 보고 "이 숫자라면 가운데는 이랬겠다"를 채운다. 가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -121,7 +122,7 @@
   <h2 data-short="latent 공간"><span class="no">5</span>latent code와 latent 공간</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>code를 2개로 줄이면 숫자들이 평면 위 어디에 놓일까?</p></div>
   <div class="eq" data-tex="\Cb{x} \in \mathbb{R}^{196} \;\xrightarrow{\text{enc}}\; \Cv{z} = (z_1, z_2) \in \mathbb{R}^{2} \;\xrightarrow{\text{dec}}\; \Co{\hat{x}} \in \mathbb{R}^{196}"></div>
-  <p class="say">쉽게 말하면: 그림마다 평면 위의 점 하나. 아래 평면을 누르거나 끌면 decoder가 그 자리의 그림을 그린다. 시험 MSE 0.030 (2개뿐이라 16개일 때보다 흐리다).</p>
+  <p class="say">쉽게 말하면: 그림마다 평면 위의 점 하나. 아래 평면을 누르거나 끌면 decoder가 그 자리의 그림을 그린다. 시험 MSE 0.030 (2개뿐이라 16개일 때보다 흐리다). ℝ¹⁹⁶ = 숫자 196개짜리 vector, ℝ² = 숫자 2개.</p>
   <div class="stage">
     <canvas id="cv5" aria-label="2D latent 공간과 그 자리를 decoder가 그린 그림"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
@@ -132,7 +133,7 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="tied weights"><span class="no">6</span>tied weights</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>decoder의 weight를 따로 두지 않고 encoder weight를 뒤집어(transpose) 쓰면?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>decoder의 weight를 따로 두지 않고 encoder weight의 행과 열을 바꿔(transpose) 쓰면?</p></div>
   <div class="stage">
     <svg viewBox="0 0 640 190" role="img" aria-label="tied weights: encoder가 W, decoder가 W의 transpose를 쓴다" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m10-a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -143,7 +144,7 @@
       <rect x="180" y="70" width="40" height="50" rx="6" fill="var(--wash)" stroke="var(--vio)"/><text x="200" y="100" font-size="13" text-anchor="middle" fill="var(--vio)" font-weight="700">z</text><text x="200" y="138" font-size="11" text-anchor="middle" fill="var(--muted)">32</text>
       <path d="M224 95H336" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#m10-a6)"/>
       <rect x="246" y="62" width="70" height="26" rx="5" fill="var(--okwash)" stroke="var(--ok)"/><text x="281" y="80" font-size="13" text-anchor="middle" fill="var(--ok)" font-family="var(--mono)">Wᵀ</text>
-      <text x="281" y="116" font-size="10.5" text-anchor="middle" fill="var(--muted)">같은 숫자, 뒤집기만</text>
+      <text x="281" y="116" font-size="10.5" text-anchor="middle" fill="var(--muted)">같은 숫자, 행·열만 바꿈</text>
       <rect x="340" y="40" width="40" height="110" rx="6" fill="var(--wash)" stroke="var(--miss)"/><text x="360" y="100" font-size="13" text-anchor="middle" fill="var(--miss)" font-weight="700">x</text><text x="360" y="90" font-size="11" text-anchor="middle" fill="var(--miss)" font-weight="700">^</text><text x="360" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">196</text>
       <path d="M121 58C121 26 281 26 281 58" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="201" y="26" font-size="11" text-anchor="middle" fill="var(--ok)">하나를 같이 쓴다</text>
       <g font-size="12" fill="var(--ink)"><text x="410" y="56" font-weight="700">시험 MSE, 8 epoch</text>
@@ -154,14 +155,15 @@
     </svg>
   </div>
   <div class="eq" data-tex="\Cv{z} = \text{ReLU}(\Cb{W} x + b_1), \qquad \Co{\hat{x}} = \sigma(\Cg{W^{\top}} \Cv{z} + b_2)"></div>
+  <ul class="legend"><li class="c-sig"><b>W</b> encoder weight (32×196)</li><li class="c-ok"><b>Wᵀ</b> W의 행과 열을 바꾼 matrix (196×32)</li><li><b>b₁, b₂</b> bias</li><li><b>σ</b> sigmoid (출력을 0~1로)</li><li>code에서는 x가 행 하나라서 W x를 x @ W.T로 쓴다</li></ul>
   <div class="calc">
     <p class="h">결과: 196-32-196, 같은 학습 조건</p>
     <div class="eq" data-tex="\text{tied}: 6{,}500 \text{ 개}, \ \text{MSE } \Cg{0.0053} \qquad \text{따로}: 12{,}772 \text{ 개}, \ \text{MSE } 0.0058"></div>
-    <div class="mean"><b>→ 뜻.</b> parameter가 절반인데 오차는 오히려 조금 작았다 (이 실험에서). 묶어 두면 encoder와 decoder가 서로 맞물리게 강제되어 정규화(5장)처럼 작동한다.</div>
+    <div class="mean"><b>→ 뜻.</b> parameter가 약 절반(6,500/12,772 ≈ 0.51)인데 오차는 오히려 조금 작았다 (이 실험에서). 자유롭게 바꿀 숫자가 줄어서 regularization(5장)처럼 작동한다.</div>
   </div>
   <div class="codebox"><pre><code>z    = torch.relu(x @ W.T + b1)          # encoder: W (32×196)
-xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다 / the same W, transposed</code></pre></div>
-  <p class="key"><b>기억할 한 줄.</b> tied weights: decoder = Wᵀ. parameter는 반, 성능은 비슷하거나 낫다.</p>
+xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바꿔 곱한다</code></pre></div>
+  <p class="key"><b>기억할 한 줄.</b> tied weights: decoder = Wᵀ. parameter는 약 반, 이 실험에서는 오차도 조금 작았다 (0.0053 vs 0.0058).</p>
 </section>
 
 <!-- 7 -->
@@ -172,7 +174,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="z_A">z_A</span></b> 숫자 A의 code</li><li class="c-miss"><b><span class="mi" data-tex="z_B">z_B</span></b> 숫자 B의 code</li><li class="c-vio"><b>z(t)</b> 둘 사이 직선 위의 점</li></ul>
   <div class="calc">
     <p class="h">예제: 5절처럼 code가 2개일 때, t = 1/4</p>
-    <p>A의 code가 (−1, 2), B의 code가 (3, 0)이라 하자. t = 1/4이면 A 쪽으로 3/4, B 쪽으로 1/4만큼 섞는다. 칸마다 따로 계산한다.</p>
+    <p>A의 code가 (−1, 2), B의 code가 (3, 0)이라 하자. t = 1/4이면 A의 code 3/4과 B의 code 1/4을 섞는다 (A에서 B로 1/4 간 점). 칸마다 따로 계산한다.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
     <div class="mean"><b>→ 뜻.</b> t = 0이면 <span class="mi" data-tex="z_A">z_A</span>, t = 1이면 <span class="mi" data-tex="z_B">z_B</span>, 그 사이는 두 점을 잇는 선분 위의 점이다. 이 점을 decoder에 넣으면 A에서 B로 바뀌어 가는 중간 그림이 나온다.</div>
   </div>
@@ -188,11 +190,11 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
   <div class="tbl"><table>
     <thead><tr><th>이 장의 autoencoder</th><th>15장의 생성 model</th></tr></thead>
     <tbody>
-      <tr><td>latent 공간에 빈 곳과 모양이 제멋대로</td><td>VAE: latent를 normal distribution 모양으로 맞춘다 → 아무 점이나 뽑아도 된다</td></tr>
+      <tr><td>latent 공간에 빈 곳이 있고, code가 놓인 모양도 정해져 있지 않다</td><td>VAE: code가 (0, 0) 근처에 가장 많고 멀어질수록 드문 종 모양(normal distribution)이 되게 학습한다 → 그 모양대로 뽑으면 빈 곳에 잘 안 떨어진다</td></tr>
       <tr><td>noise를 한 번에 지운다 (2절)</td><td>diffusion: noise를 아주 조금씩 여러 번 지운다 → 순수한 noise에서 새 그림</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>기억할 한 줄.</b> data가 있는 곳 사이는 매끄럽게 그려지지만, 어디서 뽑아야 할지는 모른다. 그 규칙을 정하는 것이 생성 model의 일.</p>
+  <p class="key"><b>기억할 한 줄.</b> 답: data 무리 위의 점은 숫자처럼 나오지만, 무리 사이 빈 곳이나 가장자리의 점은 흐리거나 두 숫자가 섞인다. 어디서 뽑을지 정하는 것이 생성 model의 일.</p>
 </section>
 
 <!-- 8 -->
@@ -202,7 +204,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 autoencoder</td><td>encoder + decoder, 입력 = 정답</td><td>196 → 16 → 196, MSE 0.015</td></tr>
+      <tr><td>1 autoencoder</td><td>encoder + decoder, 입력 = 정답</td><td>196 → 16 → 196, MSE ≈ 0.015</td></tr>
       <tr><td>2 denoising</td><td>망가진 입력, 깨끗한 정답</td><td>noise 0.6: 0.150 → 0.029</td></tr>
       <tr><td>3 bottleneck</td><td>좁을수록 흐리다</td><td>1개 0.041, 64개 0.0027</td></tr>
       <tr><td>4 occlusion</td><td>가린 곳을 그럴듯하게 채운다</td><td>0.043 → 0.023</td></tr>
@@ -211,7 +213,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W를 뒤집어 쓴다
       <tr><td>7 생성으로 가는 다리</td><td>사이는 매끄럽다, 뽑는 규칙은 없다</td><td>15장 VAE, diffusion</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(11장 CNN - I)에서는 그림을 한 줄로 펴지 않고 2D 그대로 보는 convolution을 다룬다. 숫자는 <code>tools/ch10_numbers.py</code> (PyTorch, MNIST를 14×14로 줄여서)로 계산했고, page의 그림은 같은 weight(int8)로 browser에서 다시 계산한다.</p>
+  <p class="note">다음 장(11장 CNN - I)에서는 그림을 한 줄로 펴지 않고 2D 그대로 보는 convolution을 다룬다. 숫자는 PyTorch로 MNIST를 14×14로 줄여 계산했고, page의 그림은 같은 weight로 browser에서 다시 계산한다.</p>
   <h3 id="s8b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>

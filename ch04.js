@@ -31,7 +31,7 @@ const F1 = fig("cv1", w => (stacked(w, 260, 2, 28) ? 560 : 290), (ctx, w, h, c) 
     line(ctx, [[A.X(-3), A.Y(-3 * S1.w + S1.b)], [A.X(3), A.Y(3 * S1.w + S1.b)]], c.sig, 2.6);
     X1.forEach((x, i) => dot(ctx, A.X(x), A.Y(y[i]), 3.4, c.miss));
     ctx.restore();
-    txtBg(ctx, c, tr("점선 = 진짜 gradient m, 파랑 = 학습한 직선", "dashed = true slope m, blue = learned line"), B.l + 6, B.t + 13, { color: c.muted, size: 11 });
+    txtBg(ctx, c, tr("점선 = 진짜 slope m, 파랑 = 학습한 직선", "dashed = true slope m, blue = learned line"), B.l + 6, B.t + 13, { color: c.muted, size: 11 });
   }
   {
     const p = P[1], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 76 }, n = Math.max(60, S1.hist.length);
@@ -46,8 +46,8 @@ function upd1() {
   const y = ys1(), yh = X1.map(x => S1.w * x + S1.b), r = corr(yh, y), L = mse1();
   const note = !S1.hist.length ? tr("학습을 누르면 시작", "press Train to start") : Math.abs(r) < 0.5 ? tr("MSE는 작아도 r이 작다: x로 y를 거의 설명하지 못한다", "the MSE is small but r is small too: x barely explains y") : tr("r이 크다: 직선이 data를 잘 설명한다", "r is large: the line explains the data well");
   $("r1").textContent = tr(
-    `진짜: y = ${fx(S1.m, 1)}·x + ${fx(S1.s, 1)}·noise   학습: ŷ = ${fx(S1.w)}·x + ${paren(S1.b)}   (${S1.hist.length} epoch)\nMSE = ${fx(L, 3)},  r(ŷ, y) = ${fx(Math.abs(S1.hist.length ? r : 0), 2)}\n→ ${note}`,
-    `true: y = ${fx(S1.m, 1)}·x + ${fx(S1.s, 1)}·noise   learned: ŷ = ${fx(S1.w)}·x + ${paren(S1.b)}   (${S1.hist.length} epochs)\nMSE = ${fx(L, 3)},  r(ŷ, y) = ${fx(Math.abs(S1.hist.length ? r : 0), 2)}\n→ ${note}`);
+    `진짜: y = ${fx(S1.m, 1)}·x + ${fx(S1.s, 1)}·ε   학습: ŷ ≈ ${fx(S1.w)}·x + ${paren(S1.b)}   (${S1.hist.length} epoch)\nMSE ≈ ${fx(L, 3)},  r(ŷ, y) ≈ ${fx(Math.abs(S1.hist.length ? r : 0), 2)}\n→ ${note}`,
+    `true: y = ${fx(S1.m, 1)}·x + ${fx(S1.s, 1)}·ε   learned: ŷ ≈ ${fx(S1.w)}·x + ${paren(S1.b)}   (${S1.hist.length} epochs)\nMSE ≈ ${fx(L, 3)},  r(ŷ, y) ≈ ${fx(Math.abs(S1.hist.length ? r : 0), 2)}\n→ ${note}`);
 }
 function reset1() { stopRun(S1); S1.w = 0; S1.b = 0; S1.hist = []; upd1(); }
 $("b1run").addEventListener("click", () => { reset1(); runSteps(S1, 40, () => { step1(); step1(); upd1(); }, 50); });
@@ -91,8 +91,8 @@ const F2 = fig("cv2", w => (stacked(w, 260, 2, 28) ? 580 : 300), (ctx, w, h, c) 
 function upd2() {
   S2.cur = trainQ(S2.d); paint(F2);
   $("r2").textContent = tr(
-    `d = ${fx(S2.d, 1)}: network 2-8-1, Adam 150 epoch → accuracy ${Math.round(S2.cur.acc * 100)}%\n${S2.d <= 1.5 ? "두 무리가 겹친다: 어떤 경계로도 다 맞힐 수 없다" : S2.d >= 4 ? "두 무리가 멀다: 거의 다 맞힌다" : "조금 겹친다: 경계 근처 점은 틀린다"}`,
-    `d = ${fx(S2.d, 1)}: network 2-8-1, Adam 150 epochs → accuracy ${Math.round(S2.cur.acc * 100)}%\n${S2.d <= 1.5 ? "the groups overlap: no boundary can get them all" : S2.d >= 4 ? "the groups are far apart: almost all correct" : "they overlap a little: points near the boundary are wrong"}`);
+    `d = ${fx(S2.d, 1)}: network 2-8-1, Adam 150 epoch → accuracy ${Math.round(S2.cur.acc * 100)}%\n${S2.d <= 1.5 ? "두 무리가 겹친다: 새 data까지 다 맞히는 경계는 없다" : S2.d >= 4 ? "두 무리가 멀다: 거의 다 맞힌다" : "조금 겹친다: 경계 근처 점은 틀린다"}`,
+    `d = ${fx(S2.d, 1)}: network 2-8-1, Adam 150 epochs → accuracy ${Math.round(S2.cur.acc * 100)}%\n${S2.d <= 1.5 ? "the groups overlap: no boundary gets all new points right" : S2.d >= 4 ? "the groups are far apart: almost all correct" : "they overlap a little: points near the boundary are wrong"}`);
 }
 bindRange("i2d", "o2d", v => fx(v, 1), v => { S2.d = v; upd2(); });
 
@@ -122,7 +122,7 @@ const F3 = fig("cv3", w => (stacked(w, 260, 2, 28) ? 580 : 300), (ctx, w, h, c) 
   {
     const p = P[1], B = { l: p.x + 44, t: p.y + 30, w: p.w - 56, h: p.h - 76 }, H = S3.live.hist, top = Math.max(0.8, ...H.filter(isFinite).slice(0, 5));
     const A = axes(ctx, c, B, [0, 1000], [0, top], { xt: [0, 250, 500, 750, 1000], yt: ticksR(0, top, 4), xlabel: "epoch" });
-    panelTitle(ctx, c, tr(`지금 browser에서: lr = ${sci(LR3.lrs[S3.i])}의 loss`, `Live in the browser: loss at lr = ${sci(LR3.lrs[S3.i])}`), B.l, p.y + 14);
+    panelTitle(ctx, c, tr(`이 page에서 한 번 학습: lr ≈ ${sci(LR3.lrs[S3.i])}의 loss`, `One run on this page: loss at lr ≈ ${sci(LR3.lrs[S3.i])}`), B.l, p.y + 14);
     clipBox(ctx, B); line(ctx, H.map((v, i) => [A.X(i), A.Y(isFinite(v) ? v : top)]), c.fa, 1.8); ctx.restore();
   }
 });
@@ -130,13 +130,13 @@ function upd3() {
   live3(); paint(F3);
   const lr = LR3.lrs[S3.i], m = meanOf(LR3.acc[S3.i]), L = S3.live.hist[S3.live.hist.length - 1];
   $("r3").textContent = tr(
-    `lr = ${sci(lr)}: PyTorch seed 5개의 평균 accuracy ${Math.round(m * 100)}%   (${LR3.acc[S3.i].map(a => Math.round(a * 100) + "%").join(", ")})\nbrowser 한 번: 1000 epoch 뒤 loss ${isFinite(L) ? fx(L, 3) : "∞"}, accuracy ${Math.round(S3.live.acc * 100)}%\n→ ${lr < 0.005 ? "너무 작다: 1000 epoch로는 덜 배웠다" : lr > 1.5 ? "크다: 아직 되지만 조금 흔들린다" : "넓은 범위에서 잘 된다"}`,
-    `lr = ${sci(lr)}: mean accuracy over 5 PyTorch seeds ${Math.round(m * 100)}%   (${LR3.acc[S3.i].map(a => Math.round(a * 100) + "%").join(", ")})\none browser run: loss ${isFinite(L) ? fx(L, 3) : "∞"} after 1000 epochs, accuracy ${Math.round(S3.live.acc * 100)}%\n→ ${lr < 0.005 ? "too small: 1000 epochs are not enough" : lr > 1.5 ? "large: still works but shakes a little" : "works well over a wide range"}`);
+    `lr ≈ ${sci(lr)}: PyTorch seed 5개의 평균 accuracy ${Math.round(m * 100)}%   (${LR3.acc[S3.i].map(a => Math.round(a * 100) + "%").join(", ")})\n이 page에서 한 번: 1000 epoch 뒤 loss ${isFinite(L) ? fx(L, 3) : "∞"}, accuracy ${Math.round(S3.live.acc * 100)}%\n→ ${lr < 0.005 ? "너무 작다: 1000 epoch로는 덜 배웠다" : lr > 1.5 ? "크다: 아직 되지만 조금 흔들린다" : "넓은 범위에서 잘 된다"}`,
+    `lr ≈ ${sci(lr)}: mean accuracy over 5 PyTorch seeds ${Math.round(m * 100)}%   (${LR3.acc[S3.i].map(a => Math.round(a * 100) + "%").join(", ")})\none run on this page: loss ${isFinite(L) ? fx(L, 3) : "∞"} after 1000 epochs, accuracy ${Math.round(S3.live.acc * 100)}%\n→ ${lr < 0.005 ? "too small: 1000 epochs are not enough" : lr > 1.5 ? "large: still works but shakes a little" : "works well over a wide range"}`);
 }
 bindRange("i3lr", "o3lr", v => sci(LR3.lrs[v]), v => { S3.i = v; upd3(); });
 
 /* ================= 4절 / Section 4 ================= */
-// 선형 layer 두 개 = matrix 하나: W = W₂W₁을 칸마다 계산하는 animation
+// linear layer 두 개 = matrix 하나: W = W₂W₁을 칸마다 계산하는 animation
 // Two linear layers = one matrix: animation computing W = W₂W₁ cell by cell
 const W14 = [[1, 0.5], [-0.5, 1]], B14 = [0.2, 0], W24 = [[0.8, -0.6], [0.6, 0.8]], B24 = [0, 0.1];
 const W4 = matMul(W24, W14);
@@ -145,7 +145,7 @@ const F4a = fig("cv4a", w => (w >= 600 ? 140 : 210), (ctx, w, h, c) => {
   const wide = w >= 600, k = S4.k, cur = k < 4 ? [Math.floor(k / 2), k % 2] : null;
   const y0 = 46, cw = 52;
   let x = 16;
-  panelTitle(ctx, c, tr("W₂ · W₁ = W (선형 layer 두 개를 matrix 하나로)", "W₂ · W₁ = W (two linear layers as one matrix)"), 16, 18);
+  panelTitle(ctx, c, tr("W₂ · W₁ = W (linear layer 두 개를 matrix 하나로)", "W₂ · W₁ = W (two linear layers as one matrix)"), 16, 18);
   const m2 = drawMat(ctx, c, W24, x, y0, { label: "W₂", col: c.sig, cw, hl: (i) => cur && i === cur[0] ? c.sigwash : false });
   x += m2.w + 26; txt(ctx, "·", x - 13, y0 + 30, { color: c.muted, size: 18, align: "center", w: "700" });
   const m1 = drawMat(ctx, c, W14, x, y0, { label: "W₁", col: c.ok, cw, hl: (i, j) => cur && j === cur[1] ? c.okwash : false });
@@ -160,7 +160,7 @@ const F4a = fig("cv4a", w => (w >= 600 ? 140 : 210), (ctx, w, h, c) => {
 });
 $("b4play").addEventListener("click", () => { S4.k = 0; paint(F4a); runSteps(S4, 4, () => { S4.k++; paint(F4a); }, 900); });
 
-// 격자 휘기: 입력 격자 → 1층(W₁x + b₁, activation) → 2층(W₂h + b₂). activation이 없으면 선은 곧은 채로 남는다
+// 격자 휘기: 입력 격자 → layer 1(W₁x + b₁, activation) → layer 2(W₂h + b₂). activation이 없으면 선은 곧은 채로 남는다
 // Bending a grid: input grid → layer 1 (W₁x + b₁, activation) → layer 2 (W₂h + b₂). Without an activation the lines stay straight
 const S4b = { act: "none" };
 const actF = v => (S4b.act === "relu" ? Math.max(0, v) : S4b.act === "tanh" ? Math.tanh(v) : v);
@@ -168,7 +168,7 @@ const lay1 = p => { const z = matVec(W14, p).map((v, i) => actF(v + B14[i])); re
 const lay2 = p => matVec(W24, lay1(p)).map((v, i) => v + B24[i]);
 const F4b = fig("cv4b", w => (w >= 600 ? Math.round((w - 40) / 3) + 40 : 3 * Math.min(w - 40, 260) + 110), (ctx, w, h, c) => {
   const wide = w >= 600, side = wide ? (w - 40) / 3 - 14 : Math.min(w - 40, 260);
-  const maps = [[p => p, tr("입력", "input")], [lay1, tr("1층 뒤", "after layer 1")], [lay2, tr("2층 뒤 (출력)", "after layer 2 (output)")]];
+  const maps = [[p => p, tr("입력", "input")], [lay1, tr("layer 1 뒤", "after layer 1")], [lay2, tr("layer 2 뒤 (출력)", "after layer 2 (output)")]];
   const lines = []; for (let k = -6; k <= 6; k++) { const v = k / 4, a = [], b = []; for (let t = 0; t <= 40; t++) { const u = -1.5 + 3 * t / 40; a.push([v, u]); b.push([u, v]); } lines.push([a, k], [b, k]); }
   const pts = [[1, 0.5], [-1, -0.8], [0.6, -1.1]];
   maps.forEach(([f, name], m) => {
@@ -187,7 +187,7 @@ const F4b = fig("cv4b", w => (w >= 600 ? Math.round((w - 40) / 3) + 40 : 3 * Mat
 function upd4b() {
   paint(F4b);
   $("r4b").textContent = S4b.act === "none" ? tr("activation 없음: 출력 격자도 곧은 평행선. 두 layer = matrix 하나로 늘이고 돌리기만 했다", "no activation: the output grid is still straight parallel lines. Two layers only stretched and turned, like one matrix")
-    : S4b.act === "relu" ? tr("ReLU: 음수를 0으로 → 격자가 축에 접힌다. 이렇게 접은 면을 다음 layer가 나누면 굽은 경계가 된다", "ReLU: negatives become 0 → the grid folds onto the axes. The next layer splits this folded sheet, which gives curved boundaries")
+    : S4b.act === "relu" ? tr("ReLU: 음수를 0으로 → 격자의 음수 쪽이 축 위로 납작하게 눌린다. 이렇게 꺾인 면을 다음 layer가 나누면 꺾인 경계가 된다", "ReLU: negatives become 0 → the negative side of the grid is flattened onto the axes. The next layer splits this bent sheet, which gives boundaries with corners")
     : tr("tanh: 바깥쪽을 −1~1로 누른다 → 격자가 휜다", "tanh: squeezes the outside into −1 to 1 → the grid bends");
 }
 bindSeg("g4act", v => { S4b.act = v; upd4b(); });
@@ -265,7 +265,7 @@ const F6a = fig("cv6a", 250, (ctx, w, h, c) => {
 function upd6a() {
   paint(F6a);
   const sz = sizes6(), parts = sz.slice(1).map((n, l) => `${sz[l]}×${n} + ${n} = ${sz[l] * n + n}`), tot = sz.slice(1).reduce((s, n, l) => s + sz[l] * n + n, 0);
-  $("r6a").textContent = tr(`network ${sz.join("-")}\n층마다 (입력 × 출력 weight) + (출력 bias): ${parts.join(",  ")}\n합계 = ${commas(tot)}`,
+  $("r6a").textContent = tr(`network ${sz.join("-")}\nlayer마다 (입력 × 출력 weight) + (출력 bias): ${parts.join(",  ")}\n합계 = ${commas(tot)}`,
     `network ${sz.join("-")}\nper layer (inputs × outputs weights) + (outputs biases): ${parts.join(",  ")}\ntotal = ${commas(tot)}`);
   paint(F6b);
 }
@@ -284,7 +284,7 @@ const F6b = fig("cv6b", w => (w >= 600 ? 300 : 560), (ctx, w, h, c) => {
   drawPoints(ctx, c, A, SP.X, SP.Y, { r: 2.6 });
   const gx = wide ? A0.l + side + 70 : 70, gy = wide ? 40 : A0.t + side + 50, cw = Math.min(64, (w - gx - 20) / 5), ch = wide ? Math.min(46, (h - 70) / 5) : 40;
   S6b.lay = { gx, gy, cw, ch };
-  panelTitle(ctx, c, tr("시험 accuracy: 깊이 × 너비", "Test accuracy: depth × width"), gx, gy - 22);
+  panelTitle(ctx, c, tr("test accuracy: 깊이 × 너비", "Test accuracy: depth × width"), gx, gy - 22);
   const ok = rgb(c.ok), fa = rgb(c.fa), bg = rgb(c.bg);
   DB.grid.forEach((row, i) => row.forEach((cell, j) => {
     const t = clamp((cell.acc - 0.5) / 0.5, 0, 1), col = t > 0.5 ? mixRGB(bg, ok, (t - 0.5) * 2 * 0.8) : mixRGB(bg, fa, (0.5 - t) * 2 * 0.6);
@@ -297,10 +297,14 @@ const F6b = fig("cv6b", w => (w >= 600 ? 300 : 560), (ctx, w, h, c) => {
   DB.widths.forEach((v, j) => txt(ctx, String(v), gx + j * cw + cw / 2, gy - 6, { color: c.muted, size: 11, align: "center", mono: true }));
   DB.depths.forEach((v, i) => txt(ctx, String(v), gx - 8, gy + i * ch + ch / 2 + 4, { color: c.muted, size: 11, align: "right", mono: true }));
   txt(ctx, tr("너비 (layer마다 neuron) →", "width (neurons per layer) →"), gx + 2.5 * cw, gy + 5 * ch + 18, { color: c.muted, size: 11, align: "center" });
-  ctx.save(); ctx.translate(gx - 34, gy + 2.5 * ch); ctx.rotate(-Math.PI / 2); txt(ctx, tr("깊이 (숨은 layer 수) →", "depth (hidden layers) →"), 0, 0, { color: c.muted, size: 11, align: "center" }); ctx.restore();
+  ctx.save(); ctx.translate(gx - 34, gy + 2.5 * ch); ctx.rotate(-Math.PI / 2); txt(ctx, tr("깊이 (hidden layer 수) →", "depth (hidden layers) →"), 0, 0, { color: c.muted, size: 11, align: "center" }); ctx.restore();
 });
+// 칸을 누르면 그 network를 계산기에 (spiral은 2 class라 출력 1개)
+// Clicking a cell loads that network into the counter (spiral has 2 classes, so 1 output)
 dragOn(F6b, (px, py) => { const L = S6b.lay; if (!L) return null; const j = Math.floor((px - L.gx) / L.cw), i = Math.floor((py - L.gy) / L.ch); return i >= 0 && i < 5 && j >= 0 && j < 5 ? [i, j] : null; }, (k) => {
-  const [i, j] = k; S6.d = DB.depths[i]; S6.w = DB.widths[j]; setRange("i6d", S6.d, 0); setRange("i6w", S6.w, 0); $("o6d").textContent = S6.d; $("o6w").textContent = S6.w; upd6a();
+  const [i, j] = k; S6.d = DB.depths[i]; S6.w = DB.widths[j]; S6.out = 1;
+  document.querySelectorAll("#g6o button[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === "1" ? "true" : "false"));
+  setRange("i6d", S6.d, 0); setRange("i6w", S6.w, 0); $("o6d").textContent = S6.d; $("o6w").textContent = S6.w; upd6a();
 });
 
 /* ================= 8절 / Section 8 ================= */
@@ -327,7 +331,7 @@ const F8 = fig("cv8", w => (w >= 640 ? 260 : 520), (ctx, w, h, c) => {
 function upd8() {
   paint(F8);
   const n = NET8.nParams(), w1 = NET8.W[0].map(r => "(" + r.map(v => fx(v, 2)).join(", ") + ")").slice(0, 3).join(" ");
-  $("r8").textContent = tr(`parameter ${n}개 (W₁ 16 + b₁ 8 + W₂ 24 + b₂ 3), accuracy ${Math.round(NET8.accuracy(IX, IY) * 100)}%\nW₁의 첫 세 행: ${w1} …\n→ 숫자는 다 보이지만 "숨은 neuron 3번은 무엇을 보나?"는 바로 답할 수 없다`,
+  $("r8").textContent = tr(`parameter ${n}개 (W₁ 16 + b₁ 8 + W₂ 24 + b₂ 3), accuracy ${Math.round(NET8.accuracy(IX, IY) * 100)}%\nW₁의 첫 세 행: ${w1} …\n→ 숫자는 다 보이지만 "hidden neuron 3번은 무엇을 보나?"는 바로 답할 수 없다`,
     `${n} parameters (W₁ 16 + b₁ 8 + W₂ 24 + b₂ 3), accuracy ${Math.round(NET8.accuracy(IX, IY) * 100)}%\nfirst three rows of W₁: ${w1} …\n→ every number is visible, but "what does hidden neuron 3 look for?" has no direct answer`);
 }
 

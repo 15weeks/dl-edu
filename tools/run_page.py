@@ -22,6 +22,6 @@ setTimeout(()=>{const w=document.documentElement.scrollWidth;
 </script>"""
 h = h.replace("<head>", "<head>" + head, 1).replace("</body>", ex + "</body>")
 d = tempfile.mkdtemp(); t = os.path.join(d, "t.html"); open(t, "w", encoding="utf-8").write(h)
-out = subprocess.run([CHROME, "--headless=new", "--allow-file-access-from-files", "--virtual-time-budget=14000", f"--window-size={width},1600", "--dump-dom", "file://" + t], capture_output=True, text=True, timeout=180).stdout
+out = subprocess.run([CHROME, "--headless=new", "--user-data-dir=" + os.path.join(d, "prof"), "--allow-file-access-from-files", "--virtual-time-budget=14000", f"--window-size={width},1600", "--dump-dom", "file://" + t], capture_output=True, text=True, timeout=180).stdout
 m = re.search(r'data-result="([^"]*)"', out)
 print(src.name, f"@{width}px:", (m.group(1).replace("&quot;", '"') if m else "NO RESULT (page did not finish)"))

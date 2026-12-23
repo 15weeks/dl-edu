@@ -28,7 +28,7 @@
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g fill="var(--sig)"><circle cx="76" cy="54" r="3"/><circle cx="88" cy="54" r="3"/><circle cx="96" cy="54" r="3"/><circle cx="104" cy="54" r="3"/></g><g fill="var(--ok)"><circle cx="40" cy="84" r="3"/><circle cx="56" cy="84" r="3"/><circle cx="68" cy="84" r="3"/><circle cx="82" cy="84" r="3"/></g><path d="M90 60L66 78" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#m6-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ batch norm</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">layer 안에서 맞추기 · 6절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m6-arrow)"/><path d="M304 85H318" marker-end="url(#m6-arrow)"/><path d="M456 85H470" marker-end="url(#m6-arrow)"/><path d="M608 85H622" marker-end="url(#m6-arrow)"/></g>
       <a href="#s4"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">문제 → output layer → loss → PyTorch 이름 짝 표</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">4절</text></a>
-      <a href="#s7"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">진짜 data: 포도주 1599병</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">정규화 하나로 62% → 75% · 7절</text></a>
+      <a href="#s7"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">진짜 data: 포도주 1599병</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">normalization 하나로 62% → 75% · 7절</text></a>
     </svg>
   </div>
 </header>
@@ -42,11 +42,11 @@
     <dt>ELU</dt><dd><b>exponential linear unit</b>. z &lt; 0에서 eᶻ − 1.</dd>
     <dt>GELU</dt><dd><b>Gaussian error linear unit</b>. 매끄러운 ReLU.</dd>
   </dl></div>
-  <div class="eq" data-tex="\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}}, \qquad \text{ReLU}(z) = \max(0,\, z)"></div>
-  <ul class="legend"><li>파란 선 = f(z)</li><li>초록 선 = gradient f′(z): backprop 때 곱해지는 수 (3장 6절)</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}} \\ \text{ReLU}(z) = \max(0,\, z)\end{gathered}"></div>
+  <ul class="legend"><li>파란 선 = f(z)</li><li>초록 선 = gradient f′(z): backprop 때 곱해지는 수 (3장 6절)</li><li>회색 선 = 다른 함수들, <span class="c-miss">주황 점</span> = 지금 z</li><li>ReLU 계열: z &gt; 0에서는 (거의) z 그대로, z &lt; 0에서만 다르다 (ReLU 0, LeakyReLU 0.1z, ELU eᶻ − 1, GELU는 0 근처를 매끄럽게)</li></ul>
   <div class="calc">
     <p class="h">예제: z = −2, 0, 2에서 gradient</p>
-    <div class="eq" data-tex="\sigma':\ 0.105,\ \Cr{0.25},\ 0.105 \qquad \tanh':\ 0.071,\ 1,\ 0.071 \qquad \text{ReLU}':\ 0,\ 0,\ \Cg{1}"></div>
+    <div class="eq" data-tex="\begin{gathered}\sigma':\ 0.105,\ \Cr{0.25},\ 0.105 \qquad \tanh':\ 0.071,\ 1,\ 0.071 \\ \text{ReLU}':\ 0,\ 0,\ \Cg{1}\end{gathered}"></div>
     <div class="mean"><b>→ 뜻.</b> sigmoid의 gradient는 아무리 커도 0.25. ReLU는 켜져 있으면 늘 1이라 gradient를 줄이지 않는다.</div>
   </div>
   <div class="stage">
@@ -57,41 +57,43 @@
     <canvas id="cv1" aria-label="activation 함수와 그 gradient"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 숨은 layer에는 보통 ReLU 계열(요즘 Transformer는 GELU). sigmoid는 output layer의 확률(0~1)에 쓴다.</p>
+  <p class="key"><b>기억할 한 줄.</b> hidden layer에는 보통 ReLU 계열. sigmoid는 출력을 확률(0~1)로 읽을 때 쓴다 (PyTorch 학습에서는 loss 안에 들어간다, 4절).</p>
 </section>
 
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="Derivative, vanishing"><span class="no">2</span>activation의 gradient와 사라지는 gradient</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>2장 9절의 "layer마다 곱해지는 gradient"를 진짜 network에서 재면?</p></div>
-  <div class="eq" data-tex="\frac{\partial L}{\partial W_1} \;\propto\; \Cg{f'(z_1)}\, W_2^{\!\top}\, \Cg{f'(z_2)}\, W_3^{\!\top} \cdots \Cg{f'(z_{10})}\, \cdots"></div>
-  <p class="say">쉽게 말하면: 1층의 gradient에는 위 layer들의 f′가 모두 곱해진다. f′ ≤ 0.25인 sigmoid를 10번 곱하면 사라진다.</p>
+  <div class="eq" data-tex="\frac{\partial L}{\partial w_1} = x \cdot \Cg{f'(z_1)} \cdot w_2\, \Cg{f'(z_2)} \cdot w_3\, \Cg{f'(z_3)} \cdots w_{10}\, \Cg{f'(z_{10})} \cdot g_{\mathrm{out}}"></div>
+  <ul class="legend"><li>layer마다 neuron이 1개일 때의 식 (2장 9절)</li><li><b><span class="mi" data-tex="z_l">z_l</span></b> layer l에서 activation에 넣기 전의 합</li><li><b><span class="mi" data-tex="w_l">w_l</span></b> layer l의 weight, <b>x</b> 입력</li><li><b><span class="mi" data-tex="g_{\mathrm{out}}">g_out</span></b> 출력 쪽에서 내려온 gradient</li><li>아래 그림: 막대 = layer마다 |∂L/∂W|의 평균, <span class="c-fa">빨간 막대</span> = 10⁻⁴보다 작다</li></ul>
+  <p class="say">쉽게 말하면: layer 1의 gradient에는 위 layer들의 <span class="mi" data-tex="w_l\, f'(z_l)">w_l f′(z_l)</span>이 모두 곱해진다 (2장 9절의 배율 a). f′ ≤ 0.25인 sigmoid를 10번 곱하면 사라진다.</p>
   <div class="calc">
-    <p class="h">결과 (숨은 layer 10개 × 32, 지금 browser에서 계산)</p>
-    <div class="eq" data-tex="\frac{\text{1층의 gradient}}{\text{10층의 gradient}}:\quad \text{sigmoid}\ \Cr{1.6\times10^{-6}}, \qquad \tanh\ 1.3, \qquad \text{ReLU}\ 3.0"></div>
-    <div class="mean"><b>→ 뜻.</b> sigmoid 숨은 layer 10개면 1층은 10층보다 백만 배 느리게 배운다. tanh와 ReLU(알맞은 초기화와 함께, 9장)는 비슷하게 유지한다.</div>
+    <p class="h">결과 (hidden layer 10개 × neuron 32개, 처음 weight)</p>
+    <div class="eq" data-tex="\begin{gathered}\frac{\text{layer 1의 gradient}}{\text{layer 10의 gradient}}: \\ \text{sigmoid}\ \Cr{1.6\times10^{-6}}, \qquad \tanh\ 1.3, \qquad \text{ReLU}\ 3.0\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> sigmoid hidden layer 10개면 layer 1의 gradient는 layer 10의 약 60만분의 1 → 걸음(η × gradient)도 그만큼 작다. tanh와 ReLU는 비슷하게 유지한다 (처음 weight를 알맞은 크기로 뽑을 때: initialization, 9장). '새 weight로'를 누르면 숫자가 바뀐다 (sigmoid는 대략 10⁻⁶~10⁻⁴).</div>
   </div>
   <div class="stage">
     <div class="ctl">
-      <div class="seg" id="g2a"><span>숨은 layer</span><button type="button" data-v="sigmoid" aria-pressed="true">sigmoid</button><button type="button" data-v="tanh" aria-pressed="false">tanh</button><button type="button" data-v="relu" aria-pressed="false">ReLU</button></div>
+      <div class="seg" id="g2a"><span>hidden layer</span><button type="button" data-v="sigmoid" aria-pressed="true">sigmoid</button><button type="button" data-v="tanh" aria-pressed="false">tanh</button><button type="button" data-v="relu" aria-pressed="false">ReLU</button></div>
       <button type="button" id="b2seed">새 weight로</button>
     </div>
     <canvas id="cv2" aria-label="layer마다 gradient 크기 막대"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 깊은 network의 숨은 layer에 sigmoid를 쓰면 입력 쪽 layer가 배우지 못한다. ReLU 계열이 기본이 된 이유.</p>
+  <p class="key"><b>기억할 한 줄.</b> 깊은 network의 hidden layer에 sigmoid를 쓰면 입력 쪽 layer가 배우지 못한다. ReLU 계열이 기본이 된 이유: tanh도 |z|가 크면 gradient가 0에 가깝지만(1절), ReLU는 z &gt; 0이면 늘 1이고 계산도 싸다.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="loss 함수들"><span class="no">3</span>loss function: MSE, BCE, cross-entropy</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>분류에 MSE를 쓰면 안 되나? 두 loss가 같은 예측을 얼마나 다르게 벌하나?</p></div>
-  <div class="eq" data-tex="\text{MSE}: (\Co{p} - y)^2 \;\Rightarrow\; \frac{\partial L}{\partial z} = 2(\Co{p} - y)\,\Cr{p(1-p)}, \qquad \text{BCE}: -\ln \Co{p} \;\Rightarrow\; \frac{\partial L}{\partial z} = \Co{p} - y"></div>
-  <ul class="legend"><li><b class="c-miss">p</b> = σ(z), 정답 1에 준 확률</li><li><b class="c-fa">p(1 − p)</b> sigmoid의 gradient: 크게 틀리면(p ≈ 0) 0에 가깝다</li><li>BCE는 이 항이 약분되어 사라진다</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\text{MSE}: L = (\Co{p} - y)^2 \;\Rightarrow\; \frac{\partial L}{\partial z} = 2(\Co{p} - y)\,\Cr{p(1-p)} \\ \text{BCE}\ (y = 1): L = -\ln \Co{p} \;\Rightarrow\; \frac{\partial L}{\partial z} = \Co{p} - 1 = \Co{p} - y\end{gathered}"></div>
+  <ul class="legend"><li><b class="c-miss">p</b> = σ(z), 정답 1에 준 확률</li><li><b class="c-fa">p(1 − p)</b> sigmoid의 gradient: 크게 틀리면(p ≈ 0) 0에 가깝다</li><li>BCE 전체 식은 −[y ln p + (1 − y) ln(1 − p)]: y = 1이면 −ln p만 남는다</li><li>BCE에서는 아래처럼 p(1 − p)의 작은 p가 약분된다</li></ul>
+  <div class="eq" data-tex="\begin{aligned}\frac{\partial L}{\partial z} &= \frac{\partial L}{\partial p}\cdot\frac{\partial p}{\partial z} && \text{chain rule} \\ &= \left(-\frac{1}{\Co{p}}\right)\cdot \Cr{p(1-p)} && L = -\ln p,\ \sigma' = p(1-p) \\ &= -(1-\Co{p}) = \Co{p} - 1 && \text{p가 약분된다}\end{aligned}"></div>
   <div class="calc">
     <p class="h">예제: 정답 1인데 p = 0.01 (자신 있게 틀림)</p>
-    <div class="eq" data-tex="\text{MSE}: L = 0.98,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cr{0.020} \qquad \text{BCE}: L = 4.61,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cg{0.99}"></div>
-    <div class="mean"><b>→ 뜻.</b> 가장 크게 틀렸을 때 MSE는 거의 고치지 않는다(힘 0.02). cross-entropy는 50배 세게 고친다. 그래서 분류에는 cross-entropy.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{MSE}: L \approx 0.98,\ \left|\tfrac{\partial L}{\partial z}\right| \approx \Cr{0.020} \\ \text{BCE}: L \approx 4.61,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cg{0.99}\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 고치는 힘 = |∂L/∂z| (weight가 한 걸음에 바뀌는 크기가 이 값에 비례한다). 가장 크게 틀렸을 때 MSE는 거의 고치지 않는다 (힘 ≈ 0.02). cross-entropy는 약 50배 세게 고친다. 그래서 분류에는 cross-entropy.</div>
   </div>
   <div class="stage">
     <div class="ctl"><label>p <input type="range" id="i3p" min="0.005" max="0.995" step="0.005" value="0.01"><output id="o3p"></output></label></div>
@@ -108,17 +110,17 @@
   <div class="tbl"><table>
     <thead><tr><th>문제</th><th>출력 neuron</th><th>출력 activation</th><th>loss</th><th>PyTorch (output layer에 activation 없이)</th></tr></thead>
     <tbody>
-      <tr><td>regression (숫자)</td><td>1개 (또는 숫자 수)</td><td>없음</td><td>MSE</td><td><code>nn.MSELoss()</code></td></tr>
+      <tr><td>regression (숫자)</td><td>1개 (맞힐 숫자가 여러 개면 그 개수)</td><td>없음</td><td>MSE</td><td><code>nn.MSELoss()</code></td></tr>
       <tr><td>2 class</td><td>1개</td><td>sigmoid</td><td>BCE</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
       <tr><td>K class (하나만 정답)</td><td>K개</td><td>softmax</td><td>cross-entropy</td><td><code>nn.CrossEntropyLoss()</code></td></tr>
-      <tr><td>K개 표시 (여러 개 정답 가능)</td><td>K개</td><td>sigmoid 각각</td><td>BCE 각각</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
+      <tr><td>label K개, 각각 예/아니오 (예: 고양이와 개가 둘 다 있는 사진)</td><td>K개</td><td>sigmoid 각각</td><td>BCE 각각</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
     </tbody>
   </table></div>
   <div class="row2">
     <div class="codebox"><pre><code>import torch
 z = torch.tensor([[2.0, 1.0, 0.0]]); t = torch.tensor([0])  # 점수 3개, 정답 class 0
 print(torch.nn.CrossEntropyLoss()(z, t))                  # softmax를 안에서 한다
-print(torch.nn.NLLLoss()(torch.log_softmax(z, 1), t))     # 같은 값
+print(-torch.log(torch.softmax(z, 1)[0, 0]))              # 같은 값: −ln(정답 class의 확률), 4장
 zb, yb = torch.tensor([0.5]), torch.tensor([1.0])
 print(torch.nn.BCEWithLogitsLoss()(zb, yb))               # sigmoid를 안에서 한다
 print(torch.nn.BCELoss()(torch.sigmoid(zb), yb))          # 같은 값</code></pre></div>
@@ -127,7 +129,7 @@ tensor(0.4076)
 tensor(0.4741)
 tensor(0.4741)</code></pre></div>
   </div>
-  <p class="say">"…WithLogits"와 CrossEntropyLoss는 sigmoid·softmax를 loss 안에서 더 안정적으로 계산한다. 그래서 model의 마지막 layer에는 activation을 넣지 않는다 (점수 z = logit 그대로).</p>
+  <p class="say">"…WithLogits"와 CrossEntropyLoss는 sigmoid·softmax를 loss와 함께 계산해서 |z|가 아주 커도 값이 깨지지 않는다. 예: 정답 1, z = −120이면 torch.sigmoid(z)가 정확히 0이 되어 BCELoss는 ln 0 대신 −100으로 잘라 100을 내지만, BCEWithLogitsLoss는 맞는 값 약 120을 낸다. 그래서 model의 마지막 layer에는 activation을 넣지 않는다 (점수 z = logit 그대로). 예측 때 확률이 필요하면 torch.sigmoid(z) / torch.softmax(z, 1)을 따로 쓴다.</p>
   <p class="key"><b>기억할 한 줄.</b> regression → 출력 그대로 + MSE, 분류 → logit 그대로 + CrossEntropyLoss / BCEWithLogitsLoss.</p>
 </section>
 
@@ -136,35 +138,36 @@ tensor(0.4741)</code></pre></div>
   <h2 data-short="data normalization"><span class="no">5</span>data normalization: z-score, min-max</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>입력 숫자의 크기가 서로 다르면(키 170 cm, 시력 1.2) 왜 학습이 느려지나?</p></div>
   <div class="eq" data-tex="\text{z-score}: \Cg{x'} = \frac{x - \Cb{\mu}}{\Co{\sigma}}, \qquad \text{min-max}: \Cg{x'} = \frac{x - \min}{\max - \min}"></div>
-  <ul class="legend"><li><b class="c-sig">μ</b> 평균</li><li><b class="c-miss">σ</b> standard deviation</li><li>z-score 뒤: 평균 0, standard deviation 1. min-max 뒤: 0~1</li><li>μ, σ는 학습 data로만 계산하고 시험 data에도 같은 값을 쓴다</li></ul>
+  <ul class="legend"><li><b class="c-sig">μ</b> 평균</li><li><b class="c-miss">σ</b> standard deviation (여기의 σ는 sigmoid가 아니다)</li><li>z-score 뒤: 평균 0, standard deviation 1. min-max 뒤: 0~1 (범위가 정해진 값에 쓴다. 예: pixel 0~255 → 0~1)</li><li>μ, σ는 학습 data로만 계산하고 시험 data에도 같은 값을 쓴다: 시험 data는 학습 때 못 본 data여야 하므로 (5장 2절)</li></ul>
   <div class="calc">
-    <p class="h">예제: x₂가 x₁보다 5배 큰 두 특성으로 직선 regression</p>
-    <div class="eq" data-tex="\text{원래}: \text{등고선 길이 비 } \Cr{5.6{:}1} \Rightarrow 139\text{걸음} \qquad \text{z-score}: \text{길이 비 } \Cg{1.2{:}1} \Rightarrow 2\text{걸음}"></div>
-    <div class="mean"><b>→ 뜻.</b> (w*까지 1% 안으로 가는 걸음 수, η = 가능한 최대의 50%) 크기가 다르면 loss 골짜기가 길쭉해진다. 가파른 방향에 맞춰 η를 작게 해야 해서, 완만한 방향으로는 기어간다 (2장 8절의 지그재그).</div>
+    <p class="h">예제: model ŷ = w₁x₁ + w₂x₂, loss = MSE. x₂가 x₁보다 5배 큰 두 feature</p>
+    <div class="eq" data-tex="\begin{gathered}\text{원래}: \text{등고선 길이 비 } \Cr{5.6{:}1} \Rightarrow 139\text{걸음} \\ \text{z-score}: \text{등고선 길이 비 } \Cg{1.2{:}1} \Rightarrow 2\text{걸음}\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 크기가 다르면 loss 골짜기가 길쭉해진다. 가파른 방향에 맞춰 η를 작게 해야 해서, 완만한 방향으로는 기어간다 (2장 8절의 지그재그). z-score 뒤에도 1:1이 아닌 것은 이 sample의 두 feature가 조금 같이 움직이기 때문이다 (correlation ≈ 0.16).</div>
   </div>
+  <ul class="legend"><li>그림 = (w₁, w₂)마다의 loss 등고선, <span class="c-ok">초록 점</span> w* = loss가 가장 낮은 곳</li><li><span class="c-miss">주황 길</span> = GD의 처음 30걸음, 출발점 (−1, −0.8)</li><li>길이 비 = 등고선 타원의 긴 축 ÷ 짧은 축</li><li>걸음 수 = w*까지 거리가 처음 거리의 1%보다 작아질 때까지. η = 발산하지 않는 가장 큰 η의 50%</li></ul>
   <div class="stage">
-    <div class="ctl"><label>η (가능한 최대의 몇 %) <input type="range" id="i5f" min="0.1" max="0.95" step="0.05" value="0.5"><output id="o5f"></output></label></div>
-    <canvas id="cv5" aria-label="정규화 전후의 loss 등고선과 gradient descent 경로"></canvas>
+    <div class="ctl"><label>η (발산하지 않는 가장 큰 η의 %) <input type="range" id="i5f" min="0.1" max="0.95" step="0.05" value="0.5"><output id="o5f"></output></label></div>
+    <canvas id="cv5" aria-label="normalization 전후의 loss 등고선과 gradient descent 경로"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 입력 특성의 크기를 맞추면(z-score) loss 골짜기가 둥글어져 GD가 곧게 빨리 간다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 입력 feature의 크기를 맞추면(z-score) loss 골짜기가 둥글어져 GD가 곧게 빨리 간다.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="batch normalization"><span class="no">6</span>batch normalization</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>입력만이 아니라 숨은 layer의 값도 크기를 맞출 수 있나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>입력만이 아니라 hidden layer의 값도 크기를 맞출 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>BN</dt><dd><b>batch normalization</b>. layer 안에서 batch마다 평균 0, variance 1로 맞추는 layer.</dd>
+    <dt>BN</dt><dd><b>batch normalization</b>. neuron 하나마다 batch 안 sample들의 값으로 평균·variance를 구해, 평균 0, variance 1로 맞추는 layer.</dd>
     <dt>γ, β</dt><dd>gamma, beta. 맞춘 뒤 다시 늘이고(γ) 옮기는(β) 학습되는 parameter.</dd>
     <dt>ε</dt><dd>epsilon. 0으로 나누지 않으려고 더하는 아주 작은 수.</dd>
   </dl></div>
   <div class="eq" data-tex="\hat x = \frac{x - \Cb{\mu_B}}{\sqrt{\Co{\sigma_B^2} + \varepsilon}}, \qquad y = \Cg{\gamma}\,\hat x + \Cg{\beta}"></div>
-  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> 이번 batch의 평균과 variance</li><li><b class="c-ok">γ, β</b> network가 배우는 수: 필요하면 원래 크기로 되돌릴 수도 있다</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> 이번 batch의 평균과 variance</li><li><b class="c-ok">γ, β</b> network가 배우는 수: 필요하면 원래 크기로 되돌릴 수도 있다</li><li>아래 그림: 세로선 = 평균, 점선 막대 = 평균 ± σ</li></ul>
   <div class="calc">
-    <p class="h">예제: batch = [2, 4, 6, 8]</p>
-    <div class="eq" data-tex="\mu_B = 5,\ \sigma_B^2 = 5 \;\Rightarrow\; \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt 5} = [-1.342,\ -0.447,\ 0.447,\ 1.342]"></div>
-    <div class="mean"><b>→ 뜻.</b> 학습 때는 batch마다 그 batch의 통계, 평가 때는 학습 내내 모아 둔 running 평균·variance를 쓴다 (5장 6절의 train/eval).</div>
+    <p class="h">예제: batch = [2, 4, 6, 8] (neuron 하나의, sample 4개의 값)</p>
+    <div class="eq" data-tex="\begin{gathered}\mu_B = \frac{2 + 4 + 6 + 8}{4} = 5 \\ \sigma_B^2 = \frac{(-3)^2 + (-1)^2 + 1^2 + 3^2}{4} = 5 \\ \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt{5 + \varepsilon}} \approx \frac{[-3,\ -1,\ 1,\ 3]}{\sqrt 5} \\ \approx [-1.342,\ -0.447,\ 0.447,\ 1.342]\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> BN은 variance를 n으로 나눈다 (1장 9절의 n − 1이 아니다). ε은 아주 작아서 무시했다. 학습 때는 batch마다 그 batch의 통계, 평가 때는 학습 내내 모아 둔 running 평균·variance를 쓴다 (5장 6절의 train/eval).</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -172,31 +175,31 @@ tensor(0.4741)</code></pre></div>
       <label>γ <input type="range" id="i6g" min="0.2" max="3" step="0.1" value="1"><output id="o6g"></output></label>
       <label>β <input type="range" id="i6b" min="-3" max="3" step="0.1" value="0"><output id="o6b"></output></label>
     </div>
-    <canvas id="cv6" aria-label="batch 하나의 값이 정규화되고 γ, β로 옮겨지는 모습"></canvas>
+    <canvas id="cv6" aria-label="batch 하나의 값이 normalization된 뒤 γ, β로 옮겨지는 모습"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> batch norm = layer 안에서 batch마다 평균 0·variance 1로 맞춘 뒤 γ, β로 조절. 학습이 빨라지고 learning rate를 크게 쓸 수 있다.</p>
+  <p class="key"><b>기억할 한 줄.</b> batch norm = neuron마다 batch 안에서 평균 0·variance 1로 맞춘 뒤 γ, β로 조절. hidden layer의 값도 크기가 고르게 되어 (5절과 같은 생각) 학습이 빨라지고 learning rate를 크게 쓸 수 있다.</p>
 </section>
 
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="wine quality"><span class="no">7</span>예제 data: wine quality</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>진짜 data에서 정규화는 얼마나 차이를 내나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>진짜 data에서 normalization은 얼마나 차이를 내나?</p></div>
   <p class="say">빨간 포도주 1599병의 화학 측정값 11개(산도, 당, 알코올 …)와 맛 점수. 점수 &gt; 5면 "좋음"(1)으로 2 class 분류. 출처: Cortez et al., Decision Support Systems, 2009 (UCI Machine Learning Repository, CC BY 4.0).</p>
   <div class="calc">
-    <p class="h">결과 (PyTorch, 11-16-1, SGD η 0.01, 60 epoch, seed 5개)</p>
+    <p class="h">결과 (PyTorch, 11-16-1, SGD η 0.01, 60 epoch, seed 5개의 평균)</p>
     <div class="eq" data-tex="\text{원래 단위}: \Cr{62\%} \qquad \text{z-score}: \Cg{75\%}"></div>
-    <div class="mean"><b>→ 뜻.</b> 같은 network, 같은 학습인데 정규화 하나로 13%p. total sulfur dioxide(표준편차 33)와 density(0.002)는 크기가 만 배 넘게 다르다.</div>
+    <div class="mean"><b>→ 뜻.</b> 같은 network, 같은 학습인데 normalization 하나로 약 12%p (62.25% → 74.69%). total sulfur dioxide(standard deviation 33)와 density(0.002)는 크기가 만 배 넘게 다르다. 아래 '둘 다 학습'은 seed 1개로 이 page에서 다시 학습해서 약 61%, 73%에서 끝난다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
       <button type="button" id="b7run">둘 다 학습</button>
       <button type="button" id="b7reset">처음으로</button>
     </div>
-    <canvas id="cv7" aria-label="특성 11개의 크기와 정규화 전후의 시험 accuracy"></canvas>
+    <canvas id="cv7" aria-label="feature 11개의 크기와 normalization 전후의 시험 accuracy"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 표 형태의 data는 학습 전에 특성마다 z-score부터. 가장 싸고 효과가 큰 처리다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 표 형태의 data는 학습 전에 feature마다 z-score부터. 가장 싸고 효과가 큰 처리다.</p>
 </section>
 
 <!-- 8 -->
@@ -206,28 +209,27 @@ tensor(0.4741)</code></pre></div>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 activation</td><td>숨은 layer는 ReLU 계열, 출력 확률은 sigmoid/softmax</td><td>σ′ ≤ 0.25, ReLU′ = 1</td></tr>
-      <tr><td>2 vanishing</td><td>f′가 layer마다 곱해진다</td><td>sigmoid 10층: 1.6×10⁻⁶</td></tr>
-      <tr><td>3 loss</td><td>분류는 cross-entropy</td><td>p = 0.01: 힘 0.02 vs 0.99</td></tr>
+      <tr><td>1 activation</td><td>hidden layer는 ReLU 계열, 출력 확률은 sigmoid/softmax</td><td>σ′ ≤ 0.25, ReLU′ = 1 (z &gt; 0)</td></tr>
+      <tr><td>2 vanishing</td><td>f′가 layer마다 곱해진다</td><td>sigmoid, hidden layer 10개: 1.6×10⁻⁶</td></tr>
+      <tr><td>3 loss</td><td>분류는 cross-entropy</td><td>p = 0.01: 고치는 힘 0.02 vs 0.99</td></tr>
       <tr><td>4 짝 맞추기</td><td>logit 그대로 + CrossEntropyLoss</td><td>0.4076 = 0.4076</td></tr>
       <tr><td>5 normalization</td><td>z-score로 골짜기를 둥글게</td><td>139걸음 → 2걸음</td></tr>
       <tr><td>6 batch norm</td><td>layer 안에서 batch마다 맞춘다</td><td>[2, 4, 6, 8] → ±1.342, ±0.447</td></tr>
-      <tr><td>7 wine</td><td>정규화 하나로 큰 차이</td><td>62% → 75%</td></tr>
+      <tr><td>7 wine</td><td>normalization 하나로 큰 차이</td><td>62% → 75%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(7장 Optimizer)에서는 mini-batch, momentum, Adam, learning rate schedule로 gradient descent를 빠르고 안정되게 만든다. 숫자는 <code>tools/ch06_numbers.py</code> (PyTorch)와 browser 계산으로 확인했다.</p>
+  <p class="note">다음 장(7장 Optimizer)에서는 mini-batch, momentum, Adam, learning rate schedule로 gradient descent를 빠르고 안정되게 만든다. 숫자는 PyTorch와 이 page의 계산으로 확인했다.</p>
   <h3 id="s8b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>이진 교차 엔트로피</td><td>2 class 분류의 loss.</td><td class="num">3, 4</td></tr>
-      <tr><td><b>BN</b></td><td>batch normalization</td><td>배치 정규화</td><td>layer 안에서 batch마다 크기를 맞춘다.</td><td class="num">6</td></tr>
+      <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>–</td><td>2 class 분류의 loss.</td><td class="num">3, 4</td></tr>
+      <tr><td><b>BN</b></td><td>batch normalization</td><td>–</td><td>layer 안에서 batch마다 크기를 맞춘다.</td><td class="num">6</td></tr>
       <tr><td><b>ELU</b></td><td>exponential linear unit</td><td>–</td><td>z &lt; 0에서 eᶻ − 1인 activation.</td><td class="num">1</td></tr>
       <tr><td><b>GELU</b></td><td>Gaussian error linear unit</td><td>–</td><td>매끄러운 ReLU. Transformer의 기본.</td><td class="num">1</td></tr>
-      <tr><td><b>logit</b></td><td>–</td><td>로짓</td><td>sigmoid·softmax에 넣기 전 점수 z.</td><td class="num">4</td></tr>
+      <tr><td><b>logit</b></td><td>–</td><td>–</td><td>sigmoid·softmax에 넣기 전 점수 z.</td><td class="num">4</td></tr>
       <tr><td><b>min-max</b></td><td>min-max scaling</td><td>최소·최대 맞추기</td><td>0~1로 늘이기.</td><td class="num">5</td></tr>
       <tr><td><b>MSE</b></td><td>mean squared error</td><td>평균 제곱 오차</td><td>regression의 loss.</td><td class="num">3</td></tr>
-      <tr><td><b>NLL</b></td><td>negative log-likelihood</td><td>음의 로그 우도</td><td>−ln(정답 확률). log_softmax와 짝.</td><td class="num">4</td></tr>
       <tr><td><b>ReLU</b></td><td>rectified linear unit</td><td>–</td><td>max(0, z).</td><td class="num">1, 2</td></tr>
       <tr><td><b>running mean/var</b></td><td>–</td><td>누적 평균·variance</td><td>BN이 평가 때 쓰는 통계.</td><td class="num">6</td></tr>
       <tr><td><b>z-score</b></td><td>standard score</td><td>표준 점수</td><td>(x − 평균) ÷ standard deviation.</td><td class="num">5, 7</td></tr>

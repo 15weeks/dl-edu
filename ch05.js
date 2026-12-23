@@ -74,7 +74,7 @@ const F1 = fig("cv1", w => (stacked(w, 270, 2, 28) ? 580 : 300), (ctx, w, h, c) 
 function upd1() {
   paint(F1);
   const d = S1.d, a = TR1[d], b = TE1[d];
-  const st = d <= 1 ? tr("너무 단순: 학습 오차도 크다 (underfitting)", "too simple: even the training error is large (underfitting)") : b > 1 ? tr("학습 점은 거의 다 지나가지만 그 사이에서 날뛴다 (overfitting)", "passes almost every training point but goes wild in between (overfitting)") : tr("두 오차가 모두 작다: 잘 일반화한다", "both errors are small: it generalises well");
+  const st = a > 0.05 ? tr("너무 단순: 학습 오차도 크다 (underfitting)", "too simple: even the training error is large (underfitting)") : b > 1 ? tr("학습 점은 거의 다 지나가지만 그 사이에서 날뛴다 (overfitting)", "passes almost every training point but goes wild in between (overfitting)") : tr("두 오차가 모두 작다: 처음 보는 data에서도 잘 맞힌다", "both errors are small: it generalises well");
   $("r1").textContent = tr(`degree ${d}: parameter ${d + 1}개, 학습 MSE ${fx(a, 4)}, 시험 MSE ${sci(b)}\n→ ${st}`, `degree ${d}: ${d + 1} parameters, training MSE ${fx(a, 4)}, test MSE ${sci(b)}\n→ ${st}`);
 }
 bindRange("i1d", "o1d", v => String(v), v => { S1.d = v; upd1(); });
@@ -91,7 +91,7 @@ const F2 = fig("cv2", w => (w >= 560 ? 230 : 400), (ctx, w, h, c) => {
   panelTitle(ctx, c, tr("data 100개 (칸 하나 = sample 하나)", "100 samples (one cell = one sample)"), x0, 16);
   for (let i = 0; i < 100; i++) { ctx.fillStyle = cols[role[i]]; ctx.globalAlpha = 0.85; ctx.fillRect(x0 + (i % 10) * cell, y0 + Math.floor(i / 10) * cell, cell - 2, cell - 2); ctx.globalAlpha = 1; }
   const lx = wide ? x0 + 10 * cell + 30 : x0, ly = wide ? y0 + 4 : y0 + 10 * cell + 20;
-  const rows = [[0, `train ${S2.tr}%`, tr("weight를 학습한다 (매 epoch)", "learns the weights (every epoch)")], [1, `dev ${S2.dev}%`, tr("설정(learning rate, degree, λ …)을 고른다", "chooses settings (learning rate, degree, λ …)")], [2, `test ${te}%`, tr("마지막에 딱 한 번: 새 data에서의 성적", "once, at the very end: the score on new data")]];
+  const rows = [[0, `train ${S2.tr}%`, tr("weight를 학습한다 (매 epoch)", "learns the weights (every epoch)")], [1, `dev ${S2.dev}%`, tr("설정(learning rate, degree …)을 고른다", "chooses settings (learning rate, degree …)")], [2, `test ${te}%`, tr("마지막에 딱 한 번: 새 data에서의 성적", "once, at the very end: the score on new data")]];
   rows.forEach(([k, a, b], i) => {
     const y = ly + i * 48;
     ctx.fillStyle = cols[k]; ctx.fillRect(lx, y, 16, 16);
@@ -105,12 +105,15 @@ function upd2() {
   $("r2").textContent = tr(`train ${S2.tr}개 · dev ${S2.dev}개 · test ${te}개 (무작위로 섞은 뒤 나눈다)\n→ test로 설정을 고르면 test도 "본 data"가 된다. 그래서 고르는 일은 dev로만 한다`,
     `train ${S2.tr} · dev ${S2.dev} · test ${te} (shuffled at random, then split)\n→ choosing settings with the test set turns it into "seen data". So choosing is done on dev only`);
 }
-bindRange("i2tr", "o2tr", v => v + "%", v => { S2.tr = Math.min(v, 95 - S2.dev); upd2(); });
-bindRange("i2dev", "o2dev", v => v + "%", v => { S2.dev = Math.min(v, 95 - S2.tr); upd2(); });
+// train + dev가 95%를 넘어 줄였으면 slider와 글자도 실제로 쓴 값으로 되돌린다
+// When train + dev would pass 95% and was cut back, move the slider and its label to the value actually used
+function sync2() { [["i2tr", "o2tr", S2.tr], ["i2dev", "o2dev", S2.dev]].forEach(([i, o, v]) => { $(i).value = v; $(o).textContent = v + "%"; }); }
+bindRange("i2tr", "o2tr", v => v + "%", v => { S2.tr = Math.min(v, 95 - S2.dev); sync2(); upd2(); });
+bindRange("i2dev", "o2dev", v => v + "%", v => { S2.dev = Math.min(v, 95 - S2.tr); sync2(); upd2(); });
 $("b2shuffle").addEventListener("click", () => { S2.seed += 1; upd2(); });
 
 /* ================= 3절 / Section 3 ================= */
-// k-fold: 학습 15개를 k 묶음으로. 묶음 하나씩 돌아가며 검증, 나머지로 학습. degree마다 검증 오차의 평균
+// k-fold: 학습 15개를 k개 fold로. fold 하나씩 돌아가며 검증, 나머지로 학습. degree마다 검증 오차의 평균
 // k-fold: split the 15 training points into k groups. Each group takes a turn as validation while the rest train. Mean validation error per degree
 const ORDER3 = shuffled(15, makeRng(5));
 function cvErr(d, k) {
@@ -147,8 +150,8 @@ const F3 = fig("cv3", w => (stacked(w, 270, 2, 28) ? 640 : 330), (ctx, w, h, c) 
 function upd3() {
   comp3(); paint(F3);
   const best = S3.cv.indexOf(Math.min(...S3.cv)), tbest = DEG3.reduce((b, d) => (TE1[d] < TE1[b] ? d : b), 0);
-  $("r3").textContent = tr(`k = ${S3.k}: 검증 오차가 가장 작은 degree = ${best} (검증 MSE ${fx(S3.cv[best], 3)})\n참고: 시험 data 200개로 본 가장 좋은 degree = ${tbest} (시험 MSE ${fx(TE1[tbest], 3)}), 고른 degree의 시험 MSE = ${fx(TE1[best], 3)}\n→ 학습 data만으로 고른 degree가 시험에서도 좋다. ${S3.k === 15 ? "k = 15는 하나씩 빼 보기 (leave-one-out)" : ""}`,
-    `k = ${S3.k}: degree with the smallest validation error = ${best} (validation MSE ${fx(S3.cv[best], 3)})\nfor reference: the best degree on the 200 test points = ${tbest} (test MSE ${fx(TE1[tbest], 3)}); test MSE of the chosen degree = ${fx(TE1[best], 3)}\n→ a degree chosen from the training data alone also does well on the test data. ${S3.k === 15 ? "k = 15 is leave-one-out" : ""}`);
+  $("r3").textContent = tr(`k = ${S3.k}: 검증 오차가 가장 작은 degree = ${best} (검증 MSE ${fx(S3.cv[best], 3)})\n참고: 시험 data 200개로 본 가장 좋은 degree = ${tbest} (시험 MSE ${fx(TE1[tbest], 3)}), 고른 degree의 시험 MSE ≈ ${fx(TE1[best], 3)}\n→ ${TE1[best] <= 1.1 * TE1[tbest] ? "학습 data만으로 고른 degree가 시험에서도 가장 좋은 degree와 거의 같다" : "가장 좋은 degree보다 시험 오차가 크지만, underfitting과 폭발은 피했다"}. ${S3.k === 15 ? "k = 15는 하나씩 빼 보기 (leave-one-out)" : ""}`,
+    `k = ${S3.k}: degree with the smallest validation error = ${best} (validation MSE ${fx(S3.cv[best], 3)})\nfor reference: the best degree on the 200 test points = ${tbest} (test MSE ${fx(TE1[tbest], 3)}); test MSE of the chosen degree ≈ ${fx(TE1[best], 3)}\n→ ${TE1[best] <= 1.1 * TE1[tbest] ? "a degree chosen from the training data alone is almost as good on the test data as the best one" : "the test error is above the best degree's, but underfitting and the blow-up are avoided"}. ${S3.k === 15 ? "k = 15 is leave-one-out" : ""}`);
 }
 bindRange("i3k", "o3k", v => String(v), v => { stopRun(S3); S3.k = v; S3.f = -1; upd3(); });
 $("b3play").addEventListener("click", () => { S3.f = 0; paint(F3); runSteps(S3, S3.k, () => { S3.f++; if (S3.f >= S3.k) { S3.f = -1; } paint(F3); }, 700); });
@@ -156,30 +159,39 @@ $("b3play").addEventListener("click", () => { S3.f = 0; paint(F3); runSteps(S3, 
 /* ================= 5절 / Section 5 ================= */
 // degree 14 + ridge: λ가 크면 coefficient가 작아지고 곡선이 얌전해진다
 // Degree 14 + ridge: a larger λ shrinks the coefficients and calms the curve
-const LAMS = Array.from({ length: 29 }, (_, i) => -6 + i * 0.25), FIT5 = LAMS.map(l => fitPoly(TRN.X, TRN.Y, 14, 10 ** l));
-const TR5 = FIT5.map(cf => msePoly(cf, TRN)), TE5 = FIT5.map(cf => msePoly(cf, TST));
-const S5 = { i: 20 };
+// 첫 칸 λ = 10⁻¹⁰ = fitPoly의 안정용 값만 (1절의 degree 14와 같은 fit), 그다음 10⁻⁶ … 10
+// First stop λ = 10⁻¹⁰ = fitPoly's stabiliser only (the same fit as section 1's degree 14), then 10⁻⁶ … 10
+const LAMS = [-10, ...Array.from({ length: 29 }, (_, i) => -6 + i * 0.25)], FIT5 = LAMS.map(l => fitPoly(TRN.X, TRN.Y, 14, l === -10 ? 0 : 10 ** l));
+const TR5 = FIT5.map(cf => msePoly(cf, TRN)), TE5 = FIT5.map(cf => msePoly(cf, TST)), IBEST5 = TE5.indexOf(Math.min(...TE5));
+// λ 글자: 10의 거듭제곱이면 "=", 반올림한 값이면 "≈"
+// λ text: "=" for an exact power of 10, "≈" for a rounded value
+const lamS = i => (Number.isInteger(LAMS[i]) ? "λ = " : "λ ≈ ") + sci(10 ** LAMS[i]);
+const S5 = { i: 21 };
 const F5 = fig("cv5", w => (stacked(w, 270, 2, 28) ? 580 : 300), (ctx, w, h, c) => {
   const P = panels(w, h, 2, 28, 270);
-  polyPanel(ctx, c, P[0], FIT5[S5.i], tr(`degree 14, λ = ${sci(10 ** LAMS[S5.i])}`, `Degree 14, λ = ${sci(10 ** LAMS[S5.i])}`));
-  errPanel(ctx, c, P[1], LAMS, TR5, TE5, S5.i, { xr: [-6.3, 1.3], xt: [[-6, "10⁻⁶"], [-4, "10⁻⁴"], [-2, "0.01"], [0, "1"]], xlabel: tr("λ (log 눈금)", "λ (log scale)"), title: tr("λ마다 오차", "Error per λ") });
+  polyPanel(ctx, c, P[0], FIT5[S5.i], tr(`degree 14, ${lamS(S5.i)}`, `Degree 14, ${lamS(S5.i)}`));
+  // 10⁻¹⁰ 칸은 10⁻⁶ 왼쪽 한 칸(x = −7)에 그린다 / the 10⁻¹⁰ stop is drawn one step left of 10⁻⁶ (x = −7)
+  errPanel(ctx, c, P[1], LAMS.map(l => Math.max(l, -7)), TR5, TE5, S5.i, { xr: [-7.4, 1.3], xt: [[-7, "10⁻¹⁰"], [-6, "10⁻⁶"], [-4, "10⁻⁴"], [-2, "0.01"], [0, "1"]], xlabel: tr("λ (log 눈금)", "λ (log scale)"), title: tr("λ마다 오차", "Error per λ") });
 });
 function upd5() {
   paint(F5);
   const i = S5.i, cf = FIT5[i], big = Math.max(...cf.slice(1).map(Math.abs));
-  $("r5").textContent = tr(`λ = ${sci(10 ** LAMS[i])}: 학습 MSE ${fx(TR5[i], 4)}, 시험 MSE ${sci(TE5[i])}, 가장 큰 coefficient |c| = ${sci(big)}\n→ ${TE5[i] > 1 ? "λ가 너무 작다: coefficient가 커져 곡선이 날뛴다" : TR5[i] > 0.05 ? "λ가 너무 크다: 곡선이 납작해져 data도 못 따라간다" : "알맞다: degree 14인데도 얌전하다"}`,
-    `λ = ${sci(10 ** LAMS[i])}: training MSE ${fx(TR5[i], 4)}, test MSE ${sci(TE5[i])}, largest coefficient |c| = ${sci(big)}\n→ ${TE5[i] > 1 ? "λ too small: big coefficients make the curve go wild" : TR5[i] > 0.05 ? "λ too large: the curve flattens and misses the data" : "about right: calm even at degree 14"}`);
+  // 시험 MSE < 0.15면 알맞다. 아니면 가장 좋은 λ보다 왼쪽이면 너무 작고, 오른쪽이면 너무 크다
+  // Test MSE < 0.15 is about right; otherwise left of the best λ is too small, right of it too large
+  const st = TE5[i] < 0.15 ? tr("알맞다: degree 14인데도 얌전하다", "about right: calm even at degree 14") : i < IBEST5 ? tr("λ가 너무 작다: coefficient가 커져 곡선이 날뛴다", "λ too small: big coefficients make the curve go wild") : tr("λ가 너무 크다: 곡선이 납작해져 data를 못 따라간다", "λ too large: the curve flattens and misses the data");
+  $("r5").textContent = tr(`${lamS(i)}: 학습 MSE ${fx(TR5[i], 4)}, 시험 MSE ${sci(TE5[i])}, 가장 큰 coefficient |c| ≈ ${sci(big)}\n→ ${st}`,
+    `${lamS(i)}: training MSE ${fx(TR5[i], 4)}, test MSE ${sci(TE5[i])}, largest coefficient |c| ≈ ${sci(big)}\n→ ${st}`);
 }
 bindRange("i5l", "o5l", v => sci(10 ** LAMS[v]), v => { S5.i = v; upd5(); });
 
 /* ================= 7절 / Section 7 ================= */
-// dropout 그림: 학습 step마다 숨은 unit을 무작위로 끈다
-// Dropout picture: each training step switches off random hidden units
+// dropout 그림: 학습 step마다 hidden neuron을 무작위로 끈다
+// Dropout picture: each training step switches off random hidden neurons
 const S7a = { p: 0.5, mask: null, timer: 0, step: 0, rng: makeRng(17) };
 function newMask() { S7a.mask = [8, 8].map(n => Array.from({ length: n }, () => S7a.rng.u() >= S7a.p)); S7a.step++; }
 const F7a = fig("cv7a", 230, (ctx, w, h, c) => {
   const B = { l: 60, t: 34, w: w - 120, h: h - 60 };
-  panelTitle(ctx, c, tr(`학습 step ${S7a.step}: 꺼진 unit (회색 ×)은 이번 step에서 없는 셈`, `Training step ${S7a.step}: switched-off units (grey ×) do not exist for this step`), 12, 18);
+  panelTitle(ctx, c, tr(`학습 step ${S7a.step}: 꺼진 neuron (회색 ×)은 이번 step에서 없는 셈`, `Training step ${S7a.step}: switched-off neurons (grey ×) do not exist for this step`), 12, 18);
   const on = (l, i) => l === 0 || l === 3 || S7a.mask[l - 1][i];
   const pos = drawNet(ctx, c, [2, 8, 8, 1], B, { r: 9, showVals: false, hl: (l, j, i) => (on(l, j) && on(l - 1, i) ? null : false), nodeOn: on });
   pos.forEach((col, l) => col.forEach(([x, y], i) => { if (!on(l, i)) { line(ctx, [[x - 6, y - 6], [x + 6, y + 6]], c.muted, 2); line(ctx, [[x - 6, y + 6], [x + 6, y - 6]], c.muted, 2); } }));
@@ -259,8 +271,8 @@ const F8 = fig("cv8", w => (stacked(w, 260, 2, 24) ? 620 : 320), (ctx, w, h, c) 
 function upd8() {
   paint(F8);
   const a = l2sol(S8.lam), b = l1sol(S8.lam);
-  $("r8").textContent = tr(`λ = ${fx(S8.lam)}:  L2 해 w = (${fx(a[0], 3)}, ${fx(a[1], 3)})   L1 해 w = (${fx(b[0], 3)}, ${fx(b[1], 3)})\n→ ${Math.abs(b[1]) < 1e-9 ? "L1: w₂가 정확히 0. 마름모의 모서리(축 위)에서 등고선과 만났다" : "L1: 아직 w₂ ≠ 0. λ ≥ 0.34이면 w₂ = 0이 된다"}. L2는 둘 다 줄지만 0이 되지는 않는다`,
-    `λ = ${fx(S8.lam)}:  L2 solution w = (${fx(a[0], 3)}, ${fx(a[1], 3)})   L1 solution w = (${fx(b[0], 3)}, ${fx(b[1], 3)})\n→ ${Math.abs(b[1]) < 1e-9 ? "L1: w₂ is exactly 0. The contours met the diamond at a corner (on an axis)" : "L1: w₂ ≠ 0 so far. From λ ≥ 0.34 on, w₂ = 0"}. L2 shrinks both but never makes them 0`);
+  $("r8").textContent = tr(`λ = ${fx(S8.lam)}:  L2 해 w ≈ (${fx(a[0], 3)}, ${fx(a[1], 3)})   L1 해 w ≈ (${fx(b[0], 3)}, ${fx(b[1], 3)})\n→ ${Math.abs(b[1]) < 1e-9 ? "L1: w₂가 정확히 0. 마름모의 모서리(축 위)에서 등고선과 만났다" : "L1: 아직 w₂ ≠ 0. λ ≥ 0.34이면 w₂ = 0이 된다"}. L2는 둘 다 줄지만 0이 되지는 않는다`,
+    `λ = ${fx(S8.lam)}:  L2 solution w ≈ (${fx(a[0], 3)}, ${fx(a[1], 3)})   L1 solution w ≈ (${fx(b[0], 3)}, ${fx(b[1], 3)})\n→ ${Math.abs(b[1]) < 1e-9 ? "L1: w₂ is exactly 0. The contours met the diamond at a corner (on an axis)" : "L1: w₂ ≠ 0 so far. From λ ≥ 0.34 on, w₂ = 0"}. L2 shrinks both but never makes them 0`);
 }
 bindRange("i8l", "o8l", v => fx(v), v => { S8.lam = v; upd8(); });
 

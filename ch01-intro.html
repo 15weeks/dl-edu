@@ -21,7 +21,7 @@
     <p class="tag">HOW TO READ THIS PAGE</p>
     <ol>
       <li><b>What we want to know</b>: each section opens with a question.</li>
-      <li><b>Terms in this section</b>: check unfamiliar words here first. The full list is in the <a href="#s14">dictionary</a> at the end.</li>
+      <li><b>Terms in this section</b>: check unfamiliar words here first. The main terms are listed in the <a href="#s14">dictionary</a> at the end.</li>
       <li><b>Worked example</b>: the goal → the calculation → the <span class="mean-chip">→ Meaning</span> box, which says what the number tells you.</li>
       <li><b>Try it yourself</b>: what is in the figure, what each button and slider does, and what to try. The grey box under each figure spells out the current result in numbers.</li>
       <li><b>One line to remember</b> closes each section. Use the left menu (fold it with the ☰ button) to jump between sections.</li>
@@ -49,14 +49,16 @@
   <h2 data-short="Numbers and tensors"><span class="no">1</span>Turning the world into numbers: scalar, vector, matrix, tensor</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Pictures, text and sound are not numbers. So how does a computer calculate with them? And what do numbers like (32, 3, 224, 224), which show up all over deep-learning code, actually mean?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>scalar</dt><dd>A single number. Example: a temperature of 21.5.</dd>
+    <dt>scalar</dt><dd>A single number. Example: today's temperature, 21.5.</dd>
     <dt>vector</dt><dd>Numbers lined up in one row. Example: [height, weight] = [172, 68].</dd>
     <dt>matrix</dt><dd>Numbers laid out in a table of rows and columns. A greyscale photo is one.</dd>
     <dt>tensor</dt><dd>The general name for numbers laid out along several directions (axes). A scalar has 0 axes, a vector 1, a matrix 2.</dd>
-    <dt>shape</dt><dd>How many numbers there are along each axis. Example: (28, 28) = 28 down, 28 across.</dd>
-    <dt>pixel</dt><dd><b>picture element</b>. One dot of a picture. One brightness number in greyscale, three numbers (red, green, blue: RGB) in colour.</dd>
-    <dt>channel</dt><dd>The number of stacked number-sheets at the same position, such as R, G and B in a colour photo.</dd>
+    <dt>shape</dt><dd>How many numbers there are along each axis. Example: (28, 28) = 28 rows down, 28 columns across (rows first).</dd>
+    <dt>pixel</dt><dd><b>picture element</b>. One dot of a picture. One number in greyscale, three numbers (red, green, blue: RGB) in colour.</dd>
+    <dt>channel</dt><dd>One of the number-sheets stacked at the same positions. A colour photo has 3 channels: R, G and B.</dd>
     <dt>one-hot</dt><dd>A vector with a single 1 and 0 everywhere else. The simplest way to turn a category into numbers.</dd>
+    <dt>H, W</dt><dd><b>height, width</b>. The number of pixels down and across a picture. (Not the weight matrix W of section 4.)</dd>
+    <dt>(4,), ()</dt><dd>(4,) = how Python writes a shape with a single axis. () = a shape with no axes, i.e. a scalar.</dd>
   </dl></div>
   <div class="idea">
     <p>A deep-learning model only computes with numbers, so every piece of data is first turned into a bundle of numbers. The "form" of that bundle is its shape.</p>
@@ -72,7 +74,7 @@
       <g fill="var(--sigwash)" stroke="var(--sig)"><rect x="566" y="64" width="78" height="78" rx="3"/></g>
       <text x="676" y="56" font-size="10.5" fill="var(--fa)">R</text><text x="664" y="68" font-size="10.5" fill="var(--ok)">G</text><text x="652" y="80" font-size="10.5" fill="var(--sig)">B</text>
       <text x="83" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">scalar · 0 axes</text><text x="83" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape () · one temperature</text>
-      <text x="243" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">vector · 1 axis</text><text x="243" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (4,) · 4 features</text>
+      <text x="243" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">vector · 1 axis</text><text x="243" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (4,) · 4 numbers</text>
       <text x="409" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">matrix · 2 axes</text><text x="409" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (3, 3) · greyscale photo</text>
       <text x="610" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">tensor · 3 axes</text><text x="610" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (3, H, W) · colour photo</text>
     </svg>
@@ -83,7 +85,7 @@
     <tbody>
       <tr><td>today's temperature</td><td>21.5</td><td>()</td><td class="num">1</td></tr>
       <tr><td>one person (height, weight)</td><td>[172, 68]</td><td>(2,)</td><td class="num">2</td></tr>
-      <tr><td>a handwritten digit, greyscale</td><td>a table of brightness 0–1</td><td>(28, 28)</td><td class="num">784</td></tr>
+      <tr><td>a handwritten digit, greyscale</td><td>a table of ink values 0–1</td><td>(28, 28)</td><td class="num">784</td></tr>
       <tr><td>one colour photo</td><td>three tables: R, G, B</td><td>(3, 224, 224)</td><td class="num">150,528</td></tr>
       <tr><td>a batch of 32 colour photos</td><td>32 of the tensor above</td><td>(32, 3, 224, 224)</td><td class="num">4,816,896</td></tr>
       <tr><td>the class "dog" (out of cat, dog, bird)</td><td>one-hot [0, 1, 0]</td><td>(3,)</td><td class="num">3</td></tr>
@@ -126,7 +128,7 @@
     <dt>A<sub>ij</sub></dt><dd>The number in row i, column j of A.</dd>
     <dt>(m × n)</dt><dd>The shape of a matrix with m rows and n columns. Read "m by n".</dd>
   </dl></div>
-  <div class="idea"><p>Transposing flips a matrix over its diagonal. The first row becomes the first column, and the shape (m × n) becomes (n × m). The next sections use it constantly to "make the shapes fit" for dot products and matrix multiplication.</p></div>
+  <div class="idea"><p>Transposing flips a matrix over its diagonal. The first row becomes the first column, and the shape (m × n) becomes (n × m). One use: with vectors a and b written as columns (2 × 1), the dot product (section 3) is written aᵀb. Since (1 × 2) @ (2 × 1) = (1 × 1), the result is a single number (shape rule in section 4). Example: a = (2, 1), b = (1, 3) gives aᵀb = 2 × 1 + 1 × 3 = 5.</p></div>
   <div class="eq" data-tex="(A^\top)_{ij} = A_{ji}, \qquad A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}_{(2 \times 3)} \;\Rightarrow\; A^\top = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}_{(3 \times 2)}"></div>
   <div class="mean"><b>→ Meaning.</b> Row 1 of A, (1, 2, 3), became column 1 of Aᵀ. For example, A<sub>23</sub> = 6 moves to Aᵀ<sub>32</sub> = 6. The numbers stay the same; only their places change.</div>
   <div class="stage">
@@ -160,18 +162,20 @@
     <dt>a · b</dt><dd><b>dot product</b>. Multiply the numbers in matching positions, then add everything up.</dd>
     <dt>|a|</dt><dd><b>norm</b>. The length of a vector: √(a₁² + a₂² + …).</dd>
     <dt>θ</dt><dd><b>theta</b>. The angle between two vectors.</dd>
+    <dt>neuron</dt><dd>The smallest unit of computation: it takes several input numbers and gives one score (chapter 3).</dd>
     <dt>w, b</dt><dd><b>weight, bias</b>. The numbers a neuron multiplies its inputs x by, and the single number it adds.</dd>
   </dl></div>
   <div class="eq" data-tex="\mathbf{a} \cdot \mathbf{b} = \sum_{i} a_i b_i = |\mathbf{a}|\,|\mathbf{b}| \cos\theta"></div>
+  <p class="sym">Why the second '=': for length-1 vectors a = (1, 0) and b = (cos θ, sin θ), a · b = 1 × cos θ + 0 × sin θ = cos θ. Vectors of lengths |a| and |b| multiply the result by those lengths, giving |a| |b| cos θ.</p>
   <div class="calc">
     <p class="h">Example ①: a = (2, 1), b = (1, 3)</p>
     <p class="goal">Goal: multiply matching entries and add, then divide by the lengths to get the angle.</p>
-    <div class="eq" data-tex="\mathbf{a} \cdot \mathbf{b} = 2 \times 1 + 1 \times 3 = 5, \qquad |\mathbf{a}| = \sqrt{2^2 + 1^2} = 2.236, \qquad |\mathbf{b}| = \sqrt{1^2 + 3^2} = 3.162"></div>
-    <div class="eq" data-tex="\cos\theta = \frac{5}{2.236 \times 3.162} = 0.707 \;\Rightarrow\; \theta = 45^\circ"></div>
-    <div class="mean"><b>→ Meaning.</b> The dot product measures how much two vectors point the same way. Same direction gives a large value, perpendicular gives 0, opposite gives a negative value. Dividing by the lengths (cos θ) compares direction only, regardless of length; face recognition uses exactly this, under the name cosine similarity.</div>
+    <div class="eq" data-tex="\begin{gathered} \mathbf{a} \cdot \mathbf{b} = 2 \times 1 + 1 \times 3 = 5 \\ |\mathbf{a}| = \sqrt{2^2 + 1^2} = \sqrt{5} \approx 2.236 \\ |\mathbf{b}| = \sqrt{1^2 + 3^2} = \sqrt{10} \approx 3.162 \end{gathered}"></div>
+    <div class="eq" data-tex="\cos\theta = \frac{5}{\sqrt{5} \times \sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.707 \;\Rightarrow\; \theta = 45^\circ"></div>
+    <div class="mean"><b>→ Meaning.</b> The dot product measures how much two vectors point the same way. Same direction gives a large value, perpendicular gives 0, opposite gives a negative value. Dividing by the lengths gives cos θ, which compares direction only, regardless of length. This cos θ is called cosine similarity (used, for example, to check whether the vectors of two face photos are alike).</div>
     <p class="h">Example ②: one neuron is one dot product</p>
     <p class="goal">Goal: with input x = (1, 2, 3), weights w = (0.5, −1, 2) and bias b = 0.5, find the neuron's score z.</p>
-    <div class="eq" data-tex="z = \mathbf{w} \cdot \mathbf{x} + b = 0.5 \times 1 + (-1) \times 2 + 2 \times 3 + 0.5 = 0.5 - 2 + 6 + 0.5 = 5"></div>
+    <div class="eq" data-tex="\begin{aligned} z = \mathbf{w} \cdot \mathbf{x} + b &= 0.5 \times 1 + (-1) \times 2 + 2 \times 3 + 0.5 \\ &= 0.5 - 2 + 6 + 0.5 = 5 \end{aligned}"></div>
     <div class="mean"><b>→ Meaning.</b> A neuron uses the dot product to ask "how much does the input look like the pattern I like (w)?" The third input (3) times a large weight (2) makes most of the score. Learning means adjusting these w and b (chapters 2–3).</div>
   </div>
   <div class="stage">
@@ -203,6 +207,7 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>AB, A @ B</dt><dd><b>matrix multiplication</b>. Written with @ in Python.</dd>
     <dt>W</dt><dd><b>weight matrix</b>. Each row holds the weights of one neuron.</dd>
+    <dt>layer</dt><dd>A group of neurons that all take the same input.</dd>
   </dl></div>
   <div class="idea">
     <p><b>One rule</b>: cell (i, j) of the result = the dot product of row i of A and column j of B.</p>
@@ -213,7 +218,7 @@
     <p class="h">Example: one cell of the result, row 1, column 2</p>
     <p class="goal">Goal: take the dot product of row 1 of A, (1, 2, 3), and column 2 of B, (0, 1, 1).</p>
     <div class="eq" data-tex="(AB)_{12} = 1 \times 0 + 2 \times 1 + 3 \times 1 = 5"></div>
-    <div class="mean"><b>→ Meaning.</b> The result has 2 × 2 = 4 cells, so this is 4 dot products. Seen as a neural-network layer, each row of W holds one neuron's weights, and a single matrix product W x computes every neuron of the layer at once. GPUs do exactly this kind of product very fast.</div>
+    <div class="mean"><b>→ Meaning.</b> The result has 2 × 2 = 4 cells, so this is 4 dot products. Seen as a layer, each row of W holds one neuron's weights. Write the input x = (1, 2, 3) as a (3 × 1) column: for a layer of 2 neurons, W (2 × 3) @ x (3 × 1) = (2 × 1), two scores at once. Adding b (2 × 1) gives z = W x + b, the whole layer's calculation (example ② of section 3 is one of its rows). GPUs do exactly this kind of product very fast.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -236,19 +241,19 @@
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Softmax"><span class="no">5</span>Softmax: turning scores into probabilities</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>The last layer of a model gives one score per class, for example cat 2.0, dog 1.0, bird 0.0. How do we turn those scores into something like "66% likely to be a cat"?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>The last layer of a model gives one score per class, for example cat 2.0, dog 1.0, bird 0.0. How do we turn those scores into something like "about 66.5% likely to be a cat"?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>logit</dt><dd>The score z before softmax. It can be negative.</dd>
     <dt>e</dt><dd><b>Euler's number</b>, about 2.718. eᶻ grows 2.718 times each time z goes up by 1.</dd>
-    <dt>T</dt><dd><b>temperature</b>. Divide the scores by T before softmax. Small T piles probability onto the winner; large T spreads it evenly.</dd>
+    <dt>T</dt><dd><b>temperature</b>. Used after the example: divide the scores by T, then do the same softmax calculation. Small T piles probability onto the winner; large T spreads it evenly.</dd>
   </dl></div>
-  <div class="eq" data-tex="\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}"></div>
+  <div class="eq" data-tex="\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}"></div>
   <p class="sym">Two steps. ① Turn every score into eᶻ, which is always positive. ② Divide by the total so everything adds up to 1.</p>
   <div class="calc">
-    <p class="h">Example: z = (2, 1, 0), T = 1</p>
-    <div class="eq" data-tex="e^{2} = 7.389, \quad e^{1} = 2.718, \quad e^{0} = 1, \qquad \text{sum} = 11.107"></div>
-    <div class="eq" data-tex="\mathrm{softmax} = \left(\frac{7.389}{11.107},\ \frac{2.718}{11.107},\ \frac{1}{11.107}\right) = (0.665,\ 0.245,\ 0.090)"></div>
-    <div class="mean"><b>→ Meaning.</b> A score gap of 1 becomes a probability ratio of about 2.7. With the same scores, T = 0.5 piles up on the winner, (0.867, 0.117, 0.016), and T = 2 spreads out, (0.506, 0.307, 0.186). The order (who wins) never depends on T.</div>
+    <p class="h">Example: z = (2, 1, 0)</p>
+    <div class="eq" data-tex="e^{2} \approx 7.389, \quad e^{1} \approx 2.718, \quad e^{0} = 1, \qquad \text{sum} \approx 11.107"></div>
+    <div class="eq" data-tex="\begin{aligned} \mathrm{softmax} &= \left(\frac{7.389}{11.107},\ \frac{2.718}{11.107},\ \frac{1}{11.107}\right) \\ &\approx (0.665,\ 0.245,\ 0.090) \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b> A score gap of 1 becomes a probability ratio of about 2.7. Temperature T means dividing the scores by T and doing the same calculation (<span class="mi" data-tex="e^{z_i/T}">e^(z_i/T)</span>). With the same scores, T = 0.5 piles up on the winner, about (0.867, 0.117, 0.016), and T = 2 spreads out, about (0.506, 0.307, 0.186). The order (who wins) never depends on T.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -259,7 +264,7 @@
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li>Add 5 to all three scores (for example 7, 6, 5): the probabilities do not change. Softmax only looks at the differences between scores.</li>
-        <li>Set T to 0.2: almost all probability goes to the winner. Set T to 5: nearly 1/3 each.</li>
+        <li>Set T to 0.2: almost all probability goes to the winner. Set T to 5: about (0.40, 0.33, 0.27), close to 1/3 each.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -279,9 +284,10 @@
   <h2 data-short="Log and exp"><span class="no">6</span>Log and exp: tools that turn products into sums</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Why does a log (ln) show up in almost every deep-learning loss?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>exp(x), eˣ</dt><dd><b>exponential</b>. e multiplied by itself x times.</dd>
-    <dt>ln x</dt><dd><b>natural logarithm</b>. "What power of e gives x?" The reverse of exp.</dd>
+    <dt>exp(x), eˣ</dt><dd><b>exponential</b>. e raised to the power x.</dd>
+    <dt>ln x</dt><dd><b>natural logarithm</b>. "What power of e gives x?" (the y with eʸ = x). The reverse of exp.</dd>
     <dt>underflow</dt><dd>When a number gets so small that the computer treats it as 0.</dd>
+    <dt>loss</dt><dd>One number that measures how wrong a model is; smaller is better (section 7's cross-entropy is the main example).</dd>
   </dl></div>
   <div class="idea">
     <ul>
@@ -292,10 +298,11 @@
   </div>
   <div class="calc">
     <p class="h">Example ①: a product becomes a sum</p>
-    <div class="eq" data-tex="\ln(0.9 \times 0.8) = \ln 0.72 = -0.3285 = \ln 0.9 + \ln 0.8 = -0.1054 + (-0.2231)"></div>
+    <div class="eq" data-tex="\begin{gathered} \ln(0.9 \times 0.8) = \ln 0.72 \approx -0.3285 \\ \ln 0.9 + \ln 0.8 \approx -0.1054 + (-0.2231) = -0.3285 \end{gathered}"></div>
     <p class="h">Example ②: multiplying a small probability 200 times</p>
-    <div class="eq" data-tex="0.01^{200} = 10^{-400} \;\rightarrow\; 0 \ (\text{underflow}), \qquad \ln\!\left(0.01^{200}\right) = 200 \times \ln 0.01 = 200 \times (-4.605) = -921.0"></div>
-    <div class="mean"><b>→ Meaning.</b> A computer's float64 numbers become 0 below about 10⁻³⁰⁸. Multiplying probabilities directly hits 0 quickly, but with logs the answer stays an ordinary number such as −921. That is why deep learning works with log-probabilities instead of probabilities.</div>
+    <p class="goal">Goal: the probability of getting all 200 data points right is the product of the probability for each one. If each of them is 0.01:</p>
+    <div class="eq" data-tex="\begin{aligned} 0.01^{200} &= 10^{-400} \;\rightarrow\; 0 \ (\text{underflow}) \\ \ln\!\left(0.01^{200}\right) &= 200 \times \ln 0.01 \\ &\approx 200 \times (-4.605) = -921.0 \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b> float64 (the usual format Python and NumPy use for non-integer numbers) turns numbers below about 10⁻³²⁴ into 0. Multiplying probabilities directly hits 0 quickly, but with logs the answer stays an ordinary number such as −921: instead of a product it is 200 terms of ln p added up, and with a minus sign it is the sum of 200 cross-entropies (section 7). That is why deep learning works with log-probabilities instead of probabilities.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -304,7 +311,7 @@
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li>Set x to 1: ln 1 = 0. The log of probability 1 (certainty) is 0.</li>
-        <li>Lower x to 0.05: ln x falls quickly below −3. The smaller the probability, the more negative its log.</li>
+        <li>Lower x to 0.05: ln x falls quickly to about −3 (−2.996). The smaller the probability, the more negative its log.</li>
       </ol>
     </div>
     <div class="ctl"><label>x <input type="range" id="i6x" min="0.05" max="4" step="0.05" value="2"><output id="o6x"></output></label></div>
@@ -319,24 +326,28 @@
   <h2 data-short="Entropy, cross-entropy"><span class="no">7</span>Entropy and cross-entropy: average surprise</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>A model says "the answer is dog with probability 0.7". How wrong is that? Cross-entropy measures it with one number, and nearly every classification model uses it as its loss.</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>surprise</dt><dd>−ln p when something with probability p happens. The rarer the event, the larger the surprise.</dd>
+    <dt>surprise</dt><dd>−ln p when something with probability p happens. The rarer the event, the larger the surprise. Why ln: for two unrelated events the probabilities multiply, and ln makes the surprises add instead (section 6: product → sum). The minus sign turns the negative ln p into a positive number.</dd>
     <dt>H(p)</dt><dd><b>entropy</b>. The average surprise: how hard the outcome is to predict.</dd>
+    <dt>distribution</dt><dd>A list with one probability for each possible outcome. Example: (0.2, 0.7, 0.1).</dd>
     <dt>CE</dt><dd><b>cross-entropy</b>. The surprise between the true distribution y and the predicted distribution ŷ. When the answer is one-hot, it is −ln(probability given to the right answer).</dd>
-    <dt>nat, bit</dt><dd>Units of information. Measured with ln it is nats, with log₂ it is bits. 1 bit = 0.693 nat.</dd>
+    <dt>c</dt><dd>The class number. y<sub>c</sub>, ŷ<sub>c</sub> = the probability of class c in the answer and in the prediction.</dd>
+    <dt>nat, bit</dt><dd>Units of information. Measured with ln it is nats, with log₂ it is bits. 1 bit = ln 2 nat ≈ 0.693 nat.</dd>
   </dl></div>
-  <div class="eq" data-tex="\text{surprise} = -\ln p, \qquad H(p) = -\sum_i p_i \ln p_i, \qquad \mathrm{CE}(\mathbf{y}, \hat{\mathbf{y}}) = -\sum_c y_c \ln \hat{y}_c = -\ln \hat{y}_{\text{correct}}"></div>
+  <div class="eq" data-tex="\begin{gathered} \text{surprise} = -\ln p, \qquad H(p) = -\sum_i p_i \ln p_i \\ \mathrm{CE}(\mathbf{y}, \hat{\mathbf{y}}) = -\sum_c y_c \ln \hat{y}_c \end{gathered}"></div>
+  <p class="sym">When y is one-hot, only the right answer's term of Σ is left, so <span class="mi" data-tex="\mathrm{CE} = -\ln \hat{y}_{\text{correct}}">CE = −ln ŷ_correct</span> (−ln of the probability given to the right answer).</p>
   <div class="calc">
     <p class="h">Example ①: the entropy of a coin</p>
-    <div class="eq" data-tex="H(0.5) = -(0.5 \ln 0.5 + 0.5 \ln 0.5) = 0.693\ \text{nat} = 1\ \text{bit}, \qquad H(0.9) = 0.325, \qquad H(0.99) = 0.056"></div>
-    <div class="mean"><b>→ Meaning.</b> A fair coin is the hardest to predict (maximum entropy). A coin that lands heads 99% of the time is almost never surprising (0.056).</div>
+    <p class="goal">Writing one number, as in H(0.9), is shorthand for two outcomes (heads, tails): knowing the probability of heads p fixes tails as 1 − p.</p>
+    <div class="eq" data-tex="\begin{aligned} H(0.5) &= -(0.5 \ln 0.5 + 0.5 \ln 0.5) = \ln 2\ \text{nat} \\ &= 1\ \text{bit} \approx 0.693\ \text{nat} \\ H(0.9) &= -(0.9 \ln 0.9 + 0.1 \ln 0.1) \\ &\approx 0.095 + 0.230 = 0.325\ \text{nat} \\ H(0.99) &= -(0.99 \ln 0.99 + 0.01 \ln 0.01) \\ &\approx 0.010 + 0.046 = 0.056\ \text{nat} \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b> A fair coin is the hardest to predict (maximum entropy). A coin that lands heads 99% of the time is almost never surprising (0.056 nat).</div>
     <p class="h">Example ②: three or more outcomes</p>
-    <p class="goal">Goal: Σ adds over every possible outcome, so n outcomes give n terms. Writing one number, as in H(0.9), is shorthand that works only for two outcomes (knowing one fixes the other as 1 − p). With three or more, list every probability, as in H(0.5, 0.3, 0.2).</p>
-    <div class="eq" data-tex="H(0.5,\ 0.3,\ 0.2) = -(0.5 \ln 0.5 + 0.3 \ln 0.3 + 0.2 \ln 0.2) = 0.347 + 0.361 + 0.322 = 1.030"></div>
+    <p class="goal">Goal: Σ adds over every possible outcome, so n outcomes give n terms. With three or more, list every probability, as in H(0.5, 0.3, 0.2).</p>
+    <div class="eq" data-tex="\begin{aligned} H(0.5,\ 0.3,\ 0.2) &= -(0.5 \ln 0.5 + 0.3 \ln 0.3 + 0.2 \ln 0.2) \\ &\approx 0.347 + 0.361 + 0.322 = 1.030\ \text{nat} \end{aligned}"></div>
     <div class="eq" data-tex="H\!\left(\tfrac{1}{n}, \ldots, \tfrac{1}{n}\right) = \ln n"></div>
-    <div class="mean"><b>→ Meaning.</b> With n outcomes, entropy is largest when all are equally likely (1/n), and that maximum is ln n: a coin ln 2 = 0.693, rock-paper-scissors ln 3 = 1.099, a die ln 6 = 1.792, ImageNet's 1000 classes ln 1000 = 6.908. (0.5, 0.3, 0.2) leans toward 0.5, so it is a little easier to predict and its entropy, 1.030, is below ln 3. In a classifier, softmax gives K class probabilities, so Σ has K terms (10 for MNIST). Cross-entropy's Σ also has K terms; with a one-hot answer only the right answer's term is left (example ③).</div>
+    <div class="mean"><b>→ Meaning.</b> With n outcomes, entropy is largest when all are equally likely (1/n), and that maximum is ln n: a coin ln 2 ≈ 0.693, rock-paper-scissors ln 3 ≈ 1.099, a die ln 6 ≈ 1.792. (0.5, 0.3, 0.2) leans toward 0.5, so it is a little easier to predict and its entropy, 1.030, is below ln 3. In a classifier, softmax gives K class probabilities, so Σ has K terms (10 for handwritten digits 0–9). Cross-entropy's Σ also has K terms; with a one-hot answer only the right answer's term is left (example ③).</div>
     <p class="h">Example ③: two models' cross-entropy when the answer is "dog"</p>
     <p class="goal">Goal: the answer is y = (0, 1, 0) (cat, dog, bird). Because it is one-hot, only −ln of the right answer's entry is left.</p>
-    <div class="eq" data-tex="\hat{\mathbf{y}}_A = (0.2,\ 0.7,\ 0.1): \ \mathrm{CE} = -\ln 0.7 = 0.357, \qquad \hat{\mathbf{y}}_B = (0.6,\ 0.3,\ 0.1): \ \mathrm{CE} = -\ln 0.3 = 1.204"></div>
+    <div class="eq" data-tex="\begin{gathered} \hat{\mathbf{y}}_A = (0.2,\ 0.7,\ 0.1): \ \mathrm{CE} = -\ln 0.7 \approx 0.357\ \text{nat} \\ \hat{\mathbf{y}}_B = (0.6,\ 0.3,\ 0.1): \ \mathrm{CE} = -\ln 0.3 \approx 1.204\ \text{nat} \end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> Model A gives the right answer 0.7, so its loss is small; model B gives it only 0.3, so its loss is more than three times larger. Probability 1 on the right answer gives a loss of 0. Training adjusts the weights to push this number down. PyTorch's nn.CrossEntropyLoss does exactly this calculation (softmax + −ln).</div>
   </div>
   <div class="stage">
@@ -373,7 +384,7 @@
   </dl></div>
   <div class="calc">
     <p class="h">Example: scores v = (2.0, 3.5, 1.2) (cat, dog, bird)</p>
-    <div class="eq" data-tex="\max(\mathbf{v}) = 3.5, \quad \operatorname{argmax}(\mathbf{v}) = 1, \qquad \min(\mathbf{v}) = 1.2, \quad \operatorname{argmin}(\mathbf{v}) = 2"></div>
+    <div class="eq" data-tex="\begin{gathered} \max(\mathbf{v}) = 3.5, \quad \operatorname{argmax}(\mathbf{v}) = 1 \\ \min(\mathbf{v}) = 1.2, \quad \operatorname{argmin}(\mathbf{v}) = 2 \end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> max says "how much"; argmax says "where". In classification the answer is the argmax: index 1 (the second entry, counting from 0) = "dog". Softmax never changes the order, so the argmax of the scores equals the argmax of the probabilities; if you only need the answer you can skip softmax and take the argmax of the scores directly. Gradient descent in chapter 2 is the search for the argmin of the loss (the weights that make the loss smallest).</div>
   </div>
   <div class="stage mapstage">
@@ -392,17 +403,19 @@
       <text x="410" y="22" font-size="13" font-weight="600" fill="var(--ink)">Learning: the weight with the smallest loss (argmin)</text>
       <path d="M440 50V190H760" fill="none" stroke="var(--muted)"/>
       <text x="446" y="56" font-size="11" fill="var(--muted)">loss</text>
-      <text x="760" y="207" font-size="11" text-anchor="end" fill="var(--muted)">weight w</text>
+      <text x="760" y="222" font-size="11" text-anchor="end" fill="var(--muted)">weight w</text>
+      <path d="M500 190v4M560 190v4M620 190v4M680 190v4M740 190v4M436 154h4M436 118h4M436 82h4" stroke="var(--muted)"/>
+      <g font-size="10" fill="var(--muted)" style="font-family: var(--mono);"><g text-anchor="middle"><text x="440" y="203">0</text><text x="500" y="203">1</text><text x="560" y="203">2</text><text x="620" y="203">3</text><text x="680" y="203">4</text><text x="740" y="203">5</text></g><g text-anchor="end"><text x="434" y="158">1</text><text x="434" y="122">2</text><text x="434" y="86">3</text></g></g>
       <path d="M440 121.6Q590 247.6 740 58.6" fill="none" stroke="var(--sig)" stroke-width="2.4"/>
       <path d="M560 172V190M440 172H560" stroke="var(--fa)" stroke-dasharray="4 3"/>
       <circle cx="560" cy="172" r="5.5" fill="var(--fa)"/>
       <text x="446" y="166" font-size="11.5" font-weight="700" fill="var(--fa)">min = 0.5</text>
-      <text x="560" y="207" font-size="12" font-weight="700" text-anchor="middle" fill="var(--fa)">argmin = 2</text>
-      <text x="560" y="223" font-size="11" text-anchor="middle" fill="var(--muted)">(the w where loss is smallest)</text>
+      <text x="560" y="218" font-size="12" font-weight="700" text-anchor="middle" fill="var(--fa)">argmin = 2</text>
+      <text x="560" y="234" font-size="11" text-anchor="middle" fill="var(--muted)">(the w where loss is smallest)</text>
       <circle cx="680" cy="121.6" r="5" fill="var(--ok)"/>
       <path d="M674 128L630 152" fill="none" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#m8-arrow)"/>
-      <text x="575" y="74" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">Chapter 2: follow the slope down</text>
-      <text x="575" y="90" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">to find the argmin</text>
+      <text x="575" y="74" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">Chapter 2: step against the slope</text>
+      <text x="575" y="90" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">down to the argmin</text>
     </svg>
   </div>
   <p class="key"><b>One line to remember.</b> max = the largest value, argmax = where it sits. The answer of a classifier is an argmax; the goal of training is the argmin of the loss.</p>
@@ -413,7 +426,8 @@
   <h2 data-short="Mean, variance, SD"><span class="no">9</span>Mean, variance, standard deviation: center and spread</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>You train a model five times and get a slightly different accuracy each time. How do you say "typically how much" and "how much it wobbles" with two numbers?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>x̄, μ</dt><dd><b>mean</b>. x̄ = the mean of the data you have; μ = the true mean of the whole population.</dd>
+    <dt>accuracy</dt><dd>The number of data points the model gets right ÷ the total. Example: 82 right out of 100 gives 0.82.</dd>
+    <dt>x̄</dt><dd><b>mean</b>. The mean of the data you have.</dd>
     <dt>variance, σ²</dt><dd>The average of the squared distances from the mean.</dd>
     <dt>SD, σ</dt><dd><b>standard deviation</b>. The square root of the variance: the "typical spread" in the data's own units.</dd>
     <dt>n − 1</dt><dd>The correction of dividing by n − 1 instead of n when the data is a sample (sample variance).</dd>
@@ -422,9 +436,9 @@
   <div class="calc">
     <p class="h">Example: x = (2, 4, 4, 4, 5, 5, 7, 9)</p>
     <div class="eq" data-tex="\bar{x} = \frac{2 + 4 + 4 + 4 + 5 + 5 + 7 + 9}{8} = \frac{40}{8} = 5"></div>
-    <div class="eq" data-tex="\sum (x_i - 5)^2 = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32, \qquad \sigma^2 = \frac{32}{8} = 4, \qquad \sigma = 2"></div>
+    <div class="eq" data-tex="\begin{gathered} \sum (x_i - 5)^2 = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32 \\ \sigma^2 = \frac{32}{8} = 4, \qquad \sigma = 2 \end{gathered}"></div>
     <p class="goal">One entry: the first value, 2, is −3 away from the mean 5; squared, that is 9. Squaring keeps distances above and below the mean from cancelling each other out.</p>
-    <div class="mean"><b>→ Meaning.</b> This data is "typically 5, typically spread by about ±2". If the data is only part of the whole (a sample), divide by n − 1 instead: 32 ÷ 7 = 4.571, SD 2.138, slightly larger. NumPy's np.var divides by n by default; PyTorch's torch.var divides by n − 1 by default.</div>
+    <div class="mean"><b>→ Meaning.</b> This data is "typically 5, typically spread by about ±2". If the data is only part of the whole (a sample), x̄ is the point that makes the sum of squared distances to this very data smallest, so that sum is never larger than the one measured from the true mean of the whole population. Dividing by n − 1 makes up for it with a slightly larger value: 32 ÷ 7 ≈ 4.571, SD ≈ 2.138. NumPy's np.var divides by n by default; PyTorch's torch.var divides by n − 1 by default.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -450,25 +464,24 @@
 <!-- 10 -->
 <section id="s10">
   <h2 data-short="Sampling, seeds"><span class="no">10</span>Random sampling and seeds: reproducing chance</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Deep learning uses randomness everywhere (initial weights, shuffling data, dropout), so results change from run to run. By how much, and how do you get the same result again?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Deep learning uses randomness everywhere (initial weights, shuffling data), so results change from run to run. By how much, and how do you get the same result again?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>population, sample</dt><dd>The whole group, and the part of it you drew.</dd>
-    <dt>sampling variability</dt><dd>Numbers such as the mean change every time you draw a new sample.</dd>
     <dt>SE</dt><dd><b>standard error</b>. How much a sample mean wobbles = σ ÷ √n.</dd>
     <dt>seed</dt><dd>The starting value of a random-number generator. Same seed, same "random" numbers.</dd>
   </dl></div>
-  <div class="eq" data-tex="\mathrm{SE} = \frac{\sigma}{\sqrt{n}}: \qquad \sigma = 10,\ n = 10 \Rightarrow 3.16, \qquad n = 100 \Rightarrow 1.0"></div>
-  <div class="mean"><b>→ Meaning.</b> In a group whose test scores have mean 70 and SD 10, the mean of 10 people drawn at random typically wobbles by about ±3.2. With 100 people it shrinks to ±1. You need 100 times more people to cut the wobble to 1/10 (√100 = 10).</div>
+  <div class="eq" data-tex="\begin{gathered} \mathrm{SE} = \frac{\sigma}{\sqrt{n}}, \qquad \sigma = 10 \\ n = 10:\ \frac{10}{\sqrt{10}} \approx 3.16, \qquad n = 100:\ \frac{10}{\sqrt{100}} = 1.0 \end{gathered}"></div>
+  <div class="mean"><b>→ Meaning.</b> In a group whose test scores have mean 70 and SD 10, the mean of 10 people drawn at random typically wobbles by about ±3.2. With 100 people (10 times as many) it shrinks to ±1, about a third (1/√10 ≈ 0.32). To cut the wobble to 1/10 you need 100 times as many people, 1,000 (√100 = 10).</div>
   <div class="codebox"><pre><code>import numpy as np, torch
-np.random.seed(42); print(np.random.rand(3))   # [0.3745 0.9507 0.732 ]
-np.random.seed(42); print(np.random.rand(3))   # the same again: [0.3745 0.9507 0.732 ]
+np.random.seed(42); print(np.random.rand(3))   # [0.37454012 0.95071431 0.73199394]
+np.random.seed(42); print(np.random.rand(3))   # the same again: [0.37454012 0.95071431 0.73199394]
 torch.manual_seed(42)                          # PyTorch has its own seed</code></pre></div>
   <div class="stage">
     <div class="guide">
       <p class="tag">HOW TO READ THE FIGURE</p>
       <ul>
         <li><b>Left</b>, grey = the population: how test scores (mean 70, SD 10) are spread.</li>
-        <li><b>Right</b>, blue = a histogram of the means of many samples of n people. Red curve = the shape theory predicts (centered at 70, width SE).</li>
+        <li><b>Right</b>, blue = a histogram (bars counting how many values fell in each interval) of the means of many samples of n people. Red curve = a bell-shaped curve centered at 70 with SD = SE. SE is exactly the SD of these sample means.</li>
       </ul>
       <p class="tag">CONTROLS</p>
       <dl><dt>n</dt><dd>How many people go into one sample.</dd><dt>Draw buttons</dt><dd>Draw one sample, or 1,000, and pile up their means.</dd><dt>seed</dt><dd>Draw one sample with this seed. The same seed always gives the same sample.</dd></dl>
@@ -496,16 +509,19 @@ torch.manual_seed(42)                          # PyTorch has its own seed</code>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>t</dt><dd><b>t statistic</b>. The difference in means ÷ the wobble of that difference (SE). "Signal ÷ noise".</dd>
     <dt>df</dt><dd><b>degrees of freedom</b>. A number set by the amount of data; it decides the shape of the t distribution.</dd>
-    <dt>p-value</dt><dd>The chance of getting a t this large by luck alone if the true difference were 0. Below 0.05 is usually read as "hard to explain by chance".</dd>
+    <dt>t distribution</dt><dd>The bell-shaped curve showing where t falls when there is no real difference (figure below).</dd>
+    <dt>p-value</dt><dd>The chance of getting a |t| this large or larger (either side) by luck alone if the true difference were 0. Below 0.05 is usually read as "hard to explain by chance".</dd>
     <dt>Welch</dt><dd>Named after <b>Bernard L. Welch</b>. A t-test that works even when the two groups have different spreads.</dd>
   </dl></div>
   <div class="eq" data-tex="t = \frac{\bar{x}_B - \bar{x}_A}{\sqrt{\dfrac{s_A^2}{n_A} + \dfrac{s_B^2}{n_B}}}"></div>
+  <p class="sym">x̄<sub>A</sub>, x̄<sub>B</sub> = group means, s<sub>A</sub>, s<sub>B</sub> = each group's SD (dividing by n − 1), n<sub>A</sub>, n<sub>B</sub> = runs per group (5 here). This formula is the Welch t-test (it works even when the two groups have different spreads).</p>
   <div class="calc">
     <p class="h">Example: A = (0.81, 0.83, 0.80, 0.82, 0.84), B = (0.84, 0.86, 0.83, 0.85, 0.87)</p>
-    <p class="goal">① Means: A 0.82, B 0.85, difference 0.03. ② Each group's SD (dividing by n − 1) is 0.0158.</p>
-    <div class="eq" data-tex="\mathrm{SE}_{\text{diff}} = \sqrt{\frac{0.0158^2}{5} + \frac{0.0158^2}{5}} = \sqrt{0.00005 + 0.00005} = 0.01, \qquad t = \frac{0.03}{0.01} = 3.0"></div>
-    <div class="eq" data-tex="df = 8, \qquad p = 0.017"></div>
-    <div class="mean"><b>→ Meaning.</b> The difference (0.03) is three times its wobble (0.01), which is hard to explain by luck (p = 0.017 &lt; 0.05). The same 0.03 difference with a wobble of 0.03 would give t = 1 and could easily be luck. That is why models are compared over several runs with different seeds, looking at both the mean and the wobble.</div>
+    <p class="goal">① Means: A 0.82, B 0.85, difference 0.03. ② Each group's variance (dividing by n − 1): the sum of squared distances from the mean is 0.001 in both groups, so s² = 0.001 ÷ 4 = 0.00025 (SD s ≈ 0.0158).</p>
+    <div class="eq" data-tex="\begin{aligned} \mathrm{SE}_{\text{diff}} &= \sqrt{\frac{0.00025}{5} + \frac{0.00025}{5}} \\ &= \sqrt{0.00005 + 0.00005} = 0.01 \\ t &= \frac{0.03}{0.01} = 3.0 \end{aligned}"></div>
+    <div class="eq" data-tex="df = 5 + 5 - 2 = 8, \qquad p \approx 0.017"></div>
+    <p class="goal">df: when both groups have the same SD and number of runs, the Welch formula's df is also 5 + 5 − 2 = 8. p: the area of both tails with |t| ≥ 3.0 under the t distribution with df 8 (the red part of the figure below). In code, scipy.stats.ttest_ind(B, A, equal_var=False) computes t and p.</p>
+    <div class="mean"><b>→ Meaning.</b> The difference (0.03) is three times its wobble (0.01), which is hard to explain by luck (p ≈ 0.017 &lt; 0.05). The same 0.03 difference with a wobble of 0.03 would give t = 1 and could easily be luck. That is why models are compared over several runs with different seeds, looking at both the mean and the wobble.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -538,17 +554,17 @@ torch.manual_seed(42)                          # PyTorch has its own seed</code>
   <h2 data-short="Python, NumPy, PyTorch"><span class="no">12</span>First steps in Python, NumPy and PyTorch</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How are the calculations above written in code? What do NumPy and PyTorch have in common, and how do they differ?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>NumPy</dt><dd><b>Numerical Python</b>. A library for calculating with arrays of numbers. Runs on the CPU.</dd>
+    <dt>NumPy</dt><dd><b>Numerical Python</b>. A library for calculating with arrays of numbers. Runs on the CPU (the computer's ordinary processor).</dd>
     <dt>PyTorch</dt><dd>A deep-learning library. Almost the same tensor calculations as NumPy, plus GPUs and automatic differentiation (autograd).</dd>
     <dt>GPU</dt><dd><b>Graphics Processing Unit</b>. Hardware that runs thousands of identical calculations at the same time.</dd>
-    <dt>autograd</dt><dd><b>automatic differentiation</b>. Records the steps of a calculation and computes the derivatives (gradients) automatically.</dd>
+    <dt>autograd</dt><dd><b>automatic differentiation</b>. Records the steps of a calculation and computes the derivatives (how fast y changes when x is nudged, section 13) automatically.</dd>
     <dt>broadcasting</dt><dd>The rule that stretches size-1 axes so that arrays of different shapes can be combined.</dd>
-    <dt>Colab</dt><dd><b>Google Colaboratory</b>. A browser notebook that runs Python, and a GPU, with nothing to install.</dd>
+    <dt>Colab</dt><dd><b>Google Colaboratory</b>. A browser notebook (a document that shows code and its results cell by cell) that runs Python, and a GPU, with nothing to install.</dd>
   </dl></div>
   <div class="idea">
     <ul>
       <li>A Python list is not built for arithmetic: [1, 2, 3] * 2 = [1, 2, 3, 1, 2, 3] (repetition). A NumPy array does arithmetic: np.array([1, 2, 3]) * 2 = [2, 4, 6].</li>
-      <li>A PyTorch tensor is used almost exactly like a NumPy array, with two extras: ① .to("cuda") moves it to the GPU; ② requires_grad=True makes PyTorch compute derivatives automatically.</li>
+      <li>A PyTorch tensor is used almost exactly like a NumPy array, with two extras: ① .to("cuda") moves it to the GPU ("cuda" is PyTorch's name for an NVIDIA GPU); ② requires_grad=True makes PyTorch compute derivatives (section 13) automatically.</li>
       <li>Starting in Google Colab means nothing to install.</li>
     </ul>
   </div>
@@ -564,7 +580,7 @@ print(A @ B)                     # [[ 4  5] [10 11]]
 z = np.array([2.0, 1.0, 0.0])
 p = np.exp(z) / np.exp(z).sum()  # softmax
 print(p.round(3))                # [0.665 0.245 0.09 ]
-print(-np.log(0.7))              # 0.357 (cross-entropy)
+print(-np.log(0.7))              # 0.35667494393873245 (cross-entropy)
 x = np.array([2, 4, 4, 4, 5, 5, 7, 9])
 print(x.mean(), x.var(), x.std())  # 5.0 4.0 2.0</code></pre></div>
     <div class="codebox"><pre><code># PyTorch: the same, plus GPU and autograd
@@ -594,11 +610,11 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
       <tr><td>matrix product</td><td>a @ b</td><td>t @ u</td></tr>
       <tr><td>mean, variance</td><td>a.mean(), a.var() (divides by n)</td><td>t.mean(), t.var() (divides by n − 1)</td></tr>
       <tr><td>random seed</td><td>np.random.seed(42)</td><td>torch.manual_seed(42)</td></tr>
-      <tr><td>convert</td><td>np.asarray(t.cpu())</td><td>torch.from_numpy(a)</td></tr>
+      <tr><td>convert</td><td>tensor → array: t.detach().cpu().numpy()</td><td>array → tensor: torch.from_numpy(a)</td></tr>
     </tbody>
   </table></div>
   <h3 id="s12b" data-short="Broadcasting">Broadcasting: arithmetic on different shapes</h3>
-  <div class="idea"><p>Pair up the axes starting from the right (the last axis). Each pair works if the two sizes are equal or one of them is 1; the side with 1 is copied to stretch. If the sizes differ and neither is 1, you get an error.</p></div>
+  <div class="idea"><p>If the numbers of axes differ, put 1s in front of the shorter shape: (4,) → (1, 4). Then pair up the axes starting from the right (the last axis). Each pair works if the two sizes are equal or one of them is 1; the side with 1 is copied to stretch. If the sizes differ and neither is 1, you get an error.</p></div>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY</p>
@@ -618,12 +634,12 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>dy/dx, f′(x)</dt><dd><b>derivative</b>. How fast y changes when x changes by a tiny amount = the slope at that point.</dd>
     <dt>h</dt><dd>The small amount by which x is changed.</dd>
-    <dt>gradient</dt><dd>When there are several variables, the vector that collects all their derivatives.</dd>
+    <dt>gradient</dt><dd>When there are several variables, the vector that collects all their derivatives. With one variable, the gradient is just the derivative value (one number, the slope of the curve).</dd>
   </dl></div>
   <div class="eq" data-tex="f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}, \qquad f(x) = x^2 \;\Rightarrow\; f'(x) = 2x"></div>
   <div class="calc">
     <p class="h">Example: the slope of f(x) = x² at x = 3</p>
-    <div class="eq" data-tex="\frac{f(3.001) - f(3)}{0.001} = \frac{9.006001 - 9}{0.001} = 6.001 \;\approx\; f'(3) = 2 \times 3 = 6"></div>
+    <div class="eq" data-tex="\begin{aligned} \frac{f(3.001) - f(3)}{0.001} &= \frac{9.006001 - 9}{0.001} = 6.001 \\ &\approx f'(3) = 2 \times 3 = 6 \end{aligned}"></div>
     <div class="mean"><b>→ Meaning.</b> At x = 3, nudging x up makes y grow about 6 times as much. The slope is positive, so to make y smaller we must make x smaller. That is all gradient descent (chapter 2) is: "take a small step against the slope". The x.grad = 6 that PyTorch computed automatically in section 12 is this same number.</div>
   </div>
   <div class="stage">
@@ -633,7 +649,7 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li>x = 3, h = 2: secant slope 8, far from the true 6. Shrink h to 0.01 and it becomes 6.01.</li>
-        <li>Set x to 0: slope 0. The bottom of the curve, the minimum of the loss (its argmin), is where the slope is 0.</li>
+        <li>Set x to 0: slope 0. At the bottom of the curve, the place where y is smallest (its argmin, here x = 0), the slope is 0. The same holds at the bottom of a loss curve.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -658,17 +674,17 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
       <tr><td>3 dot product</td><td>multiply matching entries and add = how aligned two vectors are</td><td>(2, 1)·(1, 3) = 5, 45°</td></tr>
       <tr><td>4 matrix product</td><td>dot products as a table; inner sizes must match</td><td>[[4, 5], [10, 11]]</td></tr>
       <tr><td>5 softmax</td><td>scores → probabilities that add to 1</td><td>(2, 1, 0) → (0.665, 0.245, 0.090)</td></tr>
-      <tr><td>6 log</td><td>products into sums; small probabilities stay safe</td><td>200 × ln 0.01 = −921</td></tr>
-      <tr><td>7 cross-entropy</td><td>−ln of the probability on the right answer = classification loss</td><td>−ln 0.7 = 0.357</td></tr>
+      <tr><td>6 log</td><td>products into sums; small probabilities stay safe</td><td>200 × ln 0.01 ≈ −921</td></tr>
+      <tr><td>7 cross-entropy</td><td>−ln of the probability on the right answer = classification loss</td><td>−ln 0.7 ≈ 0.357</td></tr>
       <tr><td>8 argmax</td><td>position of the largest value = the classifier's answer</td><td>argmax(2.0, 3.5, 1.2) = 1</td></tr>
       <tr><td>9 mean, variance</td><td>center and spread</td><td>mean 5, variance 4, SD 2</td></tr>
-      <tr><td>10 sampling</td><td>a mean wobbles by σ/√n; a seed makes it repeatable</td><td>10/√10 = 3.16</td></tr>
-      <tr><td>11 t-test</td><td>difference ÷ wobble</td><td>t = 3.0, p = 0.017</td></tr>
+      <tr><td>10 sampling</td><td>a mean wobbles by σ/√n; a seed makes it repeatable</td><td>10/√10 ≈ 3.16</td></tr>
+      <tr><td>11 t-test</td><td>difference ÷ wobble</td><td>t = 3.0, p ≈ 0.017</td></tr>
       <tr><td>12 code</td><td>NumPy ≈ PyTorch; PyTorch adds GPUs and autograd</td><td>x.grad = 6</td></tr>
       <tr><td>13 derivative</td><td>step against the slope to go down</td><td>(x²)′ = 6 at x = 3</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 2, Gradient descent) uses these tools to show how a model learns; chapter 3 joins neurons into a network. Every example number was checked in NumPy, SciPy and PyTorch with <code>tools/ch01_numbers.py</code>.</p>
+  <p class="note">The next chapter (chapter 2, Gradient descent) uses these tools to show how a model learns; chapter 3 joins neurons into a network. Every example number was checked in NumPy, SciPy and PyTorch.</p>
   <h3 id="s14b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>term</th><th>full name</th><th>plain meaning</th><th class="num">section</th></tr></thead>
@@ -678,13 +694,16 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
       <tr><td><b>broadcasting</b></td><td>–</td><td>Stretching size-1 axes so shapes fit.</td><td class="num">12</td></tr>
       <tr><td><b>CE</b></td><td>cross-entropy</td><td>−ln(probability on the right answer). The classification loss.</td><td class="num">7</td></tr>
       <tr><td><b>Colab</b></td><td>Google Colaboratory</td><td>A browser notebook with Python and a GPU.</td><td class="num">12</td></tr>
+      <tr><td><b>derivative</b></td><td>–</td><td>How fast y changes when x is nudged.</td><td class="num">13</td></tr>
       <tr><td><b>df</b></td><td>degrees of freedom</td><td>The number that sets the shape of the t distribution.</td><td class="num">11</td></tr>
       <tr><td><b>e, exp</b></td><td>Euler's number, exponential</td><td>e ≈ 2.718. eˣ grows 2.718 times per +1 in x.</td><td class="num">5, 6</td></tr>
       <tr><td><b>GPU</b></td><td>Graphics Processing Unit</td><td>Hardware that runs thousands of identical calculations at once.</td><td class="num">1, 12</td></tr>
+      <tr><td><b>gradient</b></td><td>–</td><td>The vector of derivatives; with one variable, the derivative value.</td><td class="num">13</td></tr>
       <tr><td><b>H(p)</b></td><td>entropy</td><td>The average surprise (−ln p).</td><td class="num">7</td></tr>
       <tr><td><b>ln</b></td><td>natural logarithm</td><td>What power of e gives x. The reverse of exp.</td><td class="num">6</td></tr>
       <tr><td><b>logit</b></td><td>–</td><td>A score before softmax.</td><td class="num">5</td></tr>
-      <tr><td><b>nat, bit</b></td><td>natural unit, binary digit</td><td>Units of information: ln gives nats, log₂ gives bits. 1 bit = 0.693 nat.</td><td class="num">7</td></tr>
+      <tr><td><b>loss</b></td><td>–</td><td>One number for how wrong a model is; smaller is better.</td><td class="num">6, 7</td></tr>
+      <tr><td><b>nat, bit</b></td><td>natural unit, binary digit</td><td>Units of information: ln gives nats, log₂ gives bits. 1 bit = ln 2 nat ≈ 0.693 nat.</td><td class="num">7</td></tr>
       <tr><td><b>NumPy</b></td><td>Numerical Python</td><td>A library for arithmetic on arrays.</td><td class="num">12</td></tr>
       <tr><td><b>one-hot</b></td><td>–</td><td>A vector with one 1 and 0 everywhere else.</td><td class="num">1</td></tr>
       <tr><td><b>pixel</b></td><td>picture element</td><td>One dot of a picture.</td><td class="num">1</td></tr>
@@ -699,7 +718,7 @@ A = A.to(device)                 # to the GPU if there is one</code></pre></div>
       <tr><td><b>tensor</b></td><td>–</td><td>A bundle of numbers laid out along several axes.</td><td class="num">1</td></tr>
       <tr><td><b>w, b</b></td><td>weight, bias</td><td>The numbers a neuron multiplies by, and the number it adds.</td><td class="num">3, 4</td></tr>
       <tr><td><b>Welch</b></td><td>after Bernard L. Welch</td><td>A t-test that allows the two groups to have different spreads.</td><td class="num">11</td></tr>
-      <tr><td><b>x̄, μ, σ²</b></td><td>sample mean, population mean, variance</td><td>Symbols for center and spread.</td><td class="num">9</td></tr>
+      <tr><td><b>x̄, σ²</b></td><td>mean, variance</td><td>Symbols for center and spread.</td><td class="num">9</td></tr>
     </tbody>
   </table></div>
 </section>

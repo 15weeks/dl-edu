@@ -36,7 +36,7 @@
 <!-- 1 -->
 <section id="s1">
   <h2 data-short="What learning means"><span class="no">1</span>What it means for a model to "learn"</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does a computer find the line ŷ = w·x that passes closest to four points?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does a computer find the line ŷ = w·x that passes closest to the four points (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8)?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>parameter</dt><dd>A number the model adjusts as it learns. Here there is only one, w.</dd>
     <dt>ŷ</dt><dd>"y hat": the model's prediction. y is the correct answer.</dd>
@@ -47,21 +47,22 @@
   <ul class="legend"><li><b class="c-sig">w</b> the number we adjust</li><li><b>w·xᵢ</b> prediction ŷ</li><li><b>yᵢ</b> correct answer</li><li><b>n</b> number of points (4)</li></ul>
   <p class="say">In words: square the gap between prediction and answer, then take the mean.</p>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: the loss at w = 1, then one step</p>
+    <p class="h">WORKED EXAMPLE: the loss and the slope at w = 1, then one step</p>
     <div class="eq" data-tex="L(1) = \frac{(1-2.1)^2 + (2-3.9)^2 + (3-6.2)^2 + (4-7.8)^2}{4} = \frac{1.21 + 3.61 + 10.24 + 14.44}{4} = 7.375"></div>
-    <div class="eq" data-tex="\Cb{w}_{\text{new}} = 1 - \Co{0.03} \times (\Cg{-14.85}) = 1.45 \quad\Rightarrow\quad L = 2.25"></div>
-    <div class="mean"><b>→ Meaning.</b> A slope of −14.85 says "making w larger lowers the loss". One step takes the loss from 7.38 to 2.25. After 10 steps w = 1.99, the best value.</div>
+    <div class="eq" data-tex="\begin{aligned} \Cg{\tfrac{dL}{dw}} &= \tfrac{2}{4}\big[(-1.1)(1) + (-1.9)(2) + (-3.2)(3) + (-3.8)(4)\big] \\ &= 0.5 \times (-29.7) = \Cg{-14.85} \end{aligned}"></div>
+    <div class="eq" data-tex="\Cb{w}_{\text{new}} = 1 - \Co{0.03} \times (\Cg{-14.85}) \approx 1.45 \quad\Rightarrow\quad L \approx 2.25"></div>
+    <div class="mean"><b>→ Meaning.</b> The slope dL/dw = how fast the loss changes when w grows a little. Add up error (ŷᵢ − yᵢ) × xᵢ over the points and multiply by 2/4 (the chain rule in section 4 shows why). A negative slope (−14.85) says "making w larger lowers the loss". 0.03 is the step size η (the learning rate, sections 5–6). One step takes the loss from 7.38 to 2.25; after 10 steps w ≈ 1.99, the best value.</div>
   </div>
   <div class="stage mapstage short">
     <svg viewBox="0 0 780 168" role="img" aria-label="The training loop: predict, loss, slope, update, repeat" style="font-family: var(--sans);">
       <defs><marker id="m2b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">The training loop: repeating this is what "learning" means</text>
       <rect x="16" y="34" width="170" height="74" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="56" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Predict</text><text x="101" y="76" font-size="12" text-anchor="middle" fill="var(--sig)">ŷ = w·x</text><text x="101" y="96" font-size="10.5" text-anchor="middle" fill="var(--muted)">w = 1 → 1, 2, 3, 4</text>
-      <rect x="214" y="34" width="170" height="74" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="299" y="56" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Loss</text><text x="299" y="76" font-size="12" text-anchor="middle" fill="var(--fa)">L = mean(ŷ − y)²</text><text x="299" y="96" font-size="10.5" text-anchor="middle" fill="var(--muted)">7.38</text>
+      <rect x="214" y="34" width="170" height="74" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="299" y="56" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Loss</text><text x="299" y="76" font-size="12" text-anchor="middle" fill="var(--fa)">L = mean((ŷ − y)²)</text><text x="299" y="96" font-size="10.5" text-anchor="middle" fill="var(--muted)">7.38</text>
       <rect x="412" y="34" width="170" height="74" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="497" y="56" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Slope</text><text x="497" y="76" font-size="12" text-anchor="middle" fill="var(--ok)">dL/dw</text><text x="497" y="96" font-size="10.5" text-anchor="middle" fill="var(--muted)">−14.85</text>
       <rect x="610" y="34" width="154" height="74" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="687" y="56" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Update</text><text x="687" y="76" font-size="12" text-anchor="middle" fill="var(--ink)">w ← w − <tspan fill="var(--miss)">η</tspan>·<tspan fill="var(--ok)">dL/dw</tspan></text><text x="687" y="96" font-size="10.5" text-anchor="middle" fill="var(--muted)">1 → 1.45</text>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 71H212" marker-end="url(#m2b-arrow)"/><path d="M384 71H410" marker-end="url(#m2b-arrow)"/><path d="M582 71H608" marker-end="url(#m2b-arrow)"/><path d="M687 108V136H101V112" stroke-dasharray="4 3" marker-end="url(#m2b-arrow)"/></g>
-      <text x="394" y="154" font-size="11" text-anchor="middle" fill="var(--muted)">back to ① with the new w → the more loops, the lower the loss</text>
+      <text x="394" y="154" font-size="11" text-anchor="middle" fill="var(--muted)">← = replace w with the value on the right · back to ① with the new w → the more loops, the lower the loss</text>
     </svg>
   </div>
   <div class="stage">
@@ -94,11 +95,12 @@
   </dl></div>
   <div class="eq" data-tex="\Cg{f'(x)} = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h} \qquad\qquad \frac{d}{dx}\,x^{\Cb{n}} = \Cb{n}\,x^{\Cb{n}-1}"></div>
   <ul class="legend"><li><b class="c-ok">f′(x)</b> slope = rate of change for a tiny change</li><li><b class="c-sig">n</b> the power comes down in front and drops by one</li></ul>
-  <p class="say">Examples: x² → 2x, x³ → 3x², x³ − 3x → 3x² − 3 (differentiate each added term on its own).</p>
+  <p class="say">With one variable, the gradient is simply the derivative's value (the slope of the curve at that point). With several variables, the derivatives along each variable together form the gradient vector (section 8).</p>
+  <p class="say">Examples: x² → 2x, x³ → 3x², x³ − 3x → 3x² − 3. Differentiate each added term on its own; a constant multiple stays in front ((3x)′ = 3); a constant gives 0 ((5)′ = 0).</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the slope of x³ at x = 2</p>
-    <div class="eq" data-tex="\frac{2.001^3 - 2^3}{0.001} = 12.006 \;\approx\; \Cb{3} \times 2^{\Cb{2}} = 12"></div>
-    <div class="mean"><b>→ Meaning.</b> Near x = 2, a small increase in x makes x³ grow 12 times as much. The rule and the direct measurement agree.</div>
+    <div class="eq" data-tex="\frac{2.001^3 - 2^3}{0.001} = 12.006001 \;\approx\; \Cb{3} \times 2^{\Cb{2}} = 12"></div>
+    <div class="mean"><b>→ Meaning.</b> Near x = 2, a small increase in x makes x³ grow about 12 times as much. The rule (12) and the direct measurement (12.006) nearly agree; the smaller h, the closer to 12.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -123,12 +125,12 @@
 <section id="s3">
   <h2 data-short="Finding the minimum"><span class="no">3</span>Finding the bottom with derivatives</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does the derivative show where the loss is smallest (the bottom)?</p></div>
-  <div class="eq" data-tex="\Cg{f'(x)} = 0 \quad\Rightarrow\quad \text{a bottom or a top} \qquad\quad \Cg{-} \to \Cr{+} \;=\; \text{bottom}"></div>
-  <ul class="legend"><li><b class="c-ok">green</b> f′ &lt; 0, downhill</li><li><b class="c-fa">red</b> f′ &gt; 0, uphill</li><li>where downhill turns into uphill = a bottom</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \Cg{f'(x)} = 0 \;\Rightarrow\; \text{a bottom, a top, or just a flat spot} \\ \Cg{-} \to \Cr{+} \;=\; \text{bottom} \end{gathered}"></div>
+  <ul class="legend"><li><b class="c-ok">green</b> f′ &lt; 0, downhill</li><li><b class="c-fa">red</b> f′ &gt; 0, uphill</li><li>where downhill turns into uphill = a bottom</li><li>x³ at x = 0: f′ = 0, but it is uphill on both sides, so it is neither a bottom nor a top (just a flat spot)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the bottom of f(x) = x² − 4x + 5</p>
     <div class="eq" data-tex="\Cg{f'(x)} = 2x - 4 = 0 \;\Rightarrow\; x = 2, \qquad f(2) = 4 - 8 + 5 = 1"></div>
-    <div class="mean"><b>→ Meaning.</b> x = 2 is the bottom: on either side f(1.9) = f(2.1) = 1.01, higher. But when the formula is complicated we cannot solve f′ = 0 by hand. That is why the next sections walk down a little at a time.</div>
+    <div class="mean"><b>→ Meaning.</b> x = 2 is the bottom: on either side f(1.9) = f(2.1) = 1.01, higher. But when the formula is complicated we cannot solve f′ = 0 by hand. That is why section 5 walks down a little at a time.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -150,31 +152,14 @@
 
 <!-- 4 -->
 <section id="s4">
-  <h2 data-short="Product, chain rule"><span class="no">4</span>The product rule and the chain rule</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we differentiate a product of functions, or a function inside a function? A neural network is many functions stacked inside each other, so the chain rule is the key.</p></div>
-  <h3 id="s4a" data-short="Product rule">Product rule</h3>
-  <div class="eq" data-tex="(\Cb{u}\,\Cg{v})' = \Cb{u'}\,\Cg{v} + \Cb{u}\,\Cg{v'}"></div>
-  <p class="say">In words: when a rectangle u × v grows, the new area = the right strip (v·Δu) + the top strip (u·Δv). The corner is so small it vanishes.</p>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: y = x²·(x + 1) at x = 2</p>
-    <div class="eq" data-tex="y' = \Cb{2x}\cdot\Cg{(x+1)} + \Cb{x^2}\cdot\Cg{1} = 4 \times 3 + 4 \times 1 = 16"></div>
-    <div class="mean"><b>→ Meaning.</b> Multiplying out y = x³ + x² and differentiating gives 3·4 + 2·2 = 16 too. Same answer.</div>
-  </div>
-  <div class="stage">
-    <div class="ctl">
-      <label>x <input type="range" id="i4x" min="1" max="3" step="0.1" value="2"><output id="o4x"></output></label>
-      <label>Δx <input type="range" id="i4d" min="0" max="0.5" step="0.01" value="0.3"><output id="o4d"></output></label>
-    </div>
-    <canvas id="cv4a" aria-label="A rectangle u times v and the strips it gains"></canvas>
-    <div class="read" id="r4a" aria-live="polite"></div>
-  </div>
-  <h3 id="s4b" data-short="Chain rule">A function inside a function (chain rule)</h3>
+  <h2 data-short="Chain rule"><span class="no">4</span>The chain rule: a function inside a function</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we differentiate a function inside a function? A neural network is many functions stacked inside each other, so the chain rule is the key.</p></div>
   <div class="eq" data-tex="\frac{dy}{dx} = \Co{\frac{dy}{du}} \times \Cg{\frac{du}{dx}}"></div>
   <p class="say">In words: when x changes a little, u changes du/dx times as much, and y changes dy/du times that. The stretch factors multiply.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: y = (3x + 1)² at x = 1 (u = 3x + 1 = 4)</p>
     <div class="eq" data-tex="\frac{dy}{dx} = \Co{2u} \times \Cg{3} = 2 \cdot 4 \cdot 3 = 24"></div>
-    <div class="mean"><b>→ Meaning.</b> If x grows by 0.1, u grows by 0.3 and y by about 8 × 0.3 = 2.4. The three rulers below show this. Backprop in chapter 3 does this multiplication layer by layer.</div>
+    <div class="mean"><b>→ Meaning.</b> If x grows by 0.1, u grows by 0.3 and y by about 8 × 0.3 = 2.4. The three rulers below show this. Backprop (backpropagation) in chapter 3 does this multiplication layer by layer: it multiplies the stretch factors one after another, from the output back to the input, to send the gradient back.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -205,7 +190,7 @@
   <div class="calc">
     <p class="h">WORKED EXAMPLE: f(x) = (x − 2)² + 1, x = 5, η = 0.1</p>
     <div class="eq" data-tex="\Cg{f'(5)} = 2(5-2) = 6, \qquad \Cb{x}_{\text{new}} = 5 - \Co{0.1} \times \Cg{6} = 4.4, \qquad f:\ 10 \to 6.76"></div>
-    <div class="mean"><b>→ Meaning.</b> The slope is positive → move left. Near the bottom the slope gets smaller, so the steps shrink by themselves: 4.4, 3.92, 3.54, 3.23, …</div>
+    <div class="mean"><b>→ Meaning.</b> f′(x) = 2(x − 2) comes from the chain rule in section 4 (u = x − 2). The slope is positive → move left. Near the bottom the slope gets smaller, so the steps shrink by themselves: 4.4, 3.92, 3.54, 3.23, …</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -231,13 +216,15 @@
 <section id="s6">
   <h2 data-short="Learning rate"><span class="no">6</span>The learning rate: step size</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What happens when η is too small or too large?</p></div>
-  <div class="eq" data-tex="x_{t+1} - 2 \;=\; (1 - 2\Co{\eta})\,(x_t - 2)"></div>
-  <p class="say">In words: every step multiplies the distance to the bottom (x = 2) by (1 − 2η). That one factor decides between four outcomes.</p>
+  <p class="say">Take section 5's f(x) = (x − 2)² + 1 and start at x = 5. <span class="mi" data-tex="x_t">x_t</span> = x after t steps (x₀ = 5).</p>
+  <div class="eq" data-tex="\begin{aligned} x_{t+1} &= x_t - \Co{\eta}\cdot 2(x_t - 2) && \text{(1)} \\ x_{t+1} - 2 &= (x_t - 2) - 2\Co{\eta}\,(x_t - 2) && \text{(2)} \\ &= (1 - 2\Co{\eta})\,(x_t - 2) && \text{(3)} \end{aligned}"></div>
+  <ul class="legend"><li><b>(1)</b> one step from section 5, f′(x) = 2(x − 2)</li><li><b>(2)</b> subtract 2 from both sides</li><li><b>(3)</b> factor out <span class="mi" data-tex="(x_t - 2)">(x_t − 2)</span></li></ul>
+  <p class="say">In words: every step multiplies the distance to the bottom (x = 2) by (1 − 2η). For example, with η = 0.1, x₁ − 2 = 0.8 × (5 − 2) = 2.4, so x₁ = 4.4 (as in section 5). That one factor decides between four outcomes.</p>
   <div class="tbl"><table>
     <thead><tr><th>η</th><th class="num">factor 1 − 2η</th><th>What happens</th><th class="num">x after 10 steps</th></tr></thead>
     <tbody>
       <tr><td>0.02</td><td class="num">0.96</td><td>barely shrinks: <b class="c-miss">slow</b></td><td class="num">3.99</td></tr>
-      <tr><td>0.2</td><td class="num">0.6</td><td>shrinks steadily: <b class="c-ok">about right</b></td><td class="num">2.02</td></tr>
+      <tr><td>0.2</td><td class="num">0.6</td><td>shrinks steadily from one side (no sign change): <b class="c-ok">about right</b></td><td class="num">2.02</td></tr>
       <tr><td>0.9</td><td class="num">−0.8</td><td>flips sign as it shrinks: <b class="c-miss">zigzag</b></td><td class="num">2.32</td></tr>
       <tr><td>1.05</td><td class="num">−1.1</td><td>keeps growing: <b class="c-fa">divergence</b></td><td class="num">9.78</td></tr>
     </tbody>
@@ -245,27 +232,21 @@
   <div class="stage">
     <canvas id="cv6a" aria-label="Four learning rates side by side"></canvas>
   </div>
-  <div class="calc">
-    <p class="h">A LEARNING RATE THAT SHRINKS (dynamic learning rate)</p>
-    <div class="eq" data-tex="\Co{\eta_t} = \frac{\Co{\eta_0}}{1 + t/5}"></div>
-    <div class="mean"><b>→ Meaning.</b> Take big steps first to move fast, then small steps to settle at the bottom. Even η₀ = 1.05, which diverged before, arrives at x = 2.00 after 30 steps.</div>
-  </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
-        <li>η = 0.1 and 0.9 end up in the same place after 10 steps (2.32), because 0.8¹⁰ = (−0.8)¹⁰.</li>
-        <li>Set η = 1.05, then switch to <b>Shrinking</b>: the divergence stops.</li>
+        <li>η = 0.1 and 0.9 end up at the same x after 10 steps (≈ 2.32, grey box below), because 0.8¹⁰ = (−0.8)¹⁰.</li>
+        <li>η = 1.00: the factor is −1, so the distance stays the same and x bounces between 5 and −1 forever.</li>
       </ol>
     </div>
     <div class="ctl">
       <label>η <input type="range" id="i6e" min="0.01" max="1.1" step="0.01" value="0.9"><output id="o6e"></output></label>
-      <div class="seg" id="g6m"><button type="button" data-v="fixed" aria-pressed="true">Fixed</button><button type="button" data-v="decay" aria-pressed="false">Shrinking</button></div>
     </div>
     <canvas id="cv6b" aria-label="x at each step"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Small η is slow, large η zigzags, larger still diverges. Big steps first and small steps later is the usual fix.</p>
+  <p class="key"><b>One line to remember.</b> Small η is slow, large η zigzags, larger still diverges. Big steps first and small steps later (a learning rate schedule) comes in chapter 7, section 6.</p>
 </section>
 
 <!-- 7 -->
@@ -278,14 +259,15 @@
     <dt>saddle point</dt><dd>A bottom in one direction and a top in another, shaped like a saddle.</dd>
   </dl></div>
   <h3 id="s7a" data-short="Local minimum">Two valleys</h3>
-  <div class="eq" data-tex="f(x) = \tfrac14 x^4 - x^2 + \tfrac14 x, \qquad \Cg{f'(x)} = x^3 - 2x + \tfrac14 = 0 \;\Rightarrow\; x = \Cg{-1.47},\ 0.13,\ \Co{1.35}"></div>
+  <div class="eq" data-tex="\begin{gathered} f(x) = \tfrac14 x^4 - x^2 + \tfrac14 x \\ \Cg{f'(x)} = x^3 - 2x + \tfrac14 = 0 \;\Rightarrow\; x \approx \Cg{-1.47},\ 0.13,\ \Co{1.35} \end{gathered}"></div>
+  <p class="say">Solving this f′ = 0 by hand is hard, so a computer solved it: x ≈ −1.47 is the global minimum (f ≈ −1.36), 0.13 is a top, and 1.35 is the local minimum (f ≈ −0.65). Adding ¼x to section 3's x⁴/4 − x² makes the left valley deeper.</p>
   <p class="say">GD only looks at the ground under its feet, so where it starts decides which valley it ends in.</p>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li>Click anywhere on the curve: a ball rolls from there. The strip below shows which valley each starting point ends in.</li>
-        <li><b>20 random starts</b>: some get trapped in the side valley.</li>
+        <li><b>20 random starts</b>: at η = 0.05 about half get trapped in the local minimum (x ≈ 1.35): the balls that start to the right of the top at x ≈ 0.13.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -298,7 +280,7 @@
   </div>
   <h3 id="s7b" data-short="Saddle point">Slope 0, but not a bottom</h3>
   <div class="eq" data-tex="f(x, y) = x^2 + \tfrac14 y^4 - \tfrac12 y^2, \qquad \nabla f(0, 0) = (0,\ 0)"></div>
-  <p class="say">At (0, 0) it is a bottom along x and a top along y. Starting with y = 0, the slope along y is always 0, so GD stops here.</p>
+  <p class="say">At (0, 0) it is a bottom along x and a top along y. ∇f = (the derivative in x, the derivative in y) = (2x, y³ − y) (section 8). Starting with y = 0, the y-derivative y³ − y is always 0, so y never changes and GD stops here.</p>
   <div class="stage">
     <div class="guide">
       <p class="tag">HOW TO READ THE FIGURE</p>
@@ -320,26 +302,27 @@
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With several parameters, what is "the slope"? (Real models have millions.)</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>∂f/∂x</dt><dd><b>partial derivative</b>. The slope when only x changes a little and everything else stays put.</dd>
-    <dt>∇f</dt><dd>"nabla f", the <b>gradient</b>. The vector of partial derivatives. It points straight uphill.</dd>
+    <dt>∇f</dt><dd>"nabla f", the <b>gradient</b> (gradient vector). The vector of partial derivatives. It points straight uphill.</dd>
   </dl></div>
   <div class="eq" data-tex="\Cr{\nabla f} = \Big(\Cb{\frac{\partial f}{\partial x}},\ \Cv{\frac{\partial f}{\partial y}}\Big), \qquad (x, y)_{\text{new}} = (x, y) - \Co{\eta}\,\Cr{\nabla f}"></div>
   <ul class="legend"><li><b class="c-sig">∂f/∂x</b> slope across</li><li><b class="c-vio">∂f/∂y</b> slope up and down</li><li><b class="c-fa">∇f</b> the two combined = uphill</li><li><b>−η∇f</b> one step the other way</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: f = x² + 3y², one step from (2, 1) with η = 0.1</p>
     <div class="eq" data-tex="\Cr{\nabla f} = (\Cb{2x},\ \Cv{6y}) = (\Cb{4},\ \Cv{6}), \qquad (2, 1) - \Co{0.1}\,(4, 6) = (1.6,\ 0.4), \qquad f:\ 7 \to 3.04"></div>
-    <div class="mean"><b>→ Meaning.</b> The same rule as in 1D, applied to each variable. ∇f is perpendicular to the contour lines (it is the steepest direction).</div>
+    <div class="mean"><b>→ Meaning.</b> The same rule as in 1D, applied to each variable. Along a contour line the height does not change → the rate of change in that direction is 0 → the fastest way up, ∇f, is perpendicular to the contour lines.</div>
   </div>
+  <p class="say">The function in the figure below is <span class="mi" data-tex="f = x^2 + k\,y^2">f = x² + k·y²</span> (k = how steep it is along y; the worked example has k = 3).</p>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li>Click anywhere on the map: the red ∇f is always perpendicular to the contours, and the orange path heads the other way.</li>
-        <li>Stretch k = 10: a narrow valley makes the path zigzag (normalization in chapter 6 and momentum in chapter 7 fix this).</li>
+        <li>k = 8: in the narrow valley the path zigzags along y. The y factor is 1 − 2kη = 1 − 2 × 8 × 0.1 = −0.6 (the same formula as section 6). Chapters 6 and 7 show how to fix this.</li>
         <li><b>Ascent</b>: follow the same arrow uphill (the loss grows).</li>
       </ol>
     </div>
     <div class="ctl">
-      <label>stretch k <input type="range" id="i8k" min="1" max="10" step="0.5" value="3"><output id="o8k"></output></label>
+      <label>k (steepness along y) <input type="range" id="i8k" min="1" max="10" step="0.5" value="3"><output id="o8k"></output></label>
       <label>η <input type="range" id="i8e" min="0.01" max="0.3" step="0.01" value="0.1"><output id="o8e"></output></label>
       <div class="seg" id="g8d"><button type="button" data-v="-1" aria-pressed="true">Descent (go down)</button><button type="button" data-v="1" aria-pressed="false">Ascent (go up)</button></div>
       <button type="button" id="b8run">Roll again</button>
@@ -347,7 +330,7 @@
     <canvas id="cv8" aria-label="The gradient and the GD path on the contours of f = x² + k y²"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> The gradient is an arrow made of the slope along each variable. Walking against it updates every parameter at once.</p>
+  <p class="key"><b>One line to remember.</b> The gradient vector ∇f is an arrow made of the partial derivative along each variable. Walking against it updates every parameter at once.</p>
 </section>
 
 <!-- 9 -->
@@ -355,11 +338,11 @@
   <h2 data-short="Vanishing, exploding"><span class="no">9</span>A first look at vanishing and exploding gradients</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With 10 layers, the chain rule multiplies 10 stretch factors together. What if each factor is below 1, or above 1?</p></div>
   <div class="eq" data-tex="\Cr{g_1} = \underbrace{\Co{a} \times \Co{a} \times \cdots \times \Co{a}}_{10\text{ layers}} \times g_{\text{out}} = \Co{a}^{10}\, g_{\text{out}}"></div>
-  <ul class="legend"><li><b class="c-miss">a</b> one layer's factor</li><li><b class="c-fa">g₁</b> the gradient reaching layer 1</li><li><b><span class="mi" data-tex="g_{\mathrm{out}}">g_out</span></b> the gradient at the output (= 1)</li></ul>
+  <ul class="legend"><li><b class="c-miss">a</b> one layer's factor (that layer's derivative, like du/dx in section 4)</li><li><b class="c-fa">g₁</b> the gradient reaching layer 1 (the first layer, on the input side)</li><li><b><span class="mi" data-tex="g_{\mathrm{out}}">g_out</span></b> the gradient at the output (set to 1 to make comparison easy)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE</p>
-    <div class="eq" data-tex="0.25^{10} = 9.5 \times 10^{-7}, \qquad 1^{10} = 1, \qquad 1.5^{10} = 57.7"></div>
-    <div class="mean"><b>→ Meaning.</b> 0.25 is the largest slope a sigmoid has. With 10 layers, layer 1 gets about a millionth of the gradient and barely learns (vanishing). With 1.5 it is 58 times too big (exploding). The fixes come in chapter 6 (ReLU, normalization) and chapter 9 (weight initialization).</div>
+    <div class="eq" data-tex="0.25^{10} \approx 9.5 \times 10^{-7}, \qquad 1^{10} = 1, \qquad 1.5^{10} \approx 57.7"></div>
+    <div class="mean"><b>→ Meaning.</b> 0.25 is the largest slope a sigmoid has (the S-shaped function <span class="mi" data-tex="\sigma(z) = 1/(1 + e^{-z})">σ(z) = 1/(1 + e⁻ᶻ)</span> of chapter 3; its slope peaks at z = 0). With 10 layers, layer 1 gets about a millionth of the gradient. A step is η × gradient (section 5), so layer 1's numbers barely change: it barely learns (vanishing). With 1.5 the gradient is about 58 times too big (exploding). The fixes come in chapters 6 and 9.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -370,7 +353,7 @@
     <canvas id="cv9" aria-label="Gradient bars that shrink or grow as they are multiplied layer by layer"></canvas>
     <div class="read" id="r9" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> In a deep network the gradient is a power of the per-layer factor. Stray a little from 1 and it vanishes or explodes.</p>
+  <p class="key"><b>One line to remember.</b> In a deep network the gradient is multiplied by a factor at every layer. The more layers, the less the factor can stray from 1 before the gradient vanishes or explodes (a = 0.9: ≈ 0.35 after 10 layers, ≈ 0.005 after 50).</p>
 </section>
 
 <!-- 10 -->
@@ -386,12 +369,12 @@
       <tr><td>4 Chain rule</td><td>nested functions = product of stretch factors</td><td>(3x + 1)²: 8 × 3 = 24</td></tr>
       <tr><td>5 GD</td><td>x ← x − η·f′(x)</td><td>5 − 0.1 × 6 = 4.4</td></tr>
       <tr><td>6 Learning rate</td><td>distance × (1 − 2η): slow, right, zigzag, diverge</td><td>η 1.05 → × (−1.1)</td></tr>
-      <tr><td>7 Local min, saddle</td><td>the start decides whether GD gets trapped or stalls</td><td>x = −1.47 vs 1.35</td></tr>
-      <tr><td>8 Gradient</td><td>arrow of partial derivatives, perpendicular to contours</td><td>∇f(2, 1) = (4, 6)</td></tr>
-      <tr><td>9 Vanishing</td><td>multiplied at every layer, it vanishes or explodes</td><td>0.25¹⁰ = 9.5 × 10⁻⁷</td></tr>
+      <tr><td>7 Local min, saddle</td><td>the start decides whether GD gets trapped or stalls</td><td>x ≈ −1.47 vs 1.35</td></tr>
+      <tr><td>8 Gradient vector</td><td>arrow of partial derivatives, perpendicular to contours</td><td>∇f(2, 1) = (4, 6)</td></tr>
+      <tr><td>9 Vanishing</td><td>multiplied at every layer, it vanishes or explodes</td><td>0.25¹⁰ ≈ 9.5 × 10⁻⁷</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 3, ANN - I) joins neurons into a network and uses this chapter's chain rule to compute backprop. Every example number was checked in NumPy and PyTorch with <code>tools/ch02_numbers.py</code>.</p>
+  <p class="note">The next chapter (chapter 3, ANN - I; ANN = artificial neural network) joins neurons into a network and uses this chapter's chain rule to compute backprop. The example numbers were computed and checked with NumPy and PyTorch.</p>
   <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>

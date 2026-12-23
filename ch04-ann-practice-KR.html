@@ -43,22 +43,23 @@
     <dt>r</dt><dd><b>correlation</b> (상관계수). ŷ와 y가 함께 움직이는 정도, −1~1.</dd>
   </dl></div>
   <div class="eq" data-tex="\Co{\hat y} = \Cb{w}\,x + \Cv{b}, \qquad \text{MSE} = \frac1N\sum_i (\Co{\hat y_i} - y_i)^2, \qquad r = \text{corr}(\Co{\hat y},\, y)"></div>
-  <ul class="legend"><li>output layer에 activation이 없다 (linear): 어떤 숫자든 낼 수 있게</li><li><b>MSE</b> 크기의 오차</li><li><b>r</b> 모양이 맞는 정도</li></ul>
+  <ul class="legend"><li>output layer에 activation이 없다 (linear): 어떤 숫자든 낼 수 있게</li><li><b>MSE</b> 크기의 오차</li><li><b>r</b> ŷ와 y에서 각각 평균을 뺀 두 vector의 dot product ÷ 두 길이의 곱 = 1장 3절의 cos θ (같은 방향 1, 관계 없음 0, 반대 −1)</li></ul>
   <div class="calc">
-    <p class="h">예제: 같은 x, 같은 noise(0.5), gradient만 m = 1과 m = 0</p>
-    <div class="eq" data-tex="m = 1:\ \text{MSE} = 0.247,\ r = 0.88 \qquad\qquad m = 0:\ \text{MSE} = 0.247,\ r = 0.27"></div>
-    <div class="mean"><b>→ 뜻.</b> MSE는 같은데 m = 0이면 x로 y를 거의 설명하지 못한다. loss 하나만 보지 말고 r(또는 그림)도 본다.</div>
+    <p class="h">예제: 같은 x, 같은 noise(0.5), 진짜 slope만 m = 1과 m = 0</p>
+    <p>data: y = m·x + 0.5·ε (m = slope, data 직선이 기운 정도; x와 ε는 평균 0, standard deviation 1인 무작위 수 60개씩; 0.5·ε가 noise). 직선이 가장 잘 맞으면 r² = 1 − MSE/Var(y)이다 (Var(y) = y의 variance, y가 퍼진 정도).</p>
+    <div class="eq" data-tex="\begin{aligned} m = 1&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 1.07 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/1.07 \approx 0.77,\ \ r \approx 0.88 \\ m = 0&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 0.266 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/0.266 \approx 0.071,\ \ r \approx 0.27 \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> MSE는 같아도 m = 0이면 y가 원래 덜 퍼져 있어서(Var(y) ≈ 0.266), 남은 오차가 퍼짐의 거의 전부다. x로 y를 거의 설명하지 못한다. loss 하나만 보지 말고 r(또는 그림)도 본다.</div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">해 볼 것</p>
       <ol class="try">
-        <li><b>학습</b>: 파란 직선이 점선(진짜 gradient)으로 간다.</li>
+        <li><b>학습</b>: 파란 직선이 점선(진짜 slope)으로 간다.</li>
         <li>m = 0으로 놓고 학습: MSE는 비슷한데 r이 작다.</li>
       </ol>
     </div>
     <div class="ctl">
-      <label>진짜 gradient m <input type="range" id="i1m" min="-2" max="2" step="0.1" value="1"><output id="o1m"></output></label>
+      <label>진짜 slope m <input type="range" id="i1m" min="-2" max="2" step="0.1" value="1"><output id="o1m"></output></label>
       <label>noise <input type="range" id="i1s" min="0.1" max="2" step="0.1" value="0.5"><output id="o1s"></output></label>
       <button type="button" id="b1run">학습</button>
       <button type="button" id="b1reset">처음으로</button>
@@ -71,22 +72,25 @@
 
 <!-- 2 -->
 <section id="s2">
-  <h2 data-short="2 class 분류"><span class="no">2</span>두 무리 분류 (qwerties)</h2>
+  <h2 data-short="2 class 분류"><span class="no">2</span>두 무리 분류</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>두 무리가 가까워질수록 accuracy는 어떻게 되나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>qwerties</dt><dd>Udemy 강의에서 쓰는 연습 data 이름. 중심이 다른 두 점 무리.</dd>
     <dt>accuracy</dt><dd><b>accuracy</b>. 맞힌 수 ÷ 전체.</dd>
+    <dt>Adam</dt><dd>3장의 SGD(W ← W − η·gradient)를 조금 고쳐 더 빨리 배우게 한 optimizer (7장). 여기서는 빨리 학습하려고 쓴다.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{class} = \begin{cases}1 & \sigma(z) > 0.5\\ 0 & \text{아니면}\end{cases}, \qquad \text{accuracy} = \frac{\text{맞힌 수}}{\text{전체}}"></div>
   <div class="calc">
     <p class="h">예제: 겹침이 정하는 최고 accuracy (이 그림의 data: x₁ 방향 중심 1과 1 + d, 퍼짐 = standard deviation 1)</p>
-    <p>가장 좋은 경계는 두 중심의 한가운데 x₁ = 1 + d/2다. 그래도 점이 noise 때문에 d/2보다 멀리 반대쪽으로 밀리면 틀린다. 그래서 최고 accuracy는 "standard deviation 1인 noise가 d/2보다 작을 확률" Φ(d/2)다 (Φ = 표준 normal distribution에서 그 값보다 작을 확률).</p>
+    <p>가장 좋은 경계는 두 중심의 한가운데 세로선 x₁ = 1 + d/2다. 세로선이라 x₂ 방향 noise는 상관없고 x₁ 방향 noise만 따진다. 점이 이 noise 때문에 d/2보다 멀리 반대쪽으로 밀리면 틀린다. 그래서 최고 accuracy는 "standard deviation 1인 noise가 d/2보다 작을 확률" Φ(d/2)다. Φ(t) = standard normal distribution(평균 0, standard deviation 1인 종 모양 곡선, 아래 그림)에서 값이 t보다 작을 확률이고, 표나 <code>scipy.stats.norm.cdf(t)</code>로 읽는다.</p>
     <div class="eq" data-tex="\text{최고 accuracy} = P(\text{noise} \lt d/2) = \Phi(d/2)"></div>
-    <p>d = 2이면 noise가 standard deviation 하나(1)보다 클 확률 15.9%만큼 틀린다.</p>
-    <div class="eq" data-tex="\Phi(2/2) = \Phi(1) = 1 - 0.159 = \Cg{0.841}"></div>
-    <p>d = 1과 4도 같은 방법으로 구하고, 그림의 network(2-8-1, Adam 150 epoch)가 실제로 얻은 accuracy와 비교한다.</p>
-    <div class="eq" data-tex="\begin{aligned} d = 1&: \; \Phi(0.5) = 0.691 \;\; (\text{network } 0.690) \\ d = 2&: \; \Phi(1) = 0.841 \;\; (\text{network } 0.835) \\ d = 4&: \; \Phi(2) = 0.977 \;\; (\text{network } 0.980) \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> network가 이 한계에 거의 닿았다. d = 2에서 network를 더 키우거나 오래 학습해 84%를 넘긴다면 새 data에도 통하는 규칙이 아니라 이 200개 점의 noise를 외운 것이다 (5장 overfitting). d = 4의 0.980이 한계보다 조금 높은 것도 점이 200개뿐이라 생긴 우연이다.</div>
+    <p>d = 2이면 noise가 standard deviation 하나(1)보다 클 확률 1 − Φ(1) ≈ 15.9%만큼 틀린다.</p>
+    <div class="eq" data-tex="\Phi(2/2) = \Phi(1) \approx 1 - 0.159 = \Cg{0.841}"></div>
+    <div class="stage">
+      <svg viewBox="0 0 520 172" role="img" aria-label="standard normal distribution: 경계 d/2 = 1의 왼쪽 넓이 Φ(1) ≈ 0.841은 맞히는 점, 오른쪽 꼬리 0.159는 틀리는 점" style="font-family: var(--sans); width: 100%; max-width: 560px; height: auto; display: block;"><text x="20" y="18" font-size="13" font-weight="600" fill="var(--ink)">standard normal distribution 아래 넓이가 확률이다 (d = 2)</text><path d="M40 130L40.0 129.8L43.1 129.8L46.3 129.7L49.4 129.7L52.6 129.6L55.7 129.5L58.9 129.5L62.0 129.4L65.1 129.3L68.3 129.1L71.4 129.0L74.6 128.8L77.7 128.7L80.9 128.4L84.0 128.2L87.1 127.9L90.3 127.6L93.4 127.3L96.6 126.9L99.7 126.5L102.9 126.0L106.0 125.5L109.1 124.9L112.3 124.3L115.4 123.6L118.6 122.8L121.7 122.0L124.9 121.1L128.0 120.1L131.1 119.0L134.3 117.8L137.4 116.6L140.6 115.2L143.7 113.7L146.9 112.2L150.0 110.5L153.1 108.8L156.3 106.9L159.4 105.0L162.6 102.9L165.7 100.8L168.9 98.5L172.0 96.2L175.1 93.8L178.3 91.3L181.4 88.8L184.6 86.2L187.7 83.5L190.9 80.9L194.0 78.1L197.1 75.4L200.3 72.7L203.4 70.0L206.6 67.3L209.7 64.6L212.9 62.1L216.0 59.6L219.1 57.1L222.3 54.8L225.4 52.6L228.6 50.6L231.7 48.7L234.9 46.9L238.0 45.3L241.1 44.0L244.3 42.8L247.4 41.8L250.6 41.0L253.7 40.4L256.9 40.1L260.0 40.0L263.1 40.1L266.3 40.4L269.4 41.0L272.6 41.8L275.7 42.8L278.9 44.0L282.0 45.3L285.1 46.9L288.3 48.7L291.4 50.6L294.6 52.6L297.7 54.8L300.9 57.1L304.0 59.6L307.1 62.1L310.3 64.6L313.4 67.3L316.6 70.0L319.7 72.7L322.9 75.4L322.9 130Z" fill="var(--okwash)"/><path d="M322.9 130L322.9 75.4L326.0 78.1L329.1 80.9L332.3 83.5L335.4 86.2L338.6 88.8L341.7 91.3L344.9 93.8L348.0 96.2L351.1 98.5L354.3 100.8L357.4 102.9L360.6 105.0L363.7 106.9L366.9 108.8L370.0 110.5L373.1 112.2L376.3 113.7L379.4 115.2L382.6 116.6L385.7 117.8L388.9 119.0L392.0 120.1L395.1 121.1L398.3 122.0L401.4 122.8L404.6 123.6L407.7 124.3L410.9 124.9L414.0 125.5L417.1 126.0L420.3 126.5L423.4 126.9L426.6 127.3L429.7 127.6L432.9 127.9L436.0 128.2L439.1 128.4L442.3 128.7L445.4 128.8L448.6 129.0L451.7 129.1L454.9 129.3L458.0 129.4L461.1 129.5L464.3 129.5L467.4 129.6L470.6 129.7L473.7 129.7L476.9 129.8L480.0 129.8L480 130Z" fill="var(--fa)" fill-opacity="0.3"/><path d="M40.0 129.8L43.1 129.8L46.3 129.7L49.4 129.7L52.6 129.6L55.7 129.5L58.9 129.5L62.0 129.4L65.1 129.3L68.3 129.1L71.4 129.0L74.6 128.8L77.7 128.7L80.9 128.4L84.0 128.2L87.1 127.9L90.3 127.6L93.4 127.3L96.6 126.9L99.7 126.5L102.9 126.0L106.0 125.5L109.1 124.9L112.3 124.3L115.4 123.6L118.6 122.8L121.7 122.0L124.9 121.1L128.0 120.1L131.1 119.0L134.3 117.8L137.4 116.6L140.6 115.2L143.7 113.7L146.9 112.2L150.0 110.5L153.1 108.8L156.3 106.9L159.4 105.0L162.6 102.9L165.7 100.8L168.9 98.5L172.0 96.2L175.1 93.8L178.3 91.3L181.4 88.8L184.6 86.2L187.7 83.5L190.9 80.9L194.0 78.1L197.1 75.4L200.3 72.7L203.4 70.0L206.6 67.3L209.7 64.6L212.9 62.1L216.0 59.6L219.1 57.1L222.3 54.8L225.4 52.6L228.6 50.6L231.7 48.7L234.9 46.9L238.0 45.3L241.1 44.0L244.3 42.8L247.4 41.8L250.6 41.0L253.7 40.4L256.9 40.1L260.0 40.0L263.1 40.1L266.3 40.4L269.4 41.0L272.6 41.8L275.7 42.8L278.9 44.0L282.0 45.3L285.1 46.9L288.3 48.7L291.4 50.6L294.6 52.6L297.7 54.8L300.9 57.1L304.0 59.6L307.1 62.1L310.3 64.6L313.4 67.3L316.6 70.0L319.7 72.7L322.9 75.4L326.0 78.1L329.1 80.9L332.3 83.5L335.4 86.2L338.6 88.8L341.7 91.3L344.9 93.8L348.0 96.2L351.1 98.5L354.3 100.8L357.4 102.9L360.6 105.0L363.7 106.9L366.9 108.8L370.0 110.5L373.1 112.2L376.3 113.7L379.4 115.2L382.6 116.6L385.7 117.8L388.9 119.0L392.0 120.1L395.1 121.1L398.3 122.0L401.4 122.8L404.6 123.6L407.7 124.3L410.9 124.9L414.0 125.5L417.1 126.0L420.3 126.5L423.4 126.9L426.6 127.3L429.7 127.6L432.9 127.9L436.0 128.2L439.1 128.4L442.3 128.7L445.4 128.8L448.6 129.0L451.7 129.1L454.9 129.3L458.0 129.4L461.1 129.5L464.3 129.5L467.4 129.6L470.6 129.7L473.7 129.7L476.9 129.8L480.0 129.8" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="M40 130H480" stroke="var(--muted)"/><path d="M71.4 130V134" stroke="var(--muted)"/><text x="71.4" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−3</text><path d="M134.3 130V134" stroke="var(--muted)"/><text x="134.3" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−2</text><path d="M197.1 130V134" stroke="var(--muted)"/><text x="197.1" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−1</text><path d="M260.0 130V134" stroke="var(--muted)"/><text x="260.0" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">0</text><path d="M322.9 130V134" stroke="var(--muted)"/><text x="322.9" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">1</text><path d="M385.7 130V134" stroke="var(--muted)"/><text x="385.7" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">2</text><path d="M448.6 130V134" stroke="var(--muted)"/><text x="448.6" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">3</text><path d="M322.9 130V46" stroke="var(--fa)" stroke-width="1.6" stroke-dasharray="5 3"/><text x="328" y="56" font-size="12" fill="var(--fa)">경계 d/2 = 1</text><text x="235" y="120" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ok)">맞힘: Φ(1) ≈ 0.841</text><text x="432" y="80" font-size="12" font-weight="600" text-anchor="middle" fill="var(--fa)">틀림: 1 − Φ(1) ≈ 0.159</text><path d="M405 87L364 116" stroke="var(--fa)" stroke-width="1.3"/><text x="260" y="166" font-size="11" text-anchor="middle" fill="var(--muted)">x₁ 방향 noise (standard deviation 단위, + = 반대 무리 쪽)</text></svg>
+    </div>
+    <p>d = 1과 4도 같은 방법으로 구하고, 그림의 network(2-8-1, Adam 150 epoch)가 학습에 쓴 200개 점에서 실제로 얻은 accuracy와 비교한다.</p>
+    <div class="eq" data-tex="\begin{aligned} d = 1&: \; \Phi(0.5) \approx 0.691 \;\; (\text{network } 0.690) \\ d = 2&: \; \Phi(1) \approx 0.841 \;\; (\text{network } 0.835) \\ d = 4&: \; \Phi(2) \approx 0.977 \;\; (\text{network } 0.980) \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> network가 이 한계에 거의 닿았다. 점이 200개뿐이라 잰 accuracy는 우연으로 몇 %p씩 흔들린다: d = 4의 0.980이 한계보다 조금 높은 것도 그 우연이다. 그러나 d = 2에서 network를 더 키우거나 오래 학습해 84%를 크게(몇 %p 이상) 넘긴다면, 새 data에도 통하는 규칙이 아니라 이 200개 점의 noise를 외운 것이다 (5장 overfitting).</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -101,17 +105,17 @@
     <canvas id="cv2" aria-label="두 무리와 학습한 경계, 거리에 따른 accuracy"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> data가 겹치면 어떤 network도 100%를 못 한다. accuracy의 한계는 data가 정한다.</p>
+  <p class="key"><b>기억할 한 줄.</b> data가 겹치면 새 data에서는 어떤 network도 Φ(d/2)를 넘지 못한다 (학습 data에서 넘는 것은 외운 것, 5장). accuracy의 한계는 data가 정한다.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="learning rate 비교"><span class="no">3</span>learning rate 비교 실험</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>같은 network를 learning rate만 바꿔 학습하면? 한 번만 돌려 보고 판단해도 되나?</p></div>
-  <p class="say">2절의 data(d = 4)로 2-16-1 network(ReLU)를 1000 epoch 학습. learning rate 28개 × seed 5개를 PyTorch로 미리 돌렸다. 회색 점 = seed 하나, 파란 선 = 평균.</p>
+  <p class="say">2절의 data(d = 4)로 2-16-1 network를 1000 epoch 학습. activation은 ReLU(z) = max(0, z) (음수를 0으로), optimizer는 3장의 SGD(W ← W − η·gradient, 200개 전체로 한 번에). learning rate 28개(0.001~3을 log scale로 나눈 값: 0.001 → 0.01 → 0.1 → 1처럼 10배마다 같은 간격) × seed 5개를 PyTorch로 미리 돌렸다. seed는 처음 weight를 정하는 무작위 시작값이라 seed마다 결과가 다르다. 회색 점 = seed 하나, 파란 선 = 평균.</p>
   <div class="calc">
     <p class="h">결과</p>
-    <div class="eq" data-tex="\Co{\eta} = 0.001:\ 65\% \qquad \Co{\eta} = 0.01:\ 95\% \qquad \Co{\eta} = 0.1 \sim 2:\ 98\% \qquad \Co{\eta} = 3:\ 96\%"></div>
+    <div class="eq" data-tex="\Co{\eta} = 0.001:\ 65\% \qquad \Co{\eta} \approx 0.01:\ 95\% \qquad \Co{\eta} = 0.1 \sim 2:\ 98\% \qquad \Co{\eta} = 3:\ 96\%"></div>
     <div class="mean"><b>→ 뜻.</b> 너무 작으면 1000 epoch 안에 다 배우지 못한다. 넓은 범위에서 잘 되고, 아주 크면 다시 조금 나빠진다. seed마다 결과가 달라서 실험은 여러 번 돌려 평균을 본다.</div>
   </div>
   <div class="stage">
@@ -121,7 +125,7 @@
     <canvas id="cv3" aria-label="learning rate에 따른 accuracy와, 고른 learning rate의 loss 곡선"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> learning rate는 넓은 범위를 log 눈금으로 훑고, seed를 여러 번 돌려 평균으로 고른다.</p>
+  <p class="key"><b>기억할 한 줄.</b> learning rate는 넓은 범위를 log scale로 훑고, seed를 여러 번 돌려 평균으로 고른다.</p>
 </section>
 
 <!-- 4 -->
@@ -129,10 +133,11 @@
   <h2 data-short="왜 nonlinearity인가"><span class="no">4</span>Layer를 쌓으려면 nonlinearity가 필요하다</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>activation 없이 layer만 여러 개 쌓으면 더 똑똑해지나?</p></div>
   <div class="eq" data-tex="\Cb{W_2}\big(\Cg{W_1}\mathbf x + \mathbf b_1\big) + \mathbf b_2 \;=\; \underbrace{(\Cb{W_2}\Cg{W_1})}_{\Co{W}}\,\mathbf x + \underbrace{(\Cb{W_2}\mathbf b_1 + \mathbf b_2)}_{\Co{\mathbf b}}"></div>
-  <p class="say">쉽게 말하면: 선형 layer 두 개는 matrix 하나(W = W₂W₁)와 같다. 열 개를 쌓아도 하나다. layer 사이의 activation이 이것을 막는다.</p>
+  <p class="say">쉽게 말하면: linear layer 두 개는 matrix 하나(W = W₂W₁)와 같다. 열 개를 쌓아도 하나다. layer 사이의 activation이 이것을 막는다.</p>
   <div class="calc">
     <p class="h">예제</p>
-    <div class="eq" data-tex="\Cb{\begin{bmatrix}0.8 & -0.6\\0.6 & 0.8\end{bmatrix}}\Cg{\begin{bmatrix}1 & 0.5\\-0.5 & 1\end{bmatrix}} = \Co{\begin{bmatrix}1.1 & -0.2\\0.2 & 1.1\end{bmatrix}}, \qquad \mathbf x = (1, 2):\ \text{두 layer} = \text{한 layer} = (0.86,\ 2.62)"></div>
+    <div class="eq" data-tex="\Cb{\begin{bmatrix}0.8 & -0.6\\0.6 & 0.8\end{bmatrix}}\Cg{\begin{bmatrix}1 & 0.5\\-0.5 & 1\end{bmatrix}} = \Co{\begin{bmatrix}1.1 & -0.2\\0.2 & 1.1\end{bmatrix}}"></div>
+    <div class="eq" data-tex="\begin{aligned} &\mathbf b_1 = (0.2,\ 0),\quad \mathbf b_2 = (0,\ 0.1),\quad \mathbf x = (1,\ 2) \\ \text{두 layer:}\ \ &\mathbf h = \Cg{W_1}\mathbf x + \mathbf b_1 = (2,\ 1.5) + (0.2,\ 0) = (2.2,\ 1.5) \\ &\Cb{W_2}\mathbf h + \mathbf b_2 = (0.86,\ 2.52) + (0,\ 0.1) = (0.86,\ 2.62) \\ \text{한 layer:}\ \ &\Co{W}\mathbf x + \Co{\mathbf b} = (0.7,\ 2.4) + (0.16,\ 0.22) = (0.86,\ 2.62) \end{aligned}"></div>
   </div>
   <div class="stage">
     <div class="ctl"><button type="button" id="b4play">곱해서 합치기</button></div>
@@ -141,9 +146,9 @@
   <div class="stage">
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
-      <ul><li>격자 한 장과 점 3개를 두 layer에 통과시킨다. 왼쪽 = 입력, 가운데 = 1층 뒤, 오른쪽 = 2층 뒤.</li></ul>
+      <ul><li>격자 한 장과 점 3개를 위 예제의 두 layer에 통과시킨다. 왼쪽 = 입력, 가운데 = layer 1 뒤, 오른쪽 = layer 2 뒤.</li></ul>
       <p class="tag">해 볼 것</p>
-      <ol class="try"><li>없음 → ReLU → tanh: activation이 없으면 격자가 끝까지 곧은 평행선이다. ReLU는 접고, tanh는 휜다.</li></ol>
+      <ol class="try"><li>없음 → ReLU → tanh: activation이 없으면 격자가 끝까지 곧은 평행선이다. ReLU는 음수 쪽을 축 위로 납작하게 누르고, tanh는 휜다 (tanh(z) = z를 −1~1로 누르는 S자 함수, sigmoid와 닮음).</li></ol>
     </div>
     <div class="ctl">
       <div class="seg" id="g4act"><span>layer 사이 activation</span><button type="button" data-v="none" aria-pressed="true">없음</button><button type="button" data-v="relu" aria-pressed="false">ReLU</button><button type="button" data-v="tanh" aria-pressed="false">tanh</button></div>
@@ -151,7 +156,7 @@
     <canvas id="cv4b" aria-label="격자가 두 layer를 지나며 변하는 모습"></canvas>
     <div class="read" id="r4b" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> activation이 없으면 깊은 network도 직선 하나. nonlinear activation이 공간을 접고 휘어야 layer를 쌓는 의미가 생긴다.</p>
+  <p class="key"><b>기억할 한 줄.</b> activation이 없으면 깊은 network도 W·x + b 하나 (분류라면 경계가 직선 하나). nonlinear activation이 공간을 꺾고 휘어야 layer를 쌓는 의미가 생긴다.</p>
 </section>
 
 <!-- 5 -->
@@ -194,13 +199,14 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>neuron을 넓게 늘릴까, layer를 깊게 쌓을까? parameter는 몇 개가 되나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>너비</dt><dd><b>breadth, width</b>. 한 layer의 neuron 수.</dd>
-    <dt>깊이</dt><dd><b>depth</b>. 숨은 layer의 수.</dd>
+    <dt>깊이</dt><dd><b>depth</b>. hidden layer(입력과 출력 사이의 layer)의 수.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{한 layer의 parameter} = \underbrace{n_{\text{in}} \times n_{\text{out}}}_{\Cb{W}} + \underbrace{n_{\text{out}}}_{\Cv{\mathbf b}}"></div>
+  <ul class="legend"><li><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> 그 layer로 들어오는 값의 수</li><li><span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> 그 layer의 neuron 수 (예: 2-16에서 <span class="mi" data-tex="n_{\mathrm{in}} = 2">n_in = 2</span>, <span class="mi" data-tex="n_{\mathrm{out}} = 16">n_out = 16</span>)</li></ul>
   <div class="calc">
     <p class="h">예제: 2-16-16-3</p>
     <div class="eq" data-tex="(2 \times 16 + 16) + (16 \times 16 + 16) + (16 \times 3 + 3) = 48 + 272 + 51 = 371"></div>
-    <div class="mean"><b>→ 뜻.</b> parameter는 너비의 제곱으로 는다 (16×16). 너비 32면 같은 깊이에서 약 4배.</div>
+    <div class="mean"><b>→ 뜻.</b> hidden layer끼리 잇는 부분(16×16)은 너비의 제곱으로 늘어난다. 너비 32면 2-32-32-3은 parameter 1,251개로, 371개의 약 3.4배다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -214,9 +220,9 @@
   <div class="stage">
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
-      <ul><li>spiral data를 깊이 1~5 × 너비 2~32 network로 학습(Adam, 1500 epoch, seed 3개 평균, PyTorch로 미리 계산). 칸 = 시험 accuracy, 작은 숫자 = parameter 수. 칸을 누르면 위 계산기가 그 network로 바뀐다.</li></ul>
+      <ul><li>spiral data = 두 class 점 300개가 나선 두 줄로 감긴 data. 깊이 1~5 × 너비 2, 4, 8, 16, 32 network(ReLU)를 그중 210개로 학습했다(Adam, 1500 epoch, seed 3개 평균, PyTorch로 미리 계산). 칸 = 학습에 쓰지 않은 90개로 잰 accuracy (test accuracy, 5장), 작은 숫자 = parameter 수. 2 class라 출력은 1개다. 칸을 누르면 위 계산기가 그 network(출력 1)로 바뀐다.</li></ul>
     </div>
-    <canvas id="cv6b" aria-label="깊이와 너비에 따른 시험 accuracy 격자"></canvas>
+    <canvas id="cv6b" aria-label="깊이와 너비에 따른 test accuracy 격자"></canvas>
   </div>
   <p class="key"><b>기억할 한 줄.</b> 너무 좁으면(너비 2~4) 깊어도 못 배운다. 충분히 넓으면 깊이가 조금 도움이 된다. "많을수록 좋다"가 아니라 실험으로 고른다.</p>
 </section>
@@ -245,7 +251,8 @@ class Net(nn.Module):
         x = torch.relu(self.fc2(x))
         return self.out(x)</code></pre></div>
   </div>
-  <p class="say">두 model의 parameter 수: 371과 371 (같다). Sequential은 짧고, class는 중간에 분기·조건·여러 입력을 넣을 수 있다.</p>
+  <ul class="legend"><li><b>__init__</b> 쓸 layer를 만들어 self(이 model 자신)에 붙여 둔다</li><li><b>super().__init__()</b> nn.Module의 준비를 먼저 하는, 늘 쓰는 정해진 줄</li><li><b>forward</b> x가 지나는 순서. net = Net()으로 만든 뒤 net(x)를 부르면 이것이 돈다</li><li><b>torch.relu</b> nn.ReLU()와 같은 계산</li></ul>
+  <p class="say"><code>sum(p.numel() for p in net.parameters())</code>로 두 model의 parameter를 세면 371과 371 (같다; numel = tensor 하나의 숫자 개수). Sequential은 짧고, class는 중간에 branch(길이 둘로 갈라짐, 예: 입력을 두 길로 계산해 더하기)·if 조건·여러 입력을 넣을 수 있다.</p>
   <p class="key"><b>기억할 한 줄.</b> 일직선 model은 Sequential, 길이 갈라지거나 특별한 계산이 있으면 class.</p>
 </section>
 
@@ -257,7 +264,7 @@ class Net(nn.Module):
     <canvas id="cv8" aria-label="학습한 iris network의 weight 그림과 matrix"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="say">작은 network도 weight 51개가 서로 얽혀 있다. 큰 model은 수백만~수십억 개. 그래서 "무엇을 보나"는 따로 연구한다: layer의 feature map 보기(11장), latent 공간(10장), attention 지도(14장).</p>
+  <p class="say">작은 network도 parameter 51개(weight 40 + bias 11)가 서로 얽혀 있다. 큰 model은 수백만~수십억 개. 그래서 network가 "무엇을 보나"는 따로 연구한다. network 속을 그림으로 보는 방법은 10, 11, 14장에서 하나씩 배운다.</p>
   <p class="key"><b>기억할 한 줄.</b> 숫자는 다 볼 수 있지만 뜻은 바로 읽히지 않는다. 이해하려면 그림과 실험이 따로 필요하다.</p>
 </section>
 
@@ -269,24 +276,25 @@ class Net(nn.Module):
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
       <tr><td>1 regression</td><td>출력 linear + MSE, r도 본다</td><td>MSE 0.247, r 0.88 vs 0.27</td></tr>
-      <tr><td>2 분류</td><td>겹치면 100%는 못 한다</td><td>d = 4: 약 98%</td></tr>
-      <tr><td>3 learning rate</td><td>log 눈금으로 훑고 seed 평균</td><td>0.001: 65%, 0.1~2: 98%</td></tr>
-      <tr><td>4 nonlinearity</td><td>선형 layer 여러 개 = matrix 하나</td><td>W₂W₁ = [[1.1, −0.2], [0.2, 1.1]]</td></tr>
+      <tr><td>2 분류</td><td>겹치면 새 data에서 Φ(d/2)가 한계</td><td>d = 4: 약 98%</td></tr>
+      <tr><td>3 learning rate</td><td>log scale로 훑고 seed 평균</td><td>0.001: 65%, 0.1~2: 98%</td></tr>
+      <tr><td>4 nonlinearity</td><td>linear layer 여러 개 = matrix 하나</td><td>W₂W₁ = [[1.1, −0.2], [0.2, 1.1]]</td></tr>
       <tr><td>5 여러 class</td><td>출력 K개 + softmax + CE</td><td>iris 약 96%</td></tr>
       <tr><td>6 깊이·너비</td><td>layer마다 <span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> × <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></td><td>2-16-16-3 = 371</td></tr>
       <tr><td>7 PyTorch</td><td>Sequential 또는 class</td><td>371 = 371</td></tr>
-      <tr><td>8 이해</td><td>숫자는 보여도 뜻은 안 보인다</td><td>weight 51개</td></tr>
+      <tr><td>8 이해</td><td>숫자는 보여도 뜻은 안 보인다</td><td>parameter 51개</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(5장 Overfitting)에서는 학습 data에서는 잘 되는데 새 data에서는 안 되는 문제와 그 해법을 본다. 숫자와 미리 돌린 실험은 <code>tools/ch04_numbers.py</code> (PyTorch)로 만들었다.</p>
+  <p class="note">다음 장(5장 Overfitting)에서는 학습 data에서는 잘 되는데 새 data에서는 안 되는 문제와 그 해법을 본다. 숫자와 미리 돌린 실험은 PyTorch로 계산해 확인했다.</p>
   <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b>accuracy</b></td><td>–</td><td>accuracy</td><td>맞힌 수 ÷ 전체.</td><td class="num">2</td></tr>
+      <tr><td><b>accuracy</b></td><td>–</td><td>–</td><td>맞힌 수 ÷ 전체.</td><td class="num">2</td></tr>
+      <tr><td><b>Adam</b></td><td>adaptive moment estimation</td><td>–</td><td>SGD를 조금 고쳐 더 빨리 배우는 optimizer (7장).</td><td class="num">2, 6</td></tr>
       <tr><td><b>argmax</b></td><td>argument of the maximum</td><td>최댓값의 자리</td><td>확률이 가장 큰 class.</td><td class="num">5</td></tr>
-      <tr><td><b>CE</b></td><td>cross-entropy</td><td>교차 엔트로피</td><td>−ln(정답 class의 확률).</td><td class="num">5</td></tr>
-      <tr><td><b>depth, width</b></td><td>–</td><td>깊이, 너비</td><td>숨은 layer 수, 한 layer의 neuron 수.</td><td class="num">6</td></tr>
+      <tr><td><b>CE</b></td><td>cross-entropy</td><td>–</td><td>−ln(정답 class의 확률).</td><td class="num">5</td></tr>
+      <tr><td><b>depth, width</b></td><td>–</td><td>깊이, 너비</td><td>hidden layer 수, 한 layer의 neuron 수.</td><td class="num">6</td></tr>
       <tr><td><b>iris</b></td><td>Fisher's iris data set</td><td>붓꽃 data</td><td>세 종류 붓꽃 150송이의 크기.</td><td class="num">5</td></tr>
       <tr><td><b>MSE</b></td><td>mean squared error</td><td>평균 제곱 오차</td><td>regression의 loss.</td><td class="num">1</td></tr>
       <tr><td><b>nn.Module</b></td><td>–</td><td>–</td><td>PyTorch model class의 바탕.</td><td class="num">7</td></tr>
@@ -294,7 +302,8 @@ class Net(nn.Module):
       <tr><td><b>ReLU</b></td><td>rectified linear unit</td><td>–</td><td>max(0, z). 음수를 0으로.</td><td class="num">3, 4</td></tr>
       <tr><td><b>seed</b></td><td>random seed</td><td>씨앗</td><td>무작위 시작값. 바꿔 가며 여러 번 돌린다.</td><td class="num">3</td></tr>
       <tr><td><b>Sequential</b></td><td>nn.Sequential</td><td>–</td><td>layer를 차례로 나열해 만드는 model.</td><td class="num">7</td></tr>
-      <tr><td><b>softmax</b></td><td>–</td><td>softmax</td><td>점수를 합이 1인 확률로.</td><td class="num">5</td></tr>
+      <tr><td><b>softmax</b></td><td>–</td><td>–</td><td>점수를 합이 1인 확률로.</td><td class="num">5</td></tr>
+      <tr><td><b>tanh</b></td><td>hyperbolic tangent</td><td>–</td><td>z를 −1~1로 누르는 S자 함수 (sigmoid와 닮음).</td><td class="num">4</td></tr>
     </tbody>
   </table></div>
 </section>

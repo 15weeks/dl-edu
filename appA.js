@@ -62,7 +62,7 @@ function fitLogit(D) {
     w = [w[0] - 0.5 * g[0] / n, w[1] - 0.5 * g[1] / n]; b -= 0.5 * g[2] / n;
   }
   const p1 = q => 1 / (1 + Math.exp(-(w[0] * q[0] + w[1] * q[1] + b)));
-  return { prob: q => [1 - p1(q), p1(q)], info: `w = (${fx(w[0], 2)}, ${fx(w[1], 2)}), b = ${fx(b, 2)}` };
+  return { prob: q => [1 - p1(q), p1(q)], info: `w ≈ (${fx(w[0], 2)}, ${fx(w[1], 2)}), b ≈ ${fx(b, 2)}` };
 }
 function fitKnn(D, k) {
   const prob = q => {
@@ -81,7 +81,7 @@ function fitSvm(D) {
   }
   const f = q => w[0] * q[0] + w[1] * q[1] + b, sv = D.X.filter((p, i) => y[i] * f(p) <= 1.02);
   const p1 = q => 1 / (1 + Math.exp(-2 * f(q)));
-  return { prob: q => [1 - p1(q), p1(q)], w, b, sv, info: tr(`margin 폭 2/‖w‖ = ${fx(2 / Math.hypot(w[0], w[1]), 2)}, support vector ${sv.length}개`, `margin width 2/‖w‖ = ${fx(2 / Math.hypot(w[0], w[1]), 2)}, ${sv.length} support vectors`) };
+  return { prob: q => [1 - p1(q), p1(q)], w, b, sv, info: tr(`margin 폭 2/‖w‖ ≈ ${fx(2 / Math.hypot(w[0], w[1]), 2)}, support vector ${sv.length}개`, `margin width 2/‖w‖ ≈ ${fx(2 / Math.hypot(w[0], w[1]), 2)}, ${sv.length} support vectors`) };
 }
 function fitNb(D) {
   const st = [0, 1].map(k => {
@@ -275,7 +275,7 @@ function show3() {
   let s;
   if (S3.mode === "dbscan") s = tr(`DBSCAN (ε ${fx(S3.eps, 2)}, minPts 5): cluster ${S3.nk}개, noise ${S3.lab.filter(v => v < 0).length}개 (회색). 꽉 찬 점 = core, 빈 점 = border. 점선 원 = 반지름 ε`, `DBSCAN (ε ${fx(S3.eps, 2)}, minPts 5): ${S3.nk} clusters, ${S3.lab.filter(v => v < 0).length} noise points (grey). Filled = core, hollow = border. Dashed circle = radius ε`);
   else if (!S3.A) s = tr(`${S3.mode === "kmeans" ? "k-means (무작위 시작)" : "k-means++ 시작"}: 중심 ${S3.k}개를 놓았다. "한 step"을 누르면 점을 가장 가까운 중심에 배정한다.`, `${S3.mode === "kmeans" ? "k-means (random start)" : "k-means++ start"}: ${S3.k} centres placed. Press "One step" to assign each point to its nearest centre.`);
-  else s = tr(`step ${S3.it}: J = ${fx(J3(), 2)}${S3.done ? " · 배정이 더 안 바뀐다 (convergence)" : ""}`, `step ${S3.it}: J = ${fx(J3(), 2)}${S3.done ? " · assignments no longer change (converged)" : ""}`);
+  else s = tr(`step ${S3.it}: J ≈ ${fx(J3(), 2)}${S3.done ? " · 배정이 더 안 바뀐다 (convergence)" : ""}`, `step ${S3.it}: J ≈ ${fx(J3(), 2)}${S3.done ? " · assignments no longer change (converged)" : ""}`);
   $("r3a").textContent = s; paint(F3a);
 }
 bindSeg("g3m", v => { S3.mode = v; reset3(); });
@@ -342,7 +342,7 @@ const F4a = fig("cv4a", w => Math.round(clamp(w * 0.58, 280, 380)), (ctx, w, h, 
   ctx.fillStyle = c.wash; ctx.fillRect(bx, by, 120, 12); ctx.fillStyle = c.sig; ctx.fillRect(bx, by, 120 * share, 12);
   txt(ctx, tr(`남은 variance ${pct(share)}`, `variance kept ${pct(share)}`), bx, by + 26, { color: c.ink, size: 11, w: "600" });
 });
-function show4a() { $("r4a").textContent = tr(`방향 ${S4.ang}°: 이 선 위로 눌렀을 때 variance ${fx(varAlong(S4.ang), 2)} (전체 ${fx(cov4.sxx + cov4.syy, 2)}의 ${pct(varAlong(S4.ang) / (cov4.sxx + cov4.syy))}). PC1 = ${fx(cov4.best, 1)}°에서 최대.`, `Direction ${S4.ang}°: variance after projecting onto this line ${fx(varAlong(S4.ang), 2)} (${pct(varAlong(S4.ang) / (cov4.sxx + cov4.syy))} of the total ${fx(cov4.sxx + cov4.syy, 2)}). Largest at PC1 = ${fx(cov4.best, 1)}°.`); paint(F4a); }
+function show4a() { $("r4a").textContent = tr(`방향 ${S4.ang}°: 이 선 위로 눌렀을 때 variance ${fx(varAlong(S4.ang), 2)} (전체 ${fx(cov4.sxx + cov4.syy, 2)}의 ${pct(varAlong(S4.ang) / (cov4.sxx + cov4.syy))}). PC1 ≈ ${fx(cov4.best, 1)}°에서 최대.`, `Direction ${S4.ang}°: variance after projecting onto this line ${fx(varAlong(S4.ang), 2)} (${pct(varAlong(S4.ang) / (cov4.sxx + cov4.syy))} of the total ${fx(cov4.sxx + cov4.syy, 2)}). Largest at PC1 ≈ ${fx(cov4.best, 1)}°.`); paint(F4a); }
 const i4a = bindRange("i4a", "o4a", v => v + "°", v => { S4.ang = v; show4a(); });
 $("b4best").addEventListener("click", () => { S4.ang = Math.round(cov4.best); i4a.value = S4.ang; $("o4a").textContent = S4.ang + "°"; show4a(); });
 
@@ -390,7 +390,7 @@ function tsneIter() {
 const F4b = fig("cv4b", w => (w >= 620 ? 300 : 580), (ctx, w, h, c) => {
   if (!S4b.Yt) return;
   const P = panels(w, h, 2, 22, 300), cols = clusterCols(c);
-  [[T4.pca, tr("PCA (선형, 분산 큰 두 방향)", "PCA (linear, two largest-variance directions)")], [S4b.Yt, tr(`t-SNE (iteration ${S4b.it})`, `t-SNE (iteration ${S4b.it})`)]].forEach(([Y2, title], k) => {
+  [[T4.pca, tr("PCA (linear, variance 큰 두 방향)", "PCA (linear, two largest-variance directions)")], [S4b.Yt, tr(`t-SNE (iteration ${S4b.it})`, `t-SNE (iteration ${S4b.it})`)]].forEach(([Y2, title], k) => {
     const xs = Y2.map(p => p[0]), ys = Y2.map(p => p[1]), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
     const r = Math.max(1e-6, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.58;
     const B = squareBox(P[k].x, P[k].y, P[k].w, P[k].h, 12, 10);
@@ -398,7 +398,7 @@ const F4b = fig("cv4b", w => (w >= 620 ? 300 : 580), (ctx, w, h, c) => {
     Y2.forEach((p, i) => pt(ctx, B.l + (p[0] - cx + r) / (2 * r) * B.w, B.t + (cy + r - p[1]) / (2 * r) * B.h, 3.2, cols[T4.Y[i] % 6]));
   });
 });
-function show4b() { $("r4b").textContent = tr(`10차원 점 ${T4.n}개 (cluster 5개, 색 = 정답 무리). perplexity ${S4b.perp}, iteration ${S4b.it}${isFinite(S4b.kl) ? `, KL(P‖Q) = ${fx(S4b.kl, 3)}` : ""}`, `${T4.n} points in 10-D (5 clusters, colour = true group). Perplexity ${S4b.perp}, iteration ${S4b.it}${isFinite(S4b.kl) ? `, KL(P‖Q) = ${fx(S4b.kl, 3)}` : ""}`); paint(F4b); }
+function show4b() { $("r4b").textContent = tr(`10차원 점 ${T4.n}개 (cluster 5개, 색 = 정답 무리). perplexity ${S4b.perp}, iteration ${S4b.it}${isFinite(S4b.kl) ? `, KL(P‖Q) ≈ ${fx(S4b.kl, 3)}` : ""}`, `${T4.n} points in 10-D (5 clusters, colour = true group). Perplexity ${S4b.perp}, iteration ${S4b.it}${isFinite(S4b.kl) ? `, KL(P‖Q) ≈ ${fx(S4b.kl, 3)}` : ""}`); paint(F4b); }
 $("b4run").addEventListener("click", () => runSteps(S4b, 50, () => { for (let k = 0; k < 10; k++) tsneIter(); show4b(); return S4b.it < 500; }, 40));
 $("b4reset").addEventListener("click", initTsne);
 bindSeg("g4p", v => { S4b.perp = +v; initTsne(); });
@@ -435,10 +435,12 @@ const F4c = fig("cv4c", w => Math.round(clamp(w * 0.58, 280, 380)), (ctx, w, h, 
   I4.forEach((p, i) => pt(ctx, A.X(p[0]), A.Y(p[1]), i === S4c.sel ? 6 : 2.8, i === S4c.sel ? c.fa : c.ink, i === S4c.sel ? c.bg : null, 1.5));
   S4c.A = A;
 });
-function show4c() { const n = splits4().length, q = I4[S4c.sel], E = meanOf(IF4.map(t => pathLen(t, q))); $("r4c").textContent = tr(`고른 점 (${fx(q[0], 1)}, ${fx(q[1], 1)}): 이 tree에서 ${n}번 만에 혼자. tree 60개 평균 path 길이 E[h] = ${fx(E, 2)}, score s = ${fx(score4(q), 3)} (0.5 근처 = 보통, 1에 가까울수록 이상)`, `Chosen point (${fx(q[0], 1)}, ${fx(q[1], 1)}): alone after ${n} cuts in this tree. Mean path length over 60 trees E[h] = ${fx(E, 2)}, score s = ${fx(score4(q), 3)} (near 0.5 = ordinary, closer to 1 = anomalous)`); paint(F4c); }
+function show4c() { const n = splits4().length, q = I4[S4c.sel], E = meanOf(IF4.map(t => pathLen(t, q))); $("r4c").textContent = tr(`고른 점 (${fx(q[0], 1)}, ${fx(q[1], 1)}): 이 tree에서 ${n}번 만에 혼자. tree 60개 평균 path 길이 E[h] ≈ ${fx(E, 2)}, score s ≈ ${fx(score4(q), 3)} (0.5 근처나 그 아래 = 보통, 1에 가까울수록 이상)`, `Chosen point (${fx(q[0], 1)}, ${fx(q[1], 1)}): alone after ${n} cuts in this tree. Mean path length over 60 trees E[h] ≈ ${fx(E, 2)}, score s ≈ ${fx(score4(q), 3)} (near or below 0.5 = ordinary, closer to 1 = anomalous)`); paint(F4c); }
 dragOn(F4c, (x, y) => { if (!S4c.A) return null; let best = -1, bd = 400; I4.forEach((p, i) => { const d = (S4c.A.X(p[0]) - x) ** 2 + (S4c.A.Y(p[1]) - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best >= 0 ? best : null; }, i => { if (i !== S4c.sel) { S4c.sel = i; show4c(); } });
 $("b4tree").addEventListener("click", () => { S4c.seed = newSeed(); show4c(); });
-$("b4pick").addEventListener("click", () => { S4c.sel = S4c.sel >= 100 ? 0 : 101; show4c(); });
+// "바깥 ↔ 가운데": 보통 점 100개 중 (0, 0)에 가장 가까운 점 / "outside ↔ middle": of the 100 ordinary points, the one nearest (0, 0)
+const MID4 = argmax(I4.slice(0, 100).map(p => -(p[0] ** 2 + p[1] ** 2)));
+$("b4pick").addEventListener("click", () => { S4c.sel = S4c.sel >= 100 ? MID4 : 101; show4c(); });
 
 /* ================= 5절 reinforcement learning / Section 5 ================= */
 // (가) cliff walking: Q-learning과 SARSA / (a) cliff walking: Q-learning and SARSA
@@ -494,7 +496,7 @@ const F5a = fig("cv5a", w => (w >= 560 ? Math.round(w * 0.33) + 170 : Math.round
 function show5() {
   const ag = S5.agents[S5.show], n = ag.ret.length, last = ag.ret.slice(-50), p = path5(ag.Q), edge = p.filter(([r]) => r === 2).length;
   const name = S5.show === "q" ? "Q-learning" : "SARSA";
-  $("r5a").textContent = n ? tr(`${name}, episode ${n}: 최근 50개 평균 보상 ${fx(meanOf(last), 1)}. 지금 정책대로 가면 ${p.length - 1}걸음 (절벽 바로 위 줄을 ${edge}칸 지난다)`, `${name}, ${n} episodes: mean return of the last 50 = ${fx(meanOf(last), 1)}. Following the current policy takes ${p.length - 1} steps (${edge} cells along the row just above the cliff)`) : tr("아직 학습 전. '50 episode 학습'을 누른다.", "Not trained yet. Press 'Train 50 episodes'.");
+  $("r5a").textContent = n ? tr(`${name}, episode ${n}: 최근 50개 평균 보상 ${fx(meanOf(last), 1)}. 지금 policy대로 가면 ${p.length - 1}걸음 (절벽 바로 위 줄을 ${edge}칸 지난다)`, `${name}, ${n} episodes: mean return of the last 50 ≈ ${fx(meanOf(last), 1)}. Following the current policy takes ${p.length - 1} steps (${edge} cells along the row just above the cliff)`) : tr("아직 학습 전. '50 episode 학습'을 누른다.", "Not trained yet. Press 'Train 50 episodes'.");
   paint(F5a);
 }
 $("b5train").addEventListener("click", () => { for (let e = 0; e < 50; e++) { episode5(S5.agents.q, false); episode5(S5.agents.s, true); } show5(); });
@@ -518,7 +520,7 @@ function pull5b(n) {
 const F5b = fig("cv5b", w => Math.round(clamp(w * 0.4, 220, 300)), (ctx, w, h, c) => {
   if (!S5b.hist) return;
   const H = S5b.hist, N = Math.max(200, H.length - 1), B = { l: 44, t: 22, w: w - 56, h: h - 56 }, cols = [c.sig, c.miss, c.ok];
-  const A = axes(ctx, c, B, [0, N], [0, 1], { xt: [0, N / 2, N].map(v => [v, String(Math.round(v))]), yt: [0, 0.5, 1], xlabel: tr("당긴 횟수", "pulls"), title: tr("정책 π: 팔마다 고를 확률 (쌓은 그림)", "policy π: probability of each arm (stacked)") });
+  const A = axes(ctx, c, B, [0, N], [0, 1], { xt: [0, N / 2, N].map(v => [v, String(Math.round(v))]), yt: [0, 0.5, 1], xlabel: tr("당긴 횟수", "pulls"), title: tr("policy π: 팔마다 고를 확률 (쌓은 그림)", "policy π: probability of each arm (stacked)") });
   for (let a = 2; a >= 0; a--) {
     ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0));
     H.forEach((p, i) => ctx.lineTo(A.X(i), A.Y(p.slice(0, a + 1).reduce((s, v) => s + v, 0))));
@@ -526,7 +528,7 @@ const F5b = fig("cv5b", w => Math.round(clamp(w * 0.4, 220, 300)), (ctx, w, h, c
   }
   ARMS.forEach((m, a) => txt(ctx, tr(`팔 ${a + 1} (평균 보상 ${m})`, `arm ${a + 1} (mean reward ${m})`), B.l + 8 + a * 150, B.t + 14, { color: cols[a], size: 10.5, w: "700" }));
 });
-function show5b() { const pi = S5b.hist[S5b.hist.length - 1], n = S5b.rew.length; $("r5b").textContent = tr(`${n}번 당김, π = (${pi.map(v => fx(v, 2)).join(", ")}), 최근 100번 평균 보상 ${n ? fx(meanOf(S5b.rew.slice(-100)), 2) : "-"} (최대 0.8)`, `${n} pulls, π = (${pi.map(v => fx(v, 2)).join(", ")}), mean reward of the last 100 = ${n ? fx(meanOf(S5b.rew.slice(-100)), 2) : "-"} (best possible 0.8)`); paint(F5b); }
+function show5b() { const pi = S5b.hist[S5b.hist.length - 1], n = S5b.rew.length; $("r5b").textContent = tr(`${n}번 당김, π ≈ (${pi.map(v => fx(v, 2)).join(", ")}), 최근 100번 평균 보상 ${n ? fx(meanOf(S5b.rew.slice(-100)), 2) : "-"} (최대 0.8)`, `${n} pulls, π ≈ (${pi.map(v => fx(v, 2)).join(", ")}), mean reward of the last 100 ≈ ${n ? fx(meanOf(S5b.rew.slice(-100)), 2) : "-"} (best possible 0.8)`); paint(F5b); }
 $("b5pull").addEventListener("click", () => { pull5b(100); show5b(); });
 $("b5breset").addEventListener("click", () => { S5b.seed = newSeed(); reset5b(); });
 bindSeg("g5b", v => { S5b.base = v; reset5b(); });
@@ -565,7 +567,7 @@ const F6 = fig("cv6", w => (w >= 620 ? 320 : 600), (ctx, w, h, c) => {
   line(ctx, S6.best.map((v, i) => [A2.X(i), A2.Y(v)]), c.fa, 2); line(ctx, S6.mean.map((v, i) => [A2.X(i), A2.Y(v)]), c.vio, 1.6, [5, 3]);
   txt(ctx, tr("최고", "best"), B2.l + 6, B2.t + 12, { color: c.fa, size: 10.5, w: "600" }); txt(ctx, tr("평균", "mean"), B2.l + 50, B2.t + 12, { color: c.vio, size: 10.5, w: "600" });
 });
-function show6() { const f = S6.pop.map(p => fit6(p[0], p[1])), b = S6.pop[argmax(f)]; $("r6").textContent = tr(`세대 ${S6.gen}: 최고 점수 ${fx(Math.max(...f), 3)} at (${fx(b[0], 2)}, ${fx(b[1], 2)}), 평균 ${fx(meanOf(f), 3)}. 가장 높은 peak = 1.000 at (1.2, 0.8)`, `Generation ${S6.gen}: best fitness ${fx(Math.max(...f), 3)} at (${fx(b[0], 2)}, ${fx(b[1], 2)}), mean ${fx(meanOf(f), 3)}. Highest peak = 1.000 at (1.2, 0.8)`); paint(F6); }
+function show6() { const f = S6.pop.map(p => fit6(p[0], p[1])), b = S6.pop[argmax(f)]; $("r6").textContent = tr(`세대 ${S6.gen}: 최고 점수 ${fx(Math.max(...f), 3)} at (${fx(b[0], 2)}, ${fx(b[1], 2)}), 평균 ${fx(meanOf(f), 3)}. 가장 높은 peak ≈ 1.000 at (1.2, 0.8)`, `Generation ${S6.gen}: best fitness ${fx(Math.max(...f), 3)} at (${fx(b[0], 2)}, ${fx(b[1], 2)}), mean ${fx(meanOf(f), 3)}. Highest peak ≈ 1.000 at (1.2, 0.8)`); paint(F6); }
 $("b6step").addEventListener("click", () => { stopRun(S6); gen6(); show6(); });
 $("b6run").addEventListener("click", () => runSteps(S6, 30, () => { gen6(); show6(); }, 160));
 $("b6reset").addEventListener("click", () => { S6.seed = newSeed(); reset6(); });

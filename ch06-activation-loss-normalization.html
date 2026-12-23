@@ -42,11 +42,11 @@
     <dt>ELU</dt><dd><b>exponential linear unit</b>. eᶻ − 1 for z &lt; 0.</dd>
     <dt>GELU</dt><dd><b>Gaussian error linear unit</b>. A smooth ReLU.</dd>
   </dl></div>
-  <div class="eq" data-tex="\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}}, \qquad \text{ReLU}(z) = \max(0,\, z)"></div>
-  <ul class="legend"><li>blue line = f(z)</li><li>green line = slope f′(z): the number multiplied in during backprop (chapter 3, section 6)</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}} \\ \text{ReLU}(z) = \max(0,\, z)\end{gathered}"></div>
+  <ul class="legend"><li>blue line = f(z)</li><li>green line = slope f′(z): the number multiplied in during backprop (chapter 3, section 6)</li><li>grey lines = the other functions, <span class="c-miss">orange dot</span> = the current z</li><li>The ReLU family: (almost) z itself for z &gt; 0, different only for z &lt; 0 (ReLU 0, LeakyReLU 0.1z, ELU eᶻ − 1; GELU bends smoothly near 0)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: slopes at z = −2, 0, 2</p>
-    <div class="eq" data-tex="\sigma':\ 0.105,\ \Cr{0.25},\ 0.105 \qquad \tanh':\ 0.071,\ 1,\ 0.071 \qquad \text{ReLU}':\ 0,\ 0,\ \Cg{1}"></div>
+    <div class="eq" data-tex="\begin{gathered}\sigma':\ 0.105,\ \Cr{0.25},\ 0.105 \qquad \tanh':\ 0.071,\ 1,\ 0.071 \\ \text{ReLU}':\ 0,\ 0,\ \Cg{1}\end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> The sigmoid's slope is 0.25 at the very most. ReLU, when on, always has slope 1, so it does not shrink the gradient.</div>
   </div>
   <div class="stage">
@@ -57,19 +57,20 @@
     <canvas id="cv1" aria-label="An activation function and its slope"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Hidden layers usually use the ReLU family (GELU in today's Transformers). The sigmoid is for output probabilities (0–1).</p>
+  <p class="key"><b>One line to remember.</b> Hidden layers usually use the ReLU family. The sigmoid is for reading an output as a probability (0–1); in PyTorch training it goes inside the loss (section 4).</p>
 </section>
 
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="Slopes, vanishing"><span class="no">2</span>Activation slopes and vanishing gradients</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What does chapter 2, section 9's "gradient multiplied at every layer" look like in a real network?</p></div>
-  <div class="eq" data-tex="\frac{\partial L}{\partial W_1} \;\propto\; \Cg{f'(z_1)}\, W_2^{\!\top}\, \Cg{f'(z_2)}\, W_3^{\!\top} \cdots \Cg{f'(z_{10})}\, \cdots"></div>
-  <p class="say">In words: layer 1's gradient carries the f′ of every layer above it. Multiply a sigmoid's f′ ≤ 0.25 ten times and it vanishes.</p>
+  <div class="eq" data-tex="\frac{\partial L}{\partial w_1} = x \cdot \Cg{f'(z_1)} \cdot w_2\, \Cg{f'(z_2)} \cdot w_3\, \Cg{f'(z_3)} \cdots w_{10}\, \Cg{f'(z_{10})} \cdot g_{\mathrm{out}}"></div>
+  <ul class="legend"><li>written for one neuron per layer (chapter 2, section 9)</li><li><b><span class="mi" data-tex="z_l">z_l</span></b> layer l's sum before the activation</li><li><b><span class="mi" data-tex="w_l">w_l</span></b> layer l's weight, <b>x</b> the input</li><li><b><span class="mi" data-tex="g_{\mathrm{out}}">g_out</span></b> the gradient coming down from the output side</li><li>figure below: bars = mean |∂L/∂W| per layer, <span class="c-fa">red bars</span> = below 10⁻⁴</li></ul>
+  <p class="say">In words: layer 1's gradient carries the <span class="mi" data-tex="w_l\, f'(z_l)">w_l f′(z_l)</span> of every layer above it (the factor a of chapter 2, section 9). Multiply a sigmoid's f′ ≤ 0.25 ten times and it vanishes.</p>
   <div class="calc">
-    <p class="h">RESULTS (10 hidden layers × 32, computed live in the browser)</p>
-    <div class="eq" data-tex="\frac{\text{layer-1 gradient}}{\text{layer-10 gradient}}:\quad \text{sigmoid}\ \Cr{1.6\times10^{-6}}, \qquad \tanh\ 1.3, \qquad \text{ReLU}\ 3.0"></div>
-    <div class="mean"><b>→ Meaning.</b> With ten sigmoid hidden layers, layer 1 learns a million times more slowly than layer 10. tanh and ReLU (with a suitable initialization, chapter 9) keep them comparable.</div>
+    <p class="h">RESULTS (10 hidden layers × 32 neurons, starting weights)</p>
+    <div class="eq" data-tex="\begin{gathered}\frac{\text{layer-1 gradient}}{\text{layer-10 gradient}}: \\ \text{sigmoid}\ \Cr{1.6\times10^{-6}}, \qquad \tanh\ 1.3, \qquad \text{ReLU}\ 3.0\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> With ten sigmoid hidden layers, layer 1's gradient is about 1/600,000 of layer 10's, so its steps (η × gradient) are that much smaller. tanh and ReLU keep them comparable (when the starting weights are drawn at a suitable size: initialization, chapter 9). 'New weights' changes the numbers (sigmoid roughly 10⁻⁶ to 10⁻⁴).</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -79,19 +80,20 @@
     <canvas id="cv2" aria-label="Bars of gradient size per layer"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Sigmoid hidden layers in a deep network leave the input-side layers unable to learn. That is why the ReLU family became the default.</p>
+  <p class="key"><b>One line to remember.</b> Sigmoid hidden layers in a deep network leave the input-side layers unable to learn. Why the ReLU family became the default: tanh's slope also nears 0 when |z| is large (section 1), while ReLU's is always 1 for z &gt; 0 and cheap to compute.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="Loss functions"><span class="no">3</span>Loss functions: MSE, BCE, cross-entropy</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Why not use MSE for classification? How differently do the two losses punish the same prediction?</p></div>
-  <div class="eq" data-tex="\text{MSE}: (\Co{p} - y)^2 \;\Rightarrow\; \frac{\partial L}{\partial z} = 2(\Co{p} - y)\,\Cr{p(1-p)}, \qquad \text{BCE}: -\ln \Co{p} \;\Rightarrow\; \frac{\partial L}{\partial z} = \Co{p} - y"></div>
-  <ul class="legend"><li><b class="c-miss">p</b> = σ(z), the probability given to the answer 1</li><li><b class="c-fa">p(1 − p)</b> the sigmoid's slope: near 0 when badly wrong (p ≈ 0)</li><li>in BCE this factor cancels out</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\text{MSE}: L = (\Co{p} - y)^2 \;\Rightarrow\; \frac{\partial L}{\partial z} = 2(\Co{p} - y)\,\Cr{p(1-p)} \\ \text{BCE}\ (y = 1): L = -\ln \Co{p} \;\Rightarrow\; \frac{\partial L}{\partial z} = \Co{p} - 1 = \Co{p} - y\end{gathered}"></div>
+  <ul class="legend"><li><b class="c-miss">p</b> = σ(z), the probability given to the answer 1</li><li><b class="c-fa">p(1 − p)</b> the sigmoid's slope: near 0 when badly wrong (p ≈ 0)</li><li>the full BCE is −[y ln p + (1 − y) ln(1 − p)]: with y = 1 only −ln p is left</li><li>in BCE the small p of p(1 − p) cancels, as below</li></ul>
+  <div class="eq" data-tex="\begin{aligned}\frac{\partial L}{\partial z} &= \frac{\partial L}{\partial p}\cdot\frac{\partial p}{\partial z} && \text{chain rule} \\ &= \left(-\frac{1}{\Co{p}}\right)\cdot \Cr{p(1-p)} && L = -\ln p,\ \sigma' = p(1-p) \\ &= -(1-\Co{p}) = \Co{p} - 1 && \text{the p cancels}\end{aligned}"></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the answer is 1 but p = 0.01 (confidently wrong)</p>
-    <div class="eq" data-tex="\text{MSE}: L = 0.98,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cr{0.020} \qquad \text{BCE}: L = 4.61,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cg{0.99}"></div>
-    <div class="mean"><b>→ Meaning.</b> When it is most wrong, MSE barely corrects it (a push of 0.02). Cross-entropy pushes 50 times harder. So classification uses cross-entropy.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{MSE}: L \approx 0.98,\ \left|\tfrac{\partial L}{\partial z}\right| \approx \Cr{0.020} \\ \text{BCE}: L \approx 4.61,\ \left|\tfrac{\partial L}{\partial z}\right| = \Cg{0.99}\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> The push = |∂L/∂z| (each weight step is proportional to it). When it is most wrong, MSE barely corrects it (a push of ≈ 0.02). Cross-entropy pushes about 50 times harder. So classification uses cross-entropy.</div>
   </div>
   <div class="stage">
     <div class="ctl"><label>p <input type="range" id="i3p" min="0.005" max="0.995" step="0.005" value="0.01"><output id="o3p"></output></label></div>
@@ -108,17 +110,17 @@
   <div class="tbl"><table>
     <thead><tr><th>Task</th><th>Output neurons</th><th>Output activation</th><th>Loss</th><th>PyTorch (no activation on the output layer)</th></tr></thead>
     <tbody>
-      <tr><td>regression (a number)</td><td>1 (or one per number)</td><td>none</td><td>MSE</td><td><code>nn.MSELoss()</code></td></tr>
+      <tr><td>regression (a number)</td><td>1 (or one per number to predict)</td><td>none</td><td>MSE</td><td><code>nn.MSELoss()</code></td></tr>
       <tr><td>2 classes</td><td>1</td><td>sigmoid</td><td>BCE</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
       <tr><td>K classes (one correct)</td><td>K</td><td>softmax</td><td>cross-entropy</td><td><code>nn.CrossEntropyLoss()</code></td></tr>
-      <tr><td>K labels (several can be correct)</td><td>K</td><td>a sigmoid each</td><td>a BCE each</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
+      <tr><td>K labels, each yes/no (e.g. a photo with both a cat and a dog)</td><td>K</td><td>a sigmoid each</td><td>a BCE each</td><td><code>nn.BCEWithLogitsLoss()</code></td></tr>
     </tbody>
   </table></div>
   <div class="row2">
     <div class="codebox"><pre><code>import torch
 z = torch.tensor([[2.0, 1.0, 0.0]]); t = torch.tensor([0])  # 3 scores, correct class 0
 print(torch.nn.CrossEntropyLoss()(z, t))                  # does the softmax inside
-print(torch.nn.NLLLoss()(torch.log_softmax(z, 1), t))     # the same value
+print(-torch.log(torch.softmax(z, 1)[0, 0]))              # the same value: −ln(probability of the correct class), chapter 4
 zb, yb = torch.tensor([0.5]), torch.tensor([1.0])
 print(torch.nn.BCEWithLogitsLoss()(zb, yb))               # does the sigmoid inside
 print(torch.nn.BCELoss()(torch.sigmoid(zb), yb))          # the same value</code></pre></div>
@@ -127,7 +129,7 @@ tensor(0.4076)
 tensor(0.4741)
 tensor(0.4741)</code></pre></div>
   </div>
-  <p class="say">"…WithLogits" and CrossEntropyLoss compute the sigmoid or softmax inside the loss, more stably. So the model's last layer gets no activation (the score z, the logit, goes straight in).</p>
+  <p class="say">"…WithLogits" and CrossEntropyLoss compute the sigmoid or softmax together with the loss, so the value does not break when |z| is very large. Example: answer 1 and z = −120. torch.sigmoid(z) is exactly 0, so BCELoss cuts ln 0 off at −100 and returns 100, while BCEWithLogitsLoss returns the right value, about 120. So the model's last layer gets no activation (the score z, the logit, goes straight in). When a prediction needs probabilities, apply torch.sigmoid(z) / torch.softmax(z, 1) separately.</p>
   <p class="key"><b>One line to remember.</b> Regression → raw output + MSE; classification → raw logits + CrossEntropyLoss / BCEWithLogitsLoss.</p>
 </section>
 
@@ -136,12 +138,13 @@ tensor(0.4741)</code></pre></div>
   <h2 data-short="Data normalization"><span class="no">5</span>Data normalization: z-score, min-max</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Why does training slow down when the inputs have very different sizes (height 170 cm, eyesight 1.2)?</p></div>
   <div class="eq" data-tex="\text{z-score}: \Cg{x'} = \frac{x - \Cb{\mu}}{\Co{\sigma}}, \qquad \text{min-max}: \Cg{x'} = \frac{x - \min}{\max - \min}"></div>
-  <ul class="legend"><li><b class="c-sig">μ</b> mean</li><li><b class="c-miss">σ</b> standard deviation</li><li>after z-score: mean 0, SD 1. After min-max: 0–1</li><li>compute μ and σ on the training data only, and use the same values on the test data</li></ul>
+  <ul class="legend"><li><b class="c-sig">μ</b> mean</li><li><b class="c-miss">σ</b> standard deviation (here σ is not the sigmoid)</li><li>after z-score: mean 0, standard deviation 1. After min-max: 0–1 (for values with a fixed range, e.g. pixels 0–255 → 0–1)</li><li>compute μ and σ on the training data only, and use the same values on the test data: the test data must stay unseen during training (chapter 5, section 2)</li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: linear regression on two features, x₂ five times larger than x₁</p>
-    <div class="eq" data-tex="\text{original}: \text{contour axis ratio } \Cr{5.6{:}1} \Rightarrow 139\text{ steps} \qquad \text{z-score}: \text{ratio } \Cg{1.2{:}1} \Rightarrow 2\text{ steps}"></div>
-    <div class="mean"><b>→ Meaning.</b> (Steps to get within 1% of w*, η = 50% of the largest stable value.) Different sizes stretch the loss valley. η must be small enough for the steep direction, so progress along the gentle direction is a crawl (the zigzag of chapter 2, section 8).</div>
+    <p class="h">WORKED EXAMPLE: model ŷ = w₁x₁ + w₂x₂, loss = MSE; two features, x₂ five times larger than x₁</p>
+    <div class="eq" data-tex="\begin{gathered}\text{original}: \text{contour axis ratio } \Cr{5.6{:}1} \Rightarrow 139\text{ steps} \\ \text{z-score}: \text{contour axis ratio } \Cg{1.2{:}1} \Rightarrow 2\text{ steps}\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> Different sizes stretch the loss valley. η must be small enough for the steep direction, so progress along the gentle direction is a crawl (the zigzag of chapter 2, section 8). Even after z-scoring the ratio is not 1:1, because in this sample the two features move together a little (correlation ≈ 0.16).</div>
   </div>
+  <ul class="legend"><li>figure = loss contours over (w₁, w₂), <span class="c-ok">green dot</span> w* = the lowest loss</li><li><span class="c-miss">orange path</span> = the first 30 GD steps, starting at (−1, −0.8)</li><li>axis ratio = the contour ellipse's long axis ÷ short axis</li><li>steps = until the distance to w* is below 1% of the starting distance. η = 50% of the largest stable value</li></ul>
   <div class="stage">
     <div class="ctl"><label>η (% of the largest stable value) <input type="range" id="i5f" min="0.1" max="0.95" step="0.05" value="0.5"><output id="o5f"></output></label></div>
     <canvas id="cv5" aria-label="Loss contours and gradient descent paths before and after normalization"></canvas>
@@ -155,16 +158,16 @@ tensor(0.4741)</code></pre></div>
   <h2 data-short="Batch normalization"><span class="no">6</span>Batch normalization</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can we rescale not just the inputs but the hidden layers' values too?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>BN</dt><dd><b>batch normalization</b>. A layer that rescales each batch to mean 0, variance 1.</dd>
+    <dt>BN</dt><dd><b>batch normalization</b>. A layer that, for each neuron separately, takes the mean and variance over the samples in the batch and rescales to mean 0, variance 1.</dd>
     <dt>γ, β</dt><dd>gamma, beta. Learned parameters that stretch (γ) and shift (β) the result again.</dd>
     <dt>ε</dt><dd>epsilon. A tiny number added so we never divide by 0.</dd>
   </dl></div>
   <div class="eq" data-tex="\hat x = \frac{x - \Cb{\mu_B}}{\sqrt{\Co{\sigma_B^2} + \varepsilon}}, \qquad y = \Cg{\gamma}\,\hat x + \Cg{\beta}"></div>
-  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> this batch's mean and variance</li><li><b class="c-ok">γ, β</b> learned by the network: it can even undo the rescaling if that helps</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="\mu_B">μ_B</span></b>, <b class="c-miss"><span class="mi" data-tex="\sigma_B^2">σ²_B</span></b> this batch's mean and variance</li><li><b class="c-ok">γ, β</b> learned by the network: it can even undo the rescaling if that helps</li><li>figure below: vertical line = mean, dashed bar = mean ± σ</li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: batch = [2, 4, 6, 8]</p>
-    <div class="eq" data-tex="\mu_B = 5,\ \sigma_B^2 = 5 \;\Rightarrow\; \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt 5} = [-1.342,\ -0.447,\ 0.447,\ 1.342]"></div>
-    <div class="mean"><b>→ Meaning.</b> During training each batch uses its own statistics; during evaluation the running mean and variance collected over training are used (train/eval, chapter 5, section 6).</div>
+    <p class="h">WORKED EXAMPLE: batch = [2, 4, 6, 8] (one neuron's values for 4 samples)</p>
+    <div class="eq" data-tex="\begin{gathered}\mu_B = \frac{2 + 4 + 6 + 8}{4} = 5 \\ \sigma_B^2 = \frac{(-3)^2 + (-1)^2 + 1^2 + 3^2}{4} = 5 \\ \hat x = \frac{[2, 4, 6, 8] - 5}{\sqrt{5 + \varepsilon}} \approx \frac{[-3,\ -1,\ 1,\ 3]}{\sqrt 5} \\ \approx [-1.342,\ -0.447,\ 0.447,\ 1.342]\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> BN divides the variance by n (not the n − 1 of chapter 1, section 9). ε is tiny, so it is ignored here. During training each batch uses its own statistics; during evaluation the running mean and variance collected over training are used (train/eval, chapter 5, section 6).</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -175,7 +178,7 @@ tensor(0.4741)</code></pre></div>
     <canvas id="cv6" aria-label="A batch of values being normalised and then moved by γ and β"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Batch norm = inside a layer, rescale each batch to mean 0, variance 1, then adjust with γ and β. Training gets faster and tolerates larger learning rates.</p>
+  <p class="key"><b>One line to remember.</b> Batch norm = for each neuron, rescale over the batch to mean 0, variance 1, then adjust with γ and β. The hidden layers' values get an even scale too (the same idea as section 5), so training gets faster and tolerates larger learning rates.</p>
 </section>
 
 <!-- 7 -->
@@ -184,9 +187,9 @@ tensor(0.4741)</code></pre></div>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much difference does normalization make on real data?</p></div>
   <p class="say">Eleven chemical measurements (acidity, sugar, alcohol …) and a taste score for 1599 red wines. A score &gt; 5 counts as "good" (1): two-class classification. Source: Cortez et al., Decision Support Systems, 2009 (UCI Machine Learning Repository, CC BY 4.0).</p>
   <div class="calc">
-    <p class="h">RESULTS (PyTorch, 11-16-1, SGD η 0.01, 60 epochs, 5 seeds)</p>
+    <p class="h">RESULTS (PyTorch, 11-16-1, SGD η 0.01, 60 epochs, mean of 5 seeds)</p>
     <div class="eq" data-tex="\text{original units}: \Cr{62\%} \qquad \text{z-score}: \Cg{75\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> Same network, same training; normalization alone adds 13 points. Total sulfur dioxide (SD 33) and density (0.002) differ in size by more than ten thousand times.</div>
+    <div class="mean"><b>→ Meaning.</b> Same network, same training; normalization alone adds about 12 points (62.25% → 74.69%). Total sulfur dioxide (standard deviation 33) and density (0.002) differ in size by more than ten thousand times. 'Train both' below retrains here with one seed and ends near 61% and 73%.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -206,8 +209,8 @@ tensor(0.4741)</code></pre></div>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Activation</td><td>ReLU family for hidden layers, sigmoid/softmax for output probabilities</td><td>σ′ ≤ 0.25, ReLU′ = 1</td></tr>
-      <tr><td>2 Vanishing</td><td>f′ is multiplied at every layer</td><td>sigmoid, 10 layers: 1.6×10⁻⁶</td></tr>
+      <tr><td>1 Activation</td><td>ReLU family for hidden layers, sigmoid/softmax for output probabilities</td><td>σ′ ≤ 0.25, ReLU′ = 1 (z &gt; 0)</td></tr>
+      <tr><td>2 Vanishing</td><td>f′ is multiplied at every layer</td><td>sigmoid, 10 hidden layers: 1.6×10⁻⁶</td></tr>
       <tr><td>3 Loss</td><td>cross-entropy for classification</td><td>p = 0.01: push 0.02 vs 0.99</td></tr>
       <tr><td>4 Matching</td><td>raw logits + CrossEntropyLoss</td><td>0.4076 = 0.4076</td></tr>
       <tr><td>5 Normalization</td><td>z-score rounds the valley</td><td>139 steps → 2</td></tr>
@@ -215,7 +218,7 @@ tensor(0.4741)</code></pre></div>
       <tr><td>7 Wine</td><td>normalization alone makes a big difference</td><td>62% → 75%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 7, Optimizer) makes gradient descent fast and stable with mini-batches, momentum, Adam and learning-rate schedules. The numbers were checked with <code>tools/ch06_numbers.py</code> (PyTorch) and the browser's own calculation.</p>
+  <p class="note">The next chapter (chapter 7, Optimizer) makes gradient descent fast and stable with mini-batches, momentum, Adam and learning-rate schedules. The numbers were checked with PyTorch and with this page's own calculation.</p>
   <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
@@ -227,7 +230,6 @@ tensor(0.4741)</code></pre></div>
       <tr><td><b>logit</b></td><td>–</td><td>The score z before sigmoid or softmax.</td><td class="num">4</td></tr>
       <tr><td><b>min-max</b></td><td>min-max scaling</td><td>Stretch onto 0–1.</td><td class="num">5</td></tr>
       <tr><td><b>MSE</b></td><td>mean squared error</td><td>The loss for regression.</td><td class="num">3</td></tr>
-      <tr><td><b>NLL</b></td><td>negative log-likelihood</td><td>−ln(probability of the answer); pairs with log_softmax.</td><td class="num">4</td></tr>
       <tr><td><b>ReLU</b></td><td>rectified linear unit</td><td>max(0, z).</td><td class="num">1, 2</td></tr>
       <tr><td><b>running mean/var</b></td><td>–</td><td>The statistics BN uses during evaluation.</td><td class="num">6</td></tr>
       <tr><td><b>z-score</b></td><td>standard score</td><td>(x − mean) ÷ standard deviation.</td><td class="num">5, 7</td></tr>

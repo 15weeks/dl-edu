@@ -42,8 +42,8 @@ const F2 = fig("cv2", 280, (ctx, w, h, c) => {
 function upd2() {
   paint(F2); setRange("i2s", S2.k, 0); $("o2s").textContent = String(G1[S2.d][S2.k].step);
   const s = G1[S2.d][S2.k], last = G1[S2.d][G1[S2.d].length - 1];
-  $("r2").textContent = tr(`G가 만든 것: 평균 ${fx(s.mean, 2)}, standard deviation ${fx(s.sd, 2)} (진짜: ${S2.d === "one" ? "평균 2, standard deviation 0.5" : "−2와 2에 peak 둘"}).\nD가 0.5 근처로 평평해지면 D가 더 이상 진짜와 가짜를 가르지 못한다는 뜻 = G가 잘 흉내 낸다.` + (S2.d === "two" ? ` 마지막(3000번) G: 평균 ${fx(last.mean, 2)}, standard deviation ${fx(last.sd, 2)}.` : ""),
-    `What G makes: mean ${fx(s.mean, 2)}, SD ${fx(s.sd, 2)} (real: ${S2.d === "one" ? "mean 2, SD 0.5" : "two peaks at −2 and 2"}).\nWhen D flattens near 0.5 it can no longer tell real from fake = G imitates well.` + (S2.d === "two" ? ` At the end (step 3000) G: mean ${fx(last.mean, 2)}, SD ${fx(last.sd, 2)}.` : ""));
+  $("r2").textContent = tr(`G가 만든 것: 평균 ${fx(s.mean, 2)}, standard deviation ${fx(s.sd, 2)} (진짜: ${S2.d === "one" ? "평균 2, standard deviation 0.5" : "−2와 2에 peak 둘, 각 standard deviation 0.4"}).\nD가 0.5 근처로 평평해지면 D가 더 이상 진짜와 가짜를 가르지 못한다는 뜻 = G가 잘 흉내 낸다.` + (S2.d === "two" ? ` 마지막(3000번) G: 평균 ${fx(last.mean, 2)}, standard deviation ${fx(last.sd, 2)}.` : ""),
+    `What G makes: mean ${fx(s.mean, 2)}, SD ${fx(s.sd, 2)} (real: ${S2.d === "one" ? "mean 2, SD 0.5" : "two peaks at −2 and 2, each SD 0.4"}).\nWhen D flattens near 0.5 it can no longer tell real from fake = G imitates well.` + (S2.d === "two" ? ` At the end (step 3000) G: mean ${fx(last.mean, 2)}, SD ${fx(last.sd, 2)}.` : ""));
 }
 bindSeg("g2d", v => { stopRun(S2); S2.d = v; upd2(); });
 bindRange("i2s", null, v => v, v => { stopRun(S2); S2.k = v; upd2(); });
@@ -91,7 +91,7 @@ const F4s = fig("cv4s", w => (w >= 640 ? 200 : 400), (ctx, w, h, c) => {
   const x1 = w >= 640 ? 16 + 28 * cell + 40 : 16, y1 = w >= 640 ? 26 : 26 + 28 * cell + 30;
   panelTitle(ctx, c, `x_t (t = ${S4.t})`, x1, y1 - 10); drawImg(ctx, c, img, 28, 28, x1, y1, cell);
 });
-function upd4() { paint(F4); paint(F4s); const a = ab(S4.t); $("r4").textContent = tr(`t = ${S4.t}: ᾱ_t = ${fx(a, 4)} → x_t = ${fx(Math.sqrt(a), 3)} · x₀ + ${fx(Math.sqrt(1 - a), 3)} · ε. 원래 그림의 몫 √ᾱ_t가 1에서 0으로 줄고, noise의 몫이 0에서 1로 는다.`, `t = ${S4.t}: ᾱ_t = ${fx(a, 4)} → x_t = ${fx(Math.sqrt(a), 3)} · x₀ + ${fx(Math.sqrt(1 - a), 3)} · ε. The picture's share √ᾱ_t falls from 1 to 0 while the noise's share rises from 0 to 1.`); }
+function upd4() { paint(F4); paint(F4s); const a = ab(S4.t); $("r4").textContent = tr(`t = ${S4.t}: ᾱ_t ≈ ${fx(a, 4)} → x_t ≈ ${fx(Math.sqrt(a), 3)} · x₀ + ${fx(Math.sqrt(1 - a), 3)} · ε. 원래 그림의 비율 √ᾱ_t가 1에서 0으로 줄고, noise의 비율이 0에서 1로 는다.`, `t = ${S4.t}: ᾱ_t ≈ ${fx(a, 4)} → x_t ≈ ${fx(Math.sqrt(a), 3)} · x₀ + ${fx(Math.sqrt(1 - a), 3)} · ε. The picture's share √ᾱ_t falls from 1 to 0 while the noise's share rises from 0 to 1.`); }
 bindRange("i4t", "o4t", v => String(v), v => { S4.t = v; upd4(); paint(F5); });
 $("b4next").addEventListener("click", () => { S4.i = (S4.i + 1) % 4; upd4(); });
 // 2D 점 구름: 앞으로(퍼지기) 그리고 거꾸로(network로 되돌리기)
@@ -108,12 +108,12 @@ const F4b = fig("cv4b", 300, (ctx, w, h, c) => {
     txt(ctx, tr("data → noise", "data → noise"), bx, B.t + B.h / 2 - 8, { color: c.sig, size: 11 }); txt(ctx, tr("→ 다시 data", "→ data again"), bx + bw, B.t + B.h / 2 - 8, { color: c.miss, size: 11, align: "right" });
   }
 });
-function upd4b() { paint(F4b); const [dir, t] = ORDER[S4b.k]; $("r4b").textContent = dir === "fwd" ? tr(`점 800개(swiss roll)에 noise를 더한다. t = ${DF.T}이면 거의 normal distribution 덩어리.`, `Noise is added to 800 points (a swiss roll). At t = ${DF.T} it is almost a normal-distribution blob.`) : tr(`새 noise 800개에서 출발해 학습한 network로 ${DF.T}걸음 되돌린다: 원래 data를 본 적 없는 새 점들이 roll 모양에 모인다.`, `Starting from 800 fresh noise points, the trained network steps back ${DF.T} times: new points, never seen in the data, gather into the roll shape.`); }
+function upd4b() { paint(F4b); const [dir, t] = ORDER[S4b.k]; $("r4b").textContent = dir === "fwd" ? tr(`소용돌이 모양(swiss roll)으로 놓인 점 800개에 noise를 더한다. 이 2D 예는 T = ${DF.T}걸음, β를 0.1까지 키운 짧은 schedule이라 t = ${DF.T}이면 거의 normal distribution 덩어리다.`, `Noise is added to 800 points laid out in a spiral (a swiss roll). This 2-D example uses a short schedule, T = ${DF.T} steps with β raised up to 0.1, so at t = ${DF.T} it is almost a normal-distribution blob.`) : tr(`새 noise 800개에서 출발해 학습한 network로 ${DF.T}걸음 되돌린다: 원래 data를 본 적 없는 새 점들이 roll 모양에 모인다.`, `Starting from 800 fresh noise points, the trained network steps back ${DF.T} times: new points, never seen in the data, gather into the roll shape.`); }
 $("b4bplay").addEventListener("click", () => { S4b.k = 0; upd4b(); runSteps(S4b, ORDER.length - 1, () => { S4b.k++; upd4b(); }, 600); });
 $("b4bstep").addEventListener("click", () => { stopRun(S4b); S4b.k = (S4b.k + 1) % ORDER.length; upd4b(); });
 
 /* ================= 5절 / Section 5 ================= */
-// noise schedule: β_t (곧게 증가), ᾱ_t, √ᾱ_t, √(1−ᾱ_t)
+// noise schedule: β_t (일정한 폭으로 증가), ᾱ_t, √ᾱ_t, √(1−ᾱ_t)
 // Noise schedule: β_t (rising in a line), ᾱ_t, √ᾱ_t, √(1−ᾱ_t)
 const F5 = fig("cv5", 260, (ctx, w, h, c) => {
   const B = { l: 44, t: 30, w: w - 120, h: h - 74 }, A = axes(ctx, c, B, [0, 1000], [0, 1], { xt: [0, 250, 500, 750, 1000], yt: [0, 0.5, 1], xlabel: "t" });
@@ -121,7 +121,7 @@ const F5 = fig("cv5", 260, (ctx, w, h, c) => {
   line(ctx, pts(t => Math.sqrt(ab(t))), c.sig, 2.2); line(ctx, pts(t => Math.sqrt(1 - ab(t))), c.fa, 2.2); line(ctx, pts(t => ab(t)), c.ok, 1.6, [6, 3]); line(ctx, pts(t => (t ? BETA[t - 1] : 0) / 0.02), c.muted, 1.4, [2, 3]);
   line(ctx, [[A.X(S4.t), B.t], [A.X(S4.t), B.t + B.h]], c.ink, 1, [3, 3]);
   [["√(1−ᾱ_t)", A.Y(1) + 4, c.fa], ["β_t ÷ 0.02", A.Y(1) + 18, c.muted], ["√ᾱ_t", A.Y(0) - 16, c.sig], ["ᾱ_t", A.Y(0) - 2, c.ok]].forEach(([lab, y, col]) => txt(ctx, lab, B.l + B.w + 8, y, { color: col, size: 11, w: "700" }));
-  panelTitle(ctx, c, tr("T = 1000, β: 0.0001 → 0.02 (곧게). 점선 세로줄 = 4절 slider의 t", "T = 1000, β: 0.0001 → 0.02 (linear). Vertical dashes = t from the section 4 slider"), B.l, 16);
+  panelTitle(ctx, c, tr("T = 1000, β: 0.0001 → 0.02 (일정한 폭으로 증가). 점선 세로줄 = 4절 slider의 t", "T = 1000, β: 0.0001 → 0.02 (linear). Vertical dashes = t from the section 4 slider"), B.l, 16);
 });
 
 /* ================= 7절 / Section 7 ================= */

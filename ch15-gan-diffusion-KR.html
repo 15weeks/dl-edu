@@ -37,7 +37,7 @@
   <h2 data-short="Distribution에서 뽑기"><span class="no">1</span>생성 model이란: distribution에서 뽑기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>분류 model은 "이것은 무엇인가"에 답한다. "그럴듯한 새것을 하나 만들어 줘"에 답하려면?</p></div>
   <div class="eq" data-tex="\text{학습}: \; \Cb{p_\theta(x)} \approx p_{\text{data}}(x) \qquad \text{생성}: \; \Co{x_{\text{new}}} \sim \Cb{p_\theta}"></div>
-  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_{\theta}">p_θ</span></b> model이 배운 distribution</li><li class="c-miss"><b><span class="mi" data-tex="x_{\mathrm{new}}">x_new</span></b> 거기서 뽑은 새 sample</li></ul>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_{\theta}">p_θ</span></b> model이 배운 distribution</li><li><b>θ</b> model의 parameter 전체 (weight, bias). 1장의 각도 θ와 다른 뜻</li><li><b><span class="mi" data-tex="p_{\text{data}}">p_data</span></b> 진짜 data의 distribution</li><li class="c-miss"><b><span class="mi" data-tex="x_{\mathrm{new}}">x_new</span></b> 거기서 뽑은 새 sample</li><li><b>∼</b> "~에서 뽑는다": <span class="mi" data-tex="x_{\mathrm{new}} \sim p_\theta">x_new ∼ p_θ</span>는 <span class="mi" data-tex="p_\theta">p_θ</span>에서 <span class="mi" data-tex="x_{\mathrm{new}}">x_new</span>를 뽑는다는 뜻</li></ul>
   <div class="stage">
     <div class="ctl"><button type="button" id="b1draw">20명 다시 뽑기</button></div>
     <canvas id="cv1" aria-label="키의 distribution과 거기서 뽑은 20명"></canvas>
@@ -47,7 +47,7 @@
     <thead><tr><th>생성 model</th><th>새것을 뽑는 법</th><th>장</th></tr></thead>
     <tbody>
       <tr><td>autoencoder</td><td>latent의 점을 decoder에 (어디서 뽑을지 규칙 없음)</td><td>10장</td></tr>
-      <tr><td>LLM (autoregressive)</td><td>다음 token을 하나씩 뽑아 이어 붙이기</td><td>14장</td></tr>
+      <tr><td>LLM (다음 token 예측)</td><td>다음 token을 하나씩 뽑아 이어 붙이기</td><td>14장</td></tr>
       <tr><td>GAN</td><td>noise z 하나를 generator에 한 번 통과</td><td>2~3절</td></tr>
       <tr><td>diffusion</td><td>noise에서 시작해 여러 번 조금씩 noise를 빼기</td><td>4~8절</td></tr>
     </tbody>
@@ -61,11 +61,12 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>distribution을 식으로 쓰지 않고도 그 distribution을 흉내 내는 법을 배울 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>GAN</dt><dd><b>generative adversarial network</b>. 서로 겨루며 배우는 두 network (Goodfellow 외 2014).</dd>
-    <dt>G (generator)</dt><dd>noise z를 받아 가짜 sample을 만드는 위조범.</dd>
+    <dt>G (generator)</dt><dd>noise z를 받아 가짜 sample을 만드는 위조범. z는 평균 0, standard deviation 1인 normal distribution에서 뽑은 random 숫자들이다 (아래 1D GAN은 1개, 3절의 그림 GAN은 64개, CIFAR10은 100개).</dd>
     <dt>D (discriminator)</dt><dd>진짜인지 가짜인지 확률을 내는 감별사.</dd>
   </dl></div>
   <div class="eq" data-tex="\min_{\Co{G}} \max_{\Cb{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}\big[\log \Cb{D}(x)\big] + \mathbb{E}_{z}\big[\log\big(1 - \Cb{D}(\Co{G}(z))\big)\big]"></div>
-  <p class="say">쉽게 말하면: D는 진짜에는 1, 가짜에는 0을 내도록 배우고, G는 D가 가짜에도 1을 내도록 배운다. 둘을 번갈아 한 걸음씩. 끝까지 가면 G의 distribution = data distribution, D(x) = 0.5 (구별 못 함).</p>
+  <ul class="legend"><li><b><span class="mi" data-tex="\mathbb{E}_{x \sim p}[f(x)]">𝔼_{x∼p}[f(x)]</span></b> p에서 x를 많이 뽑아 f(x)를 평균 낸 값 (expected value). <span class="mi" data-tex="\mathbb{E}_{z}">𝔼_z</span>는 z를 많이 뽑아 평균</li><li><b><span class="mi" data-tex="\mathcal{N}(\mu, \sigma^2)">𝒩(μ, σ²)</span></b> 평균 μ, variance σ²인 normal distribution. 아래 결과의 <span class="mi" data-tex="\mathcal{N}(2, 0.5^2)">𝒩(2, 0.5²)</span>는 평균 2, standard deviation 0.5</li></ul>
+  <p class="say">쉽게 말하면: <span class="mi" data-tex="\log D(x)">log D(x)</span>는 D(x) = 1일 때, <span class="mi" data-tex="\log\big(1 - D(G(z))\big)">log(1 − D(G(z)))</span>는 D(G(z)) = 0일 때 가장 크다. 그래서 max를 맡은 D는 진짜에는 1, 가짜에는 0을 내도록 배운다 (6장의 BCE에 −를 붙인 식: 진짜 label 1, 가짜 label 0). min을 맡은 G는 D가 가짜에도 1을 내도록 배운다. 둘을 번갈아 한 걸음씩. 이상적으로 끝까지 가면 G의 distribution = data distribution, D(x) = 0.5 (구별 못 함).</p>
   <div class="stage">
     <div class="ctl">
       <div class="seg" id="g2d"><span>진짜 data</span><button type="button" data-v="one" aria-pressed="true">peak 하나</button><button type="button" data-v="two" aria-pressed="false">peak 둘</button></div>
@@ -77,8 +78,9 @@
   </div>
   <div class="calc">
     <p class="h">결과: 1D GAN, G (1-16-16-1), D (1-32-32-1), 3000번 (PyTorch)</p>
-    <div class="eq" data-tex="\begin{aligned} \text{peak 하나 } \mathcal{N}(2, 0.5^2)&: \; G \text{의 평균 } \Cg{1.89}, \ \text{standard deviation } \Cg{0.43}, \ D \approx 0.50 \sim 0.56 \\ \text{peak 둘 } (\pm 2)&: \; \text{두 peak를 모두 덮음 (평균 } 0.07, \text{ standard deviation } 1.92 \text{; 진짜 } 0, 2.04) \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> peak 하나에서는 3000번 뒤 D가 data 자리에서 0.50~0.56으로 거의 평평해졌다: 더 이상 가려내지 못한다. peak 둘은 더 어렵다: 500번에는 평균이 −0.39로 한쪽에 기울었다가, 3000번에는 두 peak를 다 덮었다. 다만 모양은 울퉁불퉁하다. 이번에는 없었지만, G가 한 peak만 만들고 멈추는 실패(mode collapse)도 GAN에서 흔하다.</div>
+    <p>peak 둘의 진짜 data: −2와 2에 standard deviation 0.4인 peak가 반씩. 전체 variance = 2² + 0.4² = 4.16 (peak 가운데가 평균 0에서 2 떨어짐 + peak 안의 퍼짐), standard deviation = √4.16 ≈ 2.04.</p>
+    <div class="eq" data-tex="\begin{aligned} \text{peak 하나 } \mathcal{N}(2, 0.5^2)&: \; G \text{의 평균 } \Cg{1.89}, \ \text{standard deviation } \Cg{0.43}, \ D \approx 0.50\text{–}0.56 \\ \text{peak 둘 } (\pm 2)&: \; \text{두 peak를 모두 덮음 (평균 } 0.07, \text{ standard deviation } 1.92 \text{; 진짜 } 0, 2.04) \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> peak 하나에서는 3000번 뒤 D가 data 자리에서 0.50~0.56으로 거의 평평해졌다: 더 이상 가려내지 못한다. peak 둘은 더 어렵다: 100번에는 G가 만든 것의 97%가 −2 쪽(0보다 왼쪽)에 몰렸다. 이렇게 G가 data의 한 부분(peak 하나)만 만드는 것을 mode collapse라 한다. 여기서는 잠깐이었다: 300번쯤부터 두 peak로 퍼졌고, 3000번에는 두 peak를 다 덮었다 (모양은 울퉁불퉁). 끝까지 한 peak에 갇히면 학습 실패다.</div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> GAN = G는 속이고 D는 가려낸다. 겨루다 보면 G의 distribution이 data distribution을 닮는다.</p>
 </section>
@@ -105,9 +107,9 @@
   </table></div>
   <div class="calc">
     <p class="h">관찰</p>
-    <div class="mean"><b>→ 뜻.</b> linear GAN은 20 epoch에도 바탕에 점 noise가 남는다: FFN인 G는 이웃 pixel끼리 비슷해야 한다는 것을 모른다. 5 epoch에는 9·3 같은 비슷한 숫자가 많이 나온다 (mode collapse의 기미). CNN GAN은 10 epoch에 획이 매끈하고 여러 숫자가 고르게 나온다. FMNIST는 셔츠·신발·바지·가방을 알아볼 만하다. CIFAR10은 15 epoch에도 색과 덩어리는 사진 같지만 물체는 알아보기 어렵다: 작은 GAN과 짧은 학습의 한계다.</div>
+    <div class="mean"><b>→ 뜻.</b> linear GAN(nn.Linear layer 사이에 activation을 넣은 FFN)은 20 epoch에도 바탕에 점 noise가 남는다: FFN인 G는 이웃 pixel끼리 비슷해야 한다는 것을 모른다. 5 epoch에는 9·3 같은 비슷한 숫자가 많이 나온다 (mode collapse가 조금 보인다). CNN GAN은 10 epoch에 획이 매끈하고 여러 숫자가 고르게 나온다. FMNIST는 셔츠·신발·바지·가방을 알아볼 만하다. CIFAR10은 15 epoch에도 색과 덩어리는 사진 같지만 물체는 알아보기 어렵다: 작은 GAN과 짧은 학습의 한계다.</div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 그림 GAN은 G에 transpose conv(11장 4절), D에 conv를 쓴다. 학습이 불안정해 Adam β₁ 0.5, LeakyReLU, BatchNorm 같은 요령이 필요하다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 그림 GAN은 G에 transpose conv(11장 4절), D에 conv를 쓴다. G와 D가 서로를 따라 바뀌니 학습이 흔들리기 쉽다 (불안정).</p>
 </section>
 
 <!-- 4 -->
@@ -115,13 +117,13 @@
   <h2 data-short="diffusion 아이디어"><span class="no">4</span>diffusion의 아이디어: noise를 더하고 되돌리기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>그림을 noise로 바꾸기는 쉽다. 거꾸로 noise를 그림으로 바꾸는 법을 배울 수 있다면?</p></div>
   <div class="eq" data-tex="\Co{x_t} = \Cb{\sqrt{\bar\alpha_t}} \, x_0 + \Cr{\sqrt{1 - \bar\alpha_t}} \, \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I)"></div>
-  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span></b> 원래 그림의 몫 (1 → 0)</li><li class="c-fa"><b><span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span></b> noise의 몫 (0 → 1)</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> 5절에서 <span class="mi" data-tex="\beta_t">β_t</span>로 계산하는 숫자. 여기서는 5절의 값을 빌린다</li><li><b>ε</b> 표준 normal distribution에서 뽑은 noise, 그림과 같은 크기</li></ul>
+  <ul class="legend"><li><b>x₀</b> 원래 그림. 이 장에서는 pixel 값을 −1(검정)~1(흰색)로 바꿔 쓴다 (평균 0인 noise와 범위를 맞추려고)</li><li><b>t, T</b> noise를 더한 걸음 수 t (0~T), 전체 T = 1000</li><li class="c-miss"><b><span class="mi" data-tex="x_t">x_t</span></b> t걸음 뒤의 그림</li><li class="c-sig"><b><span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span></b> 원래 그림의 비율 (1 → 0)</li><li class="c-fa"><b><span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span></b> noise의 비율 (0 → 1)</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> 5절에서 <span class="mi" data-tex="\beta_t">β_t</span>로 계산하는 숫자. 여기서는 5절의 값을 빌린다</li><li><b><span class="mi" data-tex="\varepsilon \sim \mathcal{N}(0, I)">ε ∼ 𝒩(0, I)</span></b> 그림과 같은 크기의 noise. pixel마다 따로(I가 이 뜻), 평균 0·standard deviation 1로 뽑는다</li></ul>
   <div class="calc">
     <p class="h">예제: 흰 pixel 하나 x₀ = 1, 뽑은 noise ε = −0.5</p>
-    <p>5절의 값 <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> = 0.897, <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> = 0.0786을 빌려 t = 100과 t = 500에서 계산한다.</p>
-    <div class="eq" data-tex="\begin{aligned} t = 100: \; x_{100} &= \sqrt{0.897} \times 1 + \sqrt{1 - 0.897} \times (-0.5) \\ &= 0.947 - 0.321 \times 0.5 = \Co{0.787} \end{aligned}"></div>
-    <div class="eq" data-tex="\begin{aligned} t = 500: \; x_{500} &= \sqrt{0.0786} \times 1 + \sqrt{1 - 0.0786} \times (-0.5) \\ &= 0.280 - 0.960 \times 0.5 = \Co{-0.200} \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> t = 100에서는 원래 값 1이 아직 0.79로 남아 있지만, t = 500이면 −0.20으로 noise 쪽이 더 크다. 두 몫을 제곱해 더하면 언제나 1이다 (0.947² + 0.321² = 1): 섞는 비율만 바뀐다.</div>
+    <p>5절의 값 <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> ≈ 0.897, <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786을 빌려 t = 100과 t = 500에서 계산한다.</p>
+    <div class="eq" data-tex="\begin{aligned} t = 100: \; x_{100} &\approx \sqrt{0.897} \times 1 + \sqrt{1 - 0.897} \times (-0.5) \\ &\approx 0.947 - 0.321 \times 0.5 \approx \Co{0.787} \end{aligned}"></div>
+    <div class="eq" data-tex="\begin{aligned} t = 500: \; x_{500} &\approx \sqrt{0.0786} \times 1 + \sqrt{1 - 0.0786} \times (-0.5) \\ &\approx 0.280 - 0.960 \times 0.5 \approx \Co{-0.200} \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> t = 100에서는 원래 값 1이 아직 0.79로 남아 있지만, t = 500이면 −0.20으로 noise 쪽이 더 크다. 두 비율을 제곱해 더하면 언제나 1이다 (<span class="mi" data-tex="\bar\alpha_t + (1 - \bar\alpha_t) = 1">ᾱ_t + (1 − ᾱ_t) = 1</span>. 예: 0.947² + 0.321² ≈ 1): 섞는 비율만 바뀐다. 그래서 t = 1000이면 <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}} \approx 0">√ᾱ₁₀₀₀ ≈ 0</span>, <span class="mi" data-tex="\sqrt{1 - \bar\alpha_{1000}} \approx 1">√(1 − ᾱ₁₀₀₀) ≈ 1</span>이라 x₁₀₀₀ ≈ ε, 거의 순수한 𝒩(0, I) noise가 된다. 7절이 𝒩(0, I)에서 출발하는 이유다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -148,10 +150,20 @@
   <h2 data-short="forward process"><span class="no">5</span>forward process와 noise schedule</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>한 걸음에 noise를 얼마나 더하나? 1000걸음 뒤에는 얼마나 남나?</p></div>
   <div class="eq" data-tex="q(x_t \mid x_{t-1}) = \mathcal{N}\!\big(\sqrt{1 - \Cr{\beta_t}}\, x_{t-1},\; \Cr{\beta_t} I\big), \qquad \Cb{\bar\alpha_t} = \prod_{s=1}^{t} (1 - \Cr{\beta_s})"></div>
+  <ul class="legend"><li><b><span class="mi" data-tex="q(x_t \mid x_{t-1})">q(x_t | x_{t−1})</span></b> <span class="mi" data-tex="x_{t-1}">x_{t−1}</span>이 주어졌을 때 <span class="mi" data-tex="x_t">x_t</span>의 distribution. q는 noise를 더하는 정해진 과정이다 (network 아님)</li><li class="c-fa"><b><span class="mi" data-tex="\beta_t">β_t</span></b> t번째 걸음에서 더하는 noise의 variance (<span class="mi" data-tex="\beta_t I">β_t I</span>: pixel마다 따로 variance <span class="mi" data-tex="\beta_t">β_t</span>)</li><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span></li><li class="c-sig"><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> <span class="mi" data-tex="\alpha_s">α_s</span>를 1부터 t까지 모두 곱한 것</li></ul>
+  <p class="say">쉽게 말하면: 한 걸음은 <span class="mi" data-tex="x_t = \sqrt{\alpha_t}\, x_{t-1} + \sqrt{\beta_t}\, \varepsilon">x_t = √α_t·x_{t−1} + √β_t·ε</span>. 조금 줄이고 noise를 조금 더한다.</p>
   <div class="calc">
-    <p class="h">예제: T = 1000, β가 0.0001에서 0.02까지 곧게 (DDPM, Ho 외 2020)</p>
-    <div class="eq" data-tex="\bar\alpha_{100} = 0.897, \quad \bar\alpha_{250} = 0.524, \quad \bar\alpha_{500} = \Co{0.0786}, \quad \bar\alpha_{750} = 0.0034, \quad \bar\alpha_{1000} = \Cr{0.00004}"></div>
-    <div class="mean"><b>→ 뜻.</b> t = 500이면 원래 그림의 몫이 √0.0786 = 0.28뿐, 1000이면 0.0064로 사실상 순수한 noise. 곱셈이 쌓이니 한 번에 <span class="mi" data-tex="x_t">x_t</span>로 건너뛸 수 있다 (4절 식): 학습할 때 1000걸음을 다 밟지 않아도 된다.</div>
+    <p class="h">예제: T = 1000, β를 0.0001에서 0.02까지 일정한 폭으로 (linear하게) 늘린다 (DDPM의 설정)</p>
+    <p>DDPM (denoising diffusion probabilistic model, Ho 외 2020): 6~7절처럼 noise를 맞혀 한 걸음씩 되돌리는 diffusion.</p>
+    <div class="eq" data-tex="\begin{gathered} \bar\alpha_{100} \approx 0.897, \quad \bar\alpha_{250} \approx 0.524, \quad \bar\alpha_{500} \approx \Co{0.0786} \\ \bar\alpha_{750} \approx 0.0034, \quad \bar\alpha_{1000} \approx \Cr{4.0 \times 10^{-5}} \end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> t = 500이면 원래 그림의 비율이 √0.0786 ≈ 0.28뿐, 1000이면 <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}}">√ᾱ₁₀₀₀</span> ≈ 0.006으로 사실상 순수한 noise. 걸음마다 곱한 수가 <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> 하나로 모이니 x₀에서 한 번에 <span class="mi" data-tex="x_t">x_t</span>로 건너뛸 수 있다 (4절 식, 아래에서 확인): 학습할 때 1000걸음을 다 밟지 않아도 된다.</div>
+  </div>
+  <div class="calc">
+    <p class="h">확인: 두 걸음이 한 번에 되는 이유</p>
+    <div class="eq" data-tex="\begin{aligned} x_1 &= \sqrt{\alpha_1}\, x_0 + \sqrt{\beta_1}\, \varepsilon_1 && \text{한 걸음 } (t = 1) \\ x_2 &= \sqrt{\alpha_2}\, x_1 + \sqrt{\beta_2}\, \varepsilon_2 && \text{한 걸음 } (t = 2) \\ &= \sqrt{\alpha_2 \alpha_1}\, x_0 + \big( \sqrt{\alpha_2 \beta_1}\, \varepsilon_1 + \sqrt{\beta_2}\, \varepsilon_2 \big) && x_1 \text{을 넣음} \end{aligned}"></div>
+    <p>ε₁, ε₂는 따로 뽑은 noise (variance 1)다. 따로 뽑은 normal noise를 더하면 variance가 더해진다. 괄호 안의 variance에 β = 1 − α를 넣으면:</p>
+    <div class="eq" data-tex="\alpha_2 \beta_1 + \beta_2 = \alpha_2 (1 - \alpha_1) + (1 - \alpha_2) = 1 - \alpha_1 \alpha_2"></div>
+    <div class="mean"><b>→ 뜻.</b> 괄호는 noise 하나 <span class="mi" data-tex="\sqrt{1 - \alpha_1 \alpha_2}\, \varepsilon">√(1 − α₁α₂)·ε</span>와 같은 distribution이다. 그래서 <span class="mi" data-tex="x_2 = \sqrt{\bar\alpha_2}\, x_0 + \sqrt{1 - \bar\alpha_2}\, \varepsilon">x₂ = √ᾱ₂·x₀ + √(1 − ᾱ₂)·ε</span> (<span class="mi" data-tex="\bar\alpha_2 = \alpha_1 \alpha_2">ᾱ₂ = α₁α₂</span>): 4절 식이다. 걸음이 더 많아도 같은 방법으로 이어진다.</div>
   </div>
   <div class="stage"><canvas id="cv5" aria-label="noise schedule 그래프: β_t, ᾱ_t, √ᾱ_t, √(1−ᾱ_t)"></canvas></div>
   <p class="key"><b>기억할 한 줄.</b> 한 걸음 noise <span class="mi" data-tex="\beta_t">β_t</span>는 작고, 쌓인 결과 <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>는 1에서 0으로. <span class="mi" data-tex="x_t">x_t</span>는 x₀에서 한 번에 만들 수 있다.</p>
@@ -164,12 +176,12 @@
   <div class="eq" data-tex="L = \mathbb{E}_{x_0,\, t,\, \varepsilon} \Big\| \, \Cr{\varepsilon} - \Cb{\varepsilon_\theta}\big( \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \Cr{\varepsilon},\; t \big) \Big\|^2"></div>
   <p class="say">쉽게 말하면: 그림 x₀와 시간 t를 아무거나 고르고 noise ε를 섞어 <span class="mi" data-tex="x_t">x_t</span>를 만든다. network <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>는 <span class="mi" data-tex="x_t">x_t</span>와 t를 보고 "섞인 noise가 무엇이었나"를 맞힌다. 10장의 denoising autoencoder와 같은 생각을 모든 noise 크기에 대해 한 것.</p>
   <div class="calc">
-    <p class="h">예제: pixel 2개짜리 그림 x₀ = (1, −1), t = 500 (<span class="mi" data-tex="\sqrt{\bar\alpha}">√ᾱ</span> = 0.280, <span class="mi" data-tex="\sqrt{1-\bar\alpha}">√(1−ᾱ)</span> = 0.960)</p>
+    <p class="h">예제: pixel 2개짜리 그림 x₀ = (1, −1), t = 500 (<span class="mi" data-tex="\sqrt{\bar\alpha_{500}}">√ᾱ₅₀₀</span> ≈ 0.280, <span class="mi" data-tex="\sqrt{1-\bar\alpha_{500}}">√(1−ᾱ₅₀₀)</span> ≈ 0.960)</p>
     <p>noise ε = (0.3, −1.2)를 뽑아 섞는다.</p>
-    <div class="eq" data-tex="\begin{aligned} x_{500} &= 0.280 \times (1,\ -1) + 0.960 \times (\Cr{0.3},\ \Cr{-1.2}) \\ &= (0.280 + 0.288,\ -0.280 - 1.152) = (0.568,\ -1.432) \end{aligned}"></div>
+    <div class="eq" data-tex="\begin{aligned} x_{500} &\approx 0.280 \times (1,\ -1) + 0.960 \times (\Cr{0.3},\ \Cr{-1.2}) \\ &= (0.280 + 0.288,\ -0.280 - 1.152) = (0.568,\ -1.432) \end{aligned}"></div>
     <p>network가 x₅₀₀과 t = 500을 보고 noise를 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = (0.5, −1.0)으로 짐작했다고 하자. 칸마다 차이를 제곱한다.</p>
     <div class="eq" data-tex="\begin{aligned} \big\| \Cr{\varepsilon} - \Cb{\varepsilon_\theta} \big\|^2 &= (0.3 - 0.5)^2 + \big(-1.2 - (-1.0)\big)^2 = 0.04 + 0.04 = 0.08 \\ \text{mse\_loss} &= 0.08 \div 2 = 0.04 \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> network는 x₀가 아니라 섞인 noise를 맞힌다. 식의 ‖·‖²는 칸의 합이고 아래 code의 F.mse_loss는 칸의 평균이라 2칸이면 반이다: 크기만 다르고 같은 것을 줄인다.</div>
+    <div class="mean"><b>→ 뜻.</b> network는 x₀가 아니라 섞인 noise를 맞힌다. 그래도 얻는 것은 같다: ε를 알면 <span class="mi" data-tex="x_0 = \big(x_t - \sqrt{1-\bar\alpha_t}\,\varepsilon\big) / \sqrt{\bar\alpha_t}">x₀ = (x_t − √(1−ᾱ_t)·ε)/√ᾱ_t</span>로 되돌아간다 (예: (0.568 − 0.960 × 0.3)/0.280 = 1.0). 식의 ‖·‖²는 칸의 합이고 아래 code의 F.mse_loss는 칸의 평균이라 2칸이면 반이다: 크기만 다르고 같은 것을 줄인다.</div>
   </div>
   <div class="stage">
     <svg viewBox="0 0 700 200" role="img" aria-label="이 장의 U-Net: 28에서 14, 7로 줄었다가 다시 28로, 같은 크기끼리 이어 붙인다" style="font-family: var(--sans); width: 100%; height: auto;">
@@ -181,21 +193,23 @@
         <rect x="276" y="110" width="30" height="30" fill="var(--wash)" stroke="var(--miss)"/><text x="291" y="160" fill="var(--miss)">128×7²</text>
         <rect x="338" y="70" width="44" height="44" fill="var(--surface)" stroke="var(--sig)"/><text x="360" y="96" fill="var(--ink)">64×14²</text>
         <rect x="412" y="30" width="60" height="60" fill="var(--surface)" stroke="var(--sig)"/><text x="442" y="64" fill="var(--ink)">32×28²</text>
-        <rect x="502" y="30" width="60" height="60" fill="var(--okwash)" stroke="var(--ok)"/><text x="532" y="64" fill="var(--ok)">ε̂ 1×28²</text>
+        <rect x="502" y="30" width="60" height="60" fill="var(--okwash)" stroke="var(--ok)"/><text x="532" y="64" fill="var(--ok)"><tspan font-style="italic">ε</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">θ</tspan><tspan dy="-3.3"> 1×28²</tspan></text>
       </g>
       <g stroke="var(--muted)" stroke-width="1.4" fill="none"><path d="M80 60H108" marker-end="url(#m15-a6)"/><path d="M170 70L198 86" marker-end="url(#m15-a6)"/><path d="M244 104L274 120" marker-end="url(#m15-a6)"/><path d="M306 120L336 104" marker-end="url(#m15-a6)"/><path d="M382 86L410 70" marker-end="url(#m15-a6)"/><path d="M472 60H500" marker-end="url(#m15-a6)"/></g>
       <g stroke="var(--ok)" stroke-width="1.4" fill="none" stroke-dasharray="5 4"><path d="M140 30V16H442V28" marker-end="url(#m15-a6)"/><path d="M222 70V56H360V68" marker-end="url(#m15-a6)"/></g>
       <text x="291" y="12" font-size="10.5" text-anchor="middle" fill="var(--ok)">같은 크기끼리 이어 붙이기 (skip)</text>
-      <rect x="590" y="40" width="100" height="40" rx="6" fill="var(--surface)" stroke="var(--vio)"/><text x="640" y="57" font-size="11" text-anchor="middle" fill="var(--vio)">t (사인 벡터)</text><text x="640" y="72" font-size="11" text-anchor="middle" fill="var(--vio)">+ class c</text>
+      <rect x="590" y="40" width="100" height="40" rx="6" fill="var(--surface)" stroke="var(--vio)"/><text x="640" y="57" font-size="11" text-anchor="middle" fill="var(--vio)">t (sine vector)</text><text x="640" y="72" font-size="11" text-anchor="middle" fill="var(--vio)">+ class c</text>
       <text x="640" y="100" font-size="10.5" text-anchor="middle" fill="var(--muted)">모든 block에 더한다</text>
     </svg>
   </div>
-  <div class="codebox"><pre><code>t = torch.randint(0, T, (B,))                 # 시간 아무거나
+  <div class="codebox"><pre><code># B = batch 크기, T = 1000
+t = torch.randint(0, T, (B,))                 # 시간 아무거나 (t=0이 수식의 t=1)
 eps = torch.randn_like(x0)                    # 섞을 noise
-xt = abar[t].sqrt() * x0 + (1 - abar[t]).sqrt() * eps
+a = abar[t].view(-1, 1, 1, 1)                 # 그림마다 ᾱ 하나: (B,) → (B,1,1,1)
+xt = a.sqrt() * x0 + (1 - a).sqrt() * eps
 loss = F.mse_loss(unet(xt, t, c), eps)        # noise를 맞힌다
-loss.backward(); opt.step()</code></pre></div>
-  <p class="say">이 장의 U-Net: parameter 575,169개, MNIST 60,000장 12 epoch (Apple GPU). t는 14장의 위치 encoding과 같은 사인 vector로 넣는다.</p>
+opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
+  <p class="say">이 장의 U-Net: parameter 575,169개, MNIST 60,000장 12 epoch. t는 14장의 positional encoding과 같은 sine vector로 넣는다. c는 숫자 class다 (8절에서 쓴다. 조건 없이 쓸 때는 '빈 class').</p>
   <p class="key"><b>기억할 한 줄.</b> DDPM 학습 = 섞은 noise ε를 맞히는 regression (MSE). 구조는 크기를 줄였다 키우는 U-Net.</p>
 </section>
 
@@ -203,15 +217,16 @@ loss.backward(); opt.step()</code></pre></div>
 <section id="s7">
   <h2 data-short="sampling"><span class="no">7</span>sampling: noise에서 그림으로</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>학습한 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>로 새 그림은 어떻게 만드나?</p></div>
-  <div class="eq" data-tex="x_T \sim \mathcal{N}(0, I), \qquad \Co{x_{t-1}} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar\alpha_t}} \, \Cb{\varepsilon_\theta(x_t, t)} \right) + \sqrt{\beta_t}\, z, \quad t = T, \dots, 1"></div>
-  <ul class="legend"><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span>, 한 걸음에서 남는 몫 (막대 없는 α. <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>는 α를 1부터 t까지 곱한 것)</li><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> network가 짐작한 noise</li><li><b>z</b> 걸음마다 새로 뽑는 noise, 𝒩(0, I)</li></ul>
-  <p class="say">쉽게 말하면: 순수한 noise에서 시작해, network가 짐작한 noise를 조금 빼고 약간의 새 noise(z)를 더하기를 1000번. 마지막 걸음에는 z를 더하지 않는다.</p>
+  <div class="eq" data-tex="\begin{gathered} x_T \sim \mathcal{N}(0, I), \qquad t = T, \dots, 1 \\ \Co{x_{t-1}} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar\alpha_t}} \, \Cb{\varepsilon_\theta(x_t, t)} \right) + \sqrt{\beta_t}\, z \end{gathered}"></div>
+  <ul class="legend"><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span> (5절. 막대 없는 α. <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>는 α를 1부터 t까지 곱한 것)</li><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> network가 짐작한 noise</li><li><b>z</b> 걸음마다 새로 뽑는 noise, 𝒩(0, I) (2절 GAN의 z와 다른 것)</li></ul>
+  <p class="say">쉽게 말하면: 순수한 noise에서 시작해, network가 짐작한 noise를 조금 빼고 약간의 새 noise(z)를 더하기를 1000번. 마지막 걸음에는 z를 더하지 않는다. 식의 세 부분:</p>
+  <ul class="legend"><li><b><span class="mi" data-tex="1/\sqrt{\alpha_t}">1/√α_t</span></b> 앞으로 한 걸음에서 <span class="mi" data-tex="\sqrt{\alpha_t}">√α_t</span>배로 줄인 것을 되돌린다</li><li class="c-sig"><b><span class="mi" data-tex="\tfrac{\beta_t}{\sqrt{1-\bar\alpha_t}}\, \varepsilon_\theta">β_t/√(1−ᾱ_t)·ε_θ</span></b> <span class="mi" data-tex="x_t">x_t</span>에 섞인 noise 전체 <span class="mi" data-tex="\sqrt{1-\bar\alpha_t}\, \varepsilon_\theta">√(1−ᾱ_t)·ε_θ</span>에 <span class="mi" data-tex="\beta_t/(1-\bar\alpha_t)">β_t/(1−ᾱ_t)</span>를 곱한 것. 쌓인 noise의 variance <span class="mi" data-tex="1 - \bar\alpha_t">1 − ᾱ_t</span> 중 이번 걸음이 더한 <span class="mi" data-tex="\beta_t">β_t</span>의 비율만큼만 뺀다 (정확한 유도는 DDPM 논문)</li><li><b><span class="mi" data-tex="\sqrt{\beta_t}\, z">√β_t·z</span></b> 조금 다시 흔든다. 그래야 sample들이 한 점으로 몰리지 않고 다양해진다</li></ul>
   <div class="calc">
     <p class="h">예제: 4절의 pixel을 t = 500에서 한 걸음 되돌리기</p>
-    <p>x₅₀₀ = −0.1996 (4절의 −0.200), β₅₀₀ = 0.01004, α₅₀₀ = 1 − 0.01004 = 0.98996, √(1 − <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span>) = 0.9599다. network가 noise를 정확히 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = −0.5로 맞혔고, 새 noise z = 0.1을 뽑았다고 하자. 먼저 빼는 noise의 배율:</p>
-    <div class="eq" data-tex="\frac{\beta_{500}}{\sqrt{1 - \bar\alpha_{500}}} = \frac{0.01004}{0.9599} = 0.01046"></div>
+    <p>x₅₀₀ ≈ −0.1996 (4절의 −0.200), β₅₀₀ ≈ 0.01004, α₅₀₀ = 1 − β₅₀₀ ≈ 0.98996, √(1 − <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span>) ≈ 0.9599다. network가 noise를 정확히 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = −0.5로 맞혔고, 새 noise z = 0.1을 뽑았다고 하자. 먼저 빼는 noise의 배율:</p>
+    <div class="eq" data-tex="\frac{\beta_{500}}{\sqrt{1 - \bar\alpha_{500}}} \approx \frac{0.01004}{0.9599} \approx 0.01046"></div>
     <p>식에 넣는다.</p>
-    <div class="eq" data-tex="\begin{aligned} x_{499} &= \frac{-0.1996 - 0.01046 \times (\Cb{-0.5})}{\sqrt{0.98996}} + \sqrt{0.01004} \times 0.1 \\[4pt] &= \frac{-0.1996 + 0.0052}{0.9950} + 0.1002 \times 0.1 = -0.1954 + 0.0100 = \Co{-0.1854} \end{aligned}"></div>
+    <div class="eq" data-tex="\begin{aligned} x_{499} &\approx \frac{-0.1996 - 0.01046 \times (\Cb{-0.5})}{\sqrt{0.98996}} + \sqrt{0.01004} \times 0.1 \\[4pt] &\approx \frac{-0.1996 + 0.0052}{0.9950} + 0.1002 \times 0.1 \\[4pt] &\approx -0.1954 + 0.0100 = \Co{-0.1854} \end{aligned}"></div>
     <div class="mean"><b>→ 뜻.</b> 한 걸음에 바뀌는 양은 0.01 정도뿐이다. 이런 작은 걸음을 t = 500부터 1까지 되풀이해야 noise가 조금씩 빠져 그림 쪽으로 돌아온다. network의 짐작이 틀리면 그 오차도 걸음마다 조금씩 쌓인다.</div>
   </div>
   <div class="stage">
@@ -222,7 +237,7 @@ loss.backward(); opt.step()</code></pre></div>
     <canvas id="cv7" aria-label="noise에서 숫자로 바뀌는 중간 모습"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> sampling = noise에서 시작해 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>로 1000번 조금씩 되돌리기. GAN의 한 번보다 느리지만 안정적이고 다양하다.</p>
+  <p class="key"><b>기억할 한 줄.</b> sampling = noise에서 시작해 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>로 1000번 조금씩 되돌리기. 학습은 MSE 하나라 GAN의 두 network 게임보다 안정적이다. 대신 그림 하나에 network를 1000번 돌려 GAN(한 번)보다 느리다.</p>
 </section>
 
 <!-- 8 -->
@@ -230,11 +245,11 @@ loss.backward(); opt.step()</code></pre></div>
   <h2 data-short="조건, guidance"><span class="no">8</span>condition, guidance, latent diffusion (Stable Diffusion)</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"7을 그려 줘", "고양이 사진"처럼 원하는 것을 그리게 하려면?</p></div>
   <div class="eq" data-tex="\tilde\varepsilon = (1 + \Co{w})\, \varepsilon_\theta(x_t, t, \Cb{c}) - \Co{w}\, \varepsilon_\theta(x_t, t, \varnothing)"></div>
-  <ul class="legend"><li class="c-sig"><b>c</b> 조건 (숫자, 글)</li><li class="c-miss"><b>w</b> guidance 세기: 조건이 있을 때와 없을 때의 차이를 w배 더 민다</li><li><b>∅</b> 조건 없음 (학습 때 10%는 class를 지웠다)</li></ul>
+  <ul class="legend"><li><b><span class="mi" data-tex="\tilde\varepsilon">ε̃</span></b> guidance를 넣은 noise 짐작. 7절 식의 <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> 자리에 넣는다</li><li class="c-sig"><b>c</b> 조건 (숫자, 글)</li><li class="c-miss"><b>w</b> guidance 세기: 조건이 있을 때와 없을 때의 차이를 w배 더 민다</li><li><b>∅</b> 조건 없음 ('빈 class'). 학습 때 10%는 class를 지웠다: 그래야 network 하나가 조건 없는 짐작도 배운다. 따로 classifier가 필요 없어 classifier-free guidance (CFG)라 한다</li></ul>
   <div class="calc">
-    <p class="h">예제: pixel 하나, 조건 c = "7"일 때 짐작 0.6, 조건 없을 때 0.2</p>
-    <div class="eq" data-tex="\begin{aligned} w = 0&: \; 0.6 \\ w = 1&: \; 2 \times 0.6 - 1 \times 0.2 = 1.0 \\ w = 3&: \; 4 \times 0.6 - 3 \times 0.2 = \Co{1.8} \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 조건이 바꾼 몫(0.6 − 0.2 = 0.4)을 w배 더 보탠다: 0.6 + w × 0.4. w가 클수록 "7다움"을 과장해서 민다. 아래 결과처럼 정확해지지만 그림끼리 비슷해진다.</div>
+    <p class="h">예제: pixel 하나, network가 짐작한 noise가 조건 c = "7"이면 0.6, 조건 없으면 0.2</p>
+    <div class="eq" data-tex="\begin{aligned} w = 0&: \; \tilde\varepsilon = 0.6 \\ w = 1&: \; \tilde\varepsilon = 2 \times 0.6 - 1 \times 0.2 = 1.0 \\ w = 3&: \; \tilde\varepsilon = 4 \times 0.6 - 3 \times 0.2 = \Co{1.8} \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> 조건이 바꾼 양(0.6 − 0.2 = 0.4)을 w배 더 보탠다: 0.6 + w × 0.4. w가 클수록 "7다움"을 과장해서 민다. 아래 결과처럼 정확해지지만 그림끼리 비슷해진다.</div>
   </div>
   <div class="stage">
     <div class="ctl"><div class="seg" id="g8w"><span>guidance w</span><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">3</button></div></div>
@@ -247,12 +262,12 @@ loss.backward(); opt.step()</code></pre></div>
     <div class="mean"><b>→ 뜻.</b> guidance 없이 조건만 넣어도(w = 0) 90%가 맞지만, 5를 6이나 9처럼 그린 것 같은 실수가 섞인다. w를 키우면 거의 다 맞고, 대신 획이 굵어지고 서로 비슷해진다: 다양함을 내주고 정확함을 얻는다. 판정한 CNN도 시험 accuracy 98.0%라 이 비율에 1~2%의 오차가 있다.</div>
   </div>
   <div class="tbl"><table>
-    <caption>latent diffusion (Stable Diffusion v1): 그림 대신 autoencoder(10장)의 latent에서 diffusion</caption>
+    <caption>latent diffusion (Stable Diffusion v1): 그림 대신 autoencoder(10장)의 latent에서 diffusion하고, 마지막에 decoder가 latent를 그림으로 푼다</caption>
     <thead><tr><th></th><th>크기</th><th class="num">숫자 개수</th></tr></thead>
     <tbody>
       <tr><td>그림</td><td>512 × 512 × 3</td><td class="num">786,432</td></tr>
       <tr><td>latent</td><td>64 × 64 × 4</td><td class="num">16,384 (48배 적다)</td></tr>
-      <tr><td>조건 c</td><td>글 → CLIP text encoder → token vector들, U-Net이 cross-attention(14장 6절)으로 본다</td><td class="num">–</td></tr>
+      <tr><td>조건 c</td><td>글 → text encoder (14장과 같은 Transformer) → token vector들, U-Net이 cross-attention(14장 6절)으로 본다</td><td class="num">–</td></tr>
     </tbody>
   </table></div>
   <p class="key"><b>기억할 한 줄.</b> 조건 c를 함께 넣고, guidance w로 조건을 더 세게 따르게 한다. 큰 그림은 latent에서 diffusion해 계산을 줄인다.</p>
@@ -266,11 +281,11 @@ loss.backward(); opt.step()</code></pre></div>
     <caption>조심할 것</caption>
     <thead><tr><th>문제</th><th>예</th><th>할 수 있는 일</th></tr></thead>
     <tbody>
-      <tr><td>bias</td><td>data에 적게 나온 집단에서 accuracy가 낮다 (9장 3절의 드문 class)</td><td>group별 metric을 따로 잰다</td></tr>
+      <tr><td>bias (치우침. neuron의 bias b와 다른 뜻)</td><td>data에 적게 나온 집단에서 accuracy가 낮다 (9장 3절의 드문 class)</td><td>group별 metric을 따로 잰다</td></tr>
       <tr><td>가짜 (deepfake)</td><td>실제 사람의 얼굴·목소리로 만든 가짜</td><td>출처 표시, 동의 없이 실존 인물을 만들지 않는다</td></tr>
       <tr><td>개인정보</td><td>학습 data의 문장·얼굴을 model이 외워 내뱉는다 (13장의 외우기)</td><td>민감한 data를 빼거나 가린다</td></tr>
-      <tr><td>저작권</td><td>남의 그림·글로 학습하고 비슷한 것을 만든다</td><td>data의 license를 확인한다 (이 page는 CC BY·공유 저작물·직접 만든 그림만 썼다)</td></tr>
-      <tr><td>과신</td><td>확률이 높아 보여도 틀린다 (14장: Paris 3.2%)</td><td>사람이 확인할 자리를 남긴다</td></tr>
+      <tr><td>저작권</td><td>남의 그림·글로 학습하고 비슷한 것을 만든다</td><td>data의 license를 확인한다 (이 page의 그림은 직접 그린 것, 공개 dataset (MNIST, FMNIST, CIFAR10)의 그림과 그것으로 학습한 model의 출력이다)</td></tr>
+      <tr><td>과신</td><td>model의 답과 확률을 그대로 믿을 수 없다 (14장: GPT-2는 정답 Paris에 3.2%만 주어 5등)</td><td>사람이 확인할 자리를 남긴다</td></tr>
       <tr><td>에너지</td><td>큰 model 학습에 드는 전기</td><td>작은 model, transfer(12장)를 먼저</td></tr>
     </tbody>
   </table></div>
@@ -278,12 +293,12 @@ loss.backward(); opt.step()</code></pre></div>
     <caption>논문을 세 번에 나눠 읽기 (S. Keshav, "How to Read a Paper", 2007)</caption>
     <thead><tr><th>번</th><th>시간</th><th>읽는 곳</th><th>얻는 것</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>5~10분</td><td>제목, 초록, 서론, 절 제목, 결론, 그림</td><td>무엇을 했고 내게 필요한가</td></tr>
+      <tr><td>1</td><td>5~10분</td><td>제목, abstract (요약), 서론, 절 제목, 결론, 그림</td><td>무엇을 했고 내게 필요한가</td></tr>
       <tr><td>2</td><td>1시간</td><td>그림·표를 자세히, 증명은 건너뛴다</td><td>방법과 결과의 요지</td></tr>
       <tr><td>3</td><td>몇 시간</td><td>처음부터 다시 만든다고 생각하며 전부</td><td>숨은 가정, 약점, 내 연구에 쓸 곳</td></tr>
     </tbody>
   </table></div>
-  <p class="say">공부를 이어 가는 법: 이 page들처럼 <b>작게 직접 만들어 숫자를 확인</b>한다 (tools 폴더의 script들). 논문은 arXiv에서, 구현은 저자의 code와 PyTorch 문서에서 찾는다. 그림 하나를 그대로 다시 만들어 보는 것이 가장 빠른 이해다.</p>
+  <p class="say">공부를 이어 가는 법: 이 page들처럼 <b>작게 직접 만들어 숫자를 확인</b>한다. 논문은 arXiv (논문을 학술지보다 먼저 무료로 올리는 site)에서, 구현은 저자의 code와 PyTorch 문서에서 찾는다. 그림 하나를 그대로 다시 만들어 보는 것이 가장 빠른 이해다.</p>
   <p class="key"><b>기억할 한 줄.</b> 만들 수 있는 것이 늘수록 data의 출처, group별 성능, 사람의 확인을 챙긴다. 공부는 작게 다시 만들어 보며.</p>
 </section>
 
@@ -294,27 +309,26 @@ loss.backward(); opt.step()</code></pre></div>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 생성 model</td><td>분포를 배워 새로 뽑기</td><td>키 N(170, 7²)</td></tr>
-      <tr><td>2 GAN</td><td>G는 속이고 D는 가린다</td><td>D(x) → 0.5</td></tr>
+      <tr><td>1 생성 model</td><td>distribution을 배워 새로 뽑기</td><td>키 <span class="mi" data-tex="\mathcal{N}(170, 7^2)">𝒩(170, 7²)</span></td></tr>
+      <tr><td>2 GAN</td><td>G는 속이고 D는 가려낸다</td><td>D(x) → 0.5</td></tr>
       <tr><td>3 그림 GAN</td><td>transpose conv G, conv D</td><td>MNIST, FMNIST, CIFAR10</td></tr>
-      <tr><td>4 diffusion</td><td>noise 더하기를 거꾸로</td><td>x₀ = 1 → x₅₀₀ = −0.200</td></tr>
-      <tr><td>5 schedule</td><td><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>: 1 → 0</td><td><span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> = 0.0786</td></tr>
+      <tr><td>4 diffusion</td><td>noise 더하기를 거꾸로</td><td>x₀ = 1 → x₅₀₀ ≈ −0.200</td></tr>
+      <tr><td>5 schedule</td><td><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>: 1 → 0</td><td><span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786</td></tr>
       <tr><td>6 DDPM loss</td><td>섞은 noise 맞히기</td><td>‖ε − <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>‖² = 0.08</td></tr>
       <tr><td>7 sampling</td><td>1000걸음 되돌리기</td><td>x₅₀₀ −0.200 → x₄₉₉ −0.185</td></tr>
       <tr><td>8 guidance</td><td>조건을 w배 더 세게</td><td>w 0 → 3: 90% → 100%</td></tr>
       <tr><td>9 윤리, 공부</td><td>출처, group별 성능, 다시 만들기</td><td>세 번 읽기</td></tr>
     </tbody>
   </table></div>
-  <p class="note">15장으로 DL-Edu가 끝난다. 숫자는 <code>tools/ch15_gan.py</code>, <code>tools/ch15_diffusion.py</code> (PyTorch, Apple GPU)로 계산했다. 그림은 모두 이 script들이 학습한 model이 만든 것이다.</p>
+  <p class="note">15장으로 DL-Edu가 끝난다. 숫자는 PyTorch로 계산해 확인했다. 생성된 그림은 모두 이 장을 위해 학습한 model이 만든 것이다.</p>
   <h3 id="s10b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b></td><td>alpha bar (cumulative product)</td><td>–</td><td>t까지 남은 원래 그림의 몫(의 제곱).</td><td class="num">4, 5</td></tr>
-      <tr><td><b><span class="mi" data-tex="\beta_t">β_t</span></b></td><td>noise schedule</td><td>–</td><td>한 걸음에 더하는 noise의 양.</td><td class="num">5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b></td><td>alpha bar (cumulative product)</td><td>–</td><td>t까지의 (1 − β)를 모두 곱한 것. <span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span>가 원래 그림의 비율.</td><td class="num">4, 5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\beta_t">β_t</span></b></td><td>noise schedule</td><td>–</td><td>t번째 걸음에서 더하는 noise의 variance.</td><td class="num">5</td></tr>
       <tr><td><b>CFG</b></td><td>classifier-free guidance</td><td>–</td><td>조건 있음·없음의 차이를 w배 더 미는 법.</td><td class="num">8</td></tr>
-      <tr><td><b>CLIP</b></td><td>Contrastive Language–Image Pre-training</td><td>–</td><td>글과 그림을 같은 공간에 놓는 model.</td><td class="num">8</td></tr>
-      <tr><td><b>D</b></td><td>discriminator</td><td>판별자</td><td>진짜·가짜를 가리는 network.</td><td class="num">2</td></tr>
+      <tr><td><b>D</b></td><td>discriminator</td><td>판별자</td><td>진짜·가짜를 가려내는 network.</td><td class="num">2</td></tr>
       <tr><td><b>DDPM</b></td><td>denoising diffusion probabilistic model</td><td>–</td><td>noise를 맞히며 되돌리는 diffusion (Ho 외 2020).</td><td class="num">6</td></tr>
       <tr><td><b>G</b></td><td>generator</td><td>생성자</td><td>noise에서 가짜를 만드는 network.</td><td class="num">2</td></tr>
       <tr><td><b>GAN</b></td><td>generative adversarial network</td><td>적대적 생성 신경망</td><td>G와 D가 겨루며 배운다.</td><td class="num">2</td></tr>

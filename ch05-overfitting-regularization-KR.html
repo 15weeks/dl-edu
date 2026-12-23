@@ -34,25 +34,26 @@
 
 <!-- 1 -->
 <section id="s1">
-  <h2 data-short="overfitting"><span class="no">1</span>overfitting과 일반화</h2>
+  <h2 data-short="overfitting"><span class="no">1</span>overfitting과 generalization</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>학습 오차가 0에 가까우면 좋은 model인가?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>overfitting</dt><dd>(과적합). 학습 data의 noise까지 외워서 새 data에서 틀리는 것.</dd>
     <dt>underfitting</dt><dd>(과소적합). model이 너무 단순해서 학습 data도 못 맞히는 것.</dd>
     <dt>generalization</dt><dd>(일반화). 처음 보는 data에서도 잘 맞히는 것.</dd>
   </dl></div>
-  <div class="eq" data-tex="\text{일반화 차이} = \Co{E_{\text{test}}} - \Cb{E_{\text{train}}}"></div>
-  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> 학습 data의 오차</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> 처음 보는 data의 오차</li><li>차이가 크면 overfitting</li></ul>
+  <div class="eq" data-tex="\text{generalization gap} = \Co{E_{\text{test}}} - \Cb{E_{\text{train}}}"></div>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> 학습 data의 오차</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> 처음 보는 data의 오차</li><li>오차 = MSE (4장)</li><li>차이가 크면 overfitting</li></ul>
+  <p class="say">점 15개는 진짜 함수 <span class="mi" data-tex="y = 0.8\sin(\pi x)">y = 0.8 sin(πx)</span> (x는 −1~1에서 무작위)에 noise (standard deviation 0.25)를 더해 만들었다. 시험 점 200개도 같은 방법으로 따로 뽑았다. 그림의 점선이 진짜 함수다.</p>
   <div class="calc">
     <p class="h">예제: 점 15개에 다항식 맞추기 (시험 점 200개)</p>
-    <div class="eq" data-tex="\text{degree 1}: \Cb{0.086} / \Co{0.196} \qquad \text{degree 3}: \Cb{0.024} / \Co{0.095} \qquad \text{degree 14}: \Cb{0.003} / \Co{4.9\times10^{6}}"></div>
-    <div class="mean"><b>→ 뜻.</b> degree 14는 parameter 15개로 점 15개를 거의 그대로 지나간다(학습 오차 최소). 그런데 점 사이에서 날뛰어 시험 오차가 폭발한다.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{degree 1}: \text{학습 } \Cb{0.086},\ \text{시험 } \Co{0.196} \\ \text{degree 3}: \text{학습 } \Cb{0.024},\ \text{시험 } \Co{0.095} \\ \text{degree 14}: \text{학습 } \Cb{0.003},\ \text{시험 } \Co{4.9\times10^{6}}\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> degree 14는 parameter 15개로 점 15개를 거의 그대로 지나간다 (계산이 안정되도록 아주 작은 <span class="mi" data-tex="\lambda = 10^{-10}">λ = 10⁻¹⁰</span> (5절)을 넣어서 학습 오차가 정확히 0은 아니다). 그런데 점 사이에서 날뛰어 시험 오차가 폭발한다.</div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">해 볼 것</p>
       <ol class="try">
-        <li>degree 0 → 3: 두 오차가 함께 준다.</li>
+        <li>degree 0 → 3: 크게 보면 두 오차가 함께 준다 (1 → 2는 거의 그대로).</li>
         <li>degree 10 이상: 빨간 곡선이 점 사이에서 튄다. 오른쪽에서 시험 오차(주황)가 하늘로 간다.</li>
       </ol>
     </div>
@@ -69,7 +70,7 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"처음 보는 data"는 어디서 구하나? 설정은 무엇으로 고르나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>dev</dt><dd><b>development set</b>, validation set (검증 data). 설정을 고를 때 쓴다.</dd>
-    <dt>hold-out</dt><dd>학습에 쓰지 않고 따로 떼어 둔 data.</dd>
+    <dt>설정</dt><dd>학습 전에 사람이 정하는 값 (learning rate, layer 수, 다항식 degree).</dd>
   </dl></div>
   <div class="stage">
     <div class="ctl">
@@ -80,7 +81,7 @@
     <canvas id="cv2" aria-label="data 100개를 train, dev, test로 나눈 그림"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> train으로 배우고, dev로 고르고, test는 마지막에 한 번만 본다. 나누기 전에 섞는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> train으로 배우고, dev로 고르고, test는 마지막에 한 번만 본다. 나누기 전에 섞는다: data가 class나 시간 순서로 놓여 있으면, 섞지 않고 자를 때 test에 한쪽만 몰린다.</p>
 </section>
 
 <!-- 3 -->
@@ -89,16 +90,16 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>data가 적어서 dev를 크게 떼기 아까우면? 모든 점이 돌아가며 한 번씩 검증을 맡는다.</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>CV</dt><dd><b>cross-validation</b> (교차 검증).</dd>
-    <dt>k-fold</dt><dd>data를 k 묶음(fold)으로 나눠 k번 학습. 매번 다른 묶음 하나로 검증.</dd>
-    <dt>LOO</dt><dd><b>leave-one-out</b>. k = data 수. 하나씩 빼 보기.</dd>
+    <dt>k-fold</dt><dd>data를 k개 fold (묶음)로 나눠 k번 학습. 매번 다른 fold 하나로 검증.</dd>
   </dl></div>
   <div class="eq" data-tex="E_{\text{CV}} = \frac{1}{\Co{k}} \sum_{f=1}^{\Co{k}} \Cg{E_{\text{val}}^{(f)}}"></div>
-  <ul class="legend"><li><b class="c-miss">k</b> 묶음 수 = 학습 횟수</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> f번째 묶음을 뺀 model의, 그 묶음에서의 오차</li></ul>
+  <ul class="legend"><li><b class="c-miss">k</b> fold 수 = 학습 횟수</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> f번째 fold를 빼고 학습한 model을, 그 f번째 fold로 잰 오차</li></ul>
   <div class="calc">
     <p class="h">예제: 1절의 점 15개, k = 5로 degree 고르기</p>
-    <div class="eq" data-tex="\text{degree 3}: E_{\text{CV}} = 0.102, \quad \text{degree 5}: E_{\text{CV}} = 0.080 \;(\text{최소}), \quad \text{degree 8}: E_{\text{CV}} = 4.1\times10^{4}"></div>
-    <div class="mean"><b>→ 뜻.</b> 시험 data를 한 번도 보지 않고 고른 degree(5)의 시험 오차 0.125는 가장 좋은 degree(4, 0.093)와 가깝다. 점이 15개뿐이라 k에 따라 고른 답이 조금 흔들린다(k = 3이면 3).</div>
+    <div class="eq" data-tex="\begin{gathered}\text{degree 3}: E_{\text{CV}} \approx 0.102 \\ \text{degree 5}: E_{\text{CV}} \approx 0.080 \;(\text{최소}) \\ \text{degree 8}: E_{\text{CV}} \approx 4.1\times10^{4}\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 고른 degree 5로 15개 전체에 한 번 더 학습하면 시험 오차는 0.125. 가장 좋은 degree 4의 0.093보다는 크지만, 시험 data를 한 번도 보지 않고 underfitting (degree 0~2: 0.20~0.39)과 폭발 (degree 10: 358)을 피했다. 점이 15개뿐이라 k에 따라 고른 답이 조금 흔들린다 (k = 3이면 3).</div>
   </div>
+  <p class="say">degree 8의 검증 오차가 시험 오차 (0.122)보다 훨씬 큰 까닭: 한 번의 학습에 12개만 쓰고, 검증 fold에 맨 끝 점이 들어가면 곡선을 학습 점 밖으로 늘려 맞혀야 한다. 그래서 degree가 높으면 검증 오차가 먼저 폭발하고, 점이 적어 검증 오차 곡선이 들쭉날쭉하다.</p>
   <div class="stage">
     <div class="ctl">
       <label>k <input type="range" id="i3k" min="2" max="15" step="1" value="5"><output id="o3k"></output></label>
@@ -114,6 +115,7 @@
 <section id="s4">
   <h2 data-short="code로 나누기"><span class="no">4</span>code로 나누기: scikit-learn과 DataLoader</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>2~3절을 code로는 몇 줄에 하나?</p></div>
+  <p class="say">scikit-learn (code에서는 sklearn) = data 나누기 같은 machine learning 도구를 모은 Python library. batch = gradient를 한 번 계산할 때 같이 쓰는 sample들 (7장에서 자세히 본다).</p>
   <div class="row2">
     <div>
       <div class="codebox"><pre><code>import numpy as np
@@ -122,9 +124,9 @@ X = np.arange(20).reshape(10, 2); y = np.arange(10)
 X_tr, X_te, y_tr, y_te = train_test_split(
     X, y, test_size=0.2, random_state=0)   # 섞고 20%를 test로
 print(len(X_tr), len(X_te))
-for k, (tr, va) in enumerate(KFold(n_splits=4,
+for f, (tr, va) in enumerate(KFold(n_splits=4,
         shuffle=True, random_state=0).split(X_tr)):
-    print(k, va)                           # 이번 검증 묶음</code></pre></div>
+    print(f, va)                           # 검증 fold: X_tr 안의 index</code></pre></div>
       <div class="codebox"><pre><code>8 2
 0 [2 6]
 1 [1 7]
@@ -145,7 +147,7 @@ print(xb.shape, yb.shape)</code></pre></div>
 torch.Size([16, 2]) torch.Size([16])</code></pre></div>
     </div>
   </div>
-  <p class="say">train 70개를 batch 16으로 나누면 5 묶음 (16 + 16 + 16 + 16 + 6). batch는 7장에서 자세히 본다.</p>
+  <p class="say">train 70개를 16개씩 나누면 5 batch (16 + 16 + 16 + 16 + 6).</p>
   <p class="key"><b>기억할 한 줄.</b> 나누기: train_test_split, KFold, random_split. 학습 때 꺼내 쓰기: DataLoader(batch_size, shuffle=True).</p>
 </section>
 
@@ -154,19 +156,19 @@ torch.Size([16, 2]) torch.Size([16])</code></pre></div>
   <h2 data-short="regularization"><span class="no">5</span>regularization: 복잡함에 벌 주기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>복잡한 model을 쓰면서 overfitting을 막을 수는 없나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>regularization</dt><dd>(규제, 정칙화). loss에 "복잡함 penalty"을 더해 model을 얌전하게 만드는 방법들.</dd>
+    <dt>regularization</dt><dd>(규제). loss에 "복잡함 penalty"를 더해 model을 얌전하게 만드는 방법들.</dd>
     <dt>λ</dt><dd>lambda. penalty의 세기.</dd>
-    <dt>ridge</dt><dd>weight(계수)의 제곱합을 벌하는 regularization (= L2).</dd>
+    <dt>ridge</dt><dd>weight (다항식에서는 coefficient)의 제곱합을 벌하는 regularization (= L2, 8절).</dd>
   </dl></div>
   <div class="eq" data-tex="J(\mathbf w) = \underbrace{\Cb{L(\mathbf w)}}_{\text{data를 맞혀라}} + \Co{\lambda}\,\underbrace{\Cr{R(\mathbf w)}}_{\text{단순하게 있어라}}"></div>
-  <ul class="legend"><li><b class="c-sig">L</b> 원래 loss</li><li><b class="c-fa">R</b> penalty (예: Σ w²)</li><li><b class="c-miss">λ</b> 둘 사이의 저울</li></ul>
+  <ul class="legend"><li><b class="c-sig">L</b> 원래 loss</li><li><b class="c-fa">R</b> penalty (예: Σ w²)</li><li><b class="c-miss">λ</b> 둘 사이의 저울</li><li><b>c</b> 다항식의 coefficient (이 model의 weight w). 계산이 안정되도록 <span class="mi" data-tex="x^k">x^k</span> 대신 Legendre 다항식 <span class="mi" data-tex="P_k(x)">P_k(x)</span>에 곱하는 수로 잰다</li></ul>
   <div class="calc">
     <p class="h">예제: 1절의 degree 14에 ridge를 더하면</p>
-    <div class="eq" data-tex="\Co{\lambda} = 0:\ \text{시험 } 4.9\times10^{6},\ \max|c| = 4315 \qquad \Co{\lambda} = 0.1:\ \text{시험 } 0.106,\ \max|c| = 0.64"></div>
-    <div class="mean"><b>→ 뜻.</b> 같은 degree 14인데 coefficient를 작게 묶었더니 시험 오차가 degree 3(0.095)만큼 작아졌다. λ도 2~3절처럼 dev나 k-fold로 고른다.</div>
+    <div class="eq" data-tex="\begin{gathered}\Co{\lambda} = 10^{-10}\ (\text{거의 } 0):\ \text{시험 } 4.9\times10^{6},\ \max|c| \approx 4315 \\ \Co{\lambda} = 0.1:\ \text{시험 } 0.106,\ \max|c| \approx 0.64\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 같은 degree 14인데 coefficient를 작게 묶었더니 시험 오차가 degree 3의 0.095에 가까운 0.106까지 작아졌다. λ도 2~3절처럼 dev나 k-fold로 고른다.</div>
   </div>
   <div class="stage">
-    <div class="ctl"><label>λ <input type="range" id="i5l" min="0" max="28" step="1" value="20"><output id="o5l"></output></label></div>
+    <div class="ctl"><label>λ <input type="range" id="i5l" min="0" max="29" step="1" value="21"><output id="o5l"></output></label></div>
     <canvas id="cv5" aria-label="degree 14 다항식에 ridge를 더한 곡선과 λ마다 오차"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
@@ -177,12 +179,13 @@ torch.Size([16, 2]) torch.Size([16])</code></pre></div>
 <section id="s6">
   <h2 data-short="train(), eval()"><span class="no">6</span>train() mode와 eval() mode</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>dropout처럼 학습 때만 쓰는 장치는 시험 때 어떻게 끄나?</p></div>
+  <p class="say">dropout = 학습 때 일부 neuron의 출력을 무작위로 0으로 만드는 장치 (7절에서 자세히 본다).</p>
   <div class="row2">
     <div class="codebox"><pre><code>import torch
 torch.manual_seed(0)
 drop = torch.nn.Dropout(p=0.5)
 x = torch.ones(8)
-drop.train(); print(drop(x))   # 학습: 절반을 0, 나머지 ×2
+drop.train(); print(drop(x))   # 학습: 칸마다 확률 0.5로 0, 남은 것 ×2
 drop.eval();  print(drop(x))   # 평가: 그대로</code></pre></div>
     <div class="codebox"><pre><code>tensor([0., 0., 2., 0., 0., 0., 2., 2.])
 tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
@@ -191,11 +194,10 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
     <thead><tr><th></th><th>model.train()</th><th>model.eval()</th></tr></thead>
     <tbody>
       <tr><td>dropout (7절)</td><td>무작위로 끄고 남은 것 × 1/(1 − p)</td><td>모두 켬, 그대로</td></tr>
-      <tr><td>batch normalization (6장)</td><td>이번 batch의 평균·variance</td><td>학습 때 모아 둔 평균·분산</td></tr>
-      <tr><td>언제</td><td>학습 loop 시작 전</td><td>dev·test로 잴 때 (with torch.no_grad()와 함께)</td></tr>
+      <tr><td>언제</td><td>매 epoch 학습 부분 시작 때 (dev로 잰 다음 다시)</td><td>dev·test로 잴 때 (with torch.no_grad()와 함께: gradient를 계산하지 않게 한다)</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>기억할 한 줄.</b> 학습 전 model.train(), 평가 전 model.eval(). 바꾸는 것을 잊으면 시험 성적이 흔들린다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 학습 전마다 model.train(), 평가 전마다 model.eval(). 바꾸는 것을 잊으면 시험 성적이 흔들린다. 6장의 batch normalization도 mode에 따라 다르게 동작한다.</p>
 </section>
 
 <!-- 7 -->
@@ -205,20 +207,21 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>p</dt><dd>끄는 확률 (dropout rate).</dd>
     <dt>m</dt><dd>mask. 켜면 1, 끄면 0.</dd>
+    <dt><span class="mi" data-tex="h_i,\ \tilde h_i">hᵢ, h̃ᵢ</span></dt><dd>i번째 neuron의 출력 (3장의 h)과, dropout을 거친 출력.</dd>
   </dl></div>
   <div class="eq" data-tex="\tilde h_i = \frac{\Cg{m_i}\, h_i}{1 - \Co{p}}, \qquad \Cg{m_i} = \begin{cases}0 & \text{확률 } \Co{p}\\ 1 & \text{확률 } 1 - \Co{p}\end{cases}"></div>
-  <p class="say">쉽게 말하면: 매 step 다른 일부 neuron이 빠진 network로 배운다. 어느 neuron 하나에 기대지 못하니, 여러 neuron이 나눠서 일하게 된다. 1/(1 − p)를 곱해 평균 크기를 맞춘다.</p>
+  <p class="say">쉽게 말하면: 매 step 다른 일부 neuron이 빠진 network로 배운다. 어느 neuron 하나에 기대지 못하니, 여러 neuron이 나눠서 일하게 된다. 1/(1 − p)를 곱해 평균 크기를 맞춘다: p = 0.5, h = 1이면 h̃는 확률 0.5로 0, 확률 0.5로 2다. 한 번에는 6절처럼 8개 중 5개가 0일 수도 있지만, 평균은 0.5 × 0 + 0.5 × 2 = 1 = h. 그래서 eval() 때는 아무것도 곱하지 않는다.</p>
   <div class="stage">
     <div class="ctl">
       <label>p <input type="range" id="i7p" min="0.1" max="0.8" step="0.1" value="0.5"><output id="o7p"></output></label>
       <button type="button" id="b7a">학습 step 몇 번 보기</button>
     </div>
-    <canvas id="cv7a" aria-label="학습 step마다 무작위로 꺼지는 unit"></canvas>
+    <canvas id="cv7a" aria-label="학습 step마다 무작위로 꺼지는 neuron"></canvas>
   </div>
   <div class="calc">
-    <p class="h">예제: 점 60개(noise 많음)로 2-24-24-1 network를 500 epoch</p>
-    <div class="eq" data-tex="\text{dropout 없음}: \text{학습 } 98\%,\ \text{시험 } 79\% \qquad \text{dropout } 0.5: \text{학습 } 87\%,\ \text{시험 } 81\%"></div>
-    <div class="mean"><b>→ 뜻.</b> dropout은 학습 성적을 일부러 낮춰 외우기를 막는다. 학습과 시험의 차이가 19%p → 6%p로 준다 (seed 3개 평균).</div>
+    <p class="h">예제: 두 class 분류 (반달 두 개), 학습 점 60개 (noise 많음), 2-24-24-1 network, 500 epoch</p>
+    <div class="eq" data-tex="\begin{gathered}\text{dropout 없음}: \text{학습 } 98\%,\ \text{시험 } 79\% \\ \text{dropout } 0.5: \text{학습 } 87\%,\ \text{시험 } 81\%\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> % = 맞힌 비율 (accuracy, eval() mode로 잼). dropout은 외우기를 어렵게 만든다. 그 결과 학습 성적은 내려가고 시험 성적은 조금 오른다. 학습과 시험의 차이가 19%p → 6%p로 준다 (seed 3개 평균; 아래 그림은 seed 하나라 숫자가 조금 다르다).</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -240,15 +243,18 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
   <h2 data-short="L1, L2"><span class="no">8</span>L1과 L2 weight regularization</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>weight에 주는 벌을 |w|로 하느냐 w²로 하느냐가 무엇을 바꾸나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>L1, lasso</dt><dd>|w₁| + |w₂| + … 를 벌한다. 같은 크기의 점들 = 마름모.</dd>
-    <dt>L2, ridge</dt><dd>w₁² + w₂² + … 를 벌한다. 같은 크기의 점들 = 원. PyTorch의 weight_decay.</dd>
+    <dt>L1, lasso</dt><dd>|w₁| + |w₂| + … 를 벌한다. penalty 값이 같은 점들을 이으면 마름모.</dd>
+    <dt>L2, ridge</dt><dd>w₁² + w₂² + … 를 벌한다. penalty 값이 같은 점들을 이으면 원. 7장 optimizer의 weight_decay 설정이 이 L2 penalty다.</dd>
   </dl></div>
   <div class="eq" data-tex="J_{\text{L1}} = L + \Co{\lambda}\,(|w_1| + |w_2|), \qquad J_{\text{L2}} = L + \tfrac{\Co{\lambda}}{2}\,(w_1^2 + w_2^2)"></div>
-  <ul class="legend"><li>L1의 gradient = λ·sign(w): 작아도 같은 힘으로 0까지 민다</li><li>L2의 gradient = λ·w: 작아질수록 힘이 약해져 0 근처에서 멈춘다</li></ul>
+  <ul class="legend"><li>L1 penalty 부분의 gradient = λ·sign(w) (sign(w)는 w &gt; 0이면 +1, w &lt; 0이면 −1): w가 작아도 같은 힘으로 0까지 민다</li><li>L2 penalty 부분의 gradient = λ·w: 작아질수록 힘이 약해져 0 근처에서 멈춘다. ½은 이 gradient를 λw로 깔끔하게 하려고 붙였다 (5절의 λ와 2배 차이)</li></ul>
   <div class="calc">
-    <p class="h">예제: 벌이 없을 때의 답 w* = (2, 0.6)</p>
-    <div class="eq" data-tex="\Co{\lambda} = 0.5:\quad \text{L2} \to (1.343,\ 0.563), \qquad \text{L1} \to (1.740,\ \mathbf{0})"></div>
-    <div class="mean"><b>→ 뜻.</b> L1은 덜 중요한 w₂를 정확히 0으로 만든다(λ ≥ 0.34부터). 그래서 L1은 "쓸 feature 고르기"에 쓰인다.</div>
+    <p class="h">예제: 벌이 없을 때의 답 w* = (2, 0.6), λ = 0.5</p>
+    <div class="eq" data-tex="L = \tfrac12\big[(w_1-2)^2 + 0.8\,(w_1-2)(w_2-0.6) + 0.5\,(w_2-0.6)^2\big]"></div>
+    <div class="eq" data-tex="\begin{gathered}\text{L2: } J_{\text{L2}}\text{의 gradient} = 0\text{으로 놓으면} \\ 1.5\,w_1 + 0.4\,w_2 = 2.24,\quad 0.4\,w_1 + 1.0\,w_2 = 1.1 \\ \Rightarrow\; \mathbf w \approx (1.343,\ 0.563)\end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered}\text{L1: } w_2 = 0\text{으로 두면} \\ \tfrac{\partial J_{\text{L1}}}{\partial w_1} = (w_1-2) + 0.4\,(0-0.6) + \Co{\lambda} = 0 \\ \Rightarrow\; w_1 = 2.24 - 0.5 = 1.74,\quad \mathbf w = (1.74,\ \mathbf 0)\end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered}w_2 = 0\text{에서 L이 } w_2\text{를 0 밖으로 미는 힘} \\ -\tfrac{\partial L}{\partial w_2} = 0.204 + 0.4\,\Co{\lambda} \\ \text{L1의 힘 } \Co{\lambda}\text{가 이 힘 이상이면 } w_2 = 0\text{에 머문다} \\ \Co{\lambda} \ge 0.204 + 0.4\,\Co{\lambda} \;\Rightarrow\; \Co{\lambda} \ge 0.34\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> L1은 덜 중요한 w₂를 정확히 0으로 만든다 (λ ≥ 0.34부터). 덜 중요 = 0으로 해도 L이 조금만 커지는 weight: w₂ = 0이면 L이 약 0.06, w₁ = 0이면 1.36 커진다. 그래서 L1은 "쓸 feature 고르기"에 쓰인다. feature = model에 넣는 입력 값 하나 (예: 4장 iris의 꽃잎 길이). 그 입력에 곱하는 weight가 0이면 그 입력은 안 쓰는 셈이다.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -261,7 +267,7 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
     <canvas id="cv8" aria-label="L2의 원과 L1의 마름모, loss 등고선과 해의 경로"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> L2는 모든 weight를 고르게 줄이고, L1은 일부 weight를 정확히 0으로 만든다.</p>
+  <p class="key"><b>기억할 한 줄.</b> L2는 모든 weight를 0 쪽으로 줄이지만 정확히 0으로 만들지는 않고, L1은 일부 weight를 정확히 0으로 만든다.</p>
 </section>
 
 <!-- 9 -->
@@ -274,14 +280,14 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
       <tr><td>1 overfitting</td><td>시험 오차는 U자</td><td>degree 3: 0.095, degree 14: 4.9×10⁶</td></tr>
       <tr><td>2 나누기</td><td>train으로 배우고 dev로 고르고 test는 한 번</td><td>70 / 15 / 15</td></tr>
       <tr><td>3 k-fold</td><td>k번 학습해 검증 오차 평균</td><td>k = 5 → degree 5</td></tr>
-      <tr><td>4 code</td><td>train_test_split, KFold, DataLoader</td><td>70개 / batch 16 = 5 묶음</td></tr>
+      <tr><td>4 code</td><td>train_test_split, KFold, DataLoader</td><td>70개를 16개씩 → 5 batch (16×4 + 6)</td></tr>
       <tr><td>5 regularization</td><td>loss + λ × penalty</td><td>λ = 0.1: 시험 0.106</td></tr>
       <tr><td>6 train / eval</td><td>dropout·batchnorm이 mode에 따라 다르게</td><td>[0, 0, 2, …] vs [1, 1, 1, …]</td></tr>
       <tr><td>7 dropout</td><td>학습 때만 확률 p로 끈다</td><td>차이 19%p → 6%p</td></tr>
-      <tr><td>8 L1, L2</td><td>L1은 0을 만들고 L2는 고르게 줄인다</td><td>λ = 0.5: L1 w₂ = 0</td></tr>
+      <tr><td>8 L1, L2</td><td>L1은 0을 만들고 L2는 0 쪽으로 줄인다</td><td>λ = 0.5: L1 w₂ = 0</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(6장 Activation·Loss)에서는 activation, loss, normalization을 고르는 기준을 본다. 숫자는 <code>tools/ch05_numbers.py</code>와 browser의 같은 계산으로 확인했다 (dropout 숫자는 browser 학습).</p>
+  <p class="note">다음 장(6장 Activation·Loss)에서는 activation, loss, normalization을 고르는 기준을 본다. 숫자는 Python으로 다시 계산해 확인했다 (dropout 숫자는 이 page 그림과 같은 학습, seed 3개 평균).</p>
   <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
@@ -290,11 +296,10 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
       <tr><td><b>DataLoader</b></td><td>–</td><td>–</td><td>data를 batch로 꺼내 주는 PyTorch 도구.</td><td class="num">4</td></tr>
       <tr><td><b>dev</b></td><td>development (validation) set</td><td>검증 data</td><td>설정을 고르는 data.</td><td class="num">2</td></tr>
       <tr><td><b>dropout</b></td><td>–</td><td>dropout</td><td>학습 때 neuron을 무작위로 끈다.</td><td class="num">6, 7</td></tr>
-      <tr><td><b>k-fold</b></td><td>–</td><td>k겹</td><td>data를 k 묶음으로 나눠 k번 학습.</td><td class="num">3</td></tr>
+      <tr><td><b>k-fold</b></td><td>–</td><td>–</td><td>data를 k개 fold로 나눠 k번 학습.</td><td class="num">3</td></tr>
       <tr><td><b>L1, lasso</b></td><td>least absolute shrinkage and selection operator</td><td>–</td><td>|w|를 벌한다. weight를 0으로.</td><td class="num">8</td></tr>
-      <tr><td><b>L2, ridge</b></td><td>– (weight decay)</td><td>–</td><td>w²를 벌한다. 고르게 줄인다.</td><td class="num">5, 8</td></tr>
-      <tr><td><b>λ</b></td><td>lambda</td><td>람다</td><td>penalty의 세기.</td><td class="num">5, 8</td></tr>
-      <tr><td><b>LOO</b></td><td>leave-one-out</td><td>하나씩 빼기</td><td>k = data 수인 k-fold.</td><td class="num">3</td></tr>
+      <tr><td><b>L2, ridge</b></td><td>–</td><td>–</td><td>w²를 벌한다. 0 쪽으로 줄이지만 0은 안 만든다. PyTorch에서는 weight_decay 설정.</td><td class="num">5, 8</td></tr>
+      <tr><td><b>λ</b></td><td>lambda</td><td>–</td><td>penalty의 세기.</td><td class="num">5, 8</td></tr>
       <tr><td><b>overfitting</b></td><td>–</td><td>overfitting</td><td>학습 data를 외워 새 data에서 틀린다.</td><td class="num">1</td></tr>
       <tr><td><b>underfitting</b></td><td>–</td><td>underfitting</td><td>너무 단순해 학습 data도 못 맞힌다.</td><td class="num">1</td></tr>
     </tbody>

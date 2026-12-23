@@ -21,7 +21,7 @@
     <p class="tag">이 페이지 읽는 법</p>
     <ol>
       <li><b>알고 싶은 것</b>: 질문으로 시작한다.</li>
-      <li><b>이 절에 나오는 약자</b>: 모르는 말은 여기서 먼저 확인한다. 전체 목록은 맨 아래 <a href="#s14">약자 사전</a>에 있다.</li>
+      <li><b>이 절에 나오는 약자</b>: 모르는 말은 여기서 먼저 확인한다. 주요 약자 목록은 맨 아래 <a href="#s14">약자 사전</a>에 있다.</li>
       <li><b>예제</b>: 하려는 것 → 계산 → <span class="mean-chip">→ 뜻</span> 상자에서 그 숫자가 무엇을 말하는지.</li>
       <li><b>직접 해 보기</b>: 그림에 무엇이 있는지, 각 버튼과 slider가 무엇인지, 무엇을 해 보면 무엇이 보이는지. 그림 아래 회색 상자가 지금 설정의 결과를 숫자로 풀어 준다.</li>
       <li><b>기억할 한 줄</b>로 절을 닫는다. 왼쪽 메뉴(☰ 버튼으로 접고 편다)에서 절 사이를 오간다.</li>
@@ -49,14 +49,16 @@
   <h2 data-short="숫자로 바꾸기"><span class="no">1</span>세상을 숫자로: scalar, vector, matrix, tensor</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>사진, 글자, 소리는 숫자가 아니다. computer는 이것을 어떻게 계산하나? deep learning code에서 늘 보는 (32, 3, 224, 224) 같은 숫자는 무슨 뜻인가?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>scalar</dt><dd>(스칼라). 숫자 하나. 예: 온도 21.5.</dd>
-    <dt>vector</dt><dd>(벡터). 숫자를 한 줄로 늘어놓은 것. 예: [키, 몸무게] = [172, 68].</dd>
+    <dt>scalar</dt><dd>숫자 하나. 예: 오늘 기온 21.5.</dd>
+    <dt>vector</dt><dd>숫자를 한 줄로 늘어놓은 것. 예: [키, 몸무게] = [172, 68].</dd>
     <dt>matrix</dt><dd>(행렬). 숫자를 가로·세로 표로 늘어놓은 것. 흑백 사진이 그렇다.</dd>
-    <dt>tensor</dt><dd>(텐서). 숫자를 여러 방향(축)으로 늘어놓은 것의 일반 이름. scalar는 0축, vector는 1축, matrix는 2축 tensor다.</dd>
-    <dt>shape</dt><dd>(모양). 축마다 숫자가 몇 개인지 적은 것. 예: (28, 28) = 가로 28, 세로 28.</dd>
-    <dt>pixel</dt><dd><b>picture element</b> (화소). 사진의 점 하나. 흑백이면 밝기 숫자 하나, 컬러면 빨강·초록·파랑(RGB) 숫자 세 개.</dd>
-    <dt>channel</dt><dd>(채널). 컬러 사진의 R, G, B처럼 같은 자리에 겹쳐 있는 숫자 판의 수.</dd>
-    <dt>one-hot</dt><dd>(원-핫). 종류(class) 중 하나만 1이고 나머지는 0인 vector. 글자나 종류를 숫자로 바꾸는 가장 쉬운 방법.</dd>
+    <dt>tensor</dt><dd>숫자를 여러 방향(축)으로 늘어놓은 것의 일반 이름. scalar는 0축, vector는 1축, matrix는 2축 tensor다.</dd>
+    <dt>shape</dt><dd>(모양). 축마다 숫자가 몇 개인지 적은 것. 예: (28, 28) = 세로 28행, 가로 28열 (행이 먼저).</dd>
+    <dt>pixel</dt><dd><b>picture element</b> (화소). 사진의 점 하나. 흑백이면 숫자 하나, 컬러면 빨강·초록·파랑(RGB) 숫자 세 개.</dd>
+    <dt>channel</dt><dd>같은 자리에 겹친 숫자 판 하나. 컬러 사진은 R, G, B channel 3개다.</dd>
+    <dt>one-hot</dt><dd>종류(class) 중 하나만 1이고 나머지는 0인 vector. 글자나 종류를 숫자로 바꾸는 가장 쉬운 방법.</dd>
+    <dt>H, W</dt><dd><b>height, width</b>. 사진의 세로 pixel 수와 가로 pixel 수. (4절의 weight matrix W와는 다른 뜻이다.)</dd>
+    <dt>(4,), ()</dt><dd>(4,) = 축이 하나뿐인 shape를 Python에서 쓰는 법. () = 축이 없는 shape, 즉 scalar.</dd>
   </dl></div>
   <div class="idea">
     <p>deep learning model은 숫자만 계산한다. 그래서 모든 data를 먼저 숫자 묶음으로 바꾼다. 이 묶음의 "모양"이 shape다.</p>
@@ -71,8 +73,8 @@
       <g fill="var(--surface)" stroke="var(--ok)"><rect x="578" y="52" width="78" height="78" rx="3"/></g>
       <g fill="var(--sigwash)" stroke="var(--sig)"><rect x="566" y="64" width="78" height="78" rx="3"/></g>
       <text x="676" y="56" font-size="10.5" fill="var(--fa)">R</text><text x="664" y="68" font-size="10.5" fill="var(--ok)">G</text><text x="652" y="80" font-size="10.5" fill="var(--sig)">B</text>
-      <text x="83" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">scalar · 0축</text><text x="83" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape () · 온도 하나</text>
-      <text x="243" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">vector · 1축</text><text x="243" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (4,) · 특징 4개</text>
+      <text x="83" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">scalar · 0축</text><text x="83" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape () · 기온 하나</text>
+      <text x="243" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">vector · 1축</text><text x="243" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (4,) · 숫자 4개</text>
       <text x="409" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">matrix · 2축</text><text x="409" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (3, 3) · 흑백 사진</text>
       <text x="610" y="170" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">tensor · 3축</text><text x="610" y="188" font-size="10.5" text-anchor="middle" fill="var(--muted)">shape (3, H, W) · 컬러 사진</text>
     </svg>
@@ -83,7 +85,7 @@
     <tbody>
       <tr><td>오늘 기온</td><td>21.5</td><td>()</td><td class="num">1</td></tr>
       <tr><td>사람 한 명 (키, 몸무게)</td><td>[172, 68]</td><td>(2,)</td><td class="num">2</td></tr>
-      <tr><td>손글씨 숫자 흑백 사진</td><td>밝기 0~1의 표</td><td>(28, 28)</td><td class="num">784</td></tr>
+      <tr><td>손글씨 숫자 흑백 사진</td><td>진하기(검은 정도) 0~1의 표</td><td>(28, 28)</td><td class="num">784</td></tr>
       <tr><td>컬러 사진 한 장</td><td>R, G, B 표 세 장</td><td>(3, 224, 224)</td><td class="num">150,528</td></tr>
       <tr><td>컬러 사진 32장 묶음(batch)</td><td>위 tensor 32개</td><td>(32, 3, 224, 224)</td><td class="num">4,816,896</td></tr>
       <tr><td>종류 "개" (고양이, 개, 새 중)</td><td>one-hot [0, 1, 0]</td><td>(3,)</td><td class="num">3</td></tr>
@@ -99,11 +101,11 @@
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
       <ul>
-        <li><b>왼쪽</b>: 8 × 8 pixel 흑백 사진. 칸마다 밝기가 있다(흰색 0, 검정 1).</li>
+        <li><b>왼쪽</b>: 8 × 8 pixel 흑백 사진. 칸마다 진하기(검은 정도)가 있다(흰색 0, 검정 1).</li>
         <li><b>오른쪽</b>: 같은 사진을 숫자로 적은 matrix. computer가 실제로 보는 것은 이 숫자다.</li>
       </ul>
       <p class="tag">조작</p>
-      <dl><dt>칸 누르기</dt><dd>그 pixel 밝기가 0 → 0.5 → 1 → 0으로 바뀐다. 끌면서 칠할 수도 있다.</dd><dt>버튼</dt><dd>숫자 7을 그리거나, 지우거나, 흑백을 뒤집는다.</dd></dl>
+      <dl><dt>칸 누르기</dt><dd>그 pixel 값이 0 → 0.5 → 1 → 0으로 바뀐다. 끌면서 칠할 수도 있다.</dd><dt>버튼</dt><dd>숫자 7을 그리거나, 지우거나, 흑백을 뒤집는다.</dd></dl>
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li>"7 그리기"를 누르고 오른쪽 숫자에서 7 모양의 1들을 찾아보기. 사람 눈에는 그림, computer에는 숫자 64개다.</li>
@@ -126,7 +128,7 @@
     <dt>A<sub>ij</sub></dt><dd>A의 i번째 행, j번째 열에 있는 숫자.</dd>
     <dt>(m × n)</dt><dd>행 m개, 열 n개인 matrix의 shape. "m by n"이라고 읽는다.</dd>
   </dl></div>
-  <div class="idea"><p>transpose는 matrix를 대각선을 축으로 뒤집는 것이다. 첫 번째 행이 첫 번째 열이 된다. shape (m × n)이 (n × m)으로 바뀐다. 다음 절의 dot product와 matrix 곱에서 "모양을 맞추려고" 자주 쓴다.</p></div>
+  <div class="idea"><p>transpose는 matrix를 대각선을 축으로 뒤집는 것이다. 첫 번째 행이 첫 번째 열이 된다. shape (m × n)이 (n × m)으로 바뀐다. 쓰는 곳 하나: vector a, b를 세로(2 × 1)로 두면 dot product(3절)는 aᵀb로 쓴다. (1 × 2) @ (2 × 1) = (1 × 1)이라 결과는 숫자 하나다(shape 규칙은 4절). 예: a = (2, 1), b = (1, 3)이면 aᵀb = 2 × 1 + 1 × 3 = 5.</p></div>
   <div class="eq" data-tex="(A^\top)_{ij} = A_{ji}, \qquad A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}_{(2 \times 3)} \;\Rightarrow\; A^\top = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}_{(3 \times 2)}"></div>
   <div class="mean"><b>→ 뜻.</b> A의 1행 (1, 2, 3)이 Aᵀ의 1열이 되었다. 예: A<sub>23</sub> = 6은 Aᵀ<sub>32</sub> = 6으로 옮겨 간다. 숫자는 그대로이고 자리만 바뀐다.</div>
   <div class="stage">
@@ -160,18 +162,20 @@
     <dt>a · b</dt><dd><b>dot product</b> (내적). 같은 자리 숫자끼리 곱해서 모두 더한 값.</dd>
     <dt>|a|</dt><dd><b>norm</b> (길이). vector의 길이. √(a₁² + a₂² + …).</dd>
     <dt>θ</dt><dd><b>theta</b> (각도). 두 vector 사이의 각.</dd>
-    <dt>w, b</dt><dd><b>weight, bias</b> (가중치, 치우침). neuron이 입력 x에 곱하는 숫자들과 더하는 숫자 하나.</dd>
+    <dt>neuron</dt><dd>입력 숫자 여러 개를 받아 점수 하나를 내는 가장 작은 계산 단위(3장).</dd>
+    <dt>w, b</dt><dd><b>weight, bias</b> (가중치, 편향). neuron이 입력 x에 곱하는 숫자들과 더하는 숫자 하나.</dd>
   </dl></div>
   <div class="eq" data-tex="\mathbf{a} \cdot \mathbf{b} = \sum_{i} a_i b_i = |\mathbf{a}|\,|\mathbf{b}| \cos\theta"></div>
+  <p class="sym">두 번째 '='의 이유: 길이 1인 a = (1, 0)과 b = (cos θ, sin θ)이면 a · b = 1 × cos θ + 0 × sin θ = cos θ. 길이가 |a|, |b|이면 결과도 그만큼 곱해져 |a| |b| cos θ가 된다.</p>
   <div class="calc">
     <p class="h">예제 ①: a = (2, 1), b = (1, 3)</p>
     <p class="goal">하려는 것: 같은 자리끼리 곱해 더하고, 길이로 나눠 각도를 구한다.</p>
-    <div class="eq" data-tex="\mathbf{a} \cdot \mathbf{b} = 2 \times 1 + 1 \times 3 = 5, \qquad |\mathbf{a}| = \sqrt{2^2 + 1^2} = 2.236, \qquad |\mathbf{b}| = \sqrt{1^2 + 3^2} = 3.162"></div>
-    <div class="eq" data-tex="\cos\theta = \frac{5}{2.236 \times 3.162} = 0.707 \;\Rightarrow\; \theta = 45^\circ"></div>
-    <div class="mean"><b>→ 뜻.</b> dot product는 "두 vector가 얼마나 같은 쪽을 보나"를 잰다. 같은 방향이면 크고, 직각이면 0, 반대면 음수다. 길이로 나눈 cos θ만 보면 길이와 상관없이 방향만 비교한다(얼굴 인식이 쓰는 cosine similarity).</div>
+    <div class="eq" data-tex="\begin{gathered} \mathbf{a} \cdot \mathbf{b} = 2 \times 1 + 1 \times 3 = 5 \\ |\mathbf{a}| = \sqrt{2^2 + 1^2} = \sqrt{5} \approx 2.236 \\ |\mathbf{b}| = \sqrt{1^2 + 3^2} = \sqrt{10} \approx 3.162 \end{gathered}"></div>
+    <div class="eq" data-tex="\cos\theta = \frac{5}{\sqrt{5} \times \sqrt{10}} = \frac{1}{\sqrt{2}} \approx 0.707 \;\Rightarrow\; \theta = 45^\circ"></div>
+    <div class="mean"><b>→ 뜻.</b> dot product는 "두 vector가 얼마나 같은 쪽을 보나"를 잰다. 같은 방향이면 크고, 직각이면 0, 반대면 음수다. 길이로 나눈 cos θ는 길이와 상관없이 방향만 비교한다. 이 cos θ를 cosine similarity라 부른다(예: 두 얼굴 사진의 vector가 닮았는지 볼 때).</div>
     <p class="h">예제 ②: neuron 하나는 dot product 하나다</p>
     <p class="goal">하려는 것: 입력 x = (1, 2, 3), weight w = (0.5, −1, 2), bias b = 0.5일 때 neuron의 점수 z를 구한다.</p>
-    <div class="eq" data-tex="z = \mathbf{w} \cdot \mathbf{x} + b = 0.5 \times 1 + (-1) \times 2 + 2 \times 3 + 0.5 = 0.5 - 2 + 6 + 0.5 = 5"></div>
+    <div class="eq" data-tex="\begin{aligned} z = \mathbf{w} \cdot \mathbf{x} + b &= 0.5 \times 1 + (-1) \times 2 + 2 \times 3 + 0.5 \\ &= 0.5 - 2 + 6 + 0.5 = 5 \end{aligned}"></div>
     <div class="mean"><b>→ 뜻.</b> neuron은 "입력이 내가 좋아하는 모양(w)과 얼마나 닮았나"를 dot product로 잰다. 3번째 입력(3)에 큰 weight(2)가 곱해져 점수 대부분을 만들었다. 학습은 이 w와 b를 고치는 일이다(2~3장).</div>
   </div>
   <div class="stage">
@@ -203,6 +207,7 @@
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>AB, A @ B</dt><dd><b>matrix multiplication</b> (행렬 곱). Python에서는 @로 쓴다.</dd>
     <dt>W</dt><dd><b>weight matrix</b> (가중치 행렬). 행 하나가 neuron 하나의 weight다.</dd>
+    <dt>layer</dt><dd>같은 입력을 받는 neuron 여러 개의 묶음.</dd>
   </dl></div>
   <div class="idea">
     <p><b>규칙 하나</b>: 결과의 (i, j) 칸 = A의 i번째 행과 B의 j번째 열의 dot product.</p>
@@ -213,7 +218,7 @@
     <p class="h">예제: 결과의 1행 2열 한 칸</p>
     <p class="goal">하려는 것: A의 1행 (1, 2, 3)과 B의 2열 (0, 1, 1)의 dot product를 구한다.</p>
     <div class="eq" data-tex="(AB)_{12} = 1 \times 0 + 2 \times 1 + 3 \times 1 = 5"></div>
-    <div class="mean"><b>→ 뜻.</b> 2 × 2 = 4칸이므로 dot product를 4번 한 것이다. neuron layer로 보면, W의 행 하나가 neuron 하나의 weight이고 입력 x와의 matrix 곱 W x 한 번이 그 layer의 neuron 전부를 한꺼번에 계산한다. GPU는 이 곱을 아주 빨리 한다.</div>
+    <div class="mean"><b>→ 뜻.</b> 2 × 2 = 4칸이므로 dot product를 4번 한 것이다. layer로 보면 W의 행 하나가 neuron 하나의 weight다. 입력 x = (1, 2, 3)을 (3 × 1) 세로 vector로 두면, neuron이 2개인 layer에서 W (2 × 3) @ x (3 × 1) = (2 × 1), 즉 점수 2개가 한 번에 나온다. 여기에 b (2 × 1)를 더한 z = W x + b가 한 layer의 계산이다(3절 예제 ②는 그중 한 행). GPU는 이 곱을 아주 빨리 한다.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -236,19 +241,19 @@
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="softmax"><span class="no">5</span>softmax: 점수를 확률로 바꾸기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>model의 마지막 layer는 종류(class)마다 점수를 낸다. 예: 고양이 2.0, 개 1.0, 새 0.0. 이 점수를 "고양이일 확률 66%"처럼 바꾸려면?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>model의 마지막 layer는 종류(class)마다 점수를 낸다. 예: 고양이 2.0, 개 1.0, 새 0.0. 이 점수를 "고양이일 확률 약 66.5%"처럼 바꾸려면?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>logit</dt><dd>(로짓). softmax에 넣기 전의 점수 z. 음수일 수도 있다.</dd>
+    <dt>logit</dt><dd>softmax에 넣기 전의 점수 z. 음수일 수도 있다.</dd>
     <dt>e</dt><dd><b>Euler's number</b> (자연상수). 약 2.718. eᶻ는 z가 1 커질 때마다 2.718배 커진다.</dd>
-    <dt>T</dt><dd><b>temperature</b> (온도). 점수를 T로 나눈 뒤 softmax한다. T가 작으면 1등에 몰리고, 크면 고르게 퍼진다.</dd>
+    <dt>T</dt><dd><b>temperature</b> (온도). 예제 뒤에 쓴다: 점수를 T로 나눈 뒤 같은 softmax 계산을 한다. T가 작으면 1등에 몰리고, 크면 고르게 퍼진다.</dd>
   </dl></div>
-  <div class="eq" data-tex="\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}"></div>
+  <div class="eq" data-tex="\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}"></div>
   <p class="sym">두 단계다. ① 모든 점수를 eᶻ로 바꿔 양수로 만든다. ② 합으로 나눠 모두 더해 1이 되게 한다.</p>
   <div class="calc">
-    <p class="h">예제: z = (2, 1, 0), T = 1</p>
-    <div class="eq" data-tex="e^{2} = 7.389, \quad e^{1} = 2.718, \quad e^{0} = 1, \qquad \text{sum} = 11.107"></div>
-    <div class="eq" data-tex="\mathrm{softmax} = \left(\frac{7.389}{11.107},\ \frac{2.718}{11.107},\ \frac{1}{11.107}\right) = (0.665,\ 0.245,\ 0.090)"></div>
-    <div class="mean"><b>→ 뜻.</b> 점수 차이 1이 확률로는 약 2.7배 차이가 된다. 같은 점수에 T = 0.5를 쓰면 (0.867, 0.117, 0.016)으로 1등에 몰리고, T = 2면 (0.506, 0.307, 0.186)으로 퍼진다. 순서(1등)는 T와 상관없이 같다.</div>
+    <p class="h">예제: z = (2, 1, 0)</p>
+    <div class="eq" data-tex="e^{2} \approx 7.389, \quad e^{1} \approx 2.718, \quad e^{0} = 1, \qquad \text{sum} \approx 11.107"></div>
+    <div class="eq" data-tex="\begin{aligned} \mathrm{softmax} &= \left(\frac{7.389}{11.107},\ \frac{2.718}{11.107},\ \frac{1}{11.107}\right) \\ &\approx (0.665,\ 0.245,\ 0.090) \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> 점수 차이 1이 확률로는 약 2.7배 차이가 된다. temperature T는 점수를 T로 나눈 뒤 같은 계산을 하는 것이다(<span class="mi" data-tex="e^{z_i/T}">e^(z_i/T)</span>). 같은 점수에 T = 0.5를 쓰면 약 (0.867, 0.117, 0.016)으로 1등에 몰리고, T = 2면 약 (0.506, 0.307, 0.186)으로 퍼진다. 순서(1등)는 T와 상관없이 같다.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -259,7 +264,7 @@
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li>세 점수에 모두 5를 더해 보기(예: 7, 6, 5): 확률은 그대로다. softmax는 점수의 "차이"만 본다.</li>
-        <li>T를 0.2로: 거의 1등만 1이 된다. T를 5로: 거의 1/3씩 고르게 된다.</li>
+        <li>T를 0.2로: 거의 1등만 1이 된다. T를 5로: 약 (0.40, 0.33, 0.27), 1/3씩에 가까워진다.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -279,9 +284,10 @@
   <h2 data-short="log와 exp"><span class="no">6</span>log와 exp: 곱을 합으로 바꾸는 도구</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>deep learning의 loss 식에는 왜 ln(log)이 꼭 들어갈까?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>exp(x), eˣ</dt><dd><b>exponential</b> (지수 함수). e를 x번 곱한 값.</dd>
-    <dt>ln x</dt><dd><b>natural logarithm</b> (자연로그). "e를 몇 번 곱하면 x가 되나". exp의 반대.</dd>
-    <dt>underflow</dt><dd>(언더플로). 숫자가 너무 작아져 computer가 0으로 처리하는 것.</dd>
+    <dt>exp(x), eˣ</dt><dd><b>exponential</b> (지수 함수). e의 x제곱.</dd>
+    <dt>ln x</dt><dd><b>natural logarithm</b> (자연로그). "e를 몇 제곱해야 x가 되나" (eʸ = x인 y). exp의 반대.</dd>
+    <dt>underflow</dt><dd>숫자가 너무 작아져 computer가 0으로 처리하는 것.</dd>
+    <dt>loss</dt><dd>model이 얼마나 틀렸는지 재는 숫자 하나. 작을수록 좋다(7절의 cross-entropy가 대표).</dd>
   </dl></div>
   <div class="idea">
     <ul>
@@ -292,10 +298,11 @@
   </div>
   <div class="calc">
     <p class="h">예제 ①: 곱이 합이 된다</p>
-    <div class="eq" data-tex="\ln(0.9 \times 0.8) = \ln 0.72 = -0.3285 = \ln 0.9 + \ln 0.8 = -0.1054 + (-0.2231)"></div>
+    <div class="eq" data-tex="\begin{gathered} \ln(0.9 \times 0.8) = \ln 0.72 \approx -0.3285 \\ \ln 0.9 + \ln 0.8 \approx -0.1054 + (-0.2231) = -0.3285 \end{gathered}"></div>
     <p class="h">예제 ②: 작은 확률을 200번 곱하면</p>
-    <div class="eq" data-tex="0.01^{200} = 10^{-400} \;\rightarrow\; 0 \ (\text{underflow}), \qquad \ln\!\left(0.01^{200}\right) = 200 \times \ln 0.01 = 200 \times (-4.605) = -921.0"></div>
-    <div class="mean"><b>→ 뜻.</b> computer의 숫자(float64)는 약 10⁻³⁰⁸보다 작으면 0이 된다. 확률을 그대로 곱하면 금방 0이 되지만, log를 쓰면 −921 같은 보통 숫자로 남는다. 그래서 deep learning은 확률 대신 log 확률로 계산한다.</div>
+    <p class="goal">하려는 것: data 200개를 모두 맞힐 확률은 data마다 맞힐 확률의 곱이다. 그 확률이 모두 0.01이라면:</p>
+    <div class="eq" data-tex="\begin{aligned} 0.01^{200} &= 10^{-400} \;\rightarrow\; 0 \ (\text{underflow}) \\ \ln\!\left(0.01^{200}\right) &= 200 \times \ln 0.01 \\ &\approx 200 \times (-4.605) = -921.0 \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> float64(Python과 NumPy가 소수를 저장하는 보통 형식)는 약 10⁻³²⁴보다 작은 수를 0으로 만든다. 확률을 그대로 곱하면 금방 0이 되지만, log를 쓰면 −921 같은 보통 숫자로 남는다: 곱 대신 ln p를 200번 더한 것이고, − 부호를 붙이면 7절 cross-entropy 200개의 합이다. 그래서 deep learning은 확률 대신 log 확률로 계산한다.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -304,7 +311,7 @@
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li>x를 1로: ln 1 = 0. 확률 1(확실함)의 log는 0이다.</li>
-        <li>x를 0.05까지 줄이기: ln x가 −3 아래로 빠르게 내려간다. 작은 확률일수록 log가 크게 음수다.</li>
+        <li>x를 0.05까지 줄이기: ln x가 약 −3(−2.996)까지 빠르게 내려간다. 작은 확률일수록 log가 크게 음수다.</li>
       </ol>
     </div>
     <div class="ctl"><label>x <input type="range" id="i6x" min="0.05" max="4" step="0.05" value="2"><output id="o6x"></output></label></div>
@@ -319,24 +326,28 @@
   <h2 data-short="entropy, cross-entropy"><span class="no">7</span>entropy와 cross-entropy: 놀람의 평균</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>model이 "정답이 개일 확률 0.7"이라고 했다. 이 답은 얼마나 틀렸나? 숫자 하나로 재는 방법이 cross-entropy이고, 분류 model은 거의 모두 이것을 loss로 쓴다.</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>surprise</dt><dd>(놀람). 확률 p인 일이 일어났을 때 −ln p. 드문 일일수록 크다.</dd>
-    <dt>H(p)</dt><dd><b>entropy</b> (엔트로피). 놀람의 평균. 결과가 얼마나 예측하기 어려운가.</dd>
-    <dt>CE</dt><dd><b>cross-entropy</b> (교차 엔트로피). 정답 distribution y와 예측 distribution ŷ 사이의 놀람. 정답이 one-hot이면 −ln(정답에 준 확률).</dd>
-    <dt>nat, bit</dt><dd>정보량의 단위. ln으로 재면 nat, log₂로 재면 bit. 1 bit = 0.693 nat.</dd>
+    <dt>surprise</dt><dd>(놀람). 확률 p인 일이 일어났을 때 −ln p. 드문 일일수록 크다. ln을 쓰는 이유: 서로 상관없는 두 일이 함께 일어날 확률은 곱이지만, 놀람은 더해지게 하려고(6절의 곱 → 합). − 부호는 음수인 ln p를 양수로 바꾼다.</dd>
+    <dt>H(p)</dt><dd><b>entropy</b>. 놀람의 평균. 결과가 얼마나 예측하기 어려운가.</dd>
+    <dt>distribution</dt><dd>(분포). 가능한 결과마다 확률을 적은 목록. 예: (0.2, 0.7, 0.1).</dd>
+    <dt>CE</dt><dd><b>cross-entropy</b>. 정답 distribution y와 예측 distribution ŷ 사이의 놀람. 정답이 one-hot이면 −ln(정답에 준 확률).</dd>
+    <dt>c</dt><dd>class 번호. y<sub>c</sub>, ŷ<sub>c</sub> = 정답과 예측에서 class c의 확률.</dd>
+    <dt>nat, bit</dt><dd>정보량의 단위. ln으로 재면 nat, log₂로 재면 bit. 1 bit = ln 2 nat ≈ 0.693 nat.</dd>
   </dl></div>
-  <div class="eq" data-tex="\text{surprise} = -\ln p, \qquad H(p) = -\sum_i p_i \ln p_i, \qquad \mathrm{CE}(\mathbf{y}, \hat{\mathbf{y}}) = -\sum_c y_c \ln \hat{y}_c = -\ln \hat{y}_{\text{correct}}"></div>
+  <div class="eq" data-tex="\begin{gathered} \text{surprise} = -\ln p, \qquad H(p) = -\sum_i p_i \ln p_i \\ \mathrm{CE}(\mathbf{y}, \hat{\mathbf{y}}) = -\sum_c y_c \ln \hat{y}_c \end{gathered}"></div>
+  <p class="sym">정답 y가 one-hot이면 Σ에서 정답 칸 하나만 남아 <span class="mi" data-tex="\mathrm{CE} = -\ln \hat{y}_{\text{correct}}">CE = −ln ŷ_correct</span>(정답에 준 확률의 −ln)이다.</p>
   <div class="calc">
     <p class="h">예제 ①: 동전의 entropy</p>
-    <div class="eq" data-tex="H(0.5) = -(0.5 \ln 0.5 + 0.5 \ln 0.5) = 0.693\ \text{nat} = 1\ \text{bit}, \qquad H(0.9) = 0.325, \qquad H(0.99) = 0.056"></div>
-    <div class="mean"><b>→ 뜻.</b> 반반 동전은 결과를 가장 예측하기 어렵다(entropy 최대). 앞면이 99% 나오는 동전은 거의 놀랄 일이 없다(0.056).</div>
+    <p class="goal">H(0.9)처럼 숫자 하나만 쓰는 것은 결과가 두 개(앞면, 뒷면)일 때의 줄임 표기다. 앞면 확률 p를 알면 뒷면은 1 − p로 정해진다.</p>
+    <div class="eq" data-tex="\begin{aligned} H(0.5) &= -(0.5 \ln 0.5 + 0.5 \ln 0.5) = \ln 2\ \text{nat} \\ &= 1\ \text{bit} \approx 0.693\ \text{nat} \\ H(0.9) &= -(0.9 \ln 0.9 + 0.1 \ln 0.1) \\ &\approx 0.095 + 0.230 = 0.325\ \text{nat} \\ H(0.99) &= -(0.99 \ln 0.99 + 0.01 \ln 0.01) \\ &\approx 0.010 + 0.046 = 0.056\ \text{nat} \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b> 반반 동전은 결과를 가장 예측하기 어렵다(entropy 최대). 앞면이 99% 나오는 동전은 거의 놀랄 일이 없다(0.056 nat).</div>
     <p class="h">예제 ②: 결과가 셋 이상일 때</p>
-    <p class="goal">하려는 것: Σ는 일어날 수 있는 모든 결과를 더한다. 결과가 n개면 n개 항이다. H(0.9)처럼 숫자 하나만 쓰는 것은 결과가 두 개일 때의 줄임 표기다(하나를 알면 나머지가 1 − p로 정해진다). 셋 이상이면 H(0.5, 0.3, 0.2)처럼 확률을 모두 적는다.</p>
-    <div class="eq" data-tex="H(0.5,\ 0.3,\ 0.2) = -(0.5 \ln 0.5 + 0.3 \ln 0.3 + 0.2 \ln 0.2) = 0.347 + 0.361 + 0.322 = 1.030"></div>
+    <p class="goal">하려는 것: Σ는 일어날 수 있는 모든 결과를 더한다. 결과가 n개면 n개 항이다. 셋 이상이면 H(0.5, 0.3, 0.2)처럼 확률을 모두 적는다.</p>
+    <div class="eq" data-tex="\begin{aligned} H(0.5,\ 0.3,\ 0.2) &= -(0.5 \ln 0.5 + 0.3 \ln 0.3 + 0.2 \ln 0.2) \\ &\approx 0.347 + 0.361 + 0.322 = 1.030\ \text{nat} \end{aligned}"></div>
     <div class="eq" data-tex="H\!\left(\tfrac{1}{n}, \ldots, \tfrac{1}{n}\right) = \ln n"></div>
-    <div class="mean"><b>→ 뜻.</b> 결과가 n개일 때 entropy는 모두 같은 확률(1/n)일 때 가장 크고, 그 값이 ln n이다: 동전 ln 2 = 0.693, 가위바위보 ln 3 = 1.099, 주사위 ln 6 = 1.792, ImageNet 1000 class ln 1000 = 6.908. (0.5, 0.3, 0.2)는 0.5 쪽으로 쏠려 있어 예측이 조금 쉽고, 그래서 1.030으로 ln 3보다 작다. 분류 model에서는 softmax가 class K개의 확률을 내므로 Σ도 K개 항이다(MNIST는 10개). cross-entropy의 Σ도 K개 항인데, 정답이 one-hot이면 정답 칸 하나만 남는다(예제 ③).</div>
+    <div class="mean"><b>→ 뜻.</b> 결과가 n개일 때 entropy는 모두 같은 확률(1/n)일 때 가장 크고, 그 값이 ln n이다: 동전 ln 2 ≈ 0.693, 가위바위보 ln 3 ≈ 1.099, 주사위 ln 6 ≈ 1.792. (0.5, 0.3, 0.2)는 0.5 쪽으로 쏠려 있어 예측이 조금 쉽고, 그래서 1.030으로 ln 3보다 작다. 분류 model에서는 softmax가 class K개의 확률을 내므로 Σ도 K개 항이다(손글씨 숫자 0~9라면 10개). cross-entropy의 Σ도 K개 항인데, 정답이 one-hot이면 정답 칸 하나만 남는다(예제 ③).</div>
     <p class="h">예제 ③: 정답이 "개"일 때 두 model의 cross-entropy</p>
     <p class="goal">하려는 것: 정답 y = (0, 1, 0)(고양이, 개, 새). one-hot이라 정답 칸의 −ln만 남는다.</p>
-    <div class="eq" data-tex="\hat{\mathbf{y}}_A = (0.2,\ 0.7,\ 0.1): \ \mathrm{CE} = -\ln 0.7 = 0.357, \qquad \hat{\mathbf{y}}_B = (0.6,\ 0.3,\ 0.1): \ \mathrm{CE} = -\ln 0.3 = 1.204"></div>
+    <div class="eq" data-tex="\begin{gathered} \hat{\mathbf{y}}_A = (0.2,\ 0.7,\ 0.1): \ \mathrm{CE} = -\ln 0.7 \approx 0.357\ \text{nat} \\ \hat{\mathbf{y}}_B = (0.6,\ 0.3,\ 0.1): \ \mathrm{CE} = -\ln 0.3 \approx 1.204\ \text{nat} \end{gathered}"></div>
     <div class="mean"><b>→ 뜻.</b> model A는 정답에 0.7을 줘서 loss가 작고, model B는 정답에 0.3만 줘서 loss가 3배 이상 크다. 정답에 확률 1을 주면 loss는 0이다. 학습은 이 숫자를 줄이는 방향으로 weight를 고친다. PyTorch의 nn.CrossEntropyLoss가 이 계산(softmax + −ln)을 한다.</div>
   </div>
   <div class="stage">
@@ -373,7 +384,7 @@
   </dl></div>
   <div class="calc">
     <p class="h">예제: 점수 v = (2.0, 3.5, 1.2) (고양이, 개, 새)</p>
-    <div class="eq" data-tex="\max(\mathbf{v}) = 3.5, \quad \operatorname{argmax}(\mathbf{v}) = 1, \qquad \min(\mathbf{v}) = 1.2, \quad \operatorname{argmin}(\mathbf{v}) = 2"></div>
+    <div class="eq" data-tex="\begin{gathered} \max(\mathbf{v}) = 3.5, \quad \operatorname{argmax}(\mathbf{v}) = 1 \\ \min(\mathbf{v}) = 1.2, \quad \operatorname{argmin}(\mathbf{v}) = 2 \end{gathered}"></div>
     <div class="mean"><b>→ 뜻.</b> max는 "얼마나"를, argmax는 "어디"를 알려 준다. 분류에서 답은 argmax다. index 1(0부터 세므로 두 번째) = "개". softmax는 순서를 바꾸지 않으므로 점수의 argmax와 확률의 argmax는 같다. 그래서 답만 필요하면 softmax 없이 점수에서 바로 argmax를 해도 된다. 2장의 gradient descent는 loss의 argmin(loss를 가장 작게 하는 weight)을 찾는 일이다.</div>
   </div>
   <div class="stage mapstage">
@@ -392,17 +403,19 @@
       <text x="410" y="22" font-size="13" font-weight="600" fill="var(--ink)">학습: loss를 가장 작게 하는 weight (argmin)</text>
       <path d="M440 50V190H760" fill="none" stroke="var(--muted)"/>
       <text x="446" y="56" font-size="11" fill="var(--muted)">loss</text>
-      <text x="760" y="207" font-size="11" text-anchor="end" fill="var(--muted)">weight w</text>
+      <text x="760" y="222" font-size="11" text-anchor="end" fill="var(--muted)">weight w</text>
+      <path d="M500 190v4M560 190v4M620 190v4M680 190v4M740 190v4M436 154h4M436 118h4M436 82h4" stroke="var(--muted)"/>
+      <g font-size="10" fill="var(--muted)" style="font-family: var(--mono);"><g text-anchor="middle"><text x="440" y="203">0</text><text x="500" y="203">1</text><text x="560" y="203">2</text><text x="620" y="203">3</text><text x="680" y="203">4</text><text x="740" y="203">5</text></g><g text-anchor="end"><text x="434" y="158">1</text><text x="434" y="122">2</text><text x="434" y="86">3</text></g></g>
       <path d="M440 121.6Q590 247.6 740 58.6" fill="none" stroke="var(--sig)" stroke-width="2.4"/>
       <path d="M560 172V190M440 172H560" stroke="var(--fa)" stroke-dasharray="4 3"/>
       <circle cx="560" cy="172" r="5.5" fill="var(--fa)"/>
       <text x="446" y="166" font-size="11.5" font-weight="700" fill="var(--fa)">min = 0.5</text>
-      <text x="560" y="207" font-size="12" font-weight="700" text-anchor="middle" fill="var(--fa)">argmin = 2</text>
-      <text x="560" y="223" font-size="11" text-anchor="middle" fill="var(--muted)">(loss가 가장 작아지는 w)</text>
+      <text x="560" y="218" font-size="12" font-weight="700" text-anchor="middle" fill="var(--fa)">argmin = 2</text>
+      <text x="560" y="234" font-size="11" text-anchor="middle" fill="var(--muted)">(loss가 가장 작아지는 w)</text>
       <circle cx="680" cy="121.6" r="5" fill="var(--ok)"/>
       <path d="M674 128L630 152" fill="none" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#m8-arrow)"/>
-      <text x="575" y="74" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">2장: gradient를 따라 내려가</text>
-      <text x="575" y="90" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">argmin을 찾는다</text>
+      <text x="575" y="74" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">2장: gradient의 반대 방향으로</text>
+      <text x="575" y="90" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--ok)">내려가 argmin을 찾는다</text>
     </svg>
   </div>
   <p class="key"><b>기억할 한 줄.</b> max = 가장 큰 값, argmax = 그 값의 자리. 분류의 답은 argmax, 학습의 목표는 loss의 argmin이다.</p>
@@ -413,7 +426,8 @@
   <h2 data-short="평균, variance, SD"><span class="no">9</span>mean, variance, standard deviation: 가운데와 퍼짐</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>model을 5번 학습했더니 accuracy가 매번 조금씩 다르다. "보통 얼마"이고 "얼마나 흔들리나"를 숫자 두 개로 말하려면?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>x̄, μ</dt><dd><b>mean</b> (평균). x̄ = 가진 data의 평균, μ = 전체(population)의 참 평균.</dd>
+    <dt>accuracy</dt><dd>맞힌 data 수 ÷ 전체 data 수. 예: 100장 중 82장을 맞히면 0.82.</dd>
+    <dt>x̄</dt><dd><b>mean</b> (평균). 가진 data의 평균.</dd>
     <dt>variance, σ²</dt><dd>(분산). 평균에서 떨어진 거리의 제곱의 평균.</dd>
     <dt>SD, σ</dt><dd><b>standard deviation</b> (표준편차). variance의 제곱근. data와 같은 단위의 "보통 퍼짐".</dd>
     <dt>n − 1</dt><dd>sample에서 variance를 구할 때 n 대신 n − 1로 나누는 보정(sample variance).</dd>
@@ -422,9 +436,9 @@
   <div class="calc">
     <p class="h">예제: x = (2, 4, 4, 4, 5, 5, 7, 9)</p>
     <div class="eq" data-tex="\bar{x} = \frac{2 + 4 + 4 + 4 + 5 + 5 + 7 + 9}{8} = \frac{40}{8} = 5"></div>
-    <div class="eq" data-tex="\sum (x_i - 5)^2 = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32, \qquad \sigma^2 = \frac{32}{8} = 4, \qquad \sigma = 2"></div>
+    <div class="eq" data-tex="\begin{gathered} \sum (x_i - 5)^2 = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32 \\ \sigma^2 = \frac{32}{8} = 4, \qquad \sigma = 2 \end{gathered}"></div>
     <p class="goal">한 칸 예: 첫 값 2는 평균 5에서 −3 떨어져 있고, 제곱하면 9다. 제곱을 쓰는 이유는 위아래 거리가 서로 지워지지 않게 하려는 것이다.</p>
-    <div class="mean"><b>→ 뜻.</b> 이 data는 "보통 5이고, 보통 ±2 정도 퍼져 있다". 가진 data가 전체의 일부(sample)이면 n − 1로 나눠 32 ÷ 7 = 4.571, SD 2.138로 조금 크게 잡는다. NumPy의 np.var는 기본이 n으로, PyTorch의 torch.var는 기본이 n − 1로 나눈다.</div>
+    <div class="mean"><b>→ 뜻.</b> 이 data는 "보통 5이고, 보통 ±2 정도 퍼져 있다". 가진 data가 전체의 일부(sample)이면, x̄는 바로 그 data에서 거리 제곱 합이 가장 작아지는 점이라서 이 합은 전체의 참 평균에서 잰 것보다 늘 작거나 같다. 그래서 n − 1로 나눠 조금 크게 잡는다: 32 ÷ 7 ≈ 4.571, SD ≈ 2.138. NumPy의 np.var는 기본이 n으로, PyTorch의 torch.var는 기본이 n − 1로 나눈다.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -450,25 +464,24 @@
 <!-- 10 -->
 <section id="s10">
   <h2 data-short="sampling과 seed"><span class="no">10</span>random sampling과 seed: 우연을 다시 만들기</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>deep learning은 무작위를 많이 쓴다(처음 weight, data 섞기, dropout). 그러면 결과가 매번 다르다. 얼마나 다르고, 같은 결과를 다시 얻으려면 어떻게 하나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>deep learning은 무작위를 많이 쓴다(처음 weight, data 섞기). 그러면 결과가 매번 다르다. 얼마나 다르고, 같은 결과를 다시 얻으려면 어떻게 하나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>population, sample</dt><dd>(모집단, 표본). 전체와, 그중 뽑은 일부.</dd>
-    <dt>sampling variability</dt><dd>(표본 변동). sample을 다시 뽑을 때마다 평균 같은 숫자가 달라지는 것.</dd>
     <dt>SE</dt><dd><b>standard error</b> (표준오차). sample 평균이 흔들리는 정도 = σ ÷ √n.</dd>
     <dt>seed</dt><dd>(씨앗). 무작위 숫자 생성기의 시작값. seed가 같으면 "무작위" 숫자도 똑같이 나온다.</dd>
   </dl></div>
-  <div class="eq" data-tex="\mathrm{SE} = \frac{\sigma}{\sqrt{n}}: \qquad \sigma = 10,\ n = 10 \Rightarrow 3.16, \qquad n = 100 \Rightarrow 1.0"></div>
-  <div class="mean"><b>→ 뜻.</b> 시험 점수가 평균 70, SD 10인 집단에서 10명을 뽑아 평균을 내면 보통 ±3.2 정도 흔들린다. 100명이면 ±1로 줄어든다. 100배 많이 뽑아야 흔들림이 1/10이 된다(√100 = 10).</div>
+  <div class="eq" data-tex="\begin{gathered} \mathrm{SE} = \frac{\sigma}{\sqrt{n}}, \qquad \sigma = 10 \\ n = 10:\ \frac{10}{\sqrt{10}} \approx 3.16, \qquad n = 100:\ \frac{10}{\sqrt{100}} = 1.0 \end{gathered}"></div>
+  <div class="mean"><b>→ 뜻.</b> 시험 점수가 평균 70, SD 10인 집단에서 10명을 뽑아 평균을 내면 보통 ±3.2 정도 흔들린다. 100명(10배)이면 ±1로, 약 1/3(1/√10 ≈ 0.32)로 줄어든다. 흔들림을 1/10로 줄이려면 100배(1,000명)를 뽑아야 한다(√100 = 10).</div>
   <div class="codebox"><pre><code>import numpy as np, torch
-np.random.seed(42); print(np.random.rand(3))   # [0.3745 0.9507 0.732 ]
-np.random.seed(42); print(np.random.rand(3))   # 다시 똑같이 [0.3745 0.9507 0.732 ]
+np.random.seed(42); print(np.random.rand(3))   # [0.37454012 0.95071431 0.73199394]
+np.random.seed(42); print(np.random.rand(3))   # 다시 똑같이 [0.37454012 0.95071431 0.73199394]
 torch.manual_seed(42)                          # PyTorch도 seed를 따로 정한다</code></pre></div>
   <div class="stage">
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
       <ul>
         <li><b>왼쪽</b> 회색 = population: 시험 점수(평균 70, SD 10)가 어떻게 퍼져 있나.</li>
-        <li><b>오른쪽</b> 파랑 = n명을 뽑아 낸 평균들을 모은 histogram. 빨간 곡선 = 이론이 예측하는 모양(가운데 70, 폭 SE).</li>
+        <li><b>오른쪽</b> 파랑 = n명을 뽑아 낸 평균들을 모은 histogram(값의 구간마다 몇 개 나왔는지 센 막대 그림). 빨간 곡선 = 가운데 70, SD = SE인 종 모양 곡선. SE는 바로 이 sample 평균들의 SD다.</li>
       </ul>
       <p class="tag">조작</p>
       <dl><dt>n</dt><dd>sample 하나에 뽑는 사람 수.</dd><dt>뽑기 버튼</dt><dd>sample을 1번 또는 1,000번 뽑아 평균을 쌓는다.</dd><dt>seed</dt><dd>이 숫자로 sample 1개를 뽑는다. 같은 seed는 항상 같은 sample을 준다.</dd></dl>
@@ -496,23 +509,26 @@ torch.manual_seed(42)                          # PyTorch도 seed를 따로 정�
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>t</dt><dd><b>t statistic</b> (t 값). 평균 차이 ÷ 그 차이의 흔들림(SE). "신호 ÷ noise".</dd>
     <dt>df</dt><dd><b>degrees of freedom</b> (자유도). data 수에서 정해지는 숫자. t distribution의 모양을 정한다.</dd>
-    <dt>p-value</dt><dd>(유의확률). 진짜 차이가 0인데도 이만큼 큰 t가 우연히 나올 확률. 보통 0.05보다 작으면 "우연이라 보기 어렵다"고 한다.</dd>
+    <dt>t distribution</dt><dd>진짜 차이가 0일 때 t가 어떤 값으로 나오는지 보여 주는 종 모양 곡선(아래 그림).</dd>
+    <dt>p-value</dt><dd>(유의확률). 진짜 차이가 0인데도 |t|가 이만큼 또는 더 크게(양쪽 모두) 우연히 나올 확률. 보통 0.05보다 작으면 "우연이라 보기 어렵다"고 한다.</dd>
     <dt>Welch</dt><dd><b>Bernard L. Welch의 이름</b>. 두 그룹의 퍼짐이 달라도 쓸 수 있는 t-test.</dd>
   </dl></div>
   <div class="eq" data-tex="t = \frac{\bar{x}_B - \bar{x}_A}{\sqrt{\dfrac{s_A^2}{n_A} + \dfrac{s_B^2}{n_B}}}"></div>
+  <p class="sym">x̄<sub>A</sub>, x̄<sub>B</sub> = 그룹 평균, s<sub>A</sub>, s<sub>B</sub> = 그룹의 SD(n − 1로 나눔), n<sub>A</sub>, n<sub>B</sub> = 그룹의 실행 수(여기서 5). 이 식이 Welch t-test다(두 그룹의 퍼짐이 달라도 쓸 수 있다).</p>
   <div class="calc">
     <p class="h">예제: A = (0.81, 0.83, 0.80, 0.82, 0.84), B = (0.84, 0.86, 0.83, 0.85, 0.87)</p>
-    <p class="goal">① 평균: A 0.82, B 0.85, 차이 0.03. ② 각 그룹의 SD(n − 1로 나눔)는 둘 다 0.0158이다.</p>
-    <div class="eq" data-tex="\mathrm{SE}_{\text{diff}} = \sqrt{\frac{0.0158^2}{5} + \frac{0.0158^2}{5}} = \sqrt{0.00005 + 0.00005} = 0.01, \qquad t = \frac{0.03}{0.01} = 3.0"></div>
-    <div class="eq" data-tex="df = 8, \qquad p = 0.017"></div>
-    <div class="mean"><b>→ 뜻.</b> 차이(0.03)가 그 흔들림(0.01)의 3배라 우연이라 보기 어렵다(p = 0.017 &lt; 0.05). 같은 0.03 차이라도 흔들림이 0.03이면 t = 1로 우연일 수 있다. 그래서 model을 비교할 때는 여러 seed로 여러 번 돌려서 평균과 흔들림을 함께 본다.</div>
+    <p class="goal">① 평균: A 0.82, B 0.85, 차이 0.03. ② 각 그룹의 variance(n − 1로 나눔): 평균과의 거리 제곱 합이 둘 다 0.001이라 s² = 0.001 ÷ 4 = 0.00025 (SD s ≈ 0.0158).</p>
+    <div class="eq" data-tex="\begin{aligned} \mathrm{SE}_{\text{diff}} &= \sqrt{\frac{0.00025}{5} + \frac{0.00025}{5}} \\ &= \sqrt{0.00005 + 0.00005} = 0.01 \\ t &= \frac{0.03}{0.01} = 3.0 \end{aligned}"></div>
+    <div class="eq" data-tex="df = 5 + 5 - 2 = 8, \qquad p \approx 0.017"></div>
+    <p class="goal">df: 두 그룹의 SD와 실행 수가 같으면 Welch 식의 df도 5 + 5 − 2 = 8이다. p: 아래 그림의 t distribution(df 8)에서 |t| ≥ 3.0인 양쪽 끝 넓이(빨간 부분). code로는 scipy.stats.ttest_ind(B, A, equal_var=False)가 t와 p를 계산한다.</p>
+    <div class="mean"><b>→ 뜻.</b> 차이(0.03)가 그 흔들림(0.01)의 3배라 우연이라 보기 어렵다(p ≈ 0.017 &lt; 0.05). 같은 0.03 차이라도 흔들림이 0.03이면 t = 1로 우연일 수 있다. 그래서 model을 비교할 때는 여러 seed로 여러 번 돌려서 평균과 흔들림을 함께 본다.</div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
       <ul><li><span class="sw" style="--k: var(--miss)"></span>주황 점 = model A의 실행마다 accuracy, <span class="sw" style="--k: var(--sig)"></span>파란 점 = model B. 굵은 세로선 = 평균, 가로 막대 = 평균 ± SE.</li></ul>
       <p class="tag">조작</p>
-      <dl><dt>참 차이</dt><dd>B가 실제로 얼마나 좋은지(시뮬레이션이라 정할 수 있다).</dd><dt>noise SD</dt><dd>실행마다 흔들리는 정도.</dd><dt>n</dt><dd>model마다 실행 횟수(seed 수).</dd><dt>다시 뽑기</dt><dd>같은 설정으로 실험을 새로 한 번 한다. 처음 화면은 위 예제의 숫자다.</dd><dt>200번 반복</dt><dd>지금 설정으로 새 실험을 200번 해서 p &lt; 0.05가 몇 번 나오는지 센다.</dd></dl>
+      <dl><dt>참 차이</dt><dd>B가 실제로 얼마나 좋은지(simulation이라 정할 수 있다).</dd><dt>noise SD</dt><dd>실행마다 흔들리는 정도.</dd><dt>n</dt><dd>model마다 실행 횟수(seed 수).</dd><dt>다시 뽑기</dt><dd>같은 설정으로 실험을 새로 한 번 한다. 처음 화면은 위 예제의 숫자다.</dd><dt>200번 반복</dt><dd>지금 설정으로 새 실험을 200번 해서 p &lt; 0.05가 몇 번 나오는지 센다.</dd></dl>
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li>참 차이 0.03, noise 0.016, n = 5에서 몇 번 다시 뽑기: t가 대개 2~4 근처이고 p는 자주 0.05 아래다. 200번 반복하면 약 70%가 p &lt; 0.05다.</li>
@@ -538,17 +554,17 @@ torch.manual_seed(42)                          # PyTorch도 seed를 따로 정�
   <h2 data-short="Python·NumPy·PyTorch"><span class="no">12</span>Python, NumPy, PyTorch 첫걸음</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>위의 계산을 code로는 어떻게 쓰나? NumPy와 PyTorch는 무엇이 같고 무엇이 다른가?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>NumPy</dt><dd><b>Numerical Python</b>. 숫자 배열(array) 계산 library. CPU에서 돈다.</dd>
+    <dt>NumPy</dt><dd><b>Numerical Python</b>. 숫자 배열(array) 계산 library. CPU(computer의 보통 계산 장치)에서 돈다.</dd>
     <dt>PyTorch</dt><dd>deep learning library. NumPy와 거의 같은 tensor 계산에 GPU와 자동 derivative(autograd)를 더했다.</dd>
     <dt>GPU</dt><dd><b>Graphics Processing Unit</b> (그래픽 처리 장치). 같은 계산을 수천 개 동시에 하는 장치.</dd>
-    <dt>autograd</dt><dd><b>automatic differentiation</b> (자동 미분). 계산 과정을 기억해 두었다가 derivative value(gradient)를 자동으로 구한다.</dd>
-    <dt>broadcasting</dt><dd>(브로드캐스팅). shape가 다른 배열끼리 계산할 때 크기 1인 축을 자동으로 늘려 맞추는 규칙.</dd>
-    <dt>Colab</dt><dd><b>Google Colaboratory</b>. 설치 없이 browser에서 Python과 GPU를 쓰는 notebook.</dd>
+    <dt>autograd</dt><dd><b>automatic differentiation</b> (자동 미분). 계산 과정을 기억해 두었다가 derivative(x를 조금 바꿨을 때 y가 변하는 비율, 13절)를 자동으로 구한다.</dd>
+    <dt>broadcasting</dt><dd>shape가 다른 배열끼리 계산할 때 크기 1인 축을 자동으로 늘려 맞추는 규칙.</dd>
+    <dt>Colab</dt><dd><b>Google Colaboratory</b>. 설치 없이 browser에서 Python과 GPU를 쓰는 notebook(code와 결과를 칸마다 같이 보는 문서).</dd>
   </dl></div>
   <div class="idea">
     <ul>
       <li>Python list는 숫자 계산용이 아니다: [1, 2, 3] * 2 = [1, 2, 3, 1, 2, 3] (반복). NumPy array는 숫자로 계산한다: np.array([1, 2, 3]) * 2 = [2, 4, 6].</li>
-      <li>PyTorch tensor는 NumPy array와 사용법이 거의 같고, 두 가지가 더 있다. ① .to("cuda")로 GPU에서 계산 ② requires_grad=True면 derivative를 자동으로 구한다.</li>
+      <li>PyTorch tensor는 NumPy array와 사용법이 거의 같고, 두 가지가 더 있다. ① .to("cuda")로 GPU에서 계산("cuda" = PyTorch가 NVIDIA GPU를 부르는 이름) ② requires_grad=True면 derivative(13절)를 자동으로 구한다.</li>
       <li>처음에는 Google Colab에서 시작하면 설치가 필요 없다.</li>
     </ul>
   </div>
@@ -564,7 +580,7 @@ print(A @ B)                     # [[ 4  5] [10 11]]
 z = np.array([2.0, 1.0, 0.0])
 p = np.exp(z) / np.exp(z).sum()  # softmax
 print(p.round(3))                # [0.665 0.245 0.09 ]
-print(-np.log(0.7))              # 0.357 (cross-entropy)
+print(-np.log(0.7))              # 0.35667494393873245 (cross-entropy)
 x = np.array([2, 4, 4, 4, 5, 5, 7, 9])
 print(x.mean(), x.var(), x.std())  # 5.0 4.0 2.0</code></pre></div>
     <div class="codebox"><pre><code># PyTorch: 같은 계산 + GPU + 자동 derivative
@@ -594,11 +610,11 @@ A = A.to(device)                 # GPU가 있으면 GPU로</code></pre></div>
       <tr><td>matrix 곱</td><td>a @ b</td><td>t @ u</td></tr>
       <tr><td>평균, variance</td><td>a.mean(), a.var() (n으로 나눔)</td><td>t.mean(), t.var() (n − 1로 나눔)</td></tr>
       <tr><td>무작위 seed</td><td>np.random.seed(42)</td><td>torch.manual_seed(42)</td></tr>
-      <tr><td>서로 바꾸기</td><td>np.asarray(t.cpu())</td><td>torch.from_numpy(a)</td></tr>
+      <tr><td>서로 바꾸기</td><td>tensor → array: t.detach().cpu().numpy()</td><td>array → tensor: torch.from_numpy(a)</td></tr>
     </tbody>
   </table></div>
   <h3 id="s12b" data-short="broadcasting">broadcasting: shape가 달라도 계산되는 규칙</h3>
-  <div class="idea"><p>뒤(오른쪽) 축부터 짝지어 보면서, 두 크기가 같거나 한쪽이 1이면 계산된다. 1인 쪽은 복사해서 늘린다. 둘 다 1이 아니고 다르면 error다.</p></div>
+  <div class="idea"><p>축 수가 다르면 짧은 쪽 앞에 1을 붙여 본다: (4,) → (1, 4). 그다음 뒤(오른쪽) 축부터 짝지어 보면서, 두 크기가 같거나 한쪽이 1이면 계산된다. 1인 쪽은 복사해서 늘린다. 둘 다 1이 아니고 다르면 error다.</p></div>
   <div class="stage">
     <div class="guide">
       <p class="tag">해 볼 것</p>
@@ -618,29 +634,29 @@ A = A.to(device)                 # GPU가 있으면 GPU로</code></pre></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>dy/dx, f′(x)</dt><dd><b>derivative</b> (미분, 도함수). x를 아주 조금 바꿨을 때 y가 변하는 비율 = 그 점의 gradient.</dd>
     <dt>h</dt><dd>x를 바꾸는 작은 양.</dd>
-    <dt>gradient</dt><dd>(기울기). 변수가 여러 개일 때 derivative를 모은 vector.</dd>
+    <dt>gradient</dt><dd>(기울기). 변수가 여러 개일 때 derivative를 모은 vector. 변수가 하나면 gradient = derivative 값(숫자 하나, 곡선의 slope)이다.</dd>
   </dl></div>
   <div class="eq" data-tex="f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}, \qquad f(x) = x^2 \;\Rightarrow\; f'(x) = 2x"></div>
   <div class="calc">
     <p class="h">예제: f(x) = x²에서 x = 3의 gradient</p>
-    <div class="eq" data-tex="\frac{f(3.001) - f(3)}{0.001} = \frac{9.006001 - 9}{0.001} = 6.001 \;\approx\; f'(3) = 2 \times 3 = 6"></div>
+    <div class="eq" data-tex="\begin{aligned} \frac{f(3.001) - f(3)}{0.001} &= \frac{9.006001 - 9}{0.001} = 6.001 \\ &\approx f'(3) = 2 \times 3 = 6 \end{aligned}"></div>
     <div class="mean"><b>→ 뜻.</b> x = 3에서 x를 조금 늘리면 y는 그 6배만큼 는다. gradient가 양수이므로 y를 줄이려면 x를 줄여야 한다. 이것이 gradient descent(2장)의 전부다: "gradient의 반대쪽으로 조금 간다". 12절의 PyTorch code가 x.grad = 6을 자동으로 구한 것도 이 값이다.</div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">그림 읽는 법</p>
-      <ul><li>곡선 = y = x². <span class="sw" style="--k: var(--ok)"></span>초록 직선 = x에서의 tangent line(gradient 2x). <span class="sw" style="--k: var(--miss)"></span>주황 직선 = x와 x + h를 잇는 할선. h가 작아지면 주황이 초록에 붙는다.</li></ul>
+      <ul><li>곡선 = y = x². <span class="sw" style="--k: var(--ok)"></span>초록 직선 = x에서의 tangent line(gradient 2x). <span class="sw" style="--k: var(--miss)"></span>주황 직선 = x와 x + h를 잇는 secant line. h가 작아지면 주황이 초록에 붙는다.</li></ul>
       <p class="tag">해 볼 것</p>
       <ol class="try">
-        <li>x = 3, h = 2: 할선 gradient 8 (참값 6과 차이 큼). h를 0.01로 줄이면 6.01이 된다.</li>
-        <li>x를 0으로: gradient 0. 곡선의 바닥 = loss의 최솟값(argmin)이 gradient 0인 곳이다.</li>
+        <li>x = 3, h = 2: secant line의 slope 8 (참값 6과 차이 큼). h를 0.01로 줄이면 6.01이 된다.</li>
+        <li>x를 0으로: gradient 0. 곡선의 바닥, 즉 y가 가장 작아지는 자리(argmin, 여기서는 x = 0)에서 gradient가 0이다. loss 곡선의 바닥도 같다.</li>
       </ol>
     </div>
     <div class="ctl">
       <label>x <input type="range" id="i13x" min="-1" max="4" step="0.1" value="3"><output id="o13x"></output></label>
       <label>h <input type="range" id="i13h" min="0.01" max="2" step="0.01" value="2"><output id="o13h"></output></label>
     </div>
-    <canvas id="cv13" aria-label="y = x 제곱 곡선과 tangent line, 할선"></canvas>
+    <canvas id="cv13" aria-label="y = x 제곱 곡선과 tangent line, secant line"></canvas>
     <div class="read" id="r13" aria-live="polite"></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> derivative = 조금 바꿨을 때의 변화율 = gradient. gradient의 반대 방향으로 가면 값이 줄어든다. 학습은 이것을 weight 수백만 개에 동시에 한다.</p>
@@ -658,48 +674,51 @@ A = A.to(device)                 # GPU가 있으면 GPU로</code></pre></div>
       <tr><td>3 dot product</td><td>같은 자리끼리 곱해 더하기 = 같은 방향인 정도</td><td>(2, 1)·(1, 3) = 5, 45°</td></tr>
       <tr><td>4 matrix 곱</td><td>dot product를 표로 한꺼번에, 안쪽 크기가 같아야</td><td>[[4, 5], [10, 11]]</td></tr>
       <tr><td>5 softmax</td><td>점수 → 합이 1인 확률</td><td>(2, 1, 0) → (0.665, 0.245, 0.090)</td></tr>
-      <tr><td>6 log</td><td>곱을 합으로, 작은 확률을 안전하게</td><td>200 × ln 0.01 = −921</td></tr>
-      <tr><td>7 cross-entropy</td><td>정답에 준 확률의 −ln = 분류 loss</td><td>−ln 0.7 = 0.357</td></tr>
+      <tr><td>6 log</td><td>곱을 합으로, 작은 확률을 안전하게</td><td>200 × ln 0.01 ≈ −921</td></tr>
+      <tr><td>7 cross-entropy</td><td>정답에 준 확률의 −ln = 분류 loss</td><td>−ln 0.7 ≈ 0.357</td></tr>
       <tr><td>8 argmax</td><td>가장 큰 값의 자리 = 분류의 답</td><td>argmax(2.0, 3.5, 1.2) = 1</td></tr>
       <tr><td>9 평균, variance</td><td>가운데와 퍼짐</td><td>평균 5, variance 4, SD 2</td></tr>
-      <tr><td>10 sampling</td><td>평균의 흔들림 σ/√n, seed로 재현</td><td>10/√10 = 3.16</td></tr>
-      <tr><td>11 t-test</td><td>차이 ÷ 흔들림</td><td>t = 3.0, p = 0.017</td></tr>
+      <tr><td>10 sampling</td><td>평균의 흔들림 σ/√n, seed로 재현</td><td>10/√10 ≈ 3.16</td></tr>
+      <tr><td>11 t-test</td><td>차이 ÷ 흔들림</td><td>t = 3.0, p ≈ 0.017</td></tr>
       <tr><td>12 code</td><td>NumPy ≈ PyTorch, PyTorch는 GPU와 자동 derivative</td><td>x.grad = 6</td></tr>
       <tr><td>13 derivative</td><td>gradient의 반대로 가면 줄어든다</td><td>(x²)′ = 6 at x = 3</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(2장 Gradient descent)에서는 이 도구로 model이 배우는 방법을 보고, 3장에서 neuron을 이어 붙여 neural network를 만든다. 예제 숫자는 <code>tools/ch01_numbers.py</code>로 NumPy, SciPy, PyTorch에서 계산해 확인했다.</p>
+  <p class="note">다음 장(2장 Gradient descent)에서는 이 도구로 model이 배우는 방법을 보고, 3장에서 neuron을 이어 붙여 neural network를 만든다. 예제 숫자는 NumPy, SciPy, PyTorch로 계산해 확인했다.</p>
   <h3 id="s14b">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>argmax, argmin</b></td><td>argument of the maximum / minimum</td><td>최댓값·최솟값의 자리</td><td>가장 큰(작은) 값이 있는 index.</td><td class="num">8</td></tr>
       <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>자동 미분</td><td>계산을 기억해 두었다가 gradient를 자동으로 구한다.</td><td class="num">12</td></tr>
-      <tr><td><b>broadcasting</b></td><td>–</td><td>브로드캐스팅</td><td>크기 1인 축을 늘려 shape를 맞추는 규칙.</td><td class="num">12</td></tr>
-      <tr><td><b>CE</b></td><td>cross-entropy</td><td>교차 엔트로피</td><td>−ln(정답에 준 확률). 분류 loss.</td><td class="num">7</td></tr>
+      <tr><td><b>broadcasting</b></td><td>–</td><td>–</td><td>크기 1인 축을 늘려 shape를 맞추는 규칙.</td><td class="num">12</td></tr>
+      <tr><td><b>CE</b></td><td>cross-entropy</td><td>–</td><td>−ln(정답에 준 확률). 분류 loss.</td><td class="num">7</td></tr>
       <tr><td><b>Colab</b></td><td>Google Colaboratory</td><td>–</td><td>browser에서 Python과 GPU를 쓰는 notebook.</td><td class="num">12</td></tr>
+      <tr><td><b>derivative</b></td><td>–</td><td>–</td><td>x를 조금 바꿨을 때 y가 변하는 비율.</td><td class="num">13</td></tr>
       <tr><td><b>df</b></td><td>degrees of freedom</td><td>자유도</td><td>t distribution의 모양을 정하는 숫자.</td><td class="num">11</td></tr>
       <tr><td><b>e, exp</b></td><td>Euler's number, exponential</td><td>자연상수, 지수 함수</td><td>e ≈ 2.718. eˣ는 x가 1 늘 때마다 2.718배.</td><td class="num">5, 6</td></tr>
       <tr><td><b>GPU</b></td><td>Graphics Processing Unit</td><td>그래픽 처리 장치</td><td>같은 계산을 수천 개 동시에 하는 장치.</td><td class="num">1, 12</td></tr>
-      <tr><td><b>H(p)</b></td><td>entropy</td><td>엔트로피</td><td>놀람(−ln p)의 평균.</td><td class="num">7</td></tr>
-      <tr><td><b>ln</b></td><td>natural logarithm</td><td>자연로그</td><td>e를 몇 번 곱하면 되나. exp의 반대.</td><td class="num">6</td></tr>
-      <tr><td><b>logit</b></td><td>–</td><td>로짓</td><td>softmax에 넣기 전 점수.</td><td class="num">5</td></tr>
-      <tr><td><b>nat, bit</b></td><td>natural unit, binary digit</td><td>정보량 단위</td><td>ln으로 재면 nat, log₂면 bit. 1 bit = 0.693 nat.</td><td class="num">7</td></tr>
+      <tr><td><b>gradient</b></td><td>–</td><td>–</td><td>derivative를 모은 vector. 변수가 하나면 derivative 값.</td><td class="num">13</td></tr>
+      <tr><td><b>H(p)</b></td><td>entropy</td><td>–</td><td>놀람(−ln p)의 평균.</td><td class="num">7</td></tr>
+      <tr><td><b>ln</b></td><td>natural logarithm</td><td>자연로그</td><td>e를 몇 제곱해야 x가 되나. exp의 반대.</td><td class="num">6</td></tr>
+      <tr><td><b>logit</b></td><td>–</td><td>–</td><td>softmax에 넣기 전 점수.</td><td class="num">5</td></tr>
+      <tr><td><b>loss</b></td><td>–</td><td>–</td><td>model이 얼마나 틀렸는지 재는 숫자. 작을수록 좋다.</td><td class="num">6, 7</td></tr>
+      <tr><td><b>nat, bit</b></td><td>natural unit, binary digit</td><td>정보량 단위</td><td>ln으로 재면 nat, log₂면 bit. 1 bit = ln 2 nat ≈ 0.693 nat.</td><td class="num">7</td></tr>
       <tr><td><b>NumPy</b></td><td>Numerical Python</td><td>–</td><td>숫자 배열 계산 library.</td><td class="num">12</td></tr>
-      <tr><td><b>one-hot</b></td><td>–</td><td>원-핫</td><td>하나만 1이고 나머지는 0인 vector.</td><td class="num">1</td></tr>
+      <tr><td><b>one-hot</b></td><td>–</td><td>–</td><td>하나만 1이고 나머지는 0인 vector.</td><td class="num">1</td></tr>
       <tr><td><b>pixel</b></td><td>picture element</td><td>화소</td><td>사진의 점 하나.</td><td class="num">1</td></tr>
       <tr><td><b>p-value</b></td><td>probability value</td><td>유의확률</td><td>차이가 0인데도 이만한 t가 우연히 나올 확률.</td><td class="num">11</td></tr>
       <tr><td><b>SD, σ</b></td><td>standard deviation</td><td>표준편차</td><td>variance의 제곱근. 보통 퍼짐.</td><td class="num">9</td></tr>
       <tr><td><b>SE</b></td><td>standard error</td><td>표준오차</td><td>평균이 흔들리는 정도 = σ/√n.</td><td class="num">10, 11</td></tr>
       <tr><td><b>seed</b></td><td>random seed</td><td>씨앗</td><td>무작위 생성기의 시작값. 같으면 같은 결과.</td><td class="num">10</td></tr>
       <tr><td><b>shape</b></td><td>–</td><td>모양</td><td>축마다 숫자의 개수.</td><td class="num">1, 2</td></tr>
-      <tr><td><b>softmax</b></td><td>–</td><td>softmax</td><td>점수를 합이 1인 확률로.</td><td class="num">5</td></tr>
+      <tr><td><b>softmax</b></td><td>–</td><td>–</td><td>점수를 합이 1인 확률로.</td><td class="num">5</td></tr>
       <tr><td><b>T</b></td><td>temperature</td><td>온도</td><td>softmax 전에 점수를 나누는 수.</td><td class="num">5</td></tr>
       <tr><td><b>t</b></td><td>t statistic</td><td>t 값</td><td>평균 차이 ÷ 그 흔들림.</td><td class="num">11</td></tr>
-      <tr><td><b>tensor</b></td><td>–</td><td>텐서</td><td>여러 축으로 늘어놓은 숫자 묶음.</td><td class="num">1</td></tr>
-      <tr><td><b>w, b</b></td><td>weight, bias</td><td>가중치, 치우침</td><td>neuron이 곱하는 숫자들과 더하는 숫자.</td><td class="num">3, 4</td></tr>
+      <tr><td><b>tensor</b></td><td>–</td><td>–</td><td>여러 축으로 늘어놓은 숫자 묶음.</td><td class="num">1</td></tr>
+      <tr><td><b>w, b</b></td><td>weight, bias</td><td>가중치, 편향</td><td>neuron이 곱하는 숫자들과 더하는 숫자.</td><td class="num">3, 4</td></tr>
       <tr><td><b>Welch</b></td><td>Bernard L. Welch의 이름</td><td>–</td><td>두 그룹 퍼짐이 달라도 쓰는 t-test.</td><td class="num">11</td></tr>
-      <tr><td><b>x̄, μ, σ²</b></td><td>sample mean, population mean, variance</td><td>표본 평균, 모평균, 분산</td><td>가운데와 퍼짐의 기호.</td><td class="num">9</td></tr>
+      <tr><td><b>x̄, σ²</b></td><td>mean, variance</td><td>평균, 분산</td><td>가운데와 퍼짐의 기호.</td><td class="num">9</td></tr>
     </tbody>
   </table></div>
 </section>

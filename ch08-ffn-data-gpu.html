@@ -35,15 +35,16 @@
 <!-- 1 -->
 <section id="s1">
   <h2 data-short="FFN"><span class="no">1</span>Fully-connected, feedforward networks</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we feed a picture into chapter 3's network? Lay its 784 numbers out in one line.</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we feed a picture into chapter 3's network? Lay its 784 pixel values out in one line.</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>FFN</dt><dd><b>feedforward network</b>. A network where everything flows forwards. All the networks of chapters 3–7 are FFNs.</dd>
+    <dt>FFN</dt><dd><b>feedforward network</b>. In this book, a network of fully-connected layers only, where everything flows forwards (a CNN also flows forwards but is not called an FFN). All the networks of chapters 3–7 are FFNs.</dd>
     <dt>fully-connected</dt><dd>Every value in one layer connects to every neuron in the next. PyTorch's nn.Linear.</dd>
     <dt>MNIST</dt><dd><b>Modified National Institute of Standards and Technology</b> handwritten digits: 60,000 training and 10,000 test images, 28 × 28.</dd>
   </dl></div>
-  <div class="eq" data-tex="\underbrace{28 \times 28}_{\text{picture}} \;\to\; \underbrace{\mathbf x \in \mathbb R^{784}}_{\text{one line}}, \qquad \text{layer-1 parameters} = 784 \times n_1 + n_1"></div>
+  <div class="eq" data-tex="\begin{gathered}\underbrace{28 \times 28}_{\text{picture}} \;\to\; \underbrace{\mathbf x \in \mathbb R^{784}}_{\text{one line}} \\ \text{layer-1 parameters} = 784 \times n_1 + n_1\end{gathered}"></div>
+  <ul class="legend"><li><b>x</b> ∈ ℝ⁷⁸⁴: a vector of 784 real numbers (the 784 pixel values)</li><li><b>n₁</b> number of neurons in layer 1: 784 × n₁ weights, plus n₁ biases (one per neuron)</li><li>This chapter's network is kept small so that it runs inside the page: each 2×2 block of 4 cells is averaged into one, 28 × 28 → 14 × 14 = 196 inputs</li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: this chapter's network (2×2 averages give 14 × 14 = 196 inputs)</p>
+    <p class="h">WORKED EXAMPLE: this chapter's network (196 inputs)</p>
     <div class="eq" data-tex="196\text{-}64\text{-}10:\quad (196 \times 64 + 64) + (64 \times 10 + 10) = 12{,}608 + 650 = 13{,}258"></div>
     <div class="mean"><b>→ Meaning.</b> Once unrolled, the network is no longer told which cell sits next to which. Section 4 shows what that means.</div>
   </div>
@@ -62,12 +63,12 @@
 <section id="s2">
   <h2 data-short="MNIST classification"><span class="no">2</span>Classifying MNIST digits</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Will the trained network read a digit I draw myself?</p></div>
-  <div class="eq" data-tex="x' = \frac{x}{255}\;(0 \text{ to } 1), \qquad \mathbf h = \text{ReLU}(W_1 \mathbf x + \mathbf b_1), \qquad \Co{\mathbf p} = \text{softmax}(W_2 \mathbf h + \mathbf b_2)"></div>
-  <ul class="legend"><li>pixels 0–255 → 0–1 (normalization, chapter 6)</li><li><b class="c-miss">p</b> probabilities of the 10 digits</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\mathbf x' = \frac{\mathbf x}{255}\;(0 \text{ to } 1), \qquad \mathbf h = \text{ReLU}(W_1 \mathbf x' + \mathbf b_1) \\ \Co{\mathbf p} = \text{softmax}(W_2 \mathbf h + \mathbf b_2)\end{gathered}"></div>
+  <ul class="legend"><li><b>x</b> the 196 inputs (14 × 14 pixel values, 0–255)</li><li><b>x′</b> the inputs scaled to 0–1 (data normalization, chapter 6)</li><li><b>W₁</b> 64×196, <b>b₁</b> 64: weights and biases of the 64 hidden neurons</li><li><b>h</b> values of the 64 hidden neurons</li><li><b>W₂</b> 10×64, <b>b₂</b> 10: weights and biases of the 10 outputs</li><li><b class="c-miss">p</b> probabilities of the 10 digits</li></ul>
   <div class="calc">
     <p class="h">RESULT (PyTorch, Adam, 5 epochs)</p>
-    <div class="eq" data-tex="\text{accuracy on 10,000 test images} = \Cg{95.8\%} \quad (\text{unchanged with the 8-bit weights stored in this page})"></div>
-    <div class="mean"><b>→ Meaning.</b> Even a small network (13 thousand parameters) reads handwriting quite well. A drawn digit is resized and centred by its centre of mass, as in MNIST, before it goes in.</div>
+    <div class="eq" data-tex="\text{accuracy on 10,000 test images} \approx \Cg{95.8\%}"></div>
+    <div class="mean"><b>→ Meaning.</b> Even a small network (13 thousand parameters) reads handwriting quite well. A drawn digit is resized as in MNIST and moved so that the average position of its ink (darker cells count more) is in the centre, because an FFN reads poorly once positions change (section 4).</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -84,7 +85,7 @@
     <canvas id="cv2" aria-label="A grid to draw a digit in, the network input, and probability bars"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> MNIST FFN = pixels to 0–1, unroll, 196-64-10, softmax. About 96%.</p>
+  <p class="key"><b>One line to remember.</b> MNIST FFN: pixels to 0–1, unroll, 196-64-10, softmax. Accuracy about 96%.</p>
 </section>
 
 <!-- 3 -->
@@ -94,12 +95,12 @@
   <div class="calc">
     <p class="h">STANDARD DEVIATION OF THE LAYER-1 WEIGHTS</p>
     <div class="eq" data-tex="\text{before training}: 0.041 \;\Rightarrow\; \text{after training}: 0.20"></div>
-    <div class="mean"><b>→ Meaning.</b> They start as small, even random values and spread out as training goes on. Fold one neuron's 196 weights back into 14 × 14 and a pattern appears: "+ where ink should be, − where it should not".</div>
+    <div class="mean"><b>→ Meaning.</b> They start as small, even random values: PyTorch draws the starting weights evenly between −1/14 and +1/14 (1/√196, with 196 inputs), and their standard deviation is (1/14)/√3 ≈ 0.041 (initialization: chapter 9). They spread out as training goes on. Fold one neuron's 196 weights back into 14 × 14 and a pattern appears: "+ where ink should be, − where it should not". The 8 shown are the hidden neurons with the largest weights to the output layer.</div>
   </div>
   <div class="stage">
     <canvas id="cv3" aria-label="Weight distributions before and after training, and hidden neurons' weight patterns"></canvas>
   </div>
-  <p class="key"><b>One line to remember.</b> Training turns small random weights into patterns shaped like the digits.</p>
+  <p class="key"><b>One line to remember.</b> Training turns small random weights into +/− patterns on the spots that help tell digits apart (parts of strokes), not whole digit shapes.</p>
 </section>
 
 <!-- 4 -->
@@ -108,8 +109,8 @@
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does an FFN know the "shape" of a digit, or only "which cell"?</p></div>
   <div class="calc">
     <p class="h">RESULTS (PyTorch, same network)</p>
-    <div class="eq" data-tex="\text{trained on scrambled pixels}: 95.7\% \;(\text{original } 95.8\%) \qquad \text{shift 1 px}: 92.2\%,\ \ 2\text{ px}: 73.8\%,\ \ 3\text{ px}: 49.1\%"></div>
-    <div class="mean"><b>→ Meaning.</b> People cannot read the scrambled picture, but an FFN learns it just as well, because it never uses which cells are neighbours. That is also why shifting a digit by 2–3 pixels breaks it. CNNs (chapter 11) fix both.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{trained on scrambled pixels}: 95.7\% \;(\text{original } 95.8\%) \\ \text{test images only, shifted right} \\ 1\text{ px}: 92.2\%,\ \ 2\text{ px}: 73.8\%,\ \ 3\text{ px}: 49.05\%\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> Scrambling: every image (training and test) has its 196 cells shuffled in the same fixed order, and the network is trained anew. People cannot read the scrambled picture, but an FFN learns it just as well, because it never uses which cells are neighbours. Shifting: the network trained on centred digits gets only the test images shifted right within the 28 × 28 picture. Each hidden neuron has its own weight for every position (the patterns of section 3) and saw only centred digits, so a shift of 2–3 pixels moves the ink onto other weights and the answer goes wrong. CNNs (chapter 11) look at neighbouring cells together and search for the same pattern at every position, so a shift hurts them less (on scrambled pictures this advantage is gone).</div>
   </div>
   <div class="stage">
     <div class="ctl"><button type="button" id="b4next">Another digit</button></div>
@@ -131,18 +132,18 @@
   <h2 data-short="Universal approximation"><span class="no">5</span>The universal approximation theorem</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Which functions can an FFN with a single hidden layer imitate?</p></div>
   <div class="eq" data-tex="f(x) \;\approx\; b + \sum_{i=1}^{\Co{N}} \Cb{v_i}\,\sigma\big(w_i x + c_i\big) \qquad (\text{as close as you like if } \Co{N} \text{ is large enough})"></div>
-  <ul class="legend"><li>one sigmoid = one step</li><li><b class="c-sig">v</b> step height</li><li><b class="c-miss">N</b> number of steps = hidden neurons</li></ul>
+  <ul class="legend"><li><b>f(x)</b> the target curve, <b>x</b> one input (here 0 ≤ x ≤ 1)</li><li><b>σ</b> sigmoid (chapter 6): with a large <span class="mi" data-tex="w_i">w_i</span> it looks like one step</li><li><span class="mi" data-tex="w_i, c_i">w_i, c_i</span> steepness and position of a step (it rises at <span class="mi" data-tex="x = -c_i / w_i">x = −c_i/w_i</span>)</li><li><b class="c-sig">v</b> step height, <b>b</b> a constant that moves the whole curve up or down</li><li><b class="c-miss">N</b> number of steps = hidden neurons</li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: the target curve with N steps (largest error)</p>
+    <p class="h">WORKED EXAMPLE: a target curve (a sine curve plus a narrow peak near x = 0.7) with N steps, largest error</p>
     <div class="eq" data-tex="\Co{N} = 2: 0.49 \qquad \Co{N} = 6: 0.12 \qquad \Co{N} = 12: 0.072 \qquad \Co{N} = 25: 0.010"></div>
-    <div class="mean"><b>→ Meaning.</b> "Can imitate" is only a guarantee that such weights exist, not that training will find them or that they generalise from little data. That is why real networks are deep and structured.</div>
+    <div class="mean"><b>→ Meaning.</b> The step positions (evenly spaced) and steepness are fixed; only the heights v and b are computed, to make the sum of squared errors smallest (no training). As N grows the error falls overall, but not steadily (N = 8: 0.134, N = 10: 0.025): it depends on whether a step lands near the narrow peak. "Can imitate" only guarantees that such weights exist, not that training will find them or that they generalise from little data. To do the same job with fewer neurons and less data, real networks stack several layers (chapter 4) or use structures that exploit neighbouring pixels (CNNs, chapter 11).</div>
   </div>
   <div class="stage">
     <div class="ctl"><label>hidden neurons N <input type="range" id="i5n" min="1" max="30" step="1" value="6"><output id="o5n"></output></label></div>
     <canvas id="cv5" aria-label="Imitating a curve with a sum of N sigmoid steps"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> One hidden layer can imitate any continuous function (with enough neurons). That does not make it easy to find.</p>
+  <p class="key"><b>One line to remember.</b> The universal approximation theorem (UAT): one hidden layer can imitate any continuous function on a bounded input range (with enough neurons). That does not make the weights easy to find.</p>
 </section>
 
 <!-- 6 -->
@@ -162,15 +163,16 @@ xb, yb = next(iter(dl))
 print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <div class="codebox"><pre><code>1000 16 torch.Size([64, 196]) torch.Size([64])</code></pre></div>
   </div>
+  <p class="say">Writing len(ds) makes Python call __len__, and ds[i] calls __getitem__. The DataLoader uses these two to draw the indices i in shuffled order and bundle them 64 at a time: 1000 ÷ 64 ≈ 15.6, so there are 16 batches (the last one has 1000 − 15 × 64 = 40). TensorDataset (chapter 5) is for data that already sit in tensors; to read files one at a time or change items on the fly (augmentation, section 7), write your own like this.</p>
   <div class="calc">
     <p class="h">RESULTS: training images × hidden neurons (PyTorch, 3000 steps each)</p>
     <div class="eq" data-tex="\text{8 hidden}: 78.8\% \to 90.8\% \qquad \text{256 hidden}: 81.6\% \to 96.7\% \qquad (300 \to 60{,}000\text{ images})"></div>
-    <div class="mean"><b>→ Meaning.</b> With little data a bigger network helps little (81.6% vs 78.8%). With lots of data the bigger network makes use of it (96.7% vs 90.8%). Grow them together.</div>
+    <div class="mean"><b>→ Meaning.</b> 3000 steps means the weights are updated 3000 times, once per batch of 64. With 300 images one epoch is 5 steps (64 × 4 + 44), so 3000 steps are 600 epochs: each picture is seen 600 times. The network just fits those 300 (overfitting, chapter 5) and learns nothing more about new handwriting. So with little data a bigger network helps little (81.6% vs 78.8%). With lots of data the bigger network makes use of it (96.7% vs 90.8%). Grow them together.</div>
   </div>
   <div class="stage">
     <canvas id="cv6" aria-label="Test accuracy by number of training images and network width"></canvas>
   </div>
-  <p class="key"><b>One line to remember.</b> Dataset = __len__ + __getitem__. Performance is set by the amount of data and the size of the network together.</p>
+  <p class="key"><b>One line to remember.</b> A Dataset needs only __len__ (how many) and __getitem__ (item i). Performance is set by the amount of data and the size of the network together.</p>
 </section>
 
 <!-- 7 -->
@@ -180,12 +182,12 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>recall</dt><dd>The share of the rare class that is found (more in chapter 9).</dd>
     <dt>oversampling</dt><dd>Repeat the rare class to even out the numbers.</dd>
-    <dt>augmentation</dt><dd>Make new training examples by small shifts, rotations and noise.</dd>
+    <dt>augmentation</dt><dd>Make new training examples by small shifts, rotations, rescaling and noise.</dd>
   </dl></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 400 points, 5% (20) in the rare class</p>
-    <div class="eq" data-tex="\text{as is}: \text{accuracy } 94.8\%,\ \text{recall } \Cr{0\%} \qquad \text{oversampled}: \text{accuracy } 80.2\%,\ \text{recall } \Cg{95\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> Trained as is, it answers "common" every time and still scores 95%. To catch the rare class, even out the numbers (oversampling) or weight the loss, and look at recall rather than accuracy.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{as is}: \text{accuracy } 94.75\%,\ \text{recall } \Cr{0\%} \\ \text{oversampled}: \text{accuracy } 80.25\%,\ \text{recall } \Cg{95\%}\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> Trained as is, it answers "common" almost every time: it finds none of the 20 rare points and gets 379 of the 380 common ones right, so accuracy is 379/400 = 94.75%. With oversampling it finds 19 of the rare points, but now calls 78 common points rare. Choose by which costs more, a missed fault or a false alarm, and look at recall rather than accuracy.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -199,7 +201,7 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <div class="ctl"><button type="button" id="b7aug">Make new ones</button></div>
     <canvas id="cv7b" aria-label="New training pictures made by altering one digit slightly"></canvas>
   </div>
-  <p class="key"><b>One line to remember.</b> With unbalanced data accuracy fools you: even out the numbers and watch recall. Short of data, add variations that keep the meaning.</p>
+  <p class="key"><b>One line to remember.</b> With unbalanced data accuracy fools you: even out the numbers and watch recall. Short of data, add variations that keep the label (a small shift or rotation is fine; turning a 6 by 180° makes a 9, so that is not).</p>
 </section>
 
 <!-- 8 -->
@@ -212,21 +214,27 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
   <div class="calc">
     <p class="h">RESULT (1000 training images, deliberately overfitting)</p>
     <div class="eq" data-tex="\text{epoch 25}: \text{dev } \Cg{88.3\%} \;(\text{best}) \qquad \text{epoch 40}: \text{train } 99.3\%,\ \text{dev } 88.1\%"></div>
-    <div class="mean"><b>→ Meaning.</b> The last epoch is not the best. Save the weights from the moment the dev score peaked (the idea behind early stopping).</div>
+    <div class="mean"><b>→ Meaning.</b> After epoch 25 the dev score rises no further (87.7–88.3%) while training accuracy climbs from 97.5% to 99.3% (overfitting). So rather than using the last epoch, save the weights from the moment the dev score peaked (epochs 29 and 37 tie at 88.34%; the first one is kept). Early stopping means stopping training once the dev score stops improving; here training runs on and only the best weights are kept.</div>
   </div>
   <div class="codebox"><pre><code>import copy, torch
+device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+net = net.to(device)                                # model onto the GPU, before making the optimizer
+opt = torch.optim.Adam(net.parameters())
+def train_one_epoch(net, opt):                      # our own function: one pass of training (section 6's DataLoader)
+    net.train()
+    for xb, yb in train_loader:
+        xb, yb = xb.to(device), yb.to(device)       # data onto the same device, every batch
+        loss = torch.nn.functional.cross_entropy(net(xb), yb)
+        opt.zero_grad(); loss.backward(); opt.step()
 best_acc, best_state = 0.0, None
 for epoch in range(40):
     train_one_epoch(net, opt)                       # train
-    dev_acc = evaluate(net, dev_loader)             # measure on dev (eval mode, chapter 5)
-    if dev_acc > best_acc:
+    dev_acc = evaluate(net, dev_loader)             # our own function: dev accuracy (eval mode, chapter 5)
+    if dev_acc > best_acc:                          # state_dict() only points at the live weights, so copy them now
         best_acc, best_state = dev_acc, copy.deepcopy(net.state_dict())
 torch.save(best_state, "best.pt")                   # save: the weights only (state_dict)
-net.load_state_dict(torch.load("best.pt"))          # load
-device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-net = net.to(device)                                # model onto the GPU
-xb, yb = xb.to(device), yb.to(device)               # data onto the same device</code></pre></div>
-  <p class="say">A GPU runs thousands of the same calculation (matrix products) at once. The model and the data must sit on the same device, and the only change is two .to(device) lines. Apple chips use "mps".</p>
+net.load_state_dict(torch.load("best.pt"))          # load</code></pre></div>
+  <p class="say">A GPU (graphics processing unit, the computing chip of a graphics card) runs thousands of the same calculation (matrix products) at once. The device is where computing happens: "cuda" is an NVIDIA GPU, "mps" the GPU of an Apple chip, and "cpu" when neither is there. The model and the data must sit on the same device, and the only change is two .to(device) lines: the model once before training, the data for every batch.</p>
   <p class="key"><b>One line to remember.</b> Save the state_dict, keep the one with the best dev score, and put the model and data on the same device.</p>
 </section>
 
@@ -237,17 +245,17 @@ xb, yb = xb.to(device), yb.to(device)               # data onto the same device<
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 FFN</td><td>pixels in one line, all connected</td><td>196-64-10 = 13,258</td></tr>
+      <tr><td>1 FFN</td><td>pixels in one line, all connected</td><td>196-64-10: 13,258 parameters</td></tr>
       <tr><td>2 MNIST</td><td>0–1 inputs, 10 softmax outputs</td><td>95.8%</td></tr>
-      <tr><td>3 Weights</td><td>random → digit-shaped patterns</td><td>SD 0.041 → 0.20</td></tr>
-      <tr><td>4 Scramble, shift</td><td>an FFN knows neither neighbours nor shifts</td><td>scrambled 95.7%, 3 px shift 49.1%</td></tr>
-      <tr><td>5 UAT</td><td>one hidden layer can imitate anything</td><td>N = 25: error 0.010</td></tr>
-      <tr><td>6 Data size</td><td>grow data and network together</td><td>256 hidden: 81.6% → 96.7%</td></tr>
+      <tr><td>3 Weights</td><td>random → +/− patterns on parts of strokes</td><td>SD 0.041 → 0.20</td></tr>
+      <tr><td>4 Scramble, shift</td><td>an FFN knows neither neighbours nor shifts</td><td>scrambled 95.7%, 3 px shift 49.05%</td></tr>
+      <tr><td>5 UAT</td><td>one hidden layer imitates any continuous function</td><td>N = 25: error 0.010</td></tr>
+      <tr><td>6 Data size</td><td>grow data and network together</td><td>256 hidden: 81.6% → 96.7% (300 → 60,000 images)</td></tr>
       <tr><td>7 Imbalance</td><td>do not trust accuracy; check recall</td><td>5%: recall 0% → 95%</td></tr>
       <tr><td>8 Saving, GPU</td><td>state_dict of the best dev epoch, .to(device)</td><td>epoch 25: 88.3%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 9, Metrics & Init) covers what to measure besides accuracy and how to set the starting weights. The MNIST network and experiments were made with <code>tools/ch08_numbers.py</code> (PyTorch). Data: MNIST (LeCun, Cortes, Burges).</p>
+  <p class="note">The next chapter (chapter 9, Metrics & Init) covers what to measure besides accuracy and how to set the starting weights. The MNIST network and experiments were trained with PyTorch. Data: MNIST (LeCun, Cortes, Burges).</p>
   <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
@@ -255,14 +263,14 @@ xb, yb = xb.to(device), yb.to(device)               # data onto the same device<
       <tr><td><b>augmentation</b></td><td>data augmentation</td><td>Make more training examples by altering them.</td><td class="num">7</td></tr>
       <tr><td><b>Dataset</b></td><td>torch.utils.data.Dataset</td><td>A frame for data with __len__ and __getitem__.</td><td class="num">6</td></tr>
       <tr><td><b>device</b></td><td>–</td><td>Where computing happens: cpu, cuda (NVIDIA GPU), mps (Apple).</td><td class="num">8</td></tr>
-      <tr><td><b>early stopping</b></td><td>–</td><td>Stop, or keep the weights, when the dev score peaks.</td><td class="num">8</td></tr>
-      <tr><td><b>FFN</b></td><td>feedforward network</td><td>A fully connected network that flows forwards only.</td><td class="num">1</td></tr>
+      <tr><td><b>early stopping</b></td><td>–</td><td>Stop training early once the dev score stops improving.</td><td class="num">8</td></tr>
+      <tr><td><b>FFN</b></td><td>feedforward network</td><td>A network of fully-connected layers only, flowing forwards (a CNN is not called an FFN).</td><td class="num">1</td></tr>
       <tr><td><b>GPU</b></td><td>graphics processing unit</td><td>Runs thousands of the same calculation at once.</td><td class="num">8</td></tr>
       <tr><td><b>MNIST</b></td><td>Modified National Institute of Standards and Technology</td><td>Handwritten digit data, 28 × 28.</td><td class="num">1, 2</td></tr>
       <tr><td><b>oversampling</b></td><td>–</td><td>Repeat the rare class.</td><td class="num">7</td></tr>
       <tr><td><b>recall</b></td><td>–</td><td>The share of the rare class that is found.</td><td class="num">7</td></tr>
       <tr><td><b>state_dict</b></td><td>state dictionary</td><td>A model's set of weights; the unit you save.</td><td class="num">8</td></tr>
-      <tr><td><b>UAT</b></td><td>universal approximation theorem</td><td>One hidden layer can imitate a continuous function.</td><td class="num">5</td></tr>
+      <tr><td><b>UAT</b></td><td>universal approximation theorem</td><td>One hidden layer can imitate any continuous function on a bounded range.</td><td class="num">5</td></tr>
     </tbody>
   </table></div>
 </section>

@@ -42,36 +42,36 @@
     <dt>supervised learning</dt><dd>Learning x → y from data that carry the correct label y. Chapters 3–9 are all supervised learning.</dd>
     <dt>SVM</dt><dd>Support vector machine. Picks the boundary with the widest gap (margin) between the two groups.</dd>
     <dt>k-NN</dt><dd>k-nearest neighbours. A majority vote of the k closest points.</dd>
-    <dt>NB</dt><dd>Naive Bayes. Bayes' rule with the "naive" assumption that features are independent.</dd>
+    <dt>NB</dt><dd>Naive Bayes. Bayes' rule with the "naive" assumption that features are independent (within one class, seeing one word does not change the chance of another).</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Link to DL-Edu</th></tr></thead>
     <tbody>
       <tr><td><b>supervised learning</b></td><td>Learn x → y from examples with answers</td><td>min Σ L(f(xᵢ), yᵢ)</td><td>All of chapters 3–9</td></tr>
       <tr><td><b>logistic regression</b></td><td>A linear score turned into a probability by a sigmoid</td><td>p = σ(w·x + b)</td><td>The same as one neuron in chapter 3</td></tr>
-      <tr><td><b>SVM</b></td><td>The widest road between the groups; only points near the boundary (support vectors) set it</td><td>max 2/‖w‖, yᵢ(w·xᵢ + b) ≥ 1</td><td>Hinge loss; kernels give curved boundaries</td></tr>
+      <tr><td><b>SVM</b></td><td>The widest road between the groups; only points on or inside the margin (support vectors) set it</td><td>max 2/‖w‖, yᵢ(w·xᵢ + b) ≥ 1</td><td>A kernel (a computation that moves the points into more dimensions; not the kernel of chapter 11) gives curved boundaries</td></tr>
       <tr><td><b>k-NN</b></td><td>Majority vote of the k nearest points; no training step</td><td>ŷ = majority(<span class="mi" data-tex="N_k">N_k</span>(x))</td><td>Small k overfits (chapter 5)</td></tr>
       <tr><td><b>Naive Bayes</b></td><td>Multiply each feature's probability per class and compare</td><td>P(y | x) ∝ P(y) Π P(xⱼ | y)</td><td>The classic spam filter</td></tr>
     </tbody>
   </table></div>
-  <div class="eq" data-tex="\text{SVM: } \max_{\Cb{w},\,b}\ \frac{2}{\|\Cb{w}\|} \quad \text{subject to}\quad y_i(\Cb{w}\cdot x_i + b) \ge 1 \qquad\qquad \text{NB: } P(\Co{y}\mid x) \propto P(\Co{y}) \prod_j P(x_j \mid \Co{y})"></div>
-  <ul class="legend"><li class="c-sig"><b>w</b> direction normal to the boundary (shorter = wider margin)</li><li class="c-miss"><b>y</b> class (spam / not spam)</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \text{SVM: } \max_{\Cb{w},\,b}\ \frac{2}{\|\Cb{w}\|} \quad \text{subject to}\quad y_i(\Cb{w}\cdot x_i + b) \ge 1 \\ \text{NB: } P(\Co{y}\mid x) \propto P(\Co{y}) \prod_j P(x_j \mid \Co{y}) \end{gathered}"></div>
+  <ul class="legend"><li class="c-sig"><b>w</b> direction normal to the boundary (shorter = wider margin)</li><li><b>b</b> a number that shifts the boundary</li><li class="c-miss"><b>y</b> class (+1 / −1 for the SVM, spam / not spam for NB)</li><li><b>P(y | x)</b> the probability of y given x</li><li><b>∝</b> proportional: dividing each class's value by their total gives probabilities</li><li><b>Π</b> multiply over every feature <span class="mi" data-tex="x_j">x_j</span> (each word) (Σ adds)</li><li><b><span class="mi" data-tex="N_k(x)">N_k(x)</span></b> the k training points nearest to x</li></ul>
   <p class="say">In words: an SVM "lays the widest road between the two groups". Naive Bayes compares "how likely these words are in spam × how common spam is" with the same product for normal mail.</p>
   <div class="calc">
     <p class="h">Example: spam detection with Naive Bayes</p>
     <p class="goal">40% of mail is spam. The word "free" appears in 50% of spam and 5% of normal mail. What is the chance that a mail containing "free" is spam?</p>
     <div class="eq" data-tex="\Co{\text{spam}}: 0.4 \times 0.5 = 0.20, \qquad \Cb{\text{normal}}: 0.6 \times 0.05 = 0.03"></div>
-    <div class="eq" data-tex="P(\Co{\text{spam}} \mid \text{free}) = \frac{0.20}{0.20 + 0.03} = \Cg{0.870}"></div>
-    <div class="mean"><b>→ Meaning.</b> One word moves the chance from 40% to 87%. With more words, each word's probability is multiplied in (that is why independence is assumed).</div>
-    <p class="goal">SVM: with w = (1, 1) and b = −3, the point (2, 2) gives w·x + b = 1, so it sits on the margin: a support vector. The road width is 2/‖w‖ = 2/√2 = 1.414.</p>
+    <div class="eq" data-tex="\begin{gathered} P(\Co{\text{spam}} \mid \text{free}) = \frac{P(\text{free} \mid \Co{\text{spam}})\, P(\Co{\text{spam}})}{P(\text{free})} \\ = \frac{0.20}{0.20 + 0.03} \approx \Cg{0.870} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> The formula above is Bayes' rule. The denominator P(free) = 0.20 + 0.03 is the share of all mail that contains "free" (the spam part + the normal part). One word moves the chance from 40% to 87%. With more words, each word's probability is multiplied in (that is why independence is assumed).</div>
+    <p class="goal">SVM: the boundary is w·x + b = 0 (w = (1, 1), b = −3), and the two edges of the road are w·x + b = +1 and −1. The point (2, 2) gives w·x + b = 2 + 2 − 3 = 1, so it lies on an edge: a support vector. The distance between the edges (the road width) is 2/‖w‖, and ‖w‖ = the length of the vector w = √(1² + 1²) = √2, so the width = 2/√2 ≈ 1.414.</p>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY</p>
       <ol class="try">
         <li><b>Blobs</b>: all four methods reach similar test accuracy. One straight line is enough for this data.</li>
-        <li><b>Moons</b>: logistic regression and the SVM draw straight lines and Naive Bayes draws an ellipse, so they stop at 88–89% test accuracy. Only k-NN follows the curved boundary and reaches 100%.</li>
-        <li>k-NN on the blobs with k = 1: 100% on training but 84% on test, with a ragged boundary (overfitting). With k = 7 the test accuracy is 92%. For the SVM, the black rings are the support vectors.</li>
+        <li><b>Moons</b>: logistic regression and the SVM draw straight lines and Naive Bayes a gently bent curve, so they stop at 88–89% test accuracy. Only k-NN follows the curved boundary and reaches 100%. (The figure's Naive Bayes uses one Gaussian distribution per axis instead of word probabilities.)</li>
+        <li>k-NN on the blobs with k = 1: 100% on training but 84% on test, with a ragged boundary (overfitting). With k = 7 the test accuracy is 92%. For the SVM, the black rings are the support vectors. The groups overlap, so not every point can keep ≥ 1; the figure's SVM gives each violating point a penalty as large as its violation (a soft margin; this penalty is the hinge loss). So every point inside the margin gets a ring too.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -91,35 +91,34 @@
   <h2 data-short="Trees &amp;amp; Ensembles"><span class="no">2</span>Trees &amp; Ensembles: twenty questions, and crowds of them</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the data are split by asking one question at a time, such as "is x₁ &lt; 0.3?" And why does a collection of such trees do better?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>CART</dt><dd>Classification and regression tree. The most common way to build a decision tree.</dd>
     <dt>Gini</dt><dd>Gini impurity. How mixed one node is; 0 when it holds a single class.</dd>
     <dt>bagging</dt><dd>Bootstrap aggregating. Build many models on resampled data (with replacement) and average them.</dd>
     <dt>boosting</dt><dd>Add weak models one after another; each fixes where the previous ones were wrong.</dd>
-    <dt>XGBoost</dt><dd>eXtreme Gradient Boosting. A fast gradient-boosting library that uses second derivatives and regularization.</dd>
+    <dt>XGBoost</dt><dd>eXtreme Gradient Boosting. A fast gradient-boosting library that penalizes large trees (regularization).</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
       <tr><td><b>decision tree</b></td><td>Split one cell at a time with axis-parallel questions</td><td>the question that lowers Gini = 1 − Σ <span class="mi" data-tex="p_k^2">p_k²</span> the most</td><td>Easy to read; deep trees overfit</td></tr>
-      <tr><td><b>random forest</b></td><td>Many trees on resampled data with random features, averaged</td><td>p = (1/B) Σ <span class="mi" data-tex="p_b">p_b</span></td><td>Bagging; reduces the wobble (variance)</td></tr>
-      <tr><td><b>AdaBoost</b></td><td>Raise the weight of misclassified points so the next model focuses there</td><td>α = ½ ln((1 − ε)/ε)</td><td>The first boosting method (1995)</td></tr>
-      <tr><td><b>gradient boosting</b></td><td>Keep adding small trees fitted to the remaining error (= −gradient)</td><td><span class="mi" data-tex="F_m">F_m</span> = <span class="mi" data-tex="F_{m−1}">F_{m−1}</span> + η <span class="mi" data-tex="h_m">h_m</span></td><td>Gradient descent in function space (chapters 2, 7)</td></tr>
-      <tr><td><b>XGBoost</b></td><td>Gradient boosting + second derivatives + a penalty on tree size</td><td>Obj = Σ L + Σ (γT + ½λ‖w‖²)</td><td>The workhorse for tabular data</td></tr>
+      <tr><td><b>random forest</b></td><td>Many trees on resampled data with random features, averaged</td><td>p = (1/B) Σ <span class="mi" data-tex="p_b">p_b</span></td><td>Bagging; reduces the variance (how much the model wobbles when the data change a little)</td></tr>
+      <tr><td><b>AdaBoost</b></td><td>Raise the weight of misclassified points so the next model focuses there</td><td>α = ½ ln((1 − ε)/ε)</td><td>The classic boosting method (1995)</td></tr>
+      <tr><td><b>gradient boosting</b></td><td>Keep adding small trees fitted to the remaining error y − F</td><td><span class="mi" data-tex="F_m">F_m</span> = <span class="mi" data-tex="F_{m−1}">F_{m−1}</span> + η <span class="mi" data-tex="h_m">h_m</span></td><td>The derivative of ½(y − F)² with respect to F is −(y − F), so remaining error = −gradient: gradient descent on the model (chapters 2, 7)</td></tr>
+      <tr><td><b>XGBoost</b></td><td>Gradient boosting + a penalty on tree size</td><td>objective = total loss + a penalty for large trees</td><td>The workhorse for tabular data</td></tr>
     </tbody>
   </table></div>
-  <div class="eq" data-tex="\text{Gini} = 1 - \sum_k \Cb{p_k}^2 \qquad\qquad F_m(x) = F_{m-1}(x) + \Cg{\eta}\, \Co{h_m}(x), \quad \Co{h_m} \approx y - F_{m-1}(x)"></div>
-  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_k">p_k</span></b> share of class k in a node</li><li class="c-ok"><b>η</b> how much is added each round (learning rate)</li><li class="c-miss"><b><span class="mi" data-tex="h_m">h_m</span></b> the m-th small tree (learns the remaining error)</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \text{Gini} = 1 - \sum_k \Cb{p_k}^2 \\ F_m(x) = F_{m-1}(x) + \Cg{\eta}\, \Co{h_m}(x), \quad \Co{h_m} \approx y - F_{m-1}(x) \end{gathered}"></div>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_k">p_k</span></b> share of class k in a node</li><li class="c-ok"><b>η</b> how much is added each round (learning rate)</li><li class="c-miss"><b><span class="mi" data-tex="h_m">h_m</span></b> the m-th small tree (learns the remaining error)</li><li><b><span class="mi" data-tex="F_m">F_m</span></b> the model after round m</li><li><b>B, <span class="mi" data-tex="p_b">p_b</span></b> the number of trees in the forest, the probability given by tree b</li><li><b>ε, α</b> AdaBoost: the total weight of the points this model gets wrong, and this model's vote. A point's weight = an importance attached to each point (not a network weight)</li></ul>
   <p class="say">In words: a tree picks the question that lowers the mixing (Gini) the most. Boosting lets the next tree learn "how wrong the current model is" and adds a little of it.</p>
   <div class="calc">
     <p class="h">Example ①: the score of one question (Gini)</p>
-    <div class="eq" data-tex="\text{before: } 5/5 \Rightarrow 1 - 0.5^2 - 0.5^2 = 0.50 \qquad \text{after: } (4,1) \text{ and } (1,4) \Rightarrow 1 - 0.8^2 - 0.2^2 = 0.32 \qquad \text{drop } 0.50 - 0.32 = \Cg{0.18}"></div>
-    <div class="mean"><b>→ Meaning.</b> The tree computes this drop for every possible question (axis and cut position) and takes the largest. Then it repeats inside each new cell.</div>
+    <div class="eq" data-tex="\begin{gathered} \text{before: class counts } (5, 5) \Rightarrow 1 - 0.5^2 - 0.5^2 = 0.50 \\ \text{after: } (4, 1) \text{ and } (1, 4) \Rightarrow \text{each cell } 1 - 0.8^2 - 0.2^2 = 0.32 \\ \text{both cells hold 5 points (half each)} \\ \Rightarrow \tfrac12 \cdot 0.32 + \tfrac12 \cdot 0.32 = 0.32 \\ \text{drop } 0.50 - 0.32 = \Cg{0.18} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> The tree computes this drop (with the cells' Gini averaged by cell size) for every possible question (axis and cut position) and takes the largest. Then it repeats inside each new cell.</div>
     <p class="h">Example ②: AdaBoost weights</p>
-    <div class="eq" data-tex="\varepsilon = 0.2 \Rightarrow \alpha = \tfrac12 \ln\frac{0.8}{0.2} = 0.693, \qquad e^{\alpha} = 2 \text{ (wrong points)}, \quad e^{-\alpha} = 0.5 \text{ (correct points)}"></div>
+    <div class="eq" data-tex="\begin{gathered} \varepsilon = 0.2 \Rightarrow \alpha = \tfrac12 \ln\frac{0.8}{0.2} = \ln 2 \approx 0.693 \\ e^{\alpha} = 2 \text{ (wrong points)}, \quad e^{-\alpha} = 0.5 \text{ (correct points)} \end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> The 20% that were wrong get twice the weight and the 80% that were right get half. After rescaling to a total of 1, the wrong points hold exactly 50% of the weight, so the next model must pay attention to them.</div>
     <p class="h">Example ③: one round of gradient boosting</p>
-    <div class="eq" data-tex="y = (3, 5, 10),\ F_0 = 6 \Rightarrow \text{remaining error } (-3, -1, 4),\ \text{MSE } 8.67 \qquad h_1 = (-2, -2, 4),\ \eta = 0.5 \Rightarrow F_1 = (5, 5, 8),\ \text{MSE } \Cg{2.67}"></div>
-    <div class="mean"><b>→ Meaning.</b> The first model is a single mean. The next tree (a stump) learns "lower for the first two, higher for the third", and only η = 0.5 of it is added. This is repeated hundreds of times.</div>
+    <div class="eq" data-tex="\begin{gathered} y = (3, 5, 10),\ F_0 = 6 \text{ (the mean)} \\ \Rightarrow \text{remaining error } (-3, -1, 4),\ \text{MSE} \approx 8.67 \\ h_1 \text{ (stump)}: \{3, 5\} \mid \{10\},\ \ \tfrac{-3 - 1}{2} = -2 \\ \Rightarrow h_1 = (-2, -2, 4) \\ \eta = 0.5 \Rightarrow F_1 = F_0 + 0.5\, h_1 = (5, 5, 8),\ \text{MSE} \approx \Cg{2.67} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> The first model is a single mean. The next tree <span class="mi" data-tex="h_1">h_1</span> is a stump (a depth-1 tree with a single question). It splits the points into {3, 5} and {10} and takes the mean remaining error in each cell, so it learns "lower for the first two, higher for the third". Only η = 0.5 of it is added. This is repeated hundreds of times.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -143,7 +142,7 @@
       <p class="tag">THINGS TO TRY: (b) gradient boosting</p>
       <ol class="try">
         <li>Round 0 → 1 → 5: steps appear one by one on top of the single mean. The red lines (remaining error) get shorter.</li>
-        <li>η 1.0: fits within a few rounds but also follows the noise. η 0.1: comes down slowly. That is why a small η with many rounds is used in practice.</li>
+        <li>The noise added to the points (standard deviation 0.25) has variance 0.25² ≈ 0.06. A training MSE below that means the model has memorized the noise too. η 1.0 reaches 0.06 within 10 rounds and keeps going lower; η 0.1 reaches 0.06 only at round 100. That is why a small η with many rounds is used in practice.</li>
       </ol>
     </div>
     <div class="ctl">
@@ -163,25 +162,26 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>unsupervised learning</dt><dd>Finding structure in data without labels. The chapter 10 autoencoder belongs here too.</dd>
     <dt>DBSCAN</dt><dd>Density-based spatial clustering of applications with noise. Grows groups along dense regions.</dd>
-    <dt>ε, minPts</dt><dd>DBSCAN's neighbourhood radius, and the number of neighbours a core point needs.</dd>
+    <dt>ε, minPts</dt><dd>DBSCAN's neighbourhood radius, and the number of neighbours a core point needs. <span class="mi" data-tex="N_{\varepsilon}(x)">N_ε(x)</span> = the points within distance ε of x; |…| = how many there are.</dd>
+    <dt>core, border</dt><dd>Core = a point with at least minPts neighbours. Border = not a core point, but a neighbour of one (the edge of a group).</dd>
     <dt>linkage</dt><dd>How the distance between two groups is measured: single (closest pair), complete (farthest pair), average (mean).</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
       <tr><td><b>k-means</b></td><td>Repeat "assign to the nearest centre" ↔ "move each centre to its mean"</td><td>J = Σ ‖x − <span class="mi" data-tex="\mu_c">μ_c</span>(x)‖²</td><td>k is fixed in advance; suits round groups</td></tr>
-      <tr><td><b>k-means++</b></td><td>Pick starting centres spread far apart</td><td>P(x) ∝ D(x)²</td><td>Fewer bad starts</td></tr>
+      <tr><td><b>k-means++</b></td><td>Pick starting centres spread far apart</td><td>P(x) ∝ D(x)² (D(x) = distance from x to the nearest centre already picked)</td><td>Fewer bad starts</td></tr>
       <tr><td><b>hierarchical</b></td><td>Keep merging the two closest groups into a tree (dendrogram)</td><td>single / complete / average linkage</td><td>The cut height picks the number of groups</td></tr>
       <tr><td><b>DBSCAN</b></td><td>Groups spread from core points that have at least minPts neighbours within ε</td><td>|<span class="mi" data-tex="N_{\varepsilon}">N_ε</span>(x)| ≥ minPts</td><td>Any shape; marks noise separately</td></tr>
     </tbody>
   </table></div>
-  <div class="eq" data-tex="J = \sum_i \big\| x_i - \Cb{\mu}_{c(i)} \big\|^2 \qquad \text{(1) } c(i) = \arg\min_k \|x_i - \Cb{\mu_k}\| \qquad \text{(2) } \Cb{\mu_k} = \text{mean}\{x_i : c(i) = k\}"></div>
+  <div class="eq" data-tex="\begin{gathered} J = \sum_i \big\| x_i - \Cb{\mu}_{c(i)} \big\|^2 \\ \text{(1) } c(i) = \arg\min_k \|x_i - \Cb{\mu_k}\| \\ \text{(2) } \Cb{\mu_k} = \text{mean}\{x_i : c(i) = k\} \end{gathered}"></div>
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\mu_k">μ_k</span></b> centre of group k</li><li><b>c(i)</b> the group of point i</li><li><b>J</b> sum of squared distances from points to their centres</li></ul>
   <p class="say">In words: both (1) assigning and (2) moving lower J or leave it unchanged, so the loop always stops. There is no guarantee that where it stops is the best answer; it depends on the start.</p>
   <div class="calc">
     <p class="h">Example: k-means in 1-D (points 1, 2, 3, 9, 10, 11, starting centres 1 and 4)</p>
-    <div class="eq" data-tex="\text{step 1: } \{1, 2\} \mid \{3, 9, 10, 11\} \Rightarrow \mu = (1.5,\ 8.25),\ J: 112 \to 39.25"></div>
-    <div class="eq" data-tex="\text{step 2: } |3 - 1.5| = 1.5 < |3 - 8.25| = 5.25 \Rightarrow \{1, 2, 3\} \mid \{9, 10, 11\},\ \mu = (2,\ 10),\ J = \Cg{4}"></div>
+    <div class="eq" data-tex="\begin{gathered} \text{step 1: assign to the starting centres (1, 4)} \Rightarrow \{1, 2\} \mid \{3, 9, 10, 11\} \\ J = 0 + 1 + 1 + 25 + 36 + 49 = 112 \\ \text{move the centres to the means } \mu = (1.5,\ 8.25) \Rightarrow J = 39.25 \end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered} \text{step 2: } |3 - 1.5| = 1.5 < |3 - 8.25| = 5.25 \\ \Rightarrow \{1, 2, 3\} \mid \{9, 10, 11\},\ \mu = (2,\ 10),\ J = \Cg{4} \end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> The point 3 first joins the starting centre 4, then returns to the left group once the centres move. In step 3 no assignment changes, so the loop ends.</div>
   </div>
   <div class="stage">
@@ -228,28 +228,28 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>PCA</dt><dd>Principal component analysis. Projects onto the directions of largest variance (principal components, PCs).</dd>
     <dt>t-SNE</dt><dd>t-distributed stochastic neighbour embedding. Lays data out in 2-D while keeping close neighbours close.</dd>
-    <dt>KL</dt><dd>Kullback–Leibler divergence. How different two probability distributions are (the partner of cross-entropy in chapter 1).</dd>
+    <dt>KL</dt><dd>Kullback–Leibler divergence. How different two probability distributions are; 0 when they are the same.</dd>
     <dt>perplexity</dt><dd>In t-SNE, the rough number of points treated as neighbours.</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td><b>PCA</b></td><td>Project onto the direction of largest variance (linear)</td><td>Σv = λv, share kept λ₁ / Σλ</td><td>Fast and reversible; the linear version of the autoencoder (chapter 10)</td></tr>
-      <tr><td><b>t-SNE</b></td><td>A 2-D picture that keeps neighbours (non-linear)</td><td>min KL(P ‖ Q), q ∝ (1 + ‖yᵢ − yⱼ‖²)⁻¹</td><td>For looking only; do not trust distances between groups or group sizes</td></tr>
+      <tr><td><b>PCA</b></td><td>Project onto the direction of largest variance (linear)</td><td>Σv = λv, share kept λ₁/(λ₁ + λ₂)</td><td>Fast; maps back to the original space only approximately (the dropped directions are lost); the linear version of the autoencoder (chapter 10)</td></tr>
+      <tr><td><b>t-SNE</b></td><td>A 2-D picture that keeps neighbours (non-linear)</td><td>min KL(P ‖ Q)</td><td>For looking only; do not trust distances between groups or group sizes</td></tr>
       <tr><td><b>isolation forest</b></td><td>Random cuts isolate odd points quickly</td><td>s = 2^(−E[h] / c(n))</td><td>Anomaly detection without labels</td></tr>
       <tr><td><b>autoencoder</b></td><td>Shrink and rebuild; a large rebuild error means an anomaly</td><td>chapter 10</td><td>DL-Edu chapter 10</td></tr>
     </tbody>
   </table></div>
-  <div class="eq" data-tex="\text{PCA: } \Sigma \Cb{v} = \lambda \Cb{v},\ \ \frac{\lambda_1}{\sum_k \lambda_k} \qquad \text{t-SNE: } q_{ij} \propto \frac{1}{1 + \|\Co{y_i} - \Co{y_j}\|^2} \qquad \text{isolation: } s = 2^{-\Cr{E[h]}/c(n)}"></div>
-  <ul class="legend"><li class="c-sig"><b>v</b> principal-component direction (PC)</li><li class="c-miss"><b>y</b> position in the 2-D picture</li><li class="c-fa"><b>E[h]</b> mean number of cuts until a point is alone</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \text{PCA: } \Sigma \Cb{v} = \lambda \Cb{v},\ \ \frac{\lambda_1}{\lambda_1 + \lambda_2} \\ \text{t-SNE: } \min\ \mathrm{KL}(\Co{P} \,\|\, \Co{Q}) \\ \text{isolation: } s = 2^{-\Cr{E[h]}/c(n)} \end{gathered}"></div>
+  <ul class="legend"><li><b>Σ</b> covariance matrix: diagonal = the variance of each axis, off-diagonal = how much two axes vary together (here Σ is not a sum)</li><li class="c-sig"><b>v</b> principal-component direction (PC): multiplying by Σ keeps its direction and only scales it by λ</li><li><b>λ</b> the variance along v (λ₁ is the largest)</li><li class="c-miss"><b>P, Q</b> the probability that two points are neighbours in the original space / in the 2-D picture</li><li class="c-fa"><b>E[h]</b> mean number of cuts until a point is alone</li><li><b>c(n)</b> the mean number of cuts an ordinary point needs to be alone in a tree built from n points (a number set by n alone)</li></ul>
   <p class="say">In words: PCA picks "the direction that casts the longest shadow". t-SNE keeps "points that were close stay close in 2-D". An isolation forest measures "how many cuts until a point stands alone".</p>
   <div class="calc">
     <p class="h">Example ①: PCA of a 2×2 covariance</p>
-    <div class="eq" data-tex="\Sigma = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix} \Rightarrow \lambda = 3,\ 1, \qquad \Cb{v_1} = \tfrac{1}{\sqrt2}(1, 1), \qquad \frac{3}{3 + 1} = \Cg{75\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> Pressed onto one line at 45°, 75% of the variance is kept. Going from 2-D to 1-D keeps three quarters of the information. Figure (a) below uses this data.</div>
+    <div class="eq" data-tex="\begin{gathered} \Sigma = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}: \quad \Sigma\,(1, 1) = (2 + 1,\ 1 + 2) = (3, 3) = 3\,(1, 1) \\ \Sigma\,(1, -1) = (2 - 1,\ 1 - 2) = (1, -1) = 1\,(1, -1) \\ \Rightarrow \lambda = 3,\ 1, \qquad \Cb{v_1} = \tfrac{1}{\sqrt2}(1, 1), \qquad \frac{3}{3 + 1} = \Cg{75\%} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> (1, 1) and (1, −1) keep their direction when multiplied by Σ; they are only scaled by 3 and by 1. Pressed onto one line at 45°, three quarters (75%) of the variance (spread) is kept. Figure (a) below uses this data.</div>
     <p class="h">Example ②: isolation-forest score (256 samples)</p>
-    <div class="eq" data-tex="c(256) = 10.24, \qquad E[h] = 3 \Rightarrow s = 2^{-3/10.24} = \Cr{0.816}, \qquad E[h] = 10 \Rightarrow s = 0.508"></div>
-    <div class="mean"><b>→ Meaning.</b> A point alone after 3 cuts on average scores 0.82 (anomalous); a point that takes 10 cuts, like an ordinary one, scores 0.51 (ordinary). c(n) is the mean number of cuts an ordinary point needs among n.</div>
+    <div class="eq" data-tex="\begin{gathered} c(256) \approx 10.24 \\ E[h] = 3 \Rightarrow s = 2^{-3/10.24} \approx \Cr{0.816} \\ E[h] = 10 \Rightarrow s \approx 0.508 \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> c(256) ≈ 10.24 comes from putting n = 256 into the formula for c(n) (not shown here). A point alone after 3 cuts on average scores 0.82 (anomalous); a point that takes 10 cuts, like an ordinary one, scores 0.51 (ordinary). An s near or below 0.5 means ordinary; the closer to 1, the more anomalous. The trees in figure (c) below are built from samples of 64 points, so they use c(64) ≈ 7.47.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -270,7 +270,7 @@
     <div class="guide">
       <p class="tag">THINGS TO TRY: (b) PCA and t-SNE</p>
       <ol class="try">
-        <li>"Run t-SNE": the points start bunched together and then split into groups. Groups that overlap in the PCA panel come apart in t-SNE.</li>
+        <li>"Run t-SNE": it starts as a random cloud of mixed colours (tiny random positions, shown zoomed in), and the groups split apart as the iterations go on. Groups that overlap in the PCA panel come apart in t-SNE.</li>
         <li>Perplexity 5 → 30: a small value breaks the data into small clumps; a large one looks more at the overall shape.</li>
       </ol>
     </div>
@@ -303,7 +303,7 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>RL</dt><dd>Reinforcement learning. An agent acts in an environment, receives rewards and learns from them.</dd>
     <dt>MDP</dt><dd>Markov decision process. A problem defined by states s, actions a, rewards r and next-state probabilities.</dd>
-    <dt>Q(s, a)</dt><dd>Action value. The expected total reward after taking a in state s and acting well afterwards.</dd>
+    <dt>Q(s, a)</dt><dd>Action value. The expected value (the average over many tries) of the total reward G = r₁ + γr₂ + γ²r₃ + … after taking a in state s and acting well afterwards. Later rewards are multiplied by more γs, so they count less.</dd>
     <dt>SARSA</dt><dd>State, Action, Reward, next State, next Action: the five values used in the update.</dd>
     <dt>DQN</dt><dd>Deep Q-network. A neural network computes Q instead of a table (Atari, 2015).</dd>
     <dt>ε-greedy</dt><dd>With probability ε take a random action (explore), otherwise the best one.</dd>
@@ -311,30 +311,31 @@
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td><b>MDP</b></td><td>The frame for writing down an RL problem</td><td>(S, A, P, R, γ)</td><td>γ = discount on future rewards</td></tr>
-      <tr><td><b>Q-learning</b></td><td>Update Q with the <b>best</b> value of the next state (off-policy)</td><td>Q ← Q + α[r + γ max Q(s′, ·) − Q]</td><td>Learns the optimal path regardless of exploration</td></tr>
-      <tr><td><b>SARSA</b></td><td>Update with the value of the next action actually taken (on-policy)</td><td>Q ← Q + α[r + γ Q(s′, a′) − Q]</td><td>Accounts for the risk of exploring, so it is cautious</td></tr>
-      <tr><td><b>DQN</b></td><td>Q as a neural network + replay buffer + target network</td><td>L = (r + γ max <span class="mi" data-tex="Q_{\mathrm{target}}">Q_target</span> − <span class="mi" data-tex="Q_{\theta}">Q_θ</span>)²</td><td>The networks of chapters 8 and 11 used for Q</td></tr>
+      <tr><td><b>MDP</b></td><td>The frame for writing down an RL problem</td><td>(S, A, P, R, γ)</td><td>γ = discount factor (multiplies future rewards)</td></tr>
+      <tr><td><b>Q-learning</b></td><td>Update Q with the <b>best</b> value of the next state</td><td>Q ← Q + α[r + γ max Q(s′, a′) − Q]</td><td>Learns the optimal path regardless of exploration</td></tr>
+      <tr><td><b>SARSA</b></td><td>Update with the value of the next action actually taken</td><td>Q ← Q + α[r + γ Q(s′, a′) − Q]</td><td>Accounts for the risk of exploring, so it is cautious</td></tr>
+      <tr><td><b>DQN</b></td><td>A neural network computes Q instead of a table</td><td>L = (r + γ max Q(s′, a′) − Q(s, a))²</td><td>The networks of chapters 8 and 11 used for Q</td></tr>
       <tr><td><b>policy gradient</b></td><td>Push the policy π(a | s) directly uphill on reward</td><td>∇J = E[∇ log π(a | s) · G]</td><td>Continuous actions, stochastic policies</td></tr>
-      <tr><td><b>actor-critic</b></td><td>Actor = policy, critic = value V; subtracting a baseline cuts the wobble</td><td>A = r + γV(s′) − V(s)</td><td>A2C, PPO; RLHF for LLMs belongs to this family</td></tr>
+      <tr><td><b>actor-critic</b></td><td>Actor = policy, critic = value V; subtracting a baseline V cuts the wobble</td><td>A = r + γV(s′) − V(s)</td><td>Policy gradient with a critic added</td></tr>
     </tbody>
   </table></div>
-  <div class="eq" data-tex="Q(s, a) \leftarrow Q(s, a) + \Cg{\alpha}\big[\, \Co{r} + \Cv{\gamma} \max_{a'} Q(s', a') - Q(s, a) \,\big] \qquad\qquad \nabla J = \mathbb{E}\big[\nabla \log \pi(a \mid s)\, \Cb{A}\big]"></div>
-  <ul class="legend"><li class="c-ok"><b>α</b> update size</li><li class="c-miss"><b>r</b> this reward</li><li class="c-vio"><b>γ</b> discount on future rewards (0–1)</li><li class="c-sig"><b>A</b> advantage: how much better than expected</li></ul>
-  <p class="say">In words: inside the brackets is "what just happened (r + value of the next state) − what I expected". Q is corrected by α times that miss (the TD error). Policy gradient raises the probability of actions that went better than expected.</p>
+  <div class="eq" data-tex="\begin{gathered} Q(s, a) \leftarrow Q(s, a) + \Cg{\alpha}\big[\, \Co{r} + \Cv{\gamma} \max_{a'} Q(s', a') - Q(s, a) \,\big] \\ \nabla J = \mathbb{E}\big[\nabla \log \pi(a \mid s)\, \Cb{A}\big] \end{gathered}"></div>
+  <ul class="legend"><li class="c-ok"><b>α</b> update size</li><li class="c-miss"><b>r</b> this reward</li><li class="c-vio"><b>γ</b> discount factor (0–1): the later a reward comes in G, the more γs multiply it</li><li><b>s′, a′</b> the next state and the next action; max = the largest Q over the actions a′ available in s′</li><li><b>←</b> replace the left side with the value on the right</li><li><b>J</b> the average total reward the policy collects (not the J of section 3)</li><li><b>∇ log π(a | s)</b> the direction that raises the probability of action a</li><li><b>V(s)</b> the expected total reward from state s onwards</li><li class="c-sig"><b>A</b> advantage: how much better than expected (used instead of G)</li></ul>
+  <p class="say">In words: inside the brackets is "what just happened (r + value of the next state) − what I expected". This miss is called the TD (temporal difference) error, and Q is corrected by α times it. Policy gradient raises the probability of actions that went better than expected.</p>
   <div class="calc">
     <p class="h">Example ①: one Q update</p>
-    <div class="eq" data-tex="Q = 0,\ \alpha = 0.5,\ r = -1,\ \gamma = 0.9: \quad \text{Q-learning } (\max Q' = 10):\ 0 + 0.5(-1 + 9 - 0) = \Cg{4.0} \qquad \text{SARSA } (Q'(a') = 2):\ 0.5(-1 + 1.8) = 0.4"></div>
+    <div class="eq" data-tex="\begin{gathered} Q = 0,\ \alpha = 0.5,\ r = -1,\ \gamma = 0.9 \\ \text{Q-learning } (\max Q' = 10):\ 0 + 0.5(-1 + 9 - 0) = \Cg{4.0} \\ \text{SARSA } (Q'(a') = 2):\ 0.5(-1 + 1.8) = 0.4 \end{gathered}"></div>
     <div class="mean"><b>→ Meaning.</b> From the same experience, Q-learning assumes "next time I will act best" and moves Q to 4.0; SARSA uses the next action it actually chose (possibly an exploring one) and moves Q to 0.4. This difference makes the two paths differ in the cliff figure below.</div>
     <p class="h">Example ②: one policy-gradient step (three arms, all at 1/3 at first)</p>
-    <div class="eq" data-tex="\text{pull arm 1, } G = 1,\ \eta = 0.1: \ \theta = (0.067,\ -0.033,\ -0.033) \Rightarrow \pi = (\Cg{0.356},\ 0.322,\ 0.322)"></div>
-    <div class="mean"><b>→ Meaning.</b> The rewarded arm's probability rises from 0.333 to 0.356. With a critic, the advantage replaces G: with r = 1, V(s) = 4, V(s′) = 5 and γ = 0.9, A = 1 + 4.5 − 4 = 1.5.</div>
+    <p class="goal">Three slot machines (such a problem is called a bandit; an arm = the handle you pull). Each arm pays reward 1 with its own fixed probability, otherwise 0. Each arm has a score θ, and the policy is π = softmax(θ) (chapter 1). At first θ = (0, 0, 0), so all are 1/3. For a softmax, ∇ log π(a) (the gradient with respect to θ) = (the vector with 1 only at a) − π.</p>
+    <div class="eq" data-tex="\begin{gathered} \text{pull arm 1, } G = 1,\ \eta = 0.1: \\ \nabla \log \pi(1) = (1, 0, 0) - (\tfrac13, \tfrac13, \tfrac13) = (\tfrac23,\ -\tfrac13,\ -\tfrac13) \\ \theta \leftarrow \theta + \eta\, G\, \nabla \log \pi(1) = 0.1 \cdot (\tfrac23,\ -\tfrac13,\ -\tfrac13) \\ \approx (0.067,\ -0.033,\ -0.033) \\ \pi = \text{softmax}(\theta) \approx (\Cg{0.356},\ 0.322,\ 0.322) \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> The rewarded arm's probability rises from 0.333 to 0.356. With a critic, the advantage replaces G: with r = 1, V(s) = 4, V(s′) = 5 and γ = 0.9, A = r + γV(s′) − V(s) = 1 + 0.9 × 5 − 4 = 1.5.</div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">THINGS TO TRY: (a) cliff walking</p>
       <ol class="try">
-        <li>Press "Train 50 episodes" 6–10 times. The Q-learning path (blue line) is the shortest route right along the cliff edge (13 steps). Switch to SARSA: its path detours one or two rows higher.</li>
+        <li>The task: on a 4×12 grid, go from S to G. Each step gives reward −1; falling off the cliff gives −100 and sends you back to S. An episode = one run from S until G is reached. Press "Train 50 episodes" 6–10 times. The Q-learning path (blue line) is the shortest route right along the cliff edge (13 steps). Switch to SARSA: its path detours one or two rows higher.</li>
         <li>Lower chart: during training SARSA (orange) usually collects more reward. Q-learning walks next to the cliff and sometimes falls off (−100) because of the random ε actions.</li>
         <li>Lower ε to 0.01 and "Start over": with almost no exploration SARSA's path also moves close to the short route.</li>
       </ol>
@@ -351,8 +352,8 @@
     <div class="guide">
       <p class="tag">THINGS TO TRY: (b) policy gradient and a critic</p>
       <ol class="try">
-        <li>Press "Pull 100 times" a few times: the share of arm 3 (green), which has the highest mean reward, keeps growing.</li>
-        <li>Switch to "critic baseline" and repeat "Start over" + 200 pulls several times: the average speed is similar, but unlucky runs become rarer. Over 20 repeats, the lowest arm-3 probability after 200 pulls rises from 0.61 to 0.69 (the means are 0.85 vs 0.84).</li>
+        <li>"none (REINFORCE)" = the basic policy gradient without a baseline. Press "Pull 100 times" a few times: the share of arm 3 (green), which has the highest mean reward, keeps growing.</li>
+        <li>Switch to "critic baseline" and repeat "Start over" → "Pull 100 times" twice (200 pulls) several times. A bandit has no next state, so the figure's critic uses A = r − V (V = a moving average of the rewards received). The average speed is similar, but unlucky runs become rarer. Over 20 repeats, the lowest arm-3 probability after 200 pulls rises from 0.61 to 0.69 (the means are 0.85 vs 0.84).</li>
       </ol>
     </div>
     <div class="ctl">
@@ -372,25 +373,25 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>GA</dt><dd>Genetic algorithm. Each generation, a population of candidate answers is selected, mixed and slightly changed.</dd>
     <dt>fitness</dt><dd>The score of one answer.</dd>
-    <dt>elitism</dt><dd>The best few are copied unchanged into the next generation.</dd>
+    <dt>elitism</dt><dd>The best few are copied unchanged into the next generation (the best 2 in the figure).</dd>
   </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Keyword</th><th>In one line</th><th>Key formula or rule</th></tr></thead>
     <tbody>
       <tr><td><b>population</b></td><td>Many candidate answers (20 points in the figure)</td><td>Rebuilt every generation</td></tr>
       <tr><td><b>selection</b></td><td>Answers with high scores become parents</td><td>roulette: Pᵢ = fᵢ / Σf; tournament: the best of a few</td></tr>
-      <tr><td><b>crossover</b></td><td>Mix parts of two parents into a child</td><td>one-point crossover, mixing ratio u</td></tr>
+      <tr><td><b>crossover</b></td><td>Mix parts of two parents into a child</td><td>bit strings: one-point crossover (example); real-valued points: a + u(b − a) (figure)</td></tr>
       <tr><td><b>mutation</b></td><td>Change the child a little at random; lets the search escape traps</td><td>bit-flip probability <span class="mi" data-tex="p_m">p_m</span>, or + σ·noise</td></tr>
     </tbody>
   </table></div>
   <div class="eq" data-tex="P_i = \frac{\Cg{f_i}}{\sum_j \Cg{f_j}} \qquad \text{child} = \Cb{a} + u\,(\Co{b} - \Cb{a}) + \Cr{\sigma}\, \epsilon"></div>
-  <ul class="legend"><li class="c-ok"><b>f</b> score (fitness)</li><li class="c-sig"><b>a</b>, <b class="c-miss">b</b> two parents</li><li class="c-fa"><b>σ</b> mutation size</li></ul>
+  <ul class="legend"><li class="c-ok"><b>f</b> score (fitness)</li><li class="c-sig"><b>a</b>, <b class="c-miss">b</b> two parents</li><li class="c-fa"><b>σ</b> mutation size</li><li><b>u</b> mixing ratio (random for each child; −0.25 to 1.25 in the figure)</li><li><b>ε</b> a random number with mean 0 and standard deviation 1</li></ul>
   <p class="say">In words: pick parents in proportion to score (selection), mix two of them (crossover) and shake the result a little (mutation). No gradient is needed.</p>
   <div class="calc">
     <p class="h">Example: making as many 1s as possible (OneMax, 8 bits)</p>
-    <div class="eq" data-tex="\text{parents } 110\,|\,10010\ (4),\ \ 011\,|\,01101\ (5) \Rightarrow \text{children } 110\,01101\ (\Cg{5}),\ \ 011\,10010\ (4)"></div>
-    <div class="eq" data-tex="\text{scores } (4, 5, 3, 6) \Rightarrow P = (0.222,\ 0.278,\ 0.167,\ 0.333), \qquad p_m = 1/8: \ \text{1 bit flips on average},\ P(\text{no flip}) = 0.344"></div>
-    <div class="mean"><b>→ Meaning.</b> Cutting after the third bit and swapping the tails can produce a child that collects the good parts of both parents. An answer with score 6 becomes a parent twice as often as one with score 3.</div>
+    <div class="eq" data-tex="\begin{gathered} \text{parents } 111\,|\,00000\ (3),\ \ 000\,|\,11111\ (5) \\ \Rightarrow \text{children } 111\,11111\ (\Cg{8}),\ \ 000\,00000\ (0) \end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered} \text{scores } (4, 5, 3, 6),\ \text{total } 18 \Rightarrow P = \tfrac{(4,\ 5,\ 3,\ 6)}{18} \\ \approx (0.222,\ 0.278,\ 0.167,\ 0.333) \\ p_m = 1/8: \ \text{flips on average } 8 \times \tfrac18 = 1 \text{ bit} \\ P(\text{none of the 8 bits flips}) = (1 - \tfrac18)^8 \\ = (\tfrac78)^8 \approx 0.344 \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b> Cutting after the third bit and swapping the tails can produce a child that collects the good parts of both parents (the front 111 and the back 11111, score 8). The other child (score 0) is never picked by roulette selection (P = 0). An answer with score 6 becomes a parent twice as often as one with score 3.</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -430,12 +431,11 @@
       <tr><td>Genetic Algorithm</td><td>selection, crossover, mutation</td><td>search that imitates evolution</td><td>section 6</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The example numbers were checked with <code>tools/appA_numbers.py</code> (NumPy). Every model in the figures trains right here in the page (logistic regression 600 steps, SVM 3,000 steps, t-SNE 500 iterations, and so on).</p>
+  <p class="note">The example numbers were recomputed with NumPy. Every model in the figures trains right here in the page (logistic regression 600 steps, SVM 3,000 steps, t-SNE 500 iterations, and so on).</p>
   <h3 id="s7b" data-short="Dictionary">Dictionary</h3>
   <div class="tbl"><table>
     <thead><tr><th>Abbreviation</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b>CART</b></td><td>classification and regression tree</td><td>The standard way to build a decision tree.</td><td class="num">2</td></tr>
       <tr><td><b>DBSCAN</b></td><td>density-based spatial clustering of applications with noise</td><td>Grows groups along dense regions.</td><td class="num">3</td></tr>
       <tr><td><b>DQN</b></td><td>deep Q-network</td><td>A neural network instead of a Q table.</td><td class="num">5</td></tr>
       <tr><td><b>GA</b></td><td>genetic algorithm</td><td>Repeated selection, crossover and mutation.</td><td class="num">6</td></tr>
@@ -448,7 +448,8 @@
       <tr><td><b>SARSA</b></td><td>state, action, reward, state, action</td><td>Updates Q with the next action actually taken.</td><td class="num">5</td></tr>
       <tr><td><b>SVM</b></td><td>support vector machine</td><td>The boundary with the widest margin.</td><td class="num">1</td></tr>
       <tr><td><b>t-SNE</b></td><td>t-distributed stochastic neighbour embedding</td><td>A 2-D picture that keeps neighbours.</td><td class="num">4</td></tr>
-      <tr><td><b>XGBoost</b></td><td>eXtreme Gradient Boosting</td><td>Fast, regularized gradient boosting.</td><td class="num">2</td></tr>
+      <tr><td><b>TD</b></td><td>temporal difference</td><td>Corrects with the gap between the expectation and what happened (TD error).</td><td class="num">5</td></tr>
+      <tr><td><b>XGBoost</b></td><td>eXtreme Gradient Boosting</td><td>Fast gradient boosting with a penalty on tree size (regularization).</td><td class="num">2</td></tr>
     </tbody>
   </table></div>
 </section>

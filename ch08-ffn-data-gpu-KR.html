@@ -35,22 +35,23 @@
 <!-- 1 -->
 <section id="s1">
   <h2 data-short="FFN"><span class="no">1</span>fully-connected·feedforward network</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>사진을 3장의 network에 넣으려면? 숫자 784개를 한 줄로 늘어놓는다.</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>사진을 3장의 network에 넣으려면? pixel 값 784개를 한 줄로 늘어놓는다.</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>FFN</dt><dd><b>feedforward network</b>. 앞으로만 흐르는 network. 3~7장의 network가 모두 이것.</dd>
+    <dt>FFN</dt><dd><b>feedforward network</b>. 이 책에서는 fully-connected layer만 쌓아 앞으로만 흐르는 network (CNN도 앞으로만 흐르지만 FFN이라 부르지 않는다). 3~7장의 network가 모두 이것.</dd>
     <dt>fully-connected</dt><dd>(완전 연결). 앞 layer의 모든 값이 다음 layer의 모든 neuron에 이어진다. PyTorch의 nn.Linear.</dd>
     <dt>MNIST</dt><dd><b>Modified National Institute of Standards and Technology</b> 손글씨 숫자 data. 학습 60,000장, 시험 10,000장, 28 × 28.</dd>
   </dl></div>
-  <div class="eq" data-tex="\underbrace{28 \times 28}_{\text{사진}} \;\to\; \underbrace{\mathbf x \in \mathbb R^{784}}_{\text{한 줄}}, \qquad \text{1층 parameter} = 784 \times n_1 + n_1"></div>
+  <div class="eq" data-tex="\begin{gathered}\underbrace{28 \times 28}_{\text{사진}} \;\to\; \underbrace{\mathbf x \in \mathbb R^{784}}_{\text{한 줄}} \\ \text{첫 layer parameter 수} = 784 \times n_1 + n_1\end{gathered}"></div>
+  <ul class="legend"><li><b>x</b> ∈ ℝ⁷⁸⁴: 실수 784개로 된 vector (pixel 값 784개)</li><li><b>n₁</b> 첫 layer의 neuron 수: 784 × n₁개는 weight, + n₁은 neuron마다 bias 하나</li><li>이 장의 network는 page 안에서 돌도록 작게 만든다: 2×2칸 4개를 평균해 한 칸으로 줄여 28 × 28 → 14 × 14 = 196 입력</li></ul>
   <div class="calc">
-    <p class="h">예제: 이 장의 network (2×2 평균으로 14 × 14 = 196 입력)</p>
+    <p class="h">예제: 이 장의 network (입력 196개)</p>
     <div class="eq" data-tex="196\text{-}64\text{-}10:\quad (196 \times 64 + 64) + (64 \times 10 + 10) = 12{,}608 + 650 = 13{,}258"></div>
     <div class="mean"><b>→ 뜻.</b> 펼치는 순간 "어느 칸이 어느 칸 옆인지"라는 정보는 network에게 따로 주어지지 않는다. 4절에서 이것이 무슨 뜻인지 본다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
       <button type="button" id="b1play">펼치기 / 접기</button>
-      <button type="button" id="b1next">다른 숫자</button>
+      <button type="button" id="b1next">다른 숫자 그림</button>
     </div>
     <canvas id="cv1" aria-label="28 × 28 숫자 사진을 784칸 한 줄로 펼치는 animation"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
@@ -62,12 +63,12 @@
 <section id="s2">
   <h2 data-short="MNIST 분류"><span class="no">2</span>MNIST 숫자 분류</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>학습한 network는 내가 그린 숫자도 맞힐까?</p></div>
-  <div class="eq" data-tex="x' = \frac{x}{255}\;(0 \sim 1), \qquad \mathbf h = \text{ReLU}(W_1 \mathbf x + \mathbf b_1), \qquad \Co{\mathbf p} = \text{softmax}(W_2 \mathbf h + \mathbf b_2)"></div>
-  <ul class="legend"><li>pixel 0~255를 0~1로 (6장 정규화)</li><li><b class="c-miss">p</b> 숫자 10개의 확률</li></ul>
+  <div class="eq" data-tex="\begin{gathered}\mathbf x' = \frac{\mathbf x}{255}\;(0 \sim 1), \qquad \mathbf h = \text{ReLU}(W_1 \mathbf x' + \mathbf b_1) \\ \Co{\mathbf p} = \text{softmax}(W_2 \mathbf h + \mathbf b_2)\end{gathered}"></div>
+  <ul class="legend"><li><b>x</b> 입력 196개 (14 × 14 pixel 값, 0~255)</li><li><b>x′</b> 0~1로 바꾼 입력 (data normalization, 6장)</li><li><b>W₁</b> 64×196, <b>b₁</b> 64개: hidden neuron 64개의 weight와 bias</li><li><b>h</b> hidden neuron 64개의 값</li><li><b>W₂</b> 10×64, <b>b₂</b> 10개: 출력 10개의 weight와 bias</li><li><b class="c-miss">p</b> 숫자 10개의 확률</li></ul>
   <div class="calc">
     <p class="h">결과 (PyTorch, Adam, 5 epoch)</p>
-    <div class="eq" data-tex="\text{시험 10,000장 accuracy} = \Cg{95.8\%} \quad (\text{weight를 8-bit로 줄여 page에 넣어도 같다})"></div>
-    <div class="mean"><b>→ 뜻.</b> 작은 network(parameter 1만 3천 개)도 손글씨를 꽤 읽는다. 그린 숫자는 MNIST처럼 크기를 맞추고 무게 중심을 가운데로 옮긴 뒤 넣는다.</div>
+    <div class="eq" data-tex="\text{시험 10,000장 accuracy} \approx \Cg{95.8\%}"></div>
+    <div class="mean"><b>→ 뜻.</b> 작은 network(parameter 1만 3천 개)도 손글씨를 꽤 읽는다. 그린 숫자는 MNIST처럼 크기를 맞추고, ink의 평균 자리(진한 칸일수록 크게 셈)가 가운데에 오도록 옮긴 뒤 넣는다. FFN은 자리가 바뀌면 잘 못 읽기 때문이다 (4절).</div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -84,32 +85,32 @@
     <canvas id="cv2" aria-label="숫자를 그리는 칸, network 입력, 확률 막대"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> MNIST FFN = pixel을 0~1로, 펼쳐서, 196-64-10, softmax. 약 96%.</p>
+  <p class="key"><b>기억할 한 줄.</b> MNIST FFN: pixel을 0~1로 바꾸고, 펼쳐서, 196-64-10, softmax. accuracy 약 96%.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="학습 전후 weight"><span class="no">3</span>학습 전후의 weight</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>학습하면 weight는 어떻게 바뀌나? 숨은 neuron은 무엇을 보나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>학습하면 weight는 어떻게 바뀌나? hidden neuron은 무엇을 보나?</p></div>
   <div class="calc">
-    <p class="h">1층 weight의 standard deviation</p>
+    <p class="h">첫 layer weight의 standard deviation</p>
     <div class="eq" data-tex="\text{학습 전}: 0.041 \;\Rightarrow\; \text{학습 뒤}: 0.20"></div>
-    <div class="mean"><b>→ 뜻.</b> 처음에는 작고 고른 무작위 값. 학습하면서 넓게 퍼진다. 한 neuron의 weight 196개를 다시 14 × 14로 접으면 "이 자리에 ink가 있으면 +, 없어야 하면 −"인 무늬가 보인다.</div>
+    <div class="mean"><b>→ 뜻.</b> 처음에는 작고 고른 무작위 값이다: PyTorch는 처음 weight를 −1/14 ~ +1/14 (1/√196, 196 = 입력 수) 사이에서 고르게 뽑고, 그 standard deviation은 (1/14)/√3 ≈ 0.041이다 (초기화는 9장). 학습하면서 넓게 퍼진다. 한 neuron의 weight 196개를 다시 14 × 14로 접으면 "이 자리에 ink가 있으면 +, 없어야 하면 −"인 무늬가 보인다. 그림의 8개는 출력 layer로 가는 weight가 가장 큰 hidden neuron이다.</div>
   </div>
   <div class="stage">
-    <canvas id="cv3" aria-label="학습 전후 weight distribution과 숨은 neuron의 weight 무늬"></canvas>
+    <canvas id="cv3" aria-label="학습 전후 weight distribution과 hidden neuron의 weight 무늬"></canvas>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 학습 = 작은 무작위 weight가 숫자 모양에 맞는 무늬로 바뀌는 것.</p>
+  <p class="key"><b>기억할 한 줄.</b> 학습하면 작은 무작위 weight에 숫자를 가르는 데 쓸모 있는 자리(획의 일부)의 +, − 무늬가 생긴다. 숫자 모양 그대로는 아니다.</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
-  <h2 data-short="섞기, 밀기"><span class="no">4</span>섞은 MNIST, 민 MNIST: FFN이 못 보는 것</h2>
+  <h2 data-short="섞기, 밀기"><span class="no">4</span>섞은 MNIST, 옆으로 민 MNIST: FFN이 못 보는 것</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>FFN은 숫자의 "모양"을 아는가, 아니면 "몇 번째 칸"만 아는가?</p></div>
   <div class="calc">
     <p class="h">결과 (PyTorch, 같은 network)</p>
-    <div class="eq" data-tex="\text{pixel을 섞어서 학습}: 95.7\% \;(\text{원래 } 95.8\%) \qquad \text{1칸 밀기}: 92.2\%,\ \ 2\text{칸}: 73.8\%,\ \ 3\text{칸}: 49.1\%"></div>
-    <div class="mean"><b>→ 뜻.</b> 사람은 섞은 그림을 못 읽지만 FFN은 똑같이 배운다: 칸 사이의 이웃 관계를 쓰지 않기 때문. 그래서 숫자를 2~3칸만 밀어도 무너진다. 이 둘을 고친 것이 CNN(11장)이다.</div>
+    <div class="eq" data-tex="\begin{gathered}\text{pixel을 섞어서 학습}: 95.7\% \;(\text{원래 } 95.8\%) \\ \text{시험 사진만 오른쪽으로 밀기} \\ 1\text{ pixel}: 92.2\%,\ \ 2\text{ pixel}: 73.8\%,\ \ 3\text{ pixel}: 49.05\%\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 섞기: 모든 사진(학습·시험)의 196칸을 똑같은 순서로 섞고 새로 학습했다. 사람은 섞은 그림을 못 읽지만 FFN은 똑같이 배운다: 칸 사이의 이웃 관계를 쓰지 않기 때문. 밀기: 가운데 맞춘 숫자로 학습한 network에 시험 사진만 28 × 28에서 오른쪽으로 밀어 넣었다. hidden neuron은 자리마다 다른 weight를 가지고(3절 무늬) 가운데 숫자만 보고 배웠으므로, 2~3 pixel만 밀어도 ink가 다른 weight 자리로 가서 틀린다. CNN(11장)은 이웃 칸을 함께 보고 같은 무늬를 모든 자리에서 찾아서, 밀어도 덜 무너진다 (섞은 그림에서는 이 장점이 없다).</div>
   </div>
   <div class="stage">
     <div class="ctl"><button type="button" id="b4next">다른 숫자</button></div>
@@ -117,10 +118,10 @@
   </div>
   <div class="stage">
     <div class="ctl">
-      <label>오른쪽으로 민 칸 <input type="range" id="i4s" min="0" max="6" step="1" value="0"><output id="o4s"></output></label>
+      <label>오른쪽으로 민 pixel <input type="range" id="i4s" min="0" max="6" step="1" value="0"><output id="o4s"></output></label>
       <button type="button" id="b4bnext">다른 숫자</button>
     </div>
-    <canvas id="cv4b" aria-label="민 숫자, network의 답, 민 칸 수에 따른 accuracy"></canvas>
+    <canvas id="cv4b" aria-label="민 숫자, network의 답, 민 pixel 수에 따른 accuracy"></canvas>
     <div class="read" id="r4b" aria-live="polite"></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> FFN은 "몇 번째 칸에 ink가 있나"로 본다. 이웃 관계도, 옮겨도 같은 모양이라는 것도 모른다.</p>
@@ -129,20 +130,20 @@
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="universal approximation"><span class="no">5</span>universal approximation theorem</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>숨은 layer 하나짜리 FFN은 어떤 함수까지 흉내 낼 수 있나?</p></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>hidden layer 하나짜리 FFN은 어떤 함수까지 흉내 낼 수 있나?</p></div>
   <div class="eq" data-tex="f(x) \;\approx\; b + \sum_{i=1}^{\Co{N}} \Cb{v_i}\,\sigma\big(w_i x + c_i\big) \qquad (\Co{N}\text{이 충분히 크면 원하는 만큼 가깝게})"></div>
-  <ul class="legend"><li>sigmoid 하나 = 계단 하나</li><li><b class="c-sig">v</b> 계단 높이</li><li><b class="c-miss">N</b> 계단 수 = 숨은 neuron 수</li></ul>
+  <ul class="legend"><li><b>f(x)</b> 흉내 낼 목표 곡선, <b>x</b> 입력 하나 (여기서 0 ≤ x ≤ 1)</li><li><b>σ</b> sigmoid (6장): <span class="mi" data-tex="w_i">w_i</span>가 크면 계단 하나처럼 보인다</li><li><span class="mi" data-tex="w_i, c_i">w_i, c_i</span> 계단의 가파름과 자리 (<span class="mi" data-tex="x = -c_i / w_i">x = −c_i/w_i</span>에서 오른다)</li><li><b class="c-sig">v</b> 계단 높이, <b>b</b> 전체를 올리고 내리는 상수</li><li><b class="c-miss">N</b> 계단 수 = hidden neuron 수</li></ul>
   <div class="calc">
-    <p class="h">예제: 목표 곡선을 계단 N개로 (가장 큰 오차)</p>
+    <p class="h">예제: 목표 곡선(sin 곡선 + x = 0.7 근처의 좁은 peak)을 계단 N개로, 가장 큰 오차</p>
     <div class="eq" data-tex="\Co{N} = 2: 0.49 \qquad \Co{N} = 6: 0.12 \qquad \Co{N} = 12: 0.072 \qquad \Co{N} = 25: 0.010"></div>
-    <div class="mean"><b>→ 뜻.</b> "흉내 낼 수 있다"는 보장일 뿐, 그 weight를 학습으로 찾을 수 있다거나 적은 data로 일반화한다는 보장은 아니다. 그래서 실제로는 깊고 구조가 있는 network를 쓴다.</div>
+    <div class="mean"><b>→ 뜻.</b> 계단 자리(고르게)와 가파름은 정해 두고, 높이 v와 b만 오차 제곱 합이 가장 작게 계산했다 (학습이 아님). N이 커지면 크게 보아 오차가 줄지만 고르게 줄지는 않는다 (N = 8: 0.134, N = 10: 0.025): 계단이 좁은 peak 근처에 오느냐에 따라 오르내린다. "흉내 낼 수 있다"는 그런 weight가 있다는 보장일 뿐, 학습으로 찾을 수 있다거나 적은 data로 일반화한다는 보장은 아니다. 실제로는 같은 일을 더 적은 neuron과 data로 하려고 layer를 여러 개 쌓거나(4장) 사진의 이웃 관계를 쓰는 구조(CNN, 11장)를 쓴다.</div>
   </div>
   <div class="stage">
-    <div class="ctl"><label>숨은 neuron N <input type="range" id="i5n" min="1" max="30" step="1" value="6"><output id="o5n"></output></label></div>
+    <div class="ctl"><label>hidden neuron N <input type="range" id="i5n" min="1" max="30" step="1" value="6"><output id="o5n"></output></label></div>
     <canvas id="cv5" aria-label="sigmoid 계단 N개의 합으로 곡선 흉내 내기"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 숨은 layer 하나로도 어떤 continuous function이든 흉내 낼 수 있다 (neuron이 충분하면). 찾기 쉽다는 뜻은 아니다.</p>
+  <p class="key"><b>기억할 한 줄.</b> universal approximation theorem (UAT): hidden layer 하나로도 정해진 입력 범위 안의 continuous function은 무엇이든 흉내 낼 수 있다 (neuron이 충분하면). 그 weight를 찾기 쉽다는 뜻은 아니다.</p>
 </section>
 
 <!-- 6 -->
@@ -162,15 +163,16 @@ xb, yb = next(iter(dl))
 print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <div class="codebox"><pre><code>1000 16 torch.Size([64, 196]) torch.Size([64])</code></pre></div>
   </div>
+  <p class="say">len(ds)라고 쓰면 Python이 __len__을, ds[i]라고 쓰면 __getitem__을 부른다. DataLoader는 이 둘로 번호 i를 섞어 뽑아 64개씩 묶는다: 1000 ÷ 64 ≈ 15.6이라 묶음은 16개 (마지막 묶음은 1000 − 15 × 64 = 40개). TensorDataset(5장)은 data가 이미 tensor로 다 있을 때 쓰고, file에서 하나씩 읽거나 그때그때 바꾸려면(7절 augmentation) 이렇게 직접 만든다.</p>
   <div class="calc">
-    <p class="h">결과: 학습 data 수 × 숨은 neuron 수 (PyTorch, 3000걸음씩)</p>
-    <div class="eq" data-tex="\text{숨은 8개}: 78.8\% \to 90.8\% \qquad \text{숨은 256개}: 81.6\% \to 96.7\% \qquad (300\text{장} \to 60{,}000\text{장})"></div>
-    <div class="mean"><b>→ 뜻.</b> data가 적으면 network를 키워도 소용이 적다(81.6% vs 78.8%). data가 많아지면 큰 network가 그것을 살린다(96.7% vs 90.8%). 둘은 함께 키운다.</div>
+    <p class="h">결과: 학습 data 수 × hidden neuron 수 (PyTorch, 3000걸음씩)</p>
+    <div class="eq" data-tex="\text{hidden 8개}: 78.8\% \to 90.8\% \qquad \text{hidden 256개}: 81.6\% \to 96.7\% \qquad (300\text{장} \to 60{,}000\text{장})"></div>
+    <div class="mean"><b>→ 뜻.</b> 3000걸음은 batch(64장)마다 weight를 한 번씩, 모두 3000번 고친다는 뜻이다. 300장이면 한 epoch가 5걸음(64 × 4 + 44)이라 3000걸음이면 600 epoch, 즉 같은 사진을 600번 본다. network는 그 300장에 맞춰질 뿐(overfitting, 5장) 새 손글씨에 대해 더 배우지 못한다. 그래서 data가 적으면 network를 키워도 소용이 적다(81.6% vs 78.8%). data가 많아지면 큰 network가 그것을 살린다(96.7% vs 90.8%). 둘은 함께 키운다.</div>
   </div>
   <div class="stage">
     <canvas id="cv6" aria-label="학습 data 수와 network 너비에 따른 시험 accuracy"></canvas>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> Dataset = __len__ + __getitem__. 성능은 data 양과 network 크기가 함께 정한다.</p>
+  <p class="key"><b>기억할 한 줄.</b> Dataset에는 __len__(몇 개)과 __getitem__(i번째 하나)만 있으면 된다. 성능은 data 양과 network 크기가 함께 정한다.</p>
 </section>
 
 <!-- 7 -->
@@ -180,12 +182,12 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>recall</dt><dd>(재현율). 적은 class 가운데 찾아낸 비율 (9장에서 자세히).</dd>
     <dt>oversampling</dt><dd>적은 class를 여러 번 넣어 수를 맞추기.</dd>
-    <dt>augmentation</dt><dd>(증강). 조금 움직이고 돌리고 noise를 넣어 새 학습 예제를 만들기.</dd>
+    <dt>augmentation</dt><dd>(증강). 조금 움직이고 돌리고 크기를 바꾸고 noise를 넣어 새 학습 예제를 만들기.</dd>
   </dl></div>
   <div class="calc">
-    <p class="h">예제: 400개 중 적은 class 5% (20개)</p>
-    <div class="eq" data-tex="\text{그대로}: \text{accuracy } 94.8\%,\ \text{recall } \Cr{0\%} \qquad \text{oversampling}: \text{accuracy } 80.2\%,\ \text{recall } \Cg{95\%}"></div>
-    <div class="mean"><b>→ 뜻.</b> 그대로 학습하면 "전부 많은 class"라고 답해서 accuracy 95%를 받는다. 적은 class를 맞추려면 수를 맞추거나(oversampling), loss에 무게를 주고, accuracy 말고 recall을 본다.</div>
+    <p class="h">예제: 2차원 점 400개 중 적은 class 5% (20개)</p>
+    <div class="eq" data-tex="\begin{gathered}\text{그대로}: \text{accuracy } 94.75\%,\ \text{recall } \Cr{0\%} \\ \text{oversampling}: \text{accuracy } 80.25\%,\ \text{recall } \Cg{95\%}\end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b> 그대로 학습하면 거의 전부 "많은 class"라고 답한다: 적은 class 20개는 하나도 못 찾고 많은 class 380개 중 379개를 맞혀서, accuracy는 379/400 = 94.75%다. oversampling을 하면 적은 class를 19개 찾지만, 대신 많은 class 78개를 적은 class로 잘못 부른다. 고장을 놓치는 것과 false alarm 중 무엇이 더 비싼지로 고르고, accuracy 말고 recall을 본다.</div>
   </div>
   <div class="stage">
     <div class="ctl">
@@ -199,7 +201,7 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <div class="ctl"><button type="button" id="b7aug">다시 만들기</button></div>
     <canvas id="cv7b" aria-label="숫자 하나를 조금씩 바꾼 새 학습 그림들"></canvas>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> 불균형이면 accuracy에 속는다: 수를 맞추고 recall을 본다. data가 모자라면 의미를 해치지 않는 변형으로 늘린다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 불균형이면 accuracy에 속는다: 수를 맞추고 recall을 본다. data가 모자라면 답(label)이 바뀌지 않는 변형으로 늘린다 (조금 밀기·돌리기는 되지만, 6을 180° 돌리면 9가 되니 안 된다).</p>
 </section>
 
 <!-- 8 -->
@@ -212,21 +214,27 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
   <div class="calc">
     <p class="h">결과 (학습 1000장으로 일부러 overfitting)</p>
     <div class="eq" data-tex="\text{epoch 25}: \text{dev } \Cg{88.3\%} \;(\text{가장 좋음}) \qquad \text{epoch 40}: \text{학습 } 99.3\%,\ \text{dev } 88.1\%"></div>
-    <div class="mean"><b>→ 뜻.</b> 마지막 epoch가 가장 좋은 것이 아니다. dev가 가장 좋았던 순간의 weight를 따로 저장해 둔다 (early stopping의 생각).</div>
+    <div class="mean"><b>→ 뜻.</b> epoch 25 뒤로 dev는 더 오르지 않고(87.7~88.3%) 학습 accuracy만 97.5% → 99.3%로 오른다 (overfitting). 그래서 마지막 epoch를 그대로 쓰지 않고, dev가 가장 좋았던 순간의 weight를 따로 저장해 둔다 (epoch 29, 37도 88.34%로 같지만 처음 것을 남긴다). early stopping은 dev가 더 좋아지지 않으면 학습을 일찍 멈추는 것이고, 여기서는 멈추지 않고 가장 좋았던 weight만 남긴다.</div>
   </div>
   <div class="codebox"><pre><code>import copy, torch
+device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+net = net.to(device)                                # model을 GPU로, optimizer를 만들기 전에
+opt = torch.optim.Adam(net.parameters())
+def train_one_epoch(net, opt):                      # 직접 쓰는 함수: 학습 한 바퀴 (6절의 DataLoader)
+    net.train()
+    for xb, yb in train_loader:
+        xb, yb = xb.to(device), yb.to(device)       # data도 batch마다 같은 device로
+        loss = torch.nn.functional.cross_entropy(net(xb), yb)
+        opt.zero_grad(); loss.backward(); opt.step()
 best_acc, best_state = 0.0, None
 for epoch in range(40):
     train_one_epoch(net, opt)                       # 학습
-    dev_acc = evaluate(net, dev_loader)             # dev로 재기 (eval mode, 5장)
-    if dev_acc > best_acc:
+    dev_acc = evaluate(net, dev_loader)             # 직접 쓰는 함수: dev accuracy 재기 (eval mode, 5장)
+    if dev_acc > best_acc:                          # state_dict()는 지금 weight를 가리키기만 하므로 그때 값을 복사해 둔다
         best_acc, best_state = dev_acc, copy.deepcopy(net.state_dict())
 torch.save(best_state, "best.pt")                   # 저장: weight만 (state_dict)
-net.load_state_dict(torch.load("best.pt"))          # 불러오기
-device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-net = net.to(device)                                # model을 GPU로
-xb, yb = xb.to(device), yb.to(device)               # data도 같은 장치로</code></pre></div>
-  <p class="say">GPU는 같은 계산(matrix 곱)을 수천 개 동시에 한다. model과 data가 같은 장치에 있어야 하고, 바꿀 것은 .to(device) 두 줄뿐이다. Apple 칩은 "mps".</p>
+net.load_state_dict(torch.load("best.pt"))          # 불러오기</code></pre></div>
+  <p class="say">GPU(graphics processing unit, graphics card의 계산 chip)는 같은 계산(matrix 곱)을 수천 개 동시에 한다. device는 계산할 곳이다: "cuda"는 NVIDIA GPU, "mps"는 Apple 칩의 GPU, 둘 다 없으면 "cpu". model과 data가 같은 device에 있어야 하고, 바꿀 것은 .to(device) 두 줄뿐이다: model은 학습 전에 한 번, data는 batch마다.</p>
   <p class="key"><b>기억할 한 줄.</b> state_dict를 저장하고, dev가 가장 좋았던 것을 남기고, model과 data를 같은 device로.</p>
 </section>
 
@@ -237,17 +245,17 @@ xb, yb = xb.to(device), yb.to(device)               # data도 같은 장치로</
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 FFN</td><td>pixel을 한 줄로, 모두 연결</td><td>196-64-10 = 13,258</td></tr>
+      <tr><td>1 FFN</td><td>pixel을 한 줄로, 모두 연결</td><td>196-64-10: parameter 13,258개</td></tr>
       <tr><td>2 MNIST</td><td>0~1로, softmax 10개</td><td>95.8%</td></tr>
-      <tr><td>3 weight</td><td>무작위 → 숫자 모양 무늬</td><td>standard deviation 0.041 → 0.20</td></tr>
-      <tr><td>4 섞기, 밀기</td><td>FFN은 이웃·이동을 모른다</td><td>섞어도 95.7%, 3칸 밀면 49.1%</td></tr>
-      <tr><td>5 UAT</td><td>숨은 층 하나로 무엇이든 흉내</td><td>N = 25: 오차 0.010</td></tr>
-      <tr><td>6 data 크기</td><td>data와 network를 함께 키운다</td><td>256개: 81.6% → 96.7%</td></tr>
+      <tr><td>3 weight</td><td>무작위 → 획 일부의 +, − 무늬</td><td>standard deviation 0.041 → 0.20</td></tr>
+      <tr><td>4 섞기, 밀기</td><td>FFN은 이웃·이동을 모른다</td><td>섞어도 95.7%, 3 pixel 밀면 49.05%</td></tr>
+      <tr><td>5 UAT</td><td>hidden layer 하나로 continuous function 흉내</td><td>N = 25: 오차 0.010</td></tr>
+      <tr><td>6 data 크기</td><td>data와 network를 함께 키운다</td><td>hidden 256개: 81.6% → 96.7% (300 → 60,000장)</td></tr>
       <tr><td>7 불균형</td><td>accuracy에 속지 말고 recall</td><td>5%: recall 0% → 95%</td></tr>
       <tr><td>8 저장, GPU</td><td>가장 좋은 dev의 state_dict, .to(device)</td><td>epoch 25: 88.3%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(9장 Metrics·Init)에서는 accuracy 말고 무엇을 재야 하는지와 weight를 처음에 어떻게 놓아야 하는지 본다. MNIST network와 실험은 <code>tools/ch08_numbers.py</code> (PyTorch)로 만들었다. data: MNIST (LeCun, Cortes, Burges).</p>
+  <p class="note">다음 장(9장 Metrics·Init)에서는 accuracy 말고 무엇을 재야 하는지와 weight를 처음에 어떻게 놓아야 하는지 본다. MNIST network와 실험은 PyTorch로 학습해 만들었다. data: MNIST (LeCun, Cortes, Burges).</p>
   <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
@@ -255,14 +263,14 @@ xb, yb = xb.to(device), yb.to(device)               # data도 같은 장치로</
       <tr><td><b>augmentation</b></td><td>data augmentation</td><td>data 증강</td><td>변형으로 학습 예제를 늘린다.</td><td class="num">7</td></tr>
       <tr><td><b>Dataset</b></td><td>torch.utils.data.Dataset</td><td>–</td><td>__len__과 __getitem__을 가진 data 틀.</td><td class="num">6</td></tr>
       <tr><td><b>device</b></td><td>–</td><td>장치</td><td>계산할 곳: cpu, cuda(NVIDIA GPU), mps(Apple).</td><td class="num">8</td></tr>
-      <tr><td><b>early stopping</b></td><td>–</td><td>조기 종료</td><td>dev가 가장 좋을 때 멈추거나 그때를 남긴다.</td><td class="num">8</td></tr>
-      <tr><td><b>FFN</b></td><td>feedforward network</td><td>순방향 신경망</td><td>앞으로만 흐르는 완전 연결 network.</td><td class="num">1</td></tr>
+      <tr><td><b>early stopping</b></td><td>–</td><td>조기 종료</td><td>dev가 더 좋아지지 않으면 학습을 일찍 멈춘다.</td><td class="num">8</td></tr>
+      <tr><td><b>FFN</b></td><td>feedforward network</td><td>순방향 신경망</td><td>fully-connected layer만 쌓아 앞으로만 흐르는 network (CNN은 FFN이라 부르지 않는다).</td><td class="num">1</td></tr>
       <tr><td><b>GPU</b></td><td>graphics processing unit</td><td>그래픽 처리 장치</td><td>같은 계산을 수천 개 동시에.</td><td class="num">8</td></tr>
       <tr><td><b>MNIST</b></td><td>Modified National Institute of Standards and Technology</td><td>–</td><td>손글씨 숫자 data, 28 × 28.</td><td class="num">1, 2</td></tr>
       <tr><td><b>oversampling</b></td><td>–</td><td>과표집</td><td>적은 class를 여러 번 넣는다.</td><td class="num">7</td></tr>
       <tr><td><b>recall</b></td><td>–</td><td>recall</td><td>적은 class 가운데 찾아낸 비율.</td><td class="num">7</td></tr>
       <tr><td><b>state_dict</b></td><td>state dictionary</td><td>–</td><td>model의 weight 묶음. 저장 단위.</td><td class="num">8</td></tr>
-      <tr><td><b>UAT</b></td><td>universal approximation theorem</td><td>보편 근사 정리</td><td>숨은 layer 하나로 continuous function을 흉내 낼 수 있다.</td><td class="num">5</td></tr>
+      <tr><td><b>UAT</b></td><td>universal approximation theorem</td><td>보편 근사 정리</td><td>hidden layer 하나로 정해진 범위의 continuous function을 흉내 낼 수 있다.</td><td class="num">5</td></tr>
     </tbody>
   </table></div>
 </section>

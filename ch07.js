@@ -32,7 +32,7 @@ const ALL1 = [...Array(N1).keys()], loss1 = w => meanOf(ALL1.map(i => (w[0] * X1
 const S1 = { B: 8, cloud: null, path: null, seed: 1 };
 function comp1() {
   const r = makeRng(S1.seed), w0 = [-0.5, 1];
-  S1.cloud = Array.from({ length: 80 }, () => grad1(w0, Array.from({ length: S1.B }, () => Math.floor(r.u() * N1))));
+  S1.cloud = Array.from({ length: 80 }, () => grad1(w0, shuffled(N1, r).slice(0, S1.B)));   // 중복 없이 B개 / B samples without repeats
   let w = [-0.5, 1]; const P = [w.slice()];
   for (let ep = 0; ep < 3; ep++) { const ord = shuffled(N1, r); for (let s = 0; s < N1; s += S1.B) { const g = grad1(w, ord.slice(s, s + S1.B)); w = [w[0] - 0.05 * g[0], w[1] - 0.05 * g[1]]; P.push(w.slice()); } }
   S1.path = P;
@@ -59,8 +59,8 @@ const F1 = fig("cv1", w => (stacked(w, 270, 2, 28) ? 600 : 310), (ctx, w, h, c) 
 function upd1() {
   comp1(); paint(F1);
   const gf = grad1([-0.5, 1], ALL1), sd = Math.sqrt(meanOf(S1.cloud.map(g => (g[0] - gf[0]) ** 2 + (g[1] - gf[1]) ** 2))), end = S1.path[S1.path.length - 1];
-  $("r1").textContent = tr(`batch ${S1.B}개: epoch마다 ${Math.ceil(N1 / S1.B)}걸음, gradient의 흔들림(전체 gradient에서의 거리, 평균) = ${fx(sd)}\n3 epoch 뒤 w = (${fx(end[0])}, ${fx(end[1])}), loss ${fx(loss1(end), 3)}   (가장 좋은 w ≈ (1.5, −0.5))`,
-    `batch of ${S1.B}: ${Math.ceil(N1 / S1.B)} steps per epoch, wobble of the gradient (mean distance from the full gradient) = ${fx(sd)}\nafter 3 epochs w = (${fx(end[0])}, ${fx(end[1])}), loss ${fx(loss1(end), 3)}   (best w ≈ (1.5, −0.5))`);
+  $("r1").textContent = tr(`batch ${S1.B}개: epoch마다 ${Math.ceil(N1 / S1.B)}걸음, gradient의 흔들림 = √(전체 gradient와의 거리²의 평균) ≈ ${fx(sd)}\n3 epoch 뒤 w ≈ (${fx(end[0])}, ${fx(end[1])}), loss ${fx(loss1(end), 3)}   (가장 좋은 w ≈ (1.5, −0.5))`,
+    `batch of ${S1.B}: ${Math.ceil(N1 / S1.B)} steps per epoch, wobble of the gradient = √(mean squared distance from the full gradient) ≈ ${fx(sd)}\nafter 3 epochs w ≈ (${fx(end[0])}, ${fx(end[1])}), loss ${fx(loss1(end), 3)}   (best w ≈ (1.5, −0.5))`);
 }
 bindSeg("g1b", v => { S1.B = +v; upd1(); });
 $("b1seed").addEventListener("click", () => { S1.seed++; upd1(); });
@@ -84,8 +84,14 @@ function upd2() {
   paint(F2);
   const ps = optPath("sgd", gV, [-4.5, 1], S2.lr, S2.n), pm = optPath("momentum", gV, [-4.5, 1], S2.lr, S2.n, { beta: S2.beta });
   const a = ps[ps.length - 1], b = pm[pm.length - 1];
-  $("r2").textContent = tr(`${S2.n}걸음 뒤 loss:  SGD ${sci(fV(a))}  (x = ${fx(a[0])})   momentum ${sci(fV(b))}  (x = ${fx(b[0])})\n→ ${fV(b) < fV(a) ? "momentum이 긴 방향으로 속도를 쌓아 더 멀리 갔다" : "β가 너무 크거나 작으면 이점이 줄어든다 (출렁임)"}`,
-    `loss after ${S2.n} steps:  SGD ${sci(fV(a))}  (x = ${fx(a[0])})   momentum ${sci(fV(b))}  (x = ${fx(b[0])})\n→ ${fV(b) < fV(a) ? "momentum built up speed along the long direction and got further" : "with β too large or too small the advantage shrinks (overshooting)"}`);
+  // β = 0이면 SGD와 같다; 10배 넘게 낮으면 큰 이점; 조금 낮으면 작은 이점; 높으면 출렁임
+  // β = 0 equals SGD; over 10× lower = big gain; slightly lower = small gain; higher = swaying
+  const why = S2.beta === 0 ? tr("β = 0이면 v = g라 SGD와 똑같다", "with β = 0, v = g, so it is exactly SGD")
+    : fV(b) < fV(a) / 10 ? tr("momentum이 긴 방향으로 속도를 쌓아 훨씬 멀리 갔다", "momentum built up speed along the long direction and got much further")
+    : fV(b) < fV(a) ? tr("이점이 작다: β가 작으면 속도가 덜 쌓이고, 크면 y 방향으로 출렁인다", "the gain is small: a small β builds up little speed, a large one sways along y")
+    : tr("β가 너무 커서 y 방향으로 출렁여 SGD보다 나쁘다", "β is too large: it sways along y and ends worse than SGD");
+  $("r2").textContent = tr(`${S2.n}걸음 뒤 loss:  SGD ${sci(fV(a))}  (x ≈ ${fx(a[0])})   momentum ${sci(fV(b))}  (x ≈ ${fx(b[0])})\n→ ${why}`,
+    `loss after ${S2.n} steps:  SGD ${sci(fV(a))}  (x ≈ ${fx(a[0])})   momentum ${sci(fV(b))}  (x ≈ ${fx(b[0])})\n→ ${why}`);
 }
 bindRange("i2b", "o2b", v => fx(v, 2), v => { S2.beta = v; upd2(); });
 
@@ -105,9 +111,10 @@ const F3 = fig("cv3", w => Math.round(clamp(w * 0.45, 230, 340)) + 40, (ctx, w, 
 });
 function upd3() {
   paint(F3);
-  const g = gV([-4.5, 1]);
-  $("r3").textContent = tr(`출발점의 gradient = (${fx(g[0], 1)}, ${fx(g[1], 1)}): y 방향이 x 방향의 ${fx(Math.abs(g[1] / g[0]), 1)}배 가파르다\nRMSprop·Adam의 첫 걸음 ≈ η × (g / |g|) = 방향마다 거의 같은 크기 → 대각선으로 곧게 간다`,
-    `gradient at the start = (${fx(g[0], 1)}, ${fx(g[1], 1)}): the y direction is ${fx(Math.abs(g[1] / g[0]), 1)}× steeper than x\nRMSprop's and Adam's first steps ≈ η × (g / |g|) = about the same size in each direction → they head straight along the diagonal`);
+  const g = gV([-4.5, 1]), pa = optPath("adam", gV, [-4.5, 1], 0.2, 1), pr = optPath("rmsprop", gV, [-4.5, 1], 0.2, 1);
+  const da = [pa[1][0] - pa[0][0], pa[1][1] - pa[0][1]], dr = Math.abs(pr[1][0] - pr[0][0]);
+  $("r3").textContent = tr(`출발점의 gradient = (${fx(g[0], 1)}, ${fx(g[1], 1)}): y 방향이 x 방향의 약 ${fx(Math.abs(g[1] / g[0]), 1)}배 가파르다\nAdam의 첫 걸음 ≈ −η × (방향마다 g의 부호) = −0.2 × (−1, +1) = (${fx(da[0])}, ${fx(da[1])}): 방향마다 같은 크기 → 대각선으로 간다\nRMSprop은 s가 0에서 시작해 첫 s = 0.1g²라서 첫 걸음이 방향마다 η/√0.1 ≈ ${fx(dr)} (Adam의 약 3.2배)`,
+    `gradient at the start = (${fx(g[0], 1)}, ${fx(g[1], 1)}): the y direction is about ${fx(Math.abs(g[1] / g[0]), 1)}× steeper than x\nAdam's first step ≈ −η × (the sign of g in each direction) = −0.2 × (−1, +1) = (${fx(da[0])}, ${fx(da[1])}): the same size in each direction → it heads along the diagonal\nRMSprop's s starts at 0, so its first s = 0.1g² and its first step is η/√0.1 ≈ ${fx(dr)} in each direction (about 3.2× Adam's)`);
 }
 
 /* ================= 4절 / Section 4 ================= */
@@ -218,15 +225,15 @@ const F6 = fig("cv6", 280, (ctx, w, h, c) => {
 });
 function upd6() {
   paint(F6);
-  const v = [0, 10, 50, 99].map(t => `η${SUB(t)} = ${fx(sched(S6.k, t), 4)}`).join(", ");
+  const v = [0, 10, 50, 99].map(t => `η${SUB(t)} ≈ ${fx(sched(S6.k, t), 4)}`).join(", ");
   $("r6").textContent = tr(`${SCH[S6.k]}${S6.warm ? `, 처음 ${S6.warm} epoch은 0에서 천천히 올린다 (warmup)` : ""}: ${v}`, `${SCH[S6.k]}${S6.warm ? `, ramping up from 0 over the first ${S6.warm} epochs (warmup)` : ""}: ${v}`);
 }
 bindSeg("g6k", v => { S6.k = v; upd6(); });
 bindRange("i6w", "o6w", v => String(v), v => { S6.warm = v; upd6(); });
 
 /* ================= 7절 / Section 7 ================= */
-// metaparameter 찾기: 격자(grid) vs 무작위(random). 가로 = 중요한 설정, 세로 = 거의 상관없는 설정
-// Searching metaparameters: grid vs random. Horizontal = a setting that matters, vertical = one that barely matters
+// hyperparameter 찾기: 격자(grid) vs 무작위(random). 가로 = 중요한 설정, 세로 = 거의 상관없는 설정
+// Searching hyperparameters: grid vs random. Horizontal = a setting that matters, vertical = one that barely matters
 const S7 = { mode: "grid", seed: 3 };
 const score7 = (a, b) => Math.exp(-((a - 0.62) ** 2) / 0.012) * (0.92 + 0.08 * b);
 function pts7() {
