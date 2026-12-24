@@ -561,8 +561,8 @@ function upd8() {
   const [x, y] = S8.p0, g = g8(x, y), e = S8.eta, s = S8.dir, n = [x + s * e * g[0], y + s * e * g[1]], P = S8.path, last = P[P.length - 1];
   const far = Math.hypot(...last) > 50;
   $("r8").textContent = tr(
-    `시작 (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → 가장 가파른 오르막 방향 (빨강)\n한 걸음 = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\n${P.length - 1} 걸음 뒤 ${far ? "아주 멀리 (divergence)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`,
-    `start (${fx(x)}, ${fx(y)}), loss f = ${fx(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → the steepest uphill direction (red)\none step = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\nafter ${P.length - 1} steps ${far ? "very far away (diverged)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`);
+    `시작 (${fx(x)}, ${fx(y)}), loss f = ${paren(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → 가장 가파른 오르막 방향 (빨강)\n한 걸음 = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\n${P.length - 1} 걸음 뒤 ${far ? "아주 멀리 (divergence)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`,
+    `start (${fx(x)}, ${fx(y)}), loss f = ${paren(x)}² + ${fx(S8.k, 1)} × ${paren(y)}² ${eqv(f8(x, y))}\n∇f = (2x, 2·${fx(S8.k, 1)}·y) ${rel(g)} (${fx(g[0])}, ${fx(g[1])}) → the steepest uphill direction (red)\none step = ${s < 0 ? "−" : "+"}η∇f ${rel([s * e * g[0], s * e * g[1]])} (${fx(s * e * g[0])}, ${fx(s * e * g[1])}) → (${fx(n[0])}, ${fx(n[1])}), loss ${fx(f8(...n))}\nafter ${P.length - 1} steps ${far ? "very far away (diverged)" : `(${fx(last[0])}, ${fx(last[1])}), loss ${fx(f8(...last))}`}`);
 }
 function roll8() {
   S8.path = [S8.p0.slice()];
@@ -620,7 +620,309 @@ bindRange("i9a", "o9a", v => fx(v), v => { stopRun(S9); S9.a = v; S9.shown = 11;
 bindSeg("g9p", v => { stopRun(S9); S9.a = +v; S9.shown = 11; setRange("i9a", S9.a); upd9(); });
 $("b9play").addEventListener("click", () => { S9.shown = 0; upd9(); runSteps(S9, 11, () => { S9.shown++; paint(F9); }, 220); });
 
+/* ================= 새 그림 (2026-12-24) / New figures (2026-12-24) ================= */
+// 둥근 상자, 끝의 0을 지운 숫자 ("=" 또는 "≈"와 함께)
+// Rounded box, numbers with trailing zeros removed (with "=" or "≈")
+function rrect(ctx, x, y, w, h, r, fill, stroke, lw = 1.2) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+const trimN = (v, d = 4) => fx(v, d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+const eqT = (v, d = 4) => (isEx(v, d) ? "= " : "≈ ") + trimN(v, d);
+const parT = (v, d = 4) => (v < 0 ? "(" + trimN(v, d) + ")" : trimN(v, d));
+function textW(ctx, s, size = 11.5, w = "400", mono = false) { ctx.save(); ctx.font = w + " " + size + "px " + (mono ? FM : FS); const v = ctx.measureText(s).width; ctx.restore(); return v; }
+// 0 → 1 시간 animation (움직임 줄이기 설정이면 바로 끝)
+// 0 → 1 timed animation (jumps to the end with reduced motion)
+function animate(S, key, to, ms, onFrame, done) {
+  cancelAnimationFrame(S.raf);
+  if (reduceMotion) { S[key] = to; onFrame(); if (done) done(); return; }
+  const from = S[key], t0 = performance.now();
+  const tick = now => { const k = clamp((now - t0) / ms, 0, 1); S[key] = from + (to - from) * k; onFrame(); if (k < 1) S.raf = requestAnimationFrame(tick); else if (done) done(); };
+  S.raf = requestAnimationFrame(tick);
+}
+
+/* ---- 2절 둘째 그림: 두 점을 잇는 직선이 tangent line이 된다 (h → 0) ----
+   Section 2, second figure: the line through two points becomes the tangent line (h → 0)
+   f(x) = x³, x = 2. (2, 8)과 (2 + h, f(2 + h))를 잇는 직선의 gradient = (f(2 + h) − 8) / h = 12 + 6h + h² → h → 0이면 12
+   f(x) = x³ at x = 2. Slope of the line through (2, 8) and (2 + h, f(2 + h)) = (f(2 + h) − 8) / h = 12 + 6h + h² → 12 as h → 0 */
+const H2b = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001];
+const S2b = { i: 0, timer: 0 };
+const f2b = x => x ** 3, sec2b = hh => (f2b(2 + hh) - 8) / hh;
+const F2b = fig("cv2b", w => (stacked(w, 250, 2, 28) ? 620 : 320), (ctx, w, h, c) => {
+  const P = panels(w, h, 2, 28, 250), hh = H2b[S2b.i], m = sec2b(hh);
+  {
+    const p = P[0], B = { l: p.x + 40, t: p.y + 48, w: p.w - 50, h: p.h - 92 }, xr = [0.9, 3.3];
+    const A = axes(ctx, c, B, xr, [0, 30], { xt: [1, 2, 3], yt: [0, 10, 20, 30], xlabel: "x" });
+    panelTitle(ctx, c, tr("f(x) = x³, x = 2에서", "f(x) = x³ at x = 2"), B.l, p.y + 14);
+    txt(ctx, tr(`주황 gradient = 세로 ÷ 가로 = ${trimN(f2b(2 + hh) - 8, 9)} ÷ ${hh}`, `orange slope = rise ÷ run = ${trimN(f2b(2 + hh) - 8, 9)} ÷ ${hh}`), B.l, p.y + 32, { color: c.miss, size: 11.5, w: "600" });
+    clipBox(ctx, B);
+    line(ctx, curve(A, f2b, xr), c.sig, 2.4);
+    const L = (s, x) => 8 + s * (x - 2);
+    line(ctx, [[A.X(xr[0]), A.Y(L(12, xr[0]))], [A.X(xr[1]), A.Y(L(12, xr[1]))]], c.ok, 1.8, [6, 4]);
+    line(ctx, [[A.X(xr[0]), A.Y(L(m, xr[0]))], [A.X(xr[1]), A.Y(L(m, xr[1]))]], c.miss, 2.2);
+    const x1 = 2 + hh, y1 = f2b(x1);
+    line(ctx, [[A.X(2), A.Y(8)], [A.X(x1), A.Y(8)]], c.ink, 1.3, [4, 3]);
+    line(ctx, [[A.X(x1), A.Y(8)], [A.X(x1), A.Y(y1)]], c.ink, 1.3, [4, 3]);
+    ctx.restore();
+    dot(ctx, A.X(2), A.Y(8), 5.5, c.ink);
+    dot(ctx, A.X(x1), A.Y(y1), 5, c.miss);
+    if (A.X(x1) - A.X(2) > 26) {
+      txtBg(ctx, c, `h = ${hh}`, (A.X(2) + A.X(x1)) / 2, A.Y(8) + 16, { color: c.ink, size: 11.5, w: "600", align: "center" });
+      const rs = trimN(y1 - 8, 9), right = A.X(x1) + 8 + textW(ctx, rs, 11.5, "600") < B.l + B.w;
+      txtBg(ctx, c, rs, A.X(x1) + (right ? 6 : -6), (A.Y(8) + A.Y(y1)) / 2 + 4, { color: c.ink, size: 11.5, w: "600", align: right ? "left" : "right" });
+    } else txtBg(ctx, c, tr("h가 아주 작아 두 점이 거의 겹친다", "h is tiny: the two points almost coincide"), A.X(2) + 10, A.Y(8) + 18, { color: c.ink, size: 11, w: "600" });
+    // 범례: 그림 오른쪽 아래의 빈 곳 / legend in the empty lower-right corner
+    const lx = B.l + B.w - 6, ly = B.t + B.h - 26;
+    txt(ctx, tr("— 두 점을 잇는 직선", "— line through the two points"), lx, ly, { color: c.miss, size: 11, w: "600", align: "right" });
+    txt(ctx, tr("- - tangent line (gradient 12)", "- - tangent line (slope 12)"), lx, ly + 15, { color: c.ok, size: 11, w: "600", align: "right" });
+  }
+  {
+    const p = P[1], B = { l: p.x + 44, t: p.y + 48, w: p.w - 56, h: p.h - 92 };
+    const A = axes(ctx, c, B, [0.25, -3.25], [11, 20], { xt: [[0, "1"], [-1, "0.1"], [-2, "0.01"], [-3, "0.001"]], yt: [12, 14, 16, 18, 20], xlabel: tr("h (오른쪽일수록 작다, log 눈금)", "h (smaller to the right, log scale)") });
+    panelTitle(ctx, c, tr("주황 직선의 gradient", "Slope of the orange line"), B.l, p.y + 14);
+    txt(ctx, tr("h → 0이면 12 (tangent line의 gradient)", "as h → 0 it goes to 12 (the tangent's slope)"), B.l, p.y + 32, { color: c.ok, size: 11.5, w: "600" });
+    line(ctx, [[B.l, A.Y(12)], [B.l + B.w, A.Y(12)]], c.ok, 1.6, [6, 4]);
+    txtBg(ctx, c, "f′(2) = 3 × 2² = 12", B.l + B.w - 4, A.Y(12) - 7, { color: c.ok, size: 11, w: "600", align: "right" });
+    const pts = H2b.map(v => [A.X(Math.log10(v)), A.Y(sec2b(v))]);
+    if (S2b.i > 0) line(ctx, pts.slice(0, S2b.i + 1), c.miss, 1.4);
+    H2b.forEach((v, k) => dot(ctx, pts[k][0], pts[k][1], k === S2b.i ? 6 : 3.5, k <= S2b.i ? c.miss : c.bg, c.miss));
+    const q = pts[S2b.i], s = trimN(m, 6), right = q[0] + 10 + textW(ctx, s, 12, "700") < B.l + B.w;
+    txtBg(ctx, c, s, q[0] + (right ? 10 : -10), q[1] - 8, { color: c.miss, size: 12, w: "700", align: right ? "left" : "right" });
+  }
+});
+function upd2b() {
+  paint(F2b);
+  const hh = H2b[S2b.i], y1 = f2b(2 + hh), m = sec2b(hh);
+  $("i2bh").value = S2b.i; $("o2bh").textContent = String(hh);
+  $("r2b").textContent = tr(
+    `h = ${hh}: gradient = (f(2 + h) − f(2)) ÷ h = (${trimN(y1, 9)} − 8) ÷ ${hh} = ${trimN(m, 6)}\n규칙으로 구한 tangent line의 gradient f′(2) = 3 × 2² = 12. 차이 ${trimN(m - 12, 6)} → h를 줄일수록 0에 가까워진다`,
+    `h = ${hh}: slope = (f(2 + h) − f(2)) ÷ h = (${trimN(y1, 9)} − 8) ÷ ${hh} = ${trimN(m, 6)}\nThe tangent's slope from the rule is f′(2) = 3 × 2² = 12. The gap ${trimN(m - 12, 6)} shrinks towards 0 as h shrinks`);
+}
+bindRange("i2bh", "o2bh", v => String(H2b[v]), v => { stopRun(S2b); S2b.i = v; upd2b(); });
+$("b2bplay").addEventListener("click", () => { S2b.i = 0; upd2b(); runSteps(S2b, H2b.length - 1, () => { S2b.i++; upd2b(); }, 650); });
+
+/* ---- 4절 둘째 그림: 계산 그래프로 보는 chain rule. 앞으로 = 작은 변화가 흘러가며 커진다, 뒤로 = 배율을 곱해 온다 ----
+   Section 4, second figure: the chain rule as a computation graph. Forward = a small change grows as it flows; backward = the factors are multiplied on the way back
+   y = u², u = 3x + 1. 앞으로: dx = 0.1 → du = 3 dx → dy = (u + du)² − u². 뒤로: dy/dy = 1 → × 2u → × 3 = dy/dx
+   y = u², u = 3x + 1. Forward: dx = 0.1 → du = 3 dx → dy = (u + du)² − u². Backward: dy/dy = 1 → × 2u → × 3 = dy/dx */
+const S4c = { x: 1, mode: "fwd", t: 2, raf: 0 };
+const F4c = fig("cv4c", w => (w >= 560 ? 240 : 234), (ctx, w, h, c) => {
+  const x = S4c.x, dx = 0.1, u = 3 * x + 1, du = 3 * dx, y = u * u, dy = (u + du) ** 2 - y, fwd = S4c.mode === "fwd", t = S4c.t;
+  const r = w >= 560 ? 26 : 21, cy = 86, N = [10 + r, w / 2, w - 10 - r], pc = fwd ? c.miss : c.fa;
+  panelTitle(ctx, c, fwd ? tr("앞으로: x를 0.1 밀면 그 변화가 함수를 지날 때마다 커진다", "Forward: nudge x by 0.1; the change grows at each function") : tr("뒤로 (backprop): y에서 1로 시작해 배율을 곱하며 x로 온다", "Backward (backprop): start with 1 at y, multiply back to x"), 8, 18);
+  const boxes = [{ a: 0, b: 1, f: "u = 3x + 1", d: "du/dx = 3", col: c.ok }, { a: 1, b: 2, f: "y = u²", d: `dy/du = 2u = ${fx(2 * u)}`, col: c.miss }];
+  const geo = bx => { const x0 = N[bx.a] + r + 2, x1 = N[bx.b] - r - 2, mx = (x0 + x1) / 2; return { x0, x1, mx, bw: Math.min(150, x1 - x0 - 16), bh: 40 }; };
+  boxes.forEach(bx => {
+    const { x0, x1, mx, bw } = geo(bx);
+    line(ctx, [[x0, cy], [mx - bw / 2, cy]], fwd ? c.muted : c.fa, 1.5);
+    line(ctx, [[mx + bw / 2, cy], [x1, cy]], fwd ? c.muted : c.fa, 1.5);
+    if (fwd) arrowS(ctx, x1 - 12, cy, x1, cy, c.muted, 1.5, 7); else arrowS(ctx, x0 + 12, cy, x0, cy, c.fa, 1.5, 7);
+  });
+  // 움직이는 점 (상자 뒤로 지나간다): 앞으로는 x → y, 뒤로는 y → x / moving pulse (passes behind the boxes): x → y forward, y → x backward
+  if (t < 2) {
+    const k = clamp(Math.floor(t), 0, 1), fr = clamp(t - k, 0, 1), a = fwd ? N[k] : N[2 - k], b = fwd ? N[k + 1] : N[1 - k];
+    dot(ctx, a + (b - a) * fr, cy, 7, pc, c.bg);
+  }
+  boxes.forEach(bx => {
+    const { mx, bw, bh } = geo(bx);
+    rrect(ctx, mx - bw / 2, cy - bh / 2, bw, bh, 7, c.bg, bx.col, 1.6);
+    txt(ctx, bx.f, mx, cy - 3, { color: c.ink, size: 12, w: "600", align: "center" });
+    txt(ctx, bx.d, mx, cy + 13, { color: bx.col, size: 11, w: "700", align: "center" });
+  });
+  ["x", "u", "y"].forEach((nm, i) => { dot(ctx, N[i], cy, r, c.bg, c.ink); txt(ctx, nm, N[i], cy + 6, { color: [c.sig, c.ok, c.miss][i], size: 17, w: "700", align: "center" }); });
+  // 각 node 아래의 숫자와 막대 (지나간 node만) / numbers and bars under each node (only nodes already reached)
+  const lines = fwd ? [
+    [["dx = 0.10", c.sig], [`x: ${fx(x)} → ${fx(x + dx)}`, c.muted]],
+    [[`du = 3 × 0.10 = ${fx(du)}`, c.ok], [`u: ${fx(u)} → ${fx(u + du)}`, c.muted]],
+    [[`dy ${eqv(dy)}`, c.miss], [`≈ 2u × du ${eqv(2 * u * du)}`, c.miss], [`y: ${fx(y)} → ${fx(y + dy)}`, c.muted]]
+  ] : [
+    [["dy/dx", c.sig], [`= ${fx(2 * u)} × 3 = ${fx(6 * u)}`, c.sig]],
+    [["dy/du", c.ok], [`= 1 × ${fx(2 * u)} = ${fx(2 * u)}`, c.ok]],
+    [["dy/dy = 1", c.fa], [tr("(출발)", "(start)"), c.muted]]
+  ];
+  const reach = i => (fwd ? i <= t + 1e-9 : 2 - i <= t + 1e-9);
+  const vals = fwd ? [dx, du, dy] : [6 * u, 2 * u, 1], top = fwd ? 3.4 : 33, maxW = w / 3 - 24;
+  lines.forEach((L, i) => {
+    if (!reach(i)) return;
+    const al = i === 0 ? "left" : i === 2 ? "right" : "center", ax = i === 0 ? 8 : i === 2 ? w - 8 : N[1];
+    L.forEach(([s, col2], j) => txt(ctx, s, ax, cy + r + 22 + j * 16, { color: col2, size: 11.5, w: j === 0 ? "700" : "400", align: al }));
+    const bw = clamp(vals[i] / top * maxW, 2, maxW), by = cy + r + 70, bx0 = al === "left" ? ax : al === "right" ? ax - bw : ax - bw / 2;
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = [c.sig, c.ok, c.miss][i]; ctx.fillRect(bx0, by, bw, 12); ctx.restore();
+    ctx.strokeStyle = [c.sig, c.ok, c.miss][i]; ctx.lineWidth = 1.2; ctx.strokeRect(bx0 + 0.5, by + 0.5, bw - 1, 11);
+  });
+  txt(ctx, fwd ? tr("막대 = 그 자리의 변화 크기", "bar = size of the change at that node") : tr("막대 = 그 자리까지 곱한 배율", "bar = factor multiplied so far"), w / 2, h - 8, { color: c.muted, size: 11, align: "center" });
+});
+function upd4c() {
+  paint(F4c);
+  const x = S4c.x, u = 3 * x + 1, dy = (u + 0.3) ** 2 - u * u, rr = dy / 0.1;
+  $("r4c").textContent = S4c.mode === "fwd" ? tr(
+    `x = ${fx(x)}에서 dx = 0.10 밀기: du = 3 × 0.10 = 0.30 → dy ${eqv(dy)} (≈ 2u × du = ${fx(2 * u)} × 0.30 ${eqv(0.6 * u)})\n배율 dy ÷ dx ${eqv(rr, 1)}. dx → 0이면 정확히 dy/du × du/dx = ${fx(2 * u)} × 3 = ${fx(6 * u)}`,
+    `At x = ${fx(x)}, nudge dx = 0.10: du = 3 × 0.10 = 0.30 → dy ${eqv(dy)} (≈ 2u × du = ${fx(2 * u)} × 0.30 ${eqv(0.6 * u)})\nratio dy ÷ dx ${eqv(rr, 1)}. As dx → 0 it is exactly dy/du × du/dx = ${fx(2 * u)} × 3 = ${fx(6 * u)}`)
+    : tr(
+    `뒤로: dy/dy = 1 → × dy/du (2u = ${fx(2 * u)}) → ${fx(2 * u)} → × du/dx (3) → dy/dx = ${fx(6 * u)}\n앞으로 밀어서 잰 배율과 같은 값. 3장의 backprop은 이 곱셈을 출력에서 입력 쪽으로 layer마다 한다`,
+    `Backward: dy/dy = 1 → × dy/du (2u = ${fx(2 * u)}) → ${fx(2 * u)} → × du/dx (3) → dy/dx = ${fx(6 * u)}\nThe same factor the forward nudge measured. Backprop in chapter 3 does this multiplication layer by layer, from the output back to the input`);
+}
+function play4c() { S4c.t = 0; animate(S4c, "t", 2, 1800, () => paint(F4c), upd4c); upd4c(); }
+bindSeg("g4c", v => { S4c.mode = v; play4c(); });
+bindRange("i4cx", "o4cx", v => fx(v), v => { cancelAnimationFrame(S4c.raf); S4c.x = v; S4c.t = 2; upd4c(); });
+$("b4cplay").addEventListener("click", play4c);
+
+/* ---- 5절 둘째 그림: 한 걸음을 세 단계로 (① gradient 재기 ② 걸음 계산 ③ 옮기기) ----
+   Section 5, second figure: one step in three stages (① measure the gradient ② work out the step ③ move)
+   f(x) = (x − 2)² + 1, η = 0.1. ①에서 tangent line의 "오른쪽으로 1, 위로 f′" 삼각형, ②에서 −η·f′ 화살표, ③에서 공이 옮겨 간다
+   f(x) = (x − 2)² + 1, η = 0.1. ① shows the tangent's "1 to the right, f′ up" triangle, ② the −η·f′ arrow, ③ the ball moving */
+const S5b = { x0: 5, x: 5, from: 5, phase: 0, hist: [], t: 1, raf: 0, eta: 0.1 };
+const F5b = fig("cv5b", w => (w >= 640 ? 330 : 600), (ctx, w, h, c) => {
+  const wide = w >= 640, P = wide ? [{ x: 0, y: 0, w: w * 0.56, h }, { x: w * 0.56 + 22, y: 0, w: w * 0.44 - 22, h }] : [{ x: 0, y: 0, w, h: 330 }, { x: 0, y: 344, w, h: 256 }];
+  const p = P[0], B = { l: p.x + 40, t: p.y + 30, w: p.w - 52, h: p.h - 78 }, xr = [-1.5, 6.5], eta = S5b.eta;
+  const A = axes(ctx, c, B, xr, [0, 22], { xt: [-1, 0, 1, 2, 3, 4, 5, 6], yt: [0, 5, 10, 15, 20], xlabel: "x" });
+  panelTitle(ctx, c, tr("f(x) = (x − 2)² + 1,  η = 0.1", "f(x) = (x − 2)² + 1,  η = 0.1"), B.l, p.y + 14);
+  const ph = S5b.phase, xc = ph === 3 ? S5b.from : S5b.x, g = d5(xc), xn = xc - eta * g;
+  const e = S5b.t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * S5b.t) : 1, xb = ph === 3 ? S5b.from + (S5b.x - S5b.from) * e : S5b.x;
+  clipBox(ctx, B);
+  line(ctx, curve(A, f5, xr), c.sig, 2.4);
+  if (ph >= 1) {
+    const yc = f5(xc);
+    line(ctx, [[A.X(xc - 1.2), A.Y(yc - 1.2 * g)], [A.X(xc + 1.6), A.Y(yc + 1.6 * g)]], c.ok, 1.8);
+    line(ctx, [[A.X(xc), A.Y(yc)], [A.X(xc + 1), A.Y(yc)]], c.ink, 1.3, [4, 3]);
+    line(ctx, [[A.X(xc + 1), A.Y(yc)], [A.X(xc + 1), A.Y(yc + g)]], c.ok, 2.6);
+  }
+  ctx.restore();
+  S5b.hist.forEach(v => dot(ctx, A.X(v), A.Y(f5(v)), 3.5, c.bg, c.miss));
+  // 화살표는 공 바로 위에 (아래쪽 삼각형·곡선과 안 겹치게) / arrows just above the ball (clear of the triangle and curve below)
+  const ya = Math.max(B.t + 34, A.Y(f5(xc)) - 34);
+  if (ph >= 1) {
+    const yc = f5(xc), right = g >= 0;
+    txtBg(ctx, c, tr("1 오른쪽", "1 right"), A.X(xc + 0.5), A.Y(yc) + (g >= 0 ? 15 : -7), { color: c.ink, size: 11, align: "center" });
+    const gs = `f′ = ${trimN(g, 4)}`, room = A.X(xc + 1) + 8 + textW(ctx, gs, 12, "700") < B.l + B.w;
+    txtBg(ctx, c, gs, A.X(xc + 1) + (room ? 7 : -7), A.Y(yc + g / 2) + 4, { color: c.ok, size: 12, w: "700", align: room ? "left" : "right" });
+    // gradient의 부호 = 오르막 방향 (빨강, 길이는 고정) / sign of the gradient = uphill direction (red, fixed length)
+    if (Math.abs(g) > 1e-9) {
+      const X0 = A.X(xc), s = right ? 1 : -1;
+      arrowS(ctx, X0, ya - 22, X0 + s * 40, ya - 22, c.fa, 2, 7);
+      txtBg(ctx, c, tr(`gradient ${g > 0 ? "+" : "−"}: 오르막 쪽`, `gradient ${g > 0 ? "+" : "−"}: uphill side`), X0 - s * 6, ya - 18, { color: c.fa, size: 11, w: "600", align: right ? "right" : "left" });
+    }
+  }
+  if (ph >= 2) {
+    const X0 = A.X(xc), X1 = A.X(clamp(xn, xr[0], xr[1]));
+    if (Math.abs(X1 - X0) > 6) arrowS(ctx, X0, ya, X1, ya, c.ok, 2.6, 8);
+    txtBg(ctx, c, `−η × f′ ${eqT(-eta * g)}`, X1 + (xn < xc ? -6 : 6), ya + 4, { color: c.ok, size: 11.5, w: "700", align: xn < xc ? "right" : "left" });
+  }
+  dot(ctx, A.X(xb), A.Y(f5(xb)), 8, c.miss);
+  // 계산판: 세 단계의 계산, 지금 단계를 강조 / arithmetic panel: the three stages, current one highlighted
+  const q = P[1], bx = q.x + 4, bw = q.w - 8;
+  panelTitle(ctx, c, tr(`한 걸음의 계산 (${S5b.hist.length + (ph === 3 ? 0 : 1)}번째 걸음)`, `Working out one step (step ${S5b.hist.length + (ph === 3 ? 0 : 1)})`), bx, q.y + 14);
+  const rows = [
+    [tr("① gradient 재기", "① Measure the gradient"), `f′(${trimN(xc)}) = 2 × (${trimN(xc)} − 2) ${eqT(g)}`, c.ok],
+    [tr("② 걸음 = gradient의 반대로 η배", "② Step = η times the gradient, reversed"), `−η × f′ = −0.1 × ${parT(g)} ${eqT(-eta * g)}`, c.ok],
+    [tr("③ 옮기기", "③ Move"), `x = ${trimN(xc)} + ${parT(-eta * g)} ${eqT(xn)}`, c.miss]
+  ];
+  rows.forEach(([hd, body, col2], k) => {
+    const y0 = q.y + 30 + k * 52, on = ph >= k + 1, cur = ph === k + 1;
+    rrect(ctx, bx, y0, bw, 46, 7, cur ? (k === 2 ? c.sigwash : c.okwash) : c.wash, cur ? col2 : c.line, cur ? 1.6 : 1);
+    txt(ctx, hd, bx + 10, y0 + 17, { color: on ? col2 : c.muted, size: 12, w: "700" });
+    txt(ctx, on ? body : "…", bx + 10, y0 + 36, { color: on ? c.ink : c.muted, size: 12, mono: true });
+  });
+  const fy = q.y + 30 + 3 * 52 + 8;
+  if (ph >= 3) txt(ctx, `loss f: ${fx(f5(S5b.from))} → ${fx(f5(S5b.x))}`, bx + 10, fy + 6, { color: c.miss, size: 12, w: "700", mono: true });
+  const path = [...S5b.hist, ph === 3 ? S5b.x : null].filter(v => v !== null).map(v => trimN(v, 2));
+  if (path.length > 1 || S5b.hist.length) {
+    const s = tr("지나온 x: ", "x so far: ") + path.slice(-6).join(" → ");
+    txt(ctx, s, bx + 10, fy + 28, { color: c.muted, size: 11.5 });
+  }
+});
+function upd5b() {
+  paint(F5b);
+  const ph = S5b.phase, xc = ph === 3 ? S5b.from : S5b.x, g = d5(xc), st = -S5b.eta * g, xn = xc + st;
+  const up = g > 0 ? tr("오른쪽", "right") : tr("왼쪽", "left"), down = g > 0 ? tr("왼쪽", "left") : tr("오른쪽", "right");
+  const msg = [
+    tr(`공은 x = ${trimN(xc)}. 다음 버튼을 누르면 ① gradient를 잰다.`, `The ball is at x = ${trimN(xc)}. Press Next to ① measure the gradient.`),
+    tr(`① gradient f′(${trimN(xc)}) ${eqT(g)}: tangent line이 오른쪽으로 1 갈 때 ${trimN(Math.abs(g))} ${g >= 0 ? "올라간다" : "내려간다"} → 오르막은 ${up}, 더 낮은 곳은 ${down}.`, `① gradient f′(${trimN(xc)}) ${eqT(g)}: the tangent goes ${g >= 0 ? "up" : "down"} ${trimN(Math.abs(g))} for 1 to the right → uphill is to the ${up}, lower ground to the ${down}.`),
+    tr(`② 걸음 = −η × f′ = −0.1 × ${parT(g)} ${eqT(st)}: gradient의 반대쪽 (${down})으로, gradient의 0.1배만큼.`, `② step = −η × f′ = −0.1 × ${parT(g)} ${eqT(st)}: the opposite way to the gradient (${down}), 0.1 times its size.`),
+    tr(`③ x: ${trimN(xc)} → ${trimN(xn)}, loss f: ${fx(f5(xc))} → ${fx(f5(xn))}. 다음 버튼을 누르면 새 자리에서 ①부터 다시 (지금까지 ${S5b.hist.length} 걸음).`, `③ x: ${trimN(xc)} → ${trimN(xn)}, loss f: ${fx(f5(xc))} → ${fx(f5(xn))}. Press Next to start again at ① from the new spot (${S5b.hist.length} steps so far).`)
+  ][ph];
+  $("r5b").textContent = msg;
+  $("b5bnext").textContent = [tr("다음: ① gradient 재기", "Next: ① measure the gradient"), tr("다음: ② 걸음 계산", "Next: ② work out the step"), tr("다음: ③ 옮기기", "Next: ③ move"), tr("다음: ① gradient 재기", "Next: ① measure the gradient")][ph];
+}
+function next5b() {
+  cancelAnimationFrame(S5b.raf);
+  if (S5b.phase === 3) { S5b.t = 1; S5b.phase = 1; upd5b(); return; }
+  if (S5b.phase < 2) { S5b.phase++; upd5b(); return; }
+  if (S5b.hist.length >= 12) return;
+  S5b.from = S5b.x; S5b.x = S5b.x - S5b.eta * d5(S5b.x); S5b.hist.push(S5b.from); S5b.phase = 3; S5b.t = 0;
+  animate(S5b, "t", 1, 700, () => paint(F5b), upd5b); upd5b();
+}
+function reset5b() { cancelAnimationFrame(S5b.raf); S5b.x = S5b.from = S5b.x0; S5b.phase = 0; S5b.hist = []; S5b.t = 1; upd5b(); }
+$("b5bnext").addEventListener("click", next5b);
+$("b5breset").addEventListener("click", reset5b);
+bindSeg("g5b", v => { S5b.x0 = +v; reset5b(); });
+
+/* ---- 8절 둘째 그림: partial derivative = 한 변수를 고정하고 자른 곡선의 gradient ----
+   Section 8, second figure: a partial derivative = the slope of the curve cut with one variable held fixed
+   f = x² + 3y² (8절 예제, k = 3). 가로선 y = y₀를 따라 자르면 f(x, y₀), 그 gradient = ∂f/∂x = 2x. 세로선 x = x₀이면 f(x₀, y), gradient = ∂f/∂y = 6y
+   f = x² + 3y² (section 8 example, k = 3). Cutting along y = y₀ gives f(x, y₀) with slope ∂f/∂x = 2x; along x = x₀ gives f(x₀, y) with slope ∂f/∂y = 6y */
+const S8b = { p: [2, 1], lay: null };
+const f8b = (x, y) => x * x + 3 * y * y;
+const F8b = fig("cv8b", w => (w >= 680 ? 290 : Math.round(w * 0.55) + 262), (ctx, w, h, c) => {
+  const wide = w >= 680, gap = 18;
+  const mp = wide ? { x: 0, y: 0, w: w * 0.36, h } : { x: 0, y: 0, w, h: Math.round(w * 0.55) };
+  const sw = wide ? (w - mp.w - 2 * gap) / 2 : (w - gap) / 2, sy = wide ? 0 : mp.h + 12, sh = wide ? h : h - mp.h - 12;
+  const Q = [{ x: wide ? mp.w + gap : 0, y: sy, w: sw, h: sh }, { x: wide ? mp.w + 2 * gap + sw : sw + gap, y: sy, w: sw, h: sh }];
+  const [x0, y0] = S8b.p;
+  // 지도 / map
+  const B = { l: mp.x + 30, t: mp.y + 24, w: mp.w - 40, h: mp.h - 50 }, R = equalRange(B, 2.3);
+  S8b.lay = { B, R };
+  panelTitle(ctx, c, tr("f = x² + 3y² 지도 (점을 끈다)", "Map of f = x² + 3y² (drag the dot)"), B.l, mp.y + 14);
+  contour(ctx, c, B, f8b, R.xr, R.yr, "slice3");
+  const A = axes(ctx, c, B, R.xr, R.yr, { xt: intTicks(R.xr), yt: [-2, -1, 0, 1, 2], grid: false });
+  clipBox(ctx, B);
+  line(ctx, [[B.l, A.Y(y0)], [B.l + B.w, A.Y(y0)]], c.sig, 2.2);
+  line(ctx, [[A.X(x0), B.t], [A.X(x0), B.t + B.h]], c.vio, 2.2);
+  ctx.restore();
+  txtBg(ctx, c, `y = ${fx(y0, 1)}`, B.l + 6, A.Y(y0) + (y0 > 1.6 ? 16 : -6), { color: c.sig, size: 11.5, w: "700" });
+  const vr = A.X(x0) + 70 < B.l + B.w;
+  txtBg(ctx, c, `x = ${fx(x0, 1)}`, A.X(x0) + (vr ? 6 : -6), B.t + 14, { color: c.vio, size: 11.5, w: "700", align: vr ? "left" : "right" });
+  // ∇f 방향 화살표 (길이는 고정, 이름은 지도 안에) / ∇f direction arrow (fixed length, label kept inside the map)
+  const gx = 2 * x0, gy = 6 * y0, gm = Math.hypot(gx, gy);
+  let gl = null;
+  if (gm > 1e-9) {
+    const ux = gx / gm, uy = gy / gm, X0 = A.X(x0), Y0 = A.Y(y0), Xt = X0 + ux * 36, Yt = Y0 - uy * 36;
+    arrowS(ctx, X0, Y0, Xt, Yt, c.fa, 2.4, 8);
+    gl = [(ux >= 0 ? clamp(Xt + 6, B.l + 4, B.l + B.w - 24) : clamp(Xt - 6, B.l + 24, B.l + B.w - 4)), clamp(Yt + 4, B.t + 32, B.t + B.h - 6), ux >= 0 ? "left" : "right"];
+  }
+  dot(ctx, A.X(x0), A.Y(y0), 6, c.ink, c.bg);
+  if (gl) txtBg(ctx, c, "∇f", gl[0], gl[1], { color: c.fa, size: 12.5, w: "700", align: gl[2] });
+  // 두 단면 / the two slices
+  const sl = [
+    { q: Q[0], f: v => f8b(v, y0), at: x0, m: 2 * x0, col: c.sig, ttl: tr(`y = ${fx(y0, 1)}로 고정, x만 바꾼다`, `y fixed at ${fx(y0, 1)}, only x moves`), lab: `∂f/∂x = 2x = ${fx(2 * x0, 1)}`, ax: "x" },
+    { q: Q[1], f: v => f8b(x0, v), at: y0, m: 6 * y0, col: c.vio, ttl: tr(`x = ${fx(x0, 1)}로 고정, y만 바꾼다`, `x fixed at ${fx(x0, 1)}, only y moves`), lab: `∂f/∂y = 6y = ${fx(6 * y0, 1)}`, ax: "y" }
+  ];
+  sl.forEach(S => {
+    const C = { l: S.q.x + 32, t: S.q.y + 48, w: S.q.w - 42, h: S.q.h - 86 }, xr = [-2.6, 2.6];
+    const A2 = axes(ctx, c, C, xr, [0, 24], { xt: [-2, -1, 0, 1, 2], yt: [0, 10, 20], xlabel: S.ax });
+    txt(ctx, S.ttl, C.l - 28, S.q.y + 14, { color: c.ink, size: 12, w: "600" });
+    txt(ctx, S.lab, C.l - 28, S.q.y + 32, { color: S.col, size: 12, w: "700" });
+    clipBox(ctx, C);
+    line(ctx, curve(A2, S.f, xr, 160), S.col, 2.2);
+    const fy = S.f(S.at);
+    line(ctx, [[A2.X(S.at - 0.9), A2.Y(fy - 0.9 * S.m)], [A2.X(S.at + 0.9), A2.Y(fy + 0.9 * S.m)]], c.ink, 1.8, [5, 3]);
+    ctx.restore();
+    dot(ctx, A2.X(S.at), A2.Y(fy), 5.5, c.ink, c.bg);
+  });
+});
+function upd8b() {
+  paint(F8b);
+  const [x, y] = S8b.p, f = f8b(x, y);
+  $("r8b").textContent = tr(
+    `점 (${fx(x, 1)}, ${fx(y, 1)}): f = ${paren(x, 1)}² + 3 × ${paren(y, 1)}² ${eqv(f)}\n파랑: y를 ${fx(y, 1)}로 고정하고 x만 바꾼 곡선 → 그 gradient ∂f/∂x = 2x = ${fx(2 * x, 1)}\n보라: x를 ${fx(x, 1)}로 고정하고 y만 바꾼 곡선 → 그 gradient ∂f/∂y = 6y = ${fx(6 * y, 1)}\n→ ∇f = (${fx(2 * x, 1)}, ${fx(6 * y, 1)})`,
+    `point (${fx(x, 1)}, ${fx(y, 1)}): f = ${paren(x, 1)}² + 3 × ${paren(y, 1)}² ${eqv(f)}\nblue: hold y at ${fx(y, 1)} and move only x → its slope ∂f/∂x = 2x = ${fx(2 * x, 1)}\nviolet: hold x at ${fx(x, 1)} and move only y → its slope ∂f/∂y = 6y = ${fx(6 * y, 1)}\n→ ∇f = (${fx(2 * x, 1)}, ${fx(6 * y, 1)})`);
+}
+dragOn(F8b, (px, py) => { const L = S8b.lay; return L && px >= L.B.l && px <= L.B.l + L.B.w && py >= L.B.t && py <= L.B.t + L.B.h ? 1 : null; }, (k, px, py) => {
+  const L = S8b.lay, x = L.R.xr[0] + (px - L.B.l) / L.B.w * (L.R.xr[1] - L.R.xr[0]), y = L.R.yr[1] - (py - L.B.t) / L.B.h * (L.R.yr[1] - L.R.yr[0]);
+  S8b.p = [clamp(Math.round(x * 10) / 10, -2.2, 2.2), clamp(Math.round(y * 10) / 10, -2, 2)]; upd8b();
+});
+
 // 처음 그리기
 // First paint
-upd1(); upd2(); upd3(); upd4b(); upd5(); paint(F6a); upd6(); map7(); upd7(); roll7b([1.5, 0]); roll8(); upd9();
+upd1(); upd2(); upd2b(); upd3(); upd4b(); upd4c(); upd5(); upd5b(); paint(F6a); upd6(); map7(); upd7(); roll7b([1.5, 0]); roll8(); upd8b(); upd9();
 repaintAll();

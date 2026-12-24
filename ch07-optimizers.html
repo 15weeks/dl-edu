@@ -16,10 +16,16 @@
   <p class="kicker">DL-EDU · CHAPTER 7</p>
   <h1>Optimizer</h1>
   <p class="topic">Mini-batches, optimizers and learning rate</p>
-  <p class="lead">What makes chapter 2's gradient descent fast and stable in practice: using the data a little at a time (mini-batches), building up speed (momentum), sizing steps per direction (RMSprop, Adam), shrinking steps over time (schedules), and how to choose all these settings.</p>
+  <p class="lead">This chapter covers the methods that make chapter 2's gradient descent fast and stable in real training.</p>
+  <ol class="plain leadlist">
+    <li><b>Split the steps</b>: split the data into batches and step often; the smaller the batch, the more the direction wobbles (section 1)</li>
+    <li><b>Fix the steps</b>: momentum builds up speed, RMSprop and Adam size each direction's step; then a comparison (sections 2–5)</li>
+    <li><b>Shrink the steps, choose the settings</b>: learning-rate schedules and searching hyperparameters (sections 6–7)</li>
+    <li><b>Try</b>: check three of these ideas in code in Colab (section 8)</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (5) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: mini-batches, momentum, RMSprop and Adam, an optimizer race, learning-rate schedules" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: mini-batches, momentum, RMSprop and Adam, an optimizer race, learning-rate schedules, AdamW, choosing settings, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sigwash)" stroke="var(--sig)"><rect x="40" y="58" width="44" height="28" rx="3"/><rect x="46" y="52" width="44" height="28" rx="3"/><rect x="52" y="46" width="44" height="28" rx="3"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Mini-batches</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">a little at a time · section 1</text></g></a>
@@ -28,8 +34,9 @@
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g fill="none" stroke-width="1.8"><path d="M26 50C50 60 70 80 106 86" stroke="var(--muted)"/><path d="M26 50C40 80 80 90 106 86" stroke="var(--sig)"/><path d="M26 50C60 52 90 70 106 86" stroke="var(--ok)"/><path d="M26 50L106 86" stroke="var(--miss)"/></g><circle cx="106" cy="86" r="4" fill="var(--ink)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ A race</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M26 50C60 52 80 92 112 92" fill="none" stroke="var(--miss)" stroke-width="2.2"/><path d="M26 56H52V72H80V84H112" fill="none" stroke="var(--muted)" stroke-width="1.4"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ η schedules</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">big first, small later · 6</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m7-arrow)"/><path d="M304 85H318" marker-end="url(#m7-arrow)"/><path d="M456 85H470" marker-end="url(#m7-arrow)"/><path d="M608 85H622" marker-end="url(#m7-arrow)"/></g>
-      <a href="#s5"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Adam + L2 vs AdamW: where weight decay goes</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 5</text></a>
-      <a href="#s7"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Choosing settings: grid vs random</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s5"><rect x="16" y="150" width="280" height="52" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><text x="156" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Adam + L2 vs AdamW</text><text x="156" y="190" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 5</text></a>
+      <a href="#s7"><rect x="312" y="150" width="264" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="444" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Choosing settings: random, log scale</text><text x="444" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s8"><rect x="592" y="150" width="168" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="676" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab lab</text><text x="676" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 8</text></a>
     </svg>
   </div>
 </header>
@@ -43,14 +50,51 @@
     <dt>SGD</dt><dd><b>stochastic gradient descent</b>. GD that steps with randomly chosen batches.</dd>
     <dt>epoch</dt><dd>One pass over all the data = N / B steps.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>The full gradient = the average of the N per-sample gradients <span class="mi" data-tex="\nabla L_i">∇L_i</span>. It is exact, but every step computes all N of them.</li>
+    <li>Mini-batch: average only B randomly chosen samples → <span class="mi" data-tex="g_B">g_B</span>. It is a guess at the full gradient.</li>
+    <li>Each batch holds different samples, so <span class="mi" data-tex="g_B">g_B</span> wobbles. Averaging B samples makes the wobble about 1/√B of the single-sample wobble.</li>
+    <li>Each epoch has N/B steps. A small B gives many cheap steps, but their direction wobbles.</li>
+  </ol></div>
   <div class="eq" data-tex="\Cb{\mathbf g_B} = \frac{1}{\Co{B}} \sum_{i \in \text{batch}} \nabla L_i, \qquad \text{variance of the wobble} \propto \frac{1}{\Co{B}}, \qquad \text{steps per epoch} = \frac{N}{\Co{B}}"></div>
-  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="g_B">g_B</span></b> the gradient measured on a batch (a guess at the full gradient from a few samples)</li><li><b class="c-miss">B</b> small: many wobbly steps; large: few straight steps</li><li><b>N</b> number of samples in all</li><li><b><span class="mi" data-tex="L_i">L_i</span></b> the loss of sample i alone</li><li><b>∝</b> "is proportional to"</li><li><b>wobble</b> how far <span class="mi" data-tex="g_B">g_B</span> strays from the full gradient from batch to batch (standard deviation = √variance)</li></ul>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="g_B">g_B</span></b> the gradient measured on a batch (a guess at the full gradient from a few samples)</li><li><b class="c-miss">B</b> small: many wobbly steps; large: few straight steps</li><li><b>N</b> number of samples in all</li><li><b><span class="mi" data-tex="L_i">L_i</span></b> the loss of sample i alone</li><li><b>∝</b> "is proportional to"</li><li><b>wobble</b> how far <span class="mi" data-tex="g_B">g_B</span> strays from the full gradient from batch to batch = √(mean squared distance from the full gradient) (standard deviation = √variance)</li></ul>
+  <div class="say"><p class="tag">EXAMPLE DATA (BOTH FIGURES IN THIS SECTION)</p><ul class="plain">
+    <li>N = 256 samples: random inputs (a, b), answer y = 1.5a − 0.5b + noise.</li>
+    <li>Model ŷ = w₁a + w₂b, the loss of one sample <span class="mi" data-tex="L_i">L_i</span> = (ŷ − y)². The best w ≈ (1.5, −0.5).</li>
+    <li>The gradient is measured at w = (−0.5, 1). The gradient of one sample <span class="mi" data-tex="\nabla L_i">∇L_i</span> = 2(ŷ − y)·(a, b).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Draw one batch</b>: the 256 grey dots are the single-sample gradients. The mean of the B chosen ones (blue rings) is the blue dot <span class="mi" data-tex="g_B">g_B</span>.</li>
+        <li><b>Draw 20</b> at B = 1, 4, 16, 64: the blue dots gather around the red dot (the full gradient). The dashed orange circle (radius = wobble) roughly halves each time B grows 4×.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g1c"><span>batch size B</span><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="16" aria-pressed="false">16</button><button type="button" data-v="64" aria-pressed="false">64</button></div>
+      <button type="button" id="b1cpick">Draw one batch</button>
+      <button type="button" id="b1cmany">Draw 20</button>
+      <button type="button" id="b1creset">Reset</button>
+    </div>
+    <canvas id="cv1b" aria-label="The batch gradient as the mean of B of the 256 per-sample gradients, and the wobble measured for each batch size"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: N = 256</p>
     <div class="eq" data-tex="\begin{gathered} B = 1: 256\text{ steps/epoch} \qquad B = 32: 8\text{ steps} \qquad B = 256: 1\text{ step} \\ \text{wobble} = \sqrt{\text{variance}} \propto \frac{1}{\sqrt{\Co{B}}} \;\Rightarrow\; B \times 4 \text{ shrinks the wobble by } \tfrac{1}{\sqrt{4}} = \tfrac12 \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Small batches are cheap and step often, but their direction wobbles. On a GPU, 32–256 is common.</div>
+    <div class="eq" data-tex="\text{figure (4000 batches)}: \quad \Co{B} = 1,\ 4,\ 16,\ 64 \;\Rightarrow\; \text{wobble} \approx 8.3,\ 4.1,\ 2.0,\ 0.90"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Each 4× in B roughly halves the wobble: 8.3 → 4.1 → 2.0.</li>
+      <li>B = 64 is 1/4 of the data, so its wobble (0.90) is below 8.28 ÷ √64 ≈ 1.04 (8.28 = the wobble at B = 1). At B = 256 = all the data, the wobble is 0.</li>
+      <li>Small batches are cheap and step often, but their direction wobbles. On a GPU, 32–256 is common.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Batch size 1 → 256: the left cloud (80 batch gradients) narrows and the right path straightens. In exchange, the number of steps in 3 epochs drops from 768 to 3.</li></ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g1b"><span>batch size</span><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="8" aria-pressed="true">8</button><button type="button" data-v="32" aria-pressed="false">32</button><button type="button" data-v="256" aria-pressed="false">256 (all)</button></div>
       <button type="button" id="b1seed">Different random draw</button>
@@ -58,28 +102,65 @@
     <canvas id="cv1" aria-label="Gradients from different batches, and the path over 3 epochs"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Mini-batch = estimate the full gradient from a batch and step often. Smaller batches wobble more; larger ones go straighter but cost more.</p>
+  <p class="key"><b>One line to remember.</b> Mini-batch = estimate the full gradient from a batch and step often. Smaller batches wobble more (wobble ∝ 1/√B); larger ones go straighter but cost more.</p>
 </section>
 
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="Momentum"><span class="no">2</span>SGD and momentum</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we stop crawling along the gentle direction of chapter 2, section 8's long valley? Remember the speed, like a rolling ball.</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Each step measures this step's gradient g (as in SGD).</li>
+    <li>Velocity v = β × (previous v) + g. Written out, v = g + β·(g one step ago) + β²·(g two steps ago) + …: the older the gradient, the less of it remains.</li>
+    <li>Move w by −η·v (SGD moves by −η·g).</li>
+    <li>When the direction stays the same, v grows and it moves fast; when the direction alternates, the terms cancel and the swaying shrinks.</li>
+  </ol></div>
   <div class="eq" data-tex="\Cb{\mathbf v} \leftarrow \Co{\beta}\,\Cb{\mathbf v} + \Cg{\mathbf g}, \qquad \mathbf w \leftarrow \mathbf w - \eta\,\Cb{\mathbf v}"></div>
-  <ul class="legend"><li><b class="c-sig">v</b> velocity: the accumulated past gradients</li><li><b class="c-miss">β</b> how much it remembers (usually 0.9)</li><li><b class="c-ok">g</b> this step's gradient</li><li>if g stays the same, v builds up to <span class="mi" data-tex="g + \beta g + \beta^2 g + \cdots = g/(1-\beta)">g + βg + β²g + … = g/(1−β)</span>: 5g at β = 0.8 (like a rolling ball)</li></ul>
+  <ul class="legend"><li><b class="c-sig">v</b> velocity: the accumulated past gradients (0 at the start)</li><li><b class="c-miss">β</b> how much it remembers (usually 0.9)</li><li><b class="c-ok">g</b> this step's gradient</li><li>if g stays the same, v builds up to <span class="mi" data-tex="g + \beta g + \beta^2 g + \cdots = g/(1-\beta)">g + βg + β²g + … = g/(1−β)</span>: 5g at β = 0.8 (like a rolling ball)</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left bars = the factor βᵏ on the gradient from k steps ago. Right = g (grey dots) and v (blue line) at each step, starting from v = 0.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Same direction</b> (like x in the valley): v builds up to 1/(1 − β). That is 5 at β = 0.8 and 10 at 0.9.</li>
+        <li><b>Alternating</b> (like y in the valley: +1, −1, +1, …): + and − cancel, so v stays near ±1/(1 + β) (±0.56 at β = 0.8).</li>
+        <li><b>Flips at t = 30</b>: after g turns to −1, v stays positive for a few more steps (3 steps at β = 0.8 without noise). The larger β, the later it turns → swaying.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>β <input type="range" id="i2e" min="0" max="0.95" step="0.05" value="0.8"><output id="o2e"></output></label>
+      <div class="seg" id="g2e"><button type="button" data-v="same" aria-pressed="true">Same direction</button><button type="button" data-v="alt" aria-pressed="false">Alternating</button><button type="button" data-v="flip" aria-pressed="false">Flips at t = 30</button></div>
+      <button type="button" id="b2enoise">Noise off</button>
+    </div>
+    <canvas id="cv2b" aria-label="The weight β to the power k on the gradient from k steps ago, and the gradient and velocity v at each step"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: f = (x² + 50y²)/2, 40 steps from (−4.5, 1) with η = 0.035</p>
-    <p>The two weights are w = (x, y), the loss is f, and the gradient is g = (x, 50y). There are no batches here, only the exact gradient, so SGD here is chapter 2's gradient descent. Each SGD step multiplies y by (1 − 50η) and x by (1 − η). y does not blow up only if |1 − 50η| &lt; 1, so η &lt; 2/50 = 0.04; hence η = 0.035.</p>
+    <ul class="plain">
+      <li>The two weights are w = (x, y), the loss is f, and the gradient is g = (x, 50y).</li>
+      <li>There are no batches here, only the exact gradient, so SGD here is chapter 2's gradient descent.</li>
+      <li>Each SGD step multiplies y by (1 − 50η) and x by (1 − η). y does not blow up only if |1 − 50η| &lt; 1, so η &lt; 2/50 = 0.04; hence η = 0.035.</li>
+    </ul>
     <div class="eq" data-tex="\begin{aligned} \text{SGD}: x_{40} &= -4.5 \times (1 - 0.035)^{40} = -4.5 \times 0.965^{40} \approx -1.082 \\ f_{40} &\approx \tfrac12 (1.082)^2 \approx 0.59 \qquad (y_{40} = 0.75^{40} \approx 0) \end{aligned}"></div>
     <div class="eq" data-tex="\text{SGD}: f \approx 0.59\ (x \approx -1.08) \qquad \text{momentum } (\Co{\beta} = 0.8): f \approx 0.0066"></div>
-    <div class="mean"><b>→ Meaning.</b> Same η, but momentum ends about 90 times lower. Speed builds up along the gentle x direction. In exchange it sways along the steep y direction: at β = 0.9 it ends at f ≈ 0.44, far worse than β = 0.8 and close to SGD (0.59); at β = 0.95 it ends at f ≈ 5.5, worse than SGD.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Same η, but momentum ends about 90 times lower. Speed builds up along the gentle x direction (where the gradient always has the same sign).</li>
+      <li>In exchange it sways along the steep y direction: at β = 0.9 it ends at f ≈ 0.44, far worse than β = 0.8 and close to SGD (0.59).</li>
+      <li>At β = 0.95 it ends at f ≈ 5.5, worse than SGD.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>β from 0 to 0.95: at β = 0 the blue path is the grey one (SGD), near 0.8 it gets farthest, and at 0.95 it sways widely along y.</li></ol>
+    </div>
     <div class="ctl"><label>β <input type="range" id="i2b" min="0" max="0.95" step="0.05" value="0.8"><output id="o2b"></output></label></div>
     <canvas id="cv2" aria-label="SGD and momentum paths in a long valley"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Momentum = accumulate gradients into a velocity and step with it. Consistent directions speed up; too large a β sways.</p>
+  <p class="key"><b>One line to remember.</b> Momentum = add up gradients weighted by βᵏ into a velocity and step with it. Consistent directions speed up; too large a β sways.</p>
 </section>
 
 <!-- 3 -->
@@ -91,16 +172,47 @@
     <dt>Adam</dt><dd><b>adaptive moment estimation</b>. The moments are the average of g (m) and the average of g² (v). Momentum + RMSprop.</dd>
     <dt>m̂, v̂</dt><dd><span class="mi" data-tex="\hat m = m/(1-\beta_1^{\,t}),\ \hat v = v/(1-\beta_2^{\,t})">m̂ = m/(1−β₁ᵗ), v̂ = v/(1−β₂ᵗ)</span>, t = step number. Corrects m and v, which start at 0 and so come out too small at first. At t = 1 (β₁ = 0.9, β₂ = 0.999), m = 0.1g → m̂ = g and v = 0.001g² → v̂ = g².</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Keep a separate average s of g² for each weight (direction). The steeper the direction, the larger g, so the larger s.</li>
+    <li>Step = η × g ÷ √s. Dividing g by that direction's size √s lets steep and gentle directions step by similar amounts.</li>
+    <li>Adam = this division + momentum: the average m of g takes the place of g.</li>
+    <li>m and v start at 0, so for the first few steps they are too small → m̂ and v̂ correct that.</li>
+  </ol></div>
   <div class="eq" data-tex="\text{RMSprop}: \Cv{s} \leftarrow \rho\,\Cv{s} + (1-\rho)\,g^2, \quad w \leftarrow w - \eta\,\frac{g}{\sqrt{\Cv{s}} + \varepsilon}"></div>
   <div class="eq" data-tex="\text{Adam}: \Cb{m} \leftarrow \beta_1 \Cb{m} + (1-\beta_1)\,g, \quad \Cv{v} \leftarrow \beta_2 \Cv{v} + (1-\beta_2)\,g^2, \quad w \leftarrow w - \eta\,\frac{\Cb{\hat m}}{\sqrt{\Cv{\hat v}} + \varepsilon}"></div>
-  <ul class="legend"><li><b class="c-sig">m</b> the average of g; remembers the direction (plays the role of section 2's velocity v)</li><li><b class="c-vio">s, v</b> the average of g²: larger in steep directions → dividing makes those steps smaller (this v is not section 2's velocity v)</li><li><b>ρ, β₁, β₂</b> the fraction of the old value kept. With ρ = 0.9, s ← 0.9s + 0.1g²: 90% old value mixed with 10% new g² (a running average), roughly the average of the last 10 steps</li><li><b>ε</b> a tiny number added so we never divide by 0 (10⁻⁸)</li><li>The formulas run separately for each weight (here x and y each); g is that weight's gradient.</li><li>Adam defaults: η = 0.001, β₁ = 0.9, β₂ = 0.999</li></ul>
+  <ul class="legend"><li><b class="c-sig">m</b> the average of g; remembers the direction (the same form as section 2's velocity v, only (1 − β₁) times its size)</li><li><b class="c-vio">s, v</b> the average of g²: larger in steep directions → dividing makes those steps smaller (this v is not section 2's velocity v)</li><li><b>ρ, β₁, β₂</b> the fraction of the old value kept. With ρ = 0.9, s ← 0.9s + 0.1g²: 90% old value mixed with 10% new g² (an exponential moving average, EMA), roughly the average of the last 10 steps. The weight of the value from k steps ago = 0.1 × 0.9ᵏ (section 2's βᵏ times 1 − β)</li><li><b>ε</b> a tiny number added so we never divide by 0 (10⁻⁸)</li><li>The formulas run separately for each weight (here x and y each); g is that weight's gradient.</li><li>Adam defaults: η = 0.001, β₁ = 0.9, β₂ = 0.999</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>The first screen is step 1: y's g (50) is 11 times x's g (−4.5), yet after dividing by √v̂ both have size 1 → step (0.2, −0.2). The grey arrow (SGD) goes almost straight down.</li>
+        <li><b>Next step</b> 4 times (step 5): y's g has fallen from 50 to 11, but m̂ = 28 and √v̂ = 33 (both are averages of past g, so they fall slowly) → y's step −0.17 and x's step 0.198 are still of similar size.</li>
+        <li><b>Reset</b> → <b>10 steps</b> (step 11): y passes the bottom (0) within 6 steps, and from step 7 its g turns negative. Yet m̂ remembers the old gradients and is still +0.33 at step 11 → y overshoots to −0.41 (momentum's swaying).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b3next">Next step</button>
+      <button type="button" id="b3run">10 steps</button>
+      <button type="button" id="b3reset">Reset</button>
+    </div>
+    <canvas id="cv3b" aria-label="One Adam step in the valley, and a table of g, m̂, √v̂ and the step for the x and y directions"></canvas>
+    <div class="read" id="r3b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the valley from section 2, 40 steps</p>
     <p>η = 0.2 is far above Adam's default (0.001). It was picked so that the differences show within 40 steps in this small example (η is tuned per optimizer and problem, section 4).</p>
     <div class="eq" data-tex="\text{SGD } (\eta\ 0.035): 0.59 \qquad \text{RMSprop } (\eta\ 0.2): 2.8\times10^{-6} \qquad \text{Adam } (\eta\ 0.2): 0.24"></div>
-    <div class="mean"><b>→ Meaning.</b> If g stays similar, s ≈ g² → √s ≈ |g| → g/√s ≈ +1 or −1 (only the sign is left). So the steep y and the gentle x move in steps of similar size. In this valley RMSprop is fastest; Adam, because of its momentum, runs past the bottom (x = 0) to x ≈ 0.48 after 40 steps and is still at f ≈ 0.24. No optimizer wins every time.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>If g stays similar, s ≈ g² → √s ≈ |g| → g/√s ≈ +1 or −1 (only the sign is left). So the steep y and the gentle x move in steps of similar size.</li>
+      <li>In this valley RMSprop is fastest.</li>
+      <li>Adam, because of its momentum, runs past the bottom (x = 0) to x ≈ 0.48 after 40 steps and is still at f ≈ 0.24. No optimizer wins every time.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>The 40-step paths of three optimizers. One dot = one step, black dot = the bottom (0, 0).</li></ul>
+    </div>
     <canvas id="cv3" aria-label="SGD, RMSprop and Adam paths in the same valley"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
@@ -111,15 +223,23 @@
 <section id="s4">
   <h2 data-short="Comparing optimizers"><span class="no">4</span>Comparing optimizers</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>On a curved valley and on a real network, which one is fastest?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Curved valley f = (1 − x)² + 5(y − x²)²: the floor bends, so the downhill direction keeps changing. Bottom = (1, 1).</li>
+    <li>For a fair comparison η is tuned for each optimizer separately. A single shared η is too large or too small for one of them.</li>
+    <li>On a real network (the moons classification) the comparison also uses the same starting weights.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">RESULTS: f = (1 − x)² + 5(y − x²)², 300 steps from (−1.5, 2.2)</p>
     <p>η: SGD 0.02, momentum 0.004 (β = 0.9), RMSprop 0.02, Adam 0.05.</p>
     <div class="eq" data-tex="\text{SGD}\ 3.2\times10^{-3} \qquad \text{momentum}\ 3.2\times10^{-6} \qquad \text{RMSprop}\ 4.7\times10^{-3} \qquad \text{Adam}\ 2.4\times10^{-8}"></div>
-    <div class="mean"><b>→ Meaning.</b> In the curved valley momentum and Adam reach the bottom. η has to be tuned for each optimizer separately (comparing at the same η is unfair).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>In the curved valley momentum and Adam reach the bottom.</li>
+      <li>η has to be tuned for each optimizer separately (comparing at the same η is unfair).</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try"><li><b>Race</b>: four balls start together. Click the map to move the start.</li></ol>
     </div>
     <div class="ctl"><button type="button" id="b4play">Race</button></div>
@@ -128,8 +248,11 @@
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
-      <ol class="try"><li><b>Train all four</b>: a 2-16-16-1 network (tanh in the hidden layers) separates 200 points in two interlocking half-moons (moons) into two classes; batch 20, the same starting weights for all four optimizers. The loss sits on a flat stretch (plateau) near 0.37 for a while, and RMSprop and Adam get off it first: on flat ground the gradient is small, so √s and √v̂ are small too, and dividing by them keeps the steps from shrinking.</li></ol>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Train all four</b>: a 2-16-16-1 network (tanh in the hidden layers) separates 200 points in two interlocking half-moons (moons) into two classes; batch 20, the same starting weights for all four optimizers.</li>
+        <li>The loss sits on a flat stretch (plateau) near 0.37 for a while. RMSprop and Adam get off it first: on flat ground the gradient is small, so √s and √v̂ are small too, and dividing by them keeps the steps from shrinking.</li>
+      </ol>
     </div>
     <div class="ctl">
       <button type="button" id="b4brun">Train all four</button>
@@ -146,13 +269,19 @@
   <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does chapter 5's L2 (weight decay) still work as intended when combined with Adam?</p></div>
   <div class="eq" data-tex="\text{Adam + L2}: g \leftarrow g + \Cr{\lambda w} \;\;(\text{then divided by } \sqrt{\hat v}), \qquad \text{AdamW}: w \leftarrow w - \eta\Big(\frac{\hat m}{\sqrt{\hat v} + \varepsilon} + \Cg{\lambda w}\Big)"></div>
-  <p class="say">In words: with Adam + L2 the penalty is mixed into the gradient and divided by √v, so weights with large gradients get a small penalty. AdamW takes the penalty out and gives every weight the same one.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Adam + L2: the penalty's pull λw is mixed into the gradient and divided by √v̂ → weights with large gradients get a small penalty.</li>
+    <li>AdamW: the penalty is taken out and given to every weight equally (exactly as λ says).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the figure's two weights, both w = 1, η = 0.001, λ = 0.01</p>
     <p>Weight A has small gradients (size 0.01) and weight B large ones (size 1). √v̂ is the average gradient size, so take 0.01 for A and 1 for B. Compare how much the penalty shrinks w in each step.</p>
     <div class="eq" data-tex="\text{Adam + L2}: \frac{\eta\,\Cr{\lambda w}}{\sqrt{\hat v}} \;\Rightarrow\; \begin{cases} A: \dfrac{0.001 \times 0.01 \times 1}{0.01} = \Cr{0.001} \\[8pt] B: \dfrac{0.001 \times 0.01 \times 1}{1} = 0.00001 \end{cases}"></div>
     <div class="eq" data-tex="\text{AdamW}: \eta\,\Cg{\lambda w} \;\Rightarrow\; A \text{ and } B: 0.001 \times 0.01 \times 1 = \Cg{0.00001}"></div>
-    <div class="mean"><b>→ Meaning.</b> With Adam + L2, A (small gradients) shrinks 100× more than B. The gradient size, not λ, ends up setting the strength of the penalty. AdamW takes 0.00001 of w (= 0.001%) off both per step (w = 1 → 0.99999), exactly as λ says.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With Adam + L2, A (small gradients) shrinks 100× more than B. The gradient size, not λ, ends up setting the strength of the penalty.</li>
+      <li>AdamW takes 0.00001 of w (= 0.001%) off both per step (w = 1 → 0.99999), exactly as λ says.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="ctl"><label>gradient size of weight B (A fixed at 0.01) <input type="range" id="i5g" min="0.01" max="10" step="0.01" value="1"><output id="o5g"></output></label></div>
@@ -168,6 +297,11 @@ torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)   # AdamW (pen
 <section id="s6">
   <h2 data-short="Learning-rate schedules"><span class="no">6</span>Learning-rate decay and schedules</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What shape should chapter 2, section 6's "big steps first, small steps later" take?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>At first w is far from the bottom → a large η gets it there fast.</li>
+    <li>At the end, the gradient measured on a batch wobbles (section 1). With a large η it keeps bouncing around the bottom → shrink η so it settles.</li>
+    <li>Shapes: step (×γ every s epochs), exponential (×γ every epoch), cosine (half of a cosine curve). The first few epochs sometimes ramp up from 0 (warmup).</li>
+  </ol></div>
   <div class="eq" data-tex="\text{step}: \eta_0\,\gamma^{\lfloor t/s \rfloor}, \qquad \text{exp}: \eta_0\,\gamma^{t}, \qquad \text{cosine}: \eta_{\min} + \tfrac12(\eta_0 - \eta_{\min})\Big(1 + \cos\frac{\pi t}{T}\Big)"></div>
   <ul class="legend"><li><b>η₀</b> starting η</li><li><b>t</b> current epoch</li><li><b>γ</b> the number multiplied in each time (less than 1)</li><li><b>s</b> step length: shrink every s epochs</li><li><b><span class="mi" data-tex="\lfloor t/s \rfloor">⌊t/s⌋</span></b> t/s with the decimals dropped (<span class="mi" data-tex="\lfloor 10/25 \rfloor = 0,\ \lfloor 50/25 \rfloor = 2">⌊10/25⌋ = 0, ⌊50/25⌋ = 2</span>)</li><li><b><span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span></b> the η cosine ends at</li><li><b>T</b> total epochs</li><li><b>warmup</b> ramp up from 0 over the first few epochs. At the start the weights are random and Adam's v̂ averages only a few steps, so big steps are risky (common with Adam and Transformers)</li></ul>
   <div class="calc">
@@ -176,9 +310,16 @@ torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)   # AdamW (pen
     <div class="eq" data-tex="\begin{aligned} \text{step}: \eta_{10} &= 0.1 \times 0.5^{\lfloor 10/25 \rfloor} = 0.1 \times 0.5^{0} = 0.1 \\ \eta_{50} &= 0.1 \times 0.5^{\lfloor 50/25 \rfloor} = 0.1 \times 0.5^{2} = 0.025 \end{aligned}"></div>
     <div class="eq" data-tex="\text{exp}: \eta_{10} = 0.1 \times 0.97^{10} \approx 0.0737, \qquad \eta_{50} = 0.1 \times 0.97^{50} \approx 0.0218"></div>
     <div class="eq" data-tex="\begin{aligned} \text{cosine}: \eta_{10} &= 0.001 + \tfrac12 (0.1 - 0.001)\big(1 + \cos(0.1\pi)\big) \\ &\approx 0.001 + 0.0495 \times 1.951 \approx 0.0976 \\ \eta_{50} &= 0.001 + 0.0495 \times \big(1 + \cos(0.5\pi)\big) = 0.0505 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> Starting from the same 0.1, at the middle (t = 50) step gives 0.025, exponential 0.022 and cosine 0.051. Cosine barely changes at first, falls fastest in the middle (t ≈ 50), and settles slowly onto <span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span> at the end.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Starting from the same 0.1, at the middle (t = 50) step gives 0.025, exponential 0.022 and cosine 0.051.</li>
+      <li>Cosine barely changes at first, falls fastest in the middle (t ≈ 50), and settles slowly onto <span class="mi" data-tex="\eta_{\mathrm{min}}">η_min</span> at the end.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press constant → step → exponential → cosine in turn (pale lines = the other schedules). Set warmup to 5: cosine rises through about 0.02, 0.04, 0.06, 0.08, 0.1 over the first 5 epochs.</li></ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g6k"><button type="button" data-v="const" aria-pressed="false">Constant</button><button type="button" data-v="step" aria-pressed="false">Step</button><button type="button" data-v="exp" aria-pressed="false">Exponential</button><button type="button" data-v="cos" aria-pressed="true">Cosine</button></div>
       <label>warmup <input type="range" id="i6w" min="0" max="20" step="1" value="0"><output id="o6w"></output></label>
@@ -186,27 +327,56 @@ torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)   # AdamW (pen
     <canvas id="cv6" aria-label="Several learning-rate schedules per epoch"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul>
+        <li>An easy valley f = (x² + 4y²)/2, start (3, 2). 100 epochs of 10 steps. Each step adds noise to the gradient to mimic the wobble of a batch.</li>
+        <li>Grey = η fixed at 0.1, orange = the chosen schedule (starting at 0.1). Both use the same noise. Dots on the left = w over the last 10 epochs; the top-left box zooms in on the centre (±0.7).</li>
+      </ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Watch training</b>: for the first 10 epochs both fall alike. After that the fixed η keeps bouncing around the bottom, while the schedule gathers at the bottom as η shrinks.</li>
+        <li>First screen (cosine): mean loss over the last 10 epochs, η fixed 0.11 vs cosine 0.0056 (about 19× lower).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6c"><span>schedule</span><button type="button" data-v="step" aria-pressed="false">Step</button><button type="button" data-v="exp" aria-pressed="false">Exponential</button><button type="button" data-v="cos" aria-pressed="true">Cosine</button></div>
+      <button type="button" id="b6cplay">Watch training</button>
+      <button type="button" id="b6cseed">Different noise</button>
+    </div>
+    <canvas id="cv6b" aria-label="Track of w and loss per epoch for a fixed η and a schedule, training with wobbly gradients"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
   <div class="codebox"><pre><code>opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
 sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=100, eta_min=0.001)   # StepLR, ExponentialLR also exist
 for epoch in range(100):
     train_one_epoch(model, opt)       # calls opt.step() inside
     sched.step()                      # change η once per epoch</code></pre></div>
-  <p class="key"><b>One line to remember.</b> A schedule takes big steps early to move fast and small steps at the end to settle at the bottom. Cosine (+ warmup) is common today.</p>
+  <p class="key"><b>One line to remember.</b> A schedule takes big steps early to move fast and small steps at the end to settle at the bottom. With wobbly gradients, η must shrink to get close to the bottom. Cosine (+ warmup) is common today.</p>
 </section>
 
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="Choosing hyperparameters"><span class="no">7</span>How to choose hyperparameters</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>η, batch size, β, λ, number of layers … there is a lot to choose. How do we search?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>η, batch size, β, number of layers … there is a lot to choose. How do we search?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>hyperparameter</dt><dd>Also called a metaparameter. A setting chosen by a person, not learned.</dd>
     <dt>grid search</dt><dd>Try every point of a grid of values.</dd>
     <dt>random search</dt><dd>Try random points within the ranges.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Train once per setting and measure performance on the dev data (chapter 5). Look at test only once, after everything is chosen.</li>
+    <li>Start at random over wide ranges → narrow down around the good region and search again.</li>
+    <li>Random beats a grid, because we do not know in advance which setting matters (first figure).</li>
+    <li>Settings like η, where the factor ('how many times larger') changes performance, are drawn evenly on a log scale (second figure).</li>
+  </ol></div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">HOW TO READ THE FIGURE</p>
+      <p class="tag">HOW TO READ IT</p>
       <ul><li>Left: the 9 settings tried. Only the horizontal setting changes performance much (darker = better). Right: the performance curve for the horizontal setting, with the values tried.</li><li>We do not know in advance which setting matters. A 9-point grid sees only 3 horizontal values; 9 random tries see 9 (best performance on the first screen: grid 0.297, random 0.460).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Different random draw</b> several times: the best of 9 random tries is usually above the grid's 0.297.</li></ol>
     </div>
     <div class="ctl">
       <div class="seg" id="g7m"><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="random" aria-pressed="false">Random</button></div>
@@ -221,32 +391,98 @@ for epoch in range(100):
       <tr><td>learning rate η</td><td>Adam 0.001, SGD 0.01–0.1</td><td>log scale: 10⁻⁵, 10⁻⁴, …, 10⁻¹ (×10 apart)</td></tr>
       <tr><td>batch size</td><td>32 to 256</td><td>powers of 2</td></tr>
       <tr><td>momentum β, Adam β₁</td><td>0.9</td><td>mostly fixed</td></tr>
-      <tr><td>weight decay λ</td><td>10⁻⁴ to 10⁻²</td><td>log scale</td></tr>
+      <tr><td>weight decay λ (the strength of a penalty that pulls weights toward 0, the same role as chapter 5, section 5's λ)</td><td>10⁻⁴ to 10⁻²</td><td>log scale</td></tr>
       <tr><td>dropout p</td><td>0.1 to 0.5</td><td>a few values</td></tr>
     </tbody>
   </table></div>
-  <p class="say">For η and λ it is the factor ('how many times larger') that changes performance, so we sweep values ×10 apart (a log scale).</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>20 values of η are drawn from 10⁻⁵ to 10⁻¹ each time. ① evenly on a plain scale → ② the same points on a log scale → ③ evenly on the log scale. Bands = ×10 each (10⁻⁵–10⁻⁴, …, 10⁻²–10⁻¹); the number above a band = the points in it.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Draw 20 of each again</b> several times: drawn on a plain scale, almost all land in the 10⁻² to 10⁻¹ band. On a log scale they spread evenly over the four bands (5 each on average).</li></ol>
+    </div>
+    <div class="ctl"><button type="button" id="b7cdraw">Draw 20 of each again</button></div>
+    <canvas id="cv7b" aria-label="20 learning rates drawn on a plain scale and on a log scale, with the count in each ×10 band"></canvas>
+    <div class="read" id="r7b" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">WHY DRAW ON A LOG SCALE</p><ul class="plain">
+    <li>Drawn evenly on a plain scale from 10⁻⁵ to 10⁻¹, the 10⁻² to 10⁻¹ band takes about 90% of the length (0.09 ÷ 0.09999). Of 20 draws, 18 on average land there and only 1.8 on average in the 10⁻³ to 10⁻² band, where Adam's default η 0.001 lies.</li>
+    <li>On a log scale the four bands have the same length → 25% each, 5 of 20 on average.</li>
+    <li>For η and λ it is the factor that changes performance (0.001 → 0.002 is a big change, 0.091 → 0.092 a small one). So we sweep values ×10 apart (a log scale).</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> Search wide and at random (η on a log scale) → narrow down around the good region and search again. Judge on the dev data (chapter 5).</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="Summary, dictionary"><span class="no">8</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">8</span>Colab lab: batch wobble, optimizers, schedules</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we check the three ideas of sections 1, 2–4 and 6 ourselves in a few lines of code?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>torch.optim</dt><dd>PyTorch's collection of optimizers (SGD, RMSprop, Adam …). Each step: zero_grad() (clear the gradient) → backward() (compute it) → step() (take one step).</dd>
+    <dt>lr_scheduler</dt><dd>The PyTorch tool that changes an optimizer's η once per epoch. Call sched.step() at the end of each epoch.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Draw 2000 batches at each of B = 1, 4, 16, 64 → measure the wobble of the batch gradient (section 1).</li>
+    <li>Run torch.optim's SGD, momentum, RMSprop and Adam for 40 steps each on the long valley → compare the losses (sections 2–4).</li>
+    <li>Train with wobbly gradients while CosineAnnealingLR shrinks η every epoch → compare the final loss with a fixed η (section 6).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch07-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch07-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code># Section 2's long valley: the w₂ direction is 50 times steeper
+f = lambda w: (w[0] ** 2 + 50 * w[1] ** 2) / 2
+def run(make_opt, steps=40):
+    w = torch.tensor([-4.5, 1.0], dtype=torch.float64, requires_grad=True)
+    # Hand the tensor to change to the optimizer
+    opt = make_opt([w])
+    for _ in range(steps):
+        # Clear the gradient → compute it → take one step
+        opt.zero_grad(); f(w).backward(); opt.step()
+    return f(w).item(), w.detach().numpy()
+loss = {}
+for name, make in [("SGD", lambda p: torch.optim.SGD(p, lr=0.035)),
+                   ("momentum", lambda p: torch.optim.SGD(p, lr=0.035, momentum=0.8)),
+                   ("RMSprop", lambda p: torch.optim.RMSprop(p, lr=0.2, alpha=0.9)),
+                   ("Adam", lambda p: torch.optim.Adam(p, lr=0.2))]:
+    loss[name], w_end = run(make)
+    print(f"{name:9s} loss after 40 steps {loss[name]:.2g}   w = ({w_end[0]:.3f}, {w_end[1]:.3f})")
+# Check: at the same η, momentum ends more than 10 times lower than SGD
+assert loss["momentum"] &lt; loss["SGD"] / 10</code></pre></div>
+    <div class="codebox"><pre><code>SGD       loss after 40 steps 0.59   w = (-1.082, 0.000)
+momentum  loss after 40 steps 0.0066   w = (-0.058, 0.014)
+RMSprop   loss after 40 steps 2.8e-06   w = (-0.002, -0.000)
+Adam      loss after 40 steps 0.24   w = (0.484, -0.070)</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>The valley numbers match sections 2 and 3 of this page (SGD 0.59, momentum 0.0066, RMSprop 2.8×10⁻⁶, Adam 0.24). PyTorch names: SGD's momentum = β, RMSprop's alpha = ρ, Adam's betas = (β₁, β₂), default (0.9, 0.999).</li>
+    <li>Wobble: 10.10, 4.76, 2.36, 1.05 at B = 1, 4, 16, 64. Going 4× from B = 4 to 16 roughly halves it (4.76 ÷ 2.36 ≈ 2.0).</li>
+    <li>Cosine schedule: η = 0.0976 at epoch 10 and η = 0.0505 at epoch 50 (as in section 6's example), η = 0.0010 at epoch 99.</li>
+    <li>Mean loss over the last 10 epochs: η fixed at 0.1 0.0823, cosine 0.0016 (about 50× lower).</li>
+    <li>The notebook's data and noise are different random values from this page's figures, so the wobble and schedule numbers differ a little. The pattern (B × 4 → wobble × ½, the schedule ends lower) is the same.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> In PyTorch, switching optimizers takes one line. How B, η, β and the schedule change the steps shows up in numbers.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Mini-batches</td><td>estimate from a batch, step often</td><td>N 256, B 32 → 8 steps/epoch</td></tr>
-      <tr><td>2 Momentum</td><td>build up speed along gentle directions</td><td>0.59 → 0.0066</td></tr>
-      <tr><td>3 RMSprop, Adam</td><td>divide each direction by its size</td><td>RMSprop 2.8×10⁻⁶</td></tr>
+      <tr><td>1 Mini-batches</td><td>estimate from a batch, step often; wobble ∝ 1/√B</td><td>N 256, B 32 → 8 steps/epoch; wobble 8.3 → 4.1 → 2.0</td></tr>
+      <tr><td>2 Momentum</td><td>add up past gradients weighted by βᵏ into a velocity</td><td>0.59 → 0.0066; same direction: v → g/(1 − β)</td></tr>
+      <tr><td>3 RMSprop, Adam</td><td>divide each direction by its size</td><td>Adam's first step (0.2, −0.2); RMSprop 2.8×10⁻⁶</td></tr>
       <tr><td>4 Comparison</td><td>tune η per optimizer; default to Adam</td><td>curved valley: Adam 2.4×10⁻⁸</td></tr>
       <tr><td>5 AdamW</td><td>apply weight decay separately</td><td>100× gradient → 100× less penalty (Adam + L2)</td></tr>
-      <tr><td>6 Schedules</td><td>big first, small later</td><td>cosine: 0.1 → 0.001</td></tr>
-      <tr><td>7 Choosing</td><td>random, log scale, then narrow down</td><td>9 tries: 9 distinct values vs 3</td></tr>
+      <tr><td>6 Schedules</td><td>big first, small later</td><td>cosine: 0.1 → 0.001; about 19× lower loss amid wobble</td></tr>
+      <tr><td>7 Choosing</td><td>random, log scale, then narrow down</td><td>9 tries: 9 distinct values vs 3; plain scale puts 90% in one band</td></tr>
+      <tr><td>8 Colab</td><td>the three ideas in code</td><td>torch.optim also gives 0.59, 0.0066, 0.24; loss 0.0823 → 0.0016</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 8, FFN: feedforward network, the ordinary network computed in one direction, from input to output) builds one FFN end to end on handwritten digits (MNIST) and tackles real data problems. This chapter's numbers were checked with the same calculation as the figures.</p>
-  <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">The next chapter (chapter 8, FFN: feedforward network, the ordinary network computed in one direction, from input to output) builds one FFN end to end on handwritten digits (MNIST) and tackles real data problems. This chapter's numbers were checked with the same calculation as the figures (the numbers in section 8 are from a real run of the notebook).</p>
+  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
@@ -255,11 +491,15 @@ for epoch in range(100):
       <tr><td><b>batch</b></td><td>mini-batch</td><td>The group of samples for one step.</td><td class="num">1</td></tr>
       <tr><td><b>β, β₁, β₂, ρ</b></td><td>beta, rho</td><td>The fraction of the old value kept (how much the past is remembered).</td><td class="num">2, 3</td></tr>
       <tr><td><b>cosine schedule</b></td><td>cosine annealing</td><td>Shrink η along a cosine curve.</td><td class="num">6</td></tr>
+      <tr><td><b>EMA</b></td><td>exponential moving average</td><td>An average that mixes β of the old value with 1 − β of the new one. Older values count less.</td><td class="num">3</td></tr>
       <tr><td><b>hyperparameter</b></td><td>also called metaparameter</td><td>A training setting chosen by a person.</td><td class="num">7</td></tr>
+      <tr><td><b>log scale</b></td><td>–</td><td>A scale where every ×10 is the same distance.</td><td class="num">7</td></tr>
+      <tr><td><b>lr_scheduler</b></td><td>learning-rate scheduler</td><td>The PyTorch tool that changes η every epoch.</td><td class="num">6, 8</td></tr>
       <tr><td><b>momentum</b></td><td>–</td><td>Step with accumulated gradients.</td><td class="num">2</td></tr>
       <tr><td><b>plateau</b></td><td>–</td><td>A stretch where the loss stops falling for a while.</td><td class="num">4</td></tr>
       <tr><td><b>RMSprop</b></td><td>root mean square propagation</td><td>Divide by the average gradient size.</td><td class="num">3</td></tr>
       <tr><td><b>SGD</b></td><td>stochastic gradient descent</td><td>GD that steps with batches.</td><td class="num">1, 2</td></tr>
+      <tr><td><b>torch.optim</b></td><td>–</td><td>PyTorch's collection of optimizers.</td><td class="num">8</td></tr>
       <tr><td><b>warmup</b></td><td>learning-rate warmup</td><td>Ramp η up from 0 at the start.</td><td class="num">6</td></tr>
     </tbody>
   </table></div>

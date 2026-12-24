@@ -16,9 +16,16 @@
   <p class="kicker">DL-EDU · CHAPTER 4</p>
   <h1>ANN - II</h1>
   <p class="topic">Regression, classification, depth and breadth</p>
-  <p class="lead">Chapter 3's network meets real problems: predicting a number (regression), splitting two groups, and telling three kinds of flower apart. Then we use experiments to decide how many layers and how many neurons to use.</p>
+  <p class="lead">Chapter 3's network solves real problems: predicting a number, splitting two groups, and telling three kinds of flower apart.</p>
+  <ol class="plain leadlist">
+    <li><b>Solving problems</b>: regression (predicting a number), two-group classification, a learning-rate experiment (sections 1–3)</li>
+    <li><b>Why activations are needed</b>: layers stacked without an activation equal one matrix (section 4)</li>
+    <li><b>Several classes and size</b>: three classes with softmax; depth, width and parameter counts (sections 5–6)</li>
+    <li><b>Code and interpretation</b>: two ways to write a model in PyTorch; looking at the trained weights (sections 7–8)</li>
+    <li><b>Hands-on</b>: check three ideas in code on Colab (section 9)</li>
+  </ol>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: regression, classification and learning rate, why nonlinearity is needed, several classes, depth and breadth" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: regression, classification and learning rate, why nonlinearity is needed, several classes, depth and breadth, writing it in PyTorch, looking inside a model, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M28 90L108 48" stroke="var(--sig)" stroke-width="2"/><g fill="var(--miss)"><circle cx="38" cy="80" r="3.2"/><circle cx="50" cy="82" r="3.2"/><circle cx="62" cy="68" r="3.2"/><circle cx="76" cy="66" r="3.2"/><circle cx="88" cy="52" r="3.2"/><circle cx="100" cy="56" r="3.2"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Regression</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">predict a number · section 1</text></g></a>
@@ -27,8 +34,9 @@
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M26 46H62V94H26Z" fill="var(--sigwash)"/><path d="M62 46H110V70H62Z" fill="var(--wash)"/><path d="M62 70H110V94H62Z" fill="var(--okwash)"/><path d="M62 46V94M62 70H110" stroke="var(--ink)" stroke-width="1.6"/><circle cx="44" cy="70" r="4" fill="var(--sig)"/><rect x="82" y="54" width="7" height="7" fill="var(--miss)"/><path d="M86 76L91 85H81Z" fill="var(--ok)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Several classes</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">iris, softmax · section 5</text></g></a>
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g fill="var(--surface)" stroke="var(--ink)"><circle cx="24" cy="70" r="4"/><circle cx="44" cy="48" r="4"/><circle cx="44" cy="59" r="4"/><circle cx="44" cy="70" r="4"/><circle cx="44" cy="81" r="4"/><circle cx="44" cy="92" r="4"/><circle cx="64" cy="70" r="4"/><circle cx="78" cy="70" r="4"/><circle cx="90" cy="60" r="4"/><circle cx="90" cy="80" r="4"/><circle cx="102" cy="60" r="4"/><circle cx="102" cy="80" r="4"/><circle cx="114" cy="70" r="4"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Wide vs deep</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">parameter count · section 6</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m4-arrow)"/><path d="M304 85H318" marker-end="url(#m4-arrow)"/><path d="M456 85H470" marker-end="url(#m4-arrow)"/><path d="M608 85H622" marker-end="url(#m4-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">PyTorch: Sequential or a class, two ways to write one model</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
-      <a href="#s8"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Can we understand a trained model?</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">looking at the weights · section 8</text></a>
+      <a href="#s7"><rect x="16" y="150" width="270" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="151" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Writing it in PyTorch</text><text x="151" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">Sequential or a class · section 7</text></a>
+      <a href="#s8"><rect x="302" y="150" width="250" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="427" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Looking inside a model</text><text x="427" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">weights and neurons · section 8</text></a>
+      <a href="#s9"><rect x="568" y="150" width="192" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="664" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab lab</text><text x="664" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 9</text></a>
     </svg>
   </div>
 </header>
@@ -40,19 +48,20 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>regression</dt><dd>Predicting a continuous number.</dd>
     <dt>MSE</dt><dd><b>mean squared error</b>. The mean of (ŷ − y)²; the loss for regression.</dd>
+    <dt>Var(y)</dt><dd><b>variance</b>. How widely y spreads around its mean ȳ = the mean of (y − ȳ)².</dd>
     <dt>r</dt><dd><b>correlation</b>. How closely ŷ and y move together, from −1 to 1.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Regression = predict one number. The output layer has no activation (linear), so it can produce any number.</li>
+    <li>Loss = MSE: square each error ŷ − y and take the mean.</li>
+    <li>The MSE alone can mislead: if y spreads little to begin with, a small MSE can still mean x barely explains y.</li>
+    <li>So look at r too. r² = the share of the spread of y, Var(y), that the line removes.</li>
+  </ul></div>
   <div class="eq" data-tex="\Co{\hat y} = \Cb{w}\,x + \Cv{b}, \qquad \text{MSE} = \frac1N\sum_i (\Co{\hat y_i} - y_i)^2, \qquad r = \text{corr}(\Co{\hat y},\, y)"></div>
   <ul class="legend"><li>no activation on the output (linear), so it can produce any number</li><li><b>MSE</b> size of the errors</li><li><b>r</b> subtract the mean from ŷ and from y; then the dot product of the two vectors ÷ the product of their lengths = cos θ from chapter 1, section 3 (same direction 1, unrelated 0, opposite −1)</li></ul>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: same x, same noise (0.5), only the slope differs: m = 1 and m = 0</p>
-    <p>Data: y = m·x + 0.5·ε (m = slope, how steeply the data's line tilts; x and ε are 60 random numbers each, with mean 0 and standard deviation 1; 0.5·ε is the noise). When the line fits as well as it can, r² = 1 − MSE/Var(y) (Var(y) = the variance of y, how widely y spreads).</p>
-    <div class="eq" data-tex="\begin{aligned} m = 1&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 1.07 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/1.07 \approx 0.77,\ \ r \approx 0.88 \\ m = 0&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 0.266 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/0.266 \approx 0.071,\ \ r \approx 0.27 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The MSE is the same, but with m = 0, y spreads much less to begin with (Var(y) ≈ 0.266), so the leftover error is almost all of its spread: x barely explains y. Do not look at the loss alone; look at r (or the picture) too.</div>
-  </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li><b>Train</b>: the blue line moves onto the dashed line (the true slope).</li>
         <li>Set m = 0 and train: the MSE is about the same but r is small.</li>
@@ -67,6 +76,38 @@
     <canvas id="cv1" aria-label="Sixty points, a line being trained, and the MSE at each epoch"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: same x, same noise (0.5), only the slope differs: m = 1 and m = 0</p>
+    <ul class="plain">
+      <li>Data: y = m·x + 0.5·ε. x and ε are 60 random numbers each, with mean 0 and standard deviation 1. 0.5·ε is the noise.</li>
+      <li>m = slope (how steeply the data's line tilts). The two cases share x and ε; only m differs.</li>
+      <li>When the line fits as well as it can, r² = 1 − MSE/Var(y) (why: the figure below).</li>
+    </ul>
+    <div class="eq" data-tex="\begin{aligned} m = 1&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 1.07 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/1.07 \approx 0.77,\ \ r \approx 0.88 \\ m = 0&:\ \text{MSE} \approx 0.247,\ \ \text{Var}(y) \approx 0.266 \\ &\phantom{:}\ \ r^2 \approx 1 - 0.247/0.266 \approx 0.071,\ \ r \approx 0.27 \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The MSE is the same in both cases (0.247): the line captures all of m·x, and only the noise 0.5·ε is left.</li>
+      <li>With m = 0, y spreads much less to begin with (Var(y) ≈ 0.266). The leftover error is almost all of its spread → x barely explains y.</li>
+      <li>Do not look at the loss alone; look at r (or the picture) too.</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>The 60 points of the example above. Grey dashes = the mean ȳ, red vertical lines = the distance from each point to the line (the leftover error). The whole bar on the right = Var(y).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Turn the line</b>: it turns from the flat line ŷ = ȳ (ignores x, MSE = Var(y)) to the best line. The red lines shrink and the green part of the bar grows.</li>
+        <li>Set m to 0: the red part (MSE ≈ 0.247) stays, but the whole bar Var(y) shrinks and almost no green is left → r is small.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>true slope m <input type="range" id="i1bm" min="0" max="2" step="0.1" value="1"><output id="o1bm"></output></label>
+      <button type="button" id="b1b">Turn the line</button>
+      <button type="button" id="b1bflat">Back to the flat line</button>
+    </div>
+    <canvas id="cv1b" aria-label="Leftover error and a bar of the spread of y as the line turns from flat to the best fit"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
   <p class="key"><b>One line to remember.</b> Regression = output a number with no activation and train with MSE. Even when the loss is small, check with r whether the model explains the data.</p>
 </section>
 
@@ -77,32 +118,50 @@
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>accuracy</dt><dd>Number correct ÷ total.</dd>
     <dt>Adam</dt><dd>An optimizer that tweaks chapter 3's SGD (W ← W − η·gradient) so it learns faster (chapter 7). Used here only for quick training.</dd>
+    <dt>Φ(t)</dt><dd>The probability that a value from the standard normal distribution (the bell-shaped distribution with mean 0 and standard deviation 1) is below t.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>One output neuron + the sigmoid σ(z) (a value between 0 and 1): class 1 if σ(z) &gt; 0.5, otherwise class 0.</li>
+    <li>Accuracy = number correct ÷ total.</li>
+    <li>When the two groups overlap, no boundary can get every point in the overlap right.</li>
+    <li>So accuracy on new data has a ceiling set by the data: Φ(d/2) (example below).</li>
+  </ul></div>
   <div class="eq" data-tex="\text{class} = \begin{cases}1 & \sigma(z) > 0.5\\ 0 & \text{otherwise}\end{cases}, \qquad \text{accuracy} = \frac{\text{number correct}}{\text{total}}"></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: the best accuracy the overlap allows (this figure's data: centres 1 and 1 + d along x₁, spread = SD 1)</p>
-    <p>The best boundary is the vertical line halfway between the centres, x₁ = 1 + d/2. Because it is vertical, noise along x₂ does not matter; only the noise along x₁ counts. A point is wrong when this noise pushes it more than d/2 towards the other side. So the best accuracy is the probability that noise with SD 1 stays below d/2, Φ(d/2). Φ(t) is the probability that a value from the standard normal distribution (the bell-shaped distribution with mean 0 and SD 1, figure below) is below t; read it from a table or with <code>scipy.stats.norm.cdf(t)</code>.</p>
+    <p class="h">WORKED EXAMPLE: the best accuracy the overlap allows</p>
+    <ol class="plain">
+      <li>Data: the centres of the two groups are 1 and 1 + d along x₁. Spread = standard deviation 1.</li>
+      <li>The best boundary = the vertical line halfway between the centres, x₁ = 1 + d/2.</li>
+      <li>Because it is vertical, noise along x₂ does not matter. Only the noise along x₁ counts.</li>
+      <li>A point is wrong when the noise pushes it more than d/2 towards the other side.</li>
+      <li>So the best accuracy = the probability that the noise stays below d/2 = Φ(d/2). Read it from a table or with <code>scipy.stats.norm.cdf(t)</code>.</li>
+    </ol>
     <div class="eq" data-tex="\text{best accuracy} = P(\text{noise} \lt d/2) = \Phi(d/2)"></div>
-    <p>With d = 2, the points are wrong as often as the noise exceeds one SD (1), which is 1 − Φ(1) ≈ 15.9% of the time.</p>
+    <p>With d = 2, the points are wrong as often as the noise exceeds one standard deviation (1), which is 1 − Φ(1) ≈ 15.9% of the time.</p>
     <div class="eq" data-tex="\Phi(2/2) = \Phi(1) \approx 1 - 0.159 = \Cg{0.841}"></div>
     <div class="stage">
       <svg viewBox="0 0 520 172" role="img" aria-label="Standard normal distribution: the area left of the boundary d/2 = 1, Φ(1) ≈ 0.841, is the correct points; the right tail, 0.159, is the wrong ones" style="font-family: var(--sans); width: 100%; max-width: 560px; height: auto; display: block;"><text x="20" y="18" font-size="13" font-weight="600" fill="var(--ink)">The area under the standard normal curve is the probability (d = 2)</text><path d="M40 130L40.0 129.8L43.1 129.8L46.3 129.7L49.4 129.7L52.6 129.6L55.7 129.5L58.9 129.5L62.0 129.4L65.1 129.3L68.3 129.1L71.4 129.0L74.6 128.8L77.7 128.7L80.9 128.4L84.0 128.2L87.1 127.9L90.3 127.6L93.4 127.3L96.6 126.9L99.7 126.5L102.9 126.0L106.0 125.5L109.1 124.9L112.3 124.3L115.4 123.6L118.6 122.8L121.7 122.0L124.9 121.1L128.0 120.1L131.1 119.0L134.3 117.8L137.4 116.6L140.6 115.2L143.7 113.7L146.9 112.2L150.0 110.5L153.1 108.8L156.3 106.9L159.4 105.0L162.6 102.9L165.7 100.8L168.9 98.5L172.0 96.2L175.1 93.8L178.3 91.3L181.4 88.8L184.6 86.2L187.7 83.5L190.9 80.9L194.0 78.1L197.1 75.4L200.3 72.7L203.4 70.0L206.6 67.3L209.7 64.6L212.9 62.1L216.0 59.6L219.1 57.1L222.3 54.8L225.4 52.6L228.6 50.6L231.7 48.7L234.9 46.9L238.0 45.3L241.1 44.0L244.3 42.8L247.4 41.8L250.6 41.0L253.7 40.4L256.9 40.1L260.0 40.0L263.1 40.1L266.3 40.4L269.4 41.0L272.6 41.8L275.7 42.8L278.9 44.0L282.0 45.3L285.1 46.9L288.3 48.7L291.4 50.6L294.6 52.6L297.7 54.8L300.9 57.1L304.0 59.6L307.1 62.1L310.3 64.6L313.4 67.3L316.6 70.0L319.7 72.7L322.9 75.4L322.9 130Z" fill="var(--okwash)"/><path d="M322.9 130L322.9 75.4L326.0 78.1L329.1 80.9L332.3 83.5L335.4 86.2L338.6 88.8L341.7 91.3L344.9 93.8L348.0 96.2L351.1 98.5L354.3 100.8L357.4 102.9L360.6 105.0L363.7 106.9L366.9 108.8L370.0 110.5L373.1 112.2L376.3 113.7L379.4 115.2L382.6 116.6L385.7 117.8L388.9 119.0L392.0 120.1L395.1 121.1L398.3 122.0L401.4 122.8L404.6 123.6L407.7 124.3L410.9 124.9L414.0 125.5L417.1 126.0L420.3 126.5L423.4 126.9L426.6 127.3L429.7 127.6L432.9 127.9L436.0 128.2L439.1 128.4L442.3 128.7L445.4 128.8L448.6 129.0L451.7 129.1L454.9 129.3L458.0 129.4L461.1 129.5L464.3 129.5L467.4 129.6L470.6 129.7L473.7 129.7L476.9 129.8L480.0 129.8L480 130Z" fill="var(--fa)" fill-opacity="0.3"/><path d="M40.0 129.8L43.1 129.8L46.3 129.7L49.4 129.7L52.6 129.6L55.7 129.5L58.9 129.5L62.0 129.4L65.1 129.3L68.3 129.1L71.4 129.0L74.6 128.8L77.7 128.7L80.9 128.4L84.0 128.2L87.1 127.9L90.3 127.6L93.4 127.3L96.6 126.9L99.7 126.5L102.9 126.0L106.0 125.5L109.1 124.9L112.3 124.3L115.4 123.6L118.6 122.8L121.7 122.0L124.9 121.1L128.0 120.1L131.1 119.0L134.3 117.8L137.4 116.6L140.6 115.2L143.7 113.7L146.9 112.2L150.0 110.5L153.1 108.8L156.3 106.9L159.4 105.0L162.6 102.9L165.7 100.8L168.9 98.5L172.0 96.2L175.1 93.8L178.3 91.3L181.4 88.8L184.6 86.2L187.7 83.5L190.9 80.9L194.0 78.1L197.1 75.4L200.3 72.7L203.4 70.0L206.6 67.3L209.7 64.6L212.9 62.1L216.0 59.6L219.1 57.1L222.3 54.8L225.4 52.6L228.6 50.6L231.7 48.7L234.9 46.9L238.0 45.3L241.1 44.0L244.3 42.8L247.4 41.8L250.6 41.0L253.7 40.4L256.9 40.1L260.0 40.0L263.1 40.1L266.3 40.4L269.4 41.0L272.6 41.8L275.7 42.8L278.9 44.0L282.0 45.3L285.1 46.9L288.3 48.7L291.4 50.6L294.6 52.6L297.7 54.8L300.9 57.1L304.0 59.6L307.1 62.1L310.3 64.6L313.4 67.3L316.6 70.0L319.7 72.7L322.9 75.4L326.0 78.1L329.1 80.9L332.3 83.5L335.4 86.2L338.6 88.8L341.7 91.3L344.9 93.8L348.0 96.2L351.1 98.5L354.3 100.8L357.4 102.9L360.6 105.0L363.7 106.9L366.9 108.8L370.0 110.5L373.1 112.2L376.3 113.7L379.4 115.2L382.6 116.6L385.7 117.8L388.9 119.0L392.0 120.1L395.1 121.1L398.3 122.0L401.4 122.8L404.6 123.6L407.7 124.3L410.9 124.9L414.0 125.5L417.1 126.0L420.3 126.5L423.4 126.9L426.6 127.3L429.7 127.6L432.9 127.9L436.0 128.2L439.1 128.4L442.3 128.7L445.4 128.8L448.6 129.0L451.7 129.1L454.9 129.3L458.0 129.4L461.1 129.5L464.3 129.5L467.4 129.6L470.6 129.7L473.7 129.7L476.9 129.8L480.0 129.8" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="M40 130H480" stroke="var(--muted)"/><path d="M71.4 130V134" stroke="var(--muted)"/><text x="71.4" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−3</text><path d="M134.3 130V134" stroke="var(--muted)"/><text x="134.3" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−2</text><path d="M197.1 130V134" stroke="var(--muted)"/><text x="197.1" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">−1</text><path d="M260.0 130V134" stroke="var(--muted)"/><text x="260.0" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">0</text><path d="M322.9 130V134" stroke="var(--muted)"/><text x="322.9" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">1</text><path d="M385.7 130V134" stroke="var(--muted)"/><text x="385.7" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">2</text><path d="M448.6 130V134" stroke="var(--muted)"/><text x="448.6" y="147" font-size="11" text-anchor="middle" fill="var(--muted)">3</text><path d="M322.9 130V46" stroke="var(--fa)" stroke-width="1.6" stroke-dasharray="5 3"/><text x="328" y="56" font-size="12" fill="var(--fa)">boundary d/2 = 1</text><text x="235" y="120" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ok)">correct: Φ(1) ≈ 0.841</text><text x="432" y="80" font-size="12" font-weight="600" text-anchor="middle" fill="var(--fa)">wrong: 1 − Φ(1) ≈ 0.159</text><path d="M405 87L364 116" stroke="var(--fa)" stroke-width="1.3"/><text x="260" y="166" font-size="11" text-anchor="middle" fill="var(--muted)">noise along x₁ (in SDs; + = towards the other group)</text></svg>
     </div>
     <p>Do the same for d = 1 and 4 and compare with the accuracy the figure's network (2-8-1, Adam, 150 epochs) actually reaches on the 200 points it was trained on.</p>
     <div class="eq" data-tex="\begin{aligned} d = 1&: \; \Phi(0.5) \approx 0.691 \;\; (\text{network } 0.690) \\ d = 2&: \; \Phi(1) \approx 0.841 \;\; (\text{network } 0.835) \\ d = 4&: \; \Phi(2) \approx 0.977 \;\; (\text{network } 0.980) \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The network almost reaches this ceiling. With only 200 points, a measured accuracy wobbles by chance by a few percentage points: the 0.980 at d = 4, slightly above the ceiling, is such chance. But if a bigger network or longer training passed 84% at d = 2 by a wide margin (several points or more), it would have memorised the noise of these 200 points, not found a rule that works on new data (chapter 5, overfitting).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The network almost reaches this ceiling.</li>
+      <li>With only 200 points, a measured accuracy wobbles by chance by a few percentage points: the 0.980 at d = 4, slightly above the ceiling, is such chance.</li>
+      <li>If a bigger network or longer training passed 84% at d = 2 by a wide margin (several points or more), it would have memorised the noise of these 200 points, not found a rule that works on new data (chapter 5, overfitting).</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li>Lower d: the groups overlap and the orange dot on the right-hand curve drops. Every move of the slider retrains a 2-8-1 network.</li>
+        <li>The green dashes on the right = the ceiling Φ(d/2). The blue network curve stays close to them at every d.</li>
       </ol>
     </div>
     <div class="ctl">
       <label>distance d <input type="range" id="i2d" min="0.5" max="6" step="0.5" value="4"><output id="o2d"></output></label>
     </div>
-    <canvas id="cv2" aria-label="Two groups with the learned boundary, and accuracy against distance"></canvas>
+    <canvas id="cv2" aria-label="Two groups with the learned boundary, and accuracy against distance with the ceiling Φ(d/2)"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
   <p class="key"><b>One line to remember.</b> When the data overlap, no network passes Φ(d/2) on new data (passing it on the training data is memorising, chapter 5). The data set the ceiling on accuracy.</p>
@@ -112,13 +171,33 @@
 <section id="s3">
   <h2 data-short="Comparing learning rates"><span class="no">3</span>An experiment comparing learning rates</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What happens when only the learning rate changes? Is one run enough to judge?</p></div>
-  <p class="say">A 2-16-1 network trained for 1000 epochs on the data from section 2 (d = 4). The activation is ReLU(z) = max(0, z) (negatives become 0); the optimizer is chapter 3's SGD (W ← W − η·gradient, on all 200 points at once). 28 learning rates (0.001 to 3 split on a log scale: 0.001 → 0.01 → 0.1 → 1, equal spacing for every factor of 10) × 5 seeds were run in advance in PyTorch. A seed is the random starting value that sets the first weights, so each seed gives a different result. Grey dot = one seed, blue line = the mean.</p>
+  <div class="say"><p class="tag">EXPERIMENT SETUP</p><ul class="plain">
+    <li>Data: the two groups of section 2 (d = 4), 200 points.</li>
+    <li>Network: 2-16-1. Activation = ReLU(z) = max(0, z) (negatives become 0).</li>
+    <li>Optimizer: chapter 3's SGD (W ← W − η·gradient), one step on all 200 points at a time, 1000 epochs.</li>
+    <li>28 learning rates η: 0.001 to 3 split on a log scale (equal spacing for every factor of 10: 0.001 → 0.01 → 0.1 → 1).</li>
+    <li>5 seeds. A seed is the random starting value that sets the first weights, so each seed gives a different result.</li>
+    <li>The 28 × 5 = 140 training runs were done in advance in PyTorch.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">RESULTS</p>
+    <p class="h">RESULTS (mean accuracy over 5 seeds)</p>
     <div class="eq" data-tex="\Co{\eta} = 0.001:\ 65\% \qquad \Co{\eta} \approx 0.01:\ 95\% \qquad \Co{\eta} = 0.1 \sim 2:\ 98\% \qquad \Co{\eta} = 3:\ 96\%"></div>
-    <div class="mean"><b>→ Meaning.</b> Too small and 1000 epochs are not enough to learn. A wide range works well, and very large rates get slightly worse again. Results vary from seed to seed, so run an experiment several times and look at the mean.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Too small (0.001) and 1000 epochs are not enough to learn.</li>
+      <li>The wide range 0.1–2 works well; a very large rate (3) gets slightly worse again.</li>
+      <li>Results vary from seed to seed → run an experiment several times and look at the mean.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left: grey dot = the accuracy of one seed, blue line = the mean of 5 seeds. Right: the loss curve of one training run on this page at the chosen learning rate.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Slide to the far left (0.001): the grey dots scatter from 50% to 78%. The same setting gives very different results for different seeds.</li>
+        <li>Move to the middle: the five dots gather near 98%, and the loss curve on the right drops quickly.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>learning rate <input type="range" id="i3lr" min="0" max="27" step="1" value="14"><output id="o3lr"></output></label>
     </div>
@@ -132,29 +211,61 @@
 <section id="s4">
   <h2 data-short="Why nonlinear"><span class="no">4</span>Stacking layers needs a nonlinearity</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If we stack layers without activations, does the network get any smarter?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>One linear layer = W·x + b (multiply by a matrix, add a bias).</li>
+    <li>Two of them in a row with no activation: W₂(W₁x + b₁) + b₂.</li>
+    <li>Expand the brackets: (W₂W₁)x + (W₂b₁ + b₂), again of the form W·x + b = one linear layer.</li>
+    <li>Stack ten and it is still one. For classification, the boundary is one straight line.</li>
+    <li>A nonlinear activation (ReLU, tanh) between the layers stops them from merging like this.</li>
+  </ol></div>
   <div class="eq" data-tex="\Cb{W_2}\big(\Cg{W_1}\mathbf x + \mathbf b_1\big) + \mathbf b_2 \;=\; \underbrace{(\Cb{W_2}\Cg{W_1})}_{\Co{W}}\,\mathbf x + \underbrace{(\Cb{W_2}\mathbf b_1 + \mathbf b_2)}_{\Co{\mathbf b}}"></div>
-  <p class="say">In words: two linear layers equal one matrix (W = W₂W₁). Stack ten and it is still one. Activations between the layers prevent this.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE</p>
     <div class="eq" data-tex="\Cb{\begin{bmatrix}0.8 & -0.6\\0.6 & 0.8\end{bmatrix}}\Cg{\begin{bmatrix}1 & 0.5\\-0.5 & 1\end{bmatrix}} = \Co{\begin{bmatrix}1.1 & -0.2\\0.2 & 1.1\end{bmatrix}}"></div>
     <div class="eq" data-tex="\begin{aligned} &\mathbf b_1 = (0.2,\ 0),\quad \mathbf b_2 = (0,\ 0.1),\quad \mathbf x = (1,\ 2) \\ \text{two layers:}\ \ &\mathbf h = \Cg{W_1}\mathbf x + \mathbf b_1 = (2,\ 1.5) + (0.2,\ 0) = (2.2,\ 1.5) \\ &\Cb{W_2}\mathbf h + \mathbf b_2 = (0.86,\ 2.52) + (0,\ 0.1) = (0.86,\ 2.62) \\ \text{one layer:}\ \ &\Co{W}\mathbf x + \Co{\mathbf b} = (0.7,\ 2.4) + (0.16,\ 0.22) = (0.86,\ 2.62) \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Going through the two layers in turn or through the merged W and b at once gives the same answer, (0.86, 2.62).</li>
+      <li>There are 12 parameters (W₁ 4 + b₁ 2 + W₂ 4 + b₂ 2), but they do the work of one 6-parameter layer (W 4 + b 2).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Multiply them together</b>: the four cells of W are computed one at a time. One cell = a row of W₂ times a column of W₁, added up.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b4play">Multiply them together</button></div>
     <canvas id="cv4a" aria-label="W2 times W1 computed cell by cell into one matrix"></canvas>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">HOW TO READ THE FIGURE</p>
-      <ul><li>A grid and three points go through the two layers of the example above. Left = input, middle = after layer 1, right = after layer 2.</li></ul>
-      <p class="tag">THINGS TO TRY</p>
-      <ol class="try"><li>None → ReLU → tanh: with no activation the grid stays straight parallel lines all the way. ReLU flattens the negative side onto the axes; tanh bends it (tanh(z) = an S-shaped function that squeezes z into −1 to 1, like the sigmoid).</li></ol>
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>A grid and three points go through the two layers of the example above. Left = input, middle = after layer 1, right = after layer 2.</li>
+      <li>Orange dashes and orange rings in the right panel = the same input sent at once through the single merged matrix (W·x + b).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>None: the grid stays straight parallel lines all the way, and the output sits exactly on the orange dashes (two layers = one matrix).</li>
+        <li>ReLU → tanh: ReLU flattens the negative side onto the axes; tanh bends it (tanh(z) = an S-shaped function that squeezes z into −1 to 1, like the sigmoid). The output leaves the orange dashes.</li>
+      </ol>
     </div>
     <div class="ctl">
       <div class="seg" id="g4act"><span>activation between layers</span><button type="button" data-v="none" aria-pressed="true">None</button><button type="button" data-v="relu" aria-pressed="false">ReLU</button><button type="button" data-v="tanh" aria-pressed="false">tanh</button></div>
     </div>
-    <canvas id="cv4b" aria-label="A grid changing as it passes through two layers"></canvas>
+    <canvas id="cv4b" aria-label="A grid changing as it passes through two layers, and the grid sent at once through one matrix"></canvas>
     <div class="read" id="r4b" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>An inner disc (blue points) and an outer ring (orange points), 200 points. The two networks share the shape (2-8-8-1), the parameter count and the starting weights; only the hidden activation differs. Colour = the class the network picks.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Train both</b>: the left boundary (no activation) stays one straight line to the end. The right one (ReLU) joins bent lines to wrap around the inner disc.</li></ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b4crun">Train both</button>
+      <button type="button" id="b4creset">Reset</button>
+    </div>
+    <canvas id="cv4c" aria-label="Boundaries learned on circle-shaped data by a network without an activation and by a ReLU network"></canvas>
+    <div class="read" id="r4c" aria-live="polite"></div>
   </div>
   <p class="key"><b>One line to remember.</b> Without activations even a deep network is a single W·x + b (for classification, one straight boundary). A nonlinear activation must bend space for stacking layers to mean anything.</p>
 </section>
@@ -167,17 +278,55 @@
     <dt>iris</dt><dd>Petal and sepal sizes of 150 irises (3 species × 50). A famous practice dataset, in use since 1936.</dd>
     <dt>softmax</dt><dd>Turns several scores into probabilities that add up to 1 (chapter 1, section 5).</dd>
     <dt>CE</dt><dd><b>cross-entropy</b>. −ln(probability of the correct class).</dd>
+    <dt>argmax</dt><dd>The position of the largest value; here, the class with the largest probability.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Output neurons = number of classes (iris: 3). The outputs z₁, z₂, z₃ = one score per class.</li>
+    <li>Softmax: e^z makes every score positive, then divide by their sum → probabilities p (sum = 1).</li>
+    <li>Answer = the class with the largest p (argmax).</li>
+    <li>Loss = cross-entropy = −ln(p of the correct class). It is 0 when that p is 1 and grows as p approaches 0.</li>
+  </ol></div>
   <div class="eq" data-tex="\text{3 outputs } z_1, z_2, z_3 \;\xrightarrow{\text{softmax}}\; \Co{p_k} = \frac{e^{z_k}}{e^{z_1} + e^{z_2} + e^{z_3}}, \qquad L = -\ln \Co{p_{\text{correct}}}"></div>
   <ul class="legend"><li>output neurons = number of classes</li><li><b class="c-miss">p</b> one probability per class, sum = 1</li><li>answer = the largest p (argmax)</li></ul>
   <div class="calc">
-    <p class="h">THE DATA AT A GLANCE (mean petal length and width, cm)</p>
-    <div class="eq" data-tex="\Cb{\text{setosa}}\ (1.46,\ 0.25), \qquad \Co{\text{versicolor}}\ (4.26,\ 1.33), \qquad \Cg{\text{virginica}}\ (5.55,\ 2.03)"></div>
-    <div class="mean"><b>→ Meaning.</b> Setosa sits far away and is easy; versicolor and virginica overlap a little. A 2-8-3 network gets about 96% right.</div>
+    <p class="h">WORKED EXAMPLE: scores z = (2, 1, 0.1), correct class = setosa</p>
+    <div class="eq" data-tex="\begin{aligned} e^{z} &\approx (7.389,\ 2.718,\ 1.105), \qquad S = 7.389 + 2.718 + 1.105 \approx 11.21 \\ \Co{p} &= e^{z} / S \approx (\Co{0.659},\ 0.242,\ 0.099) \\ L &= -\ln p_1 \approx 0.417 \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Setosa has the largest score and so the largest probability → answer = setosa. It is right, and the loss is 0.417.</li>
+      <li>Had the correct class been virginica, L = −ln p₃ ≈ 2.32 (p₃ ≈ 0.099): the smaller the correct class's probability, the larger the loss.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left: score z → e^z → p (outlined = the correct class). Right: the loss curve −ln p and the current correct class's p.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Raise only z₁: setosa's p approaches 1 and the loss drops towards 0.</li>
+        <li>Raise all three scores by 1 (3, 2, 1.1): p does not change → softmax only looks at the differences between scores.</li>
+        <li>Make virginica the correct class: the answer (setosa) is wrong and the loss grows.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>z₁ (setosa) <input type="range" id="i5z1" min="-3" max="3" step="0.1" value="2"><output id="o5z1"></output></label>
+      <label>z₂ (versicolor) <input type="range" id="i5z2" min="-3" max="3" step="0.1" value="1"><output id="o5z2"></output></label>
+      <label>z₃ (virginica) <input type="range" id="i5z3" min="-3" max="3" step="0.1" value="0.1"><output id="o5z3"></output></label>
+      <div class="seg" id="g5y"><span>correct class</span><button type="button" data-v="0" aria-pressed="true">setosa</button><button type="button" data-v="1" aria-pressed="false">versicolor</button><button type="button" data-v="2" aria-pressed="false">virginica</button></div>
+    </div>
+    <canvas id="cv5b" aria-label="Three scores turned into probabilities by softmax, and the cross-entropy loss curve"></canvas>
+    <div class="read" id="r5b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">THE DATA AT A GLANCE (mean petal length and width, cm)</p>
+    <div class="eq" data-tex="\Cb{\text{setosa}}\ (1.46,\ 0.25), \qquad \Co{\text{versicolor}}\ (4.26,\ 1.33), \qquad \Cg{\text{virginica}}\ (5.55,\ 2.03)"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Setosa sits far away and is easy; versicolor and virginica overlap a little.</li>
+      <li>A 2-8-3 network (petal length and width → 8 hidden → 3 outputs) gets about 96% right.</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li><b>Train</b>: the three coloured regions grow.</li>
         <li>Click the figure to move the +: near a boundary two bars come out similar (the network is unsure).</li>
@@ -201,14 +350,30 @@
     <dt>breadth, width</dt><dd>The number of neurons in one layer.</dd>
     <dt>depth</dt><dd>The number of hidden layers (the layers between input and output).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Parameters in one layer = weights <span class="mi" data-tex="n_{\mathrm{in}} \times n_{\mathrm{out}}">n_in × n_out</span> + biases <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>.</li>
+    <li>The whole network = add up the counts of every layer.</li>
+    <li>The link between two hidden layers of width w has w × w + w: doubling the width makes it about four times larger.</li>
+    <li>One more layer of depth adds another w × w + w.</li>
+  </ul></div>
   <div class="eq" data-tex="\text{parameters in one layer} = \underbrace{n_{\text{in}} \times n_{\text{out}}}_{\Cb{W}} + \underbrace{n_{\text{out}}}_{\Cv{\mathbf b}}"></div>
   <ul class="legend"><li><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> the number of values coming into the layer</li><li><span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> the number of neurons in the layer (e.g. for 2-16, <span class="mi" data-tex="n_{\mathrm{in}} = 2">n_in = 2</span>, <span class="mi" data-tex="n_{\mathrm{out}} = 16">n_out = 16</span>)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 2-16-16-3</p>
     <div class="eq" data-tex="(2 \times 16 + 16) + (16 \times 16 + 16) + (16 \times 3 + 3) = 48 + 272 + 51 = 371"></div>
-    <div class="mean"><b>→ Meaning.</b> The part linking hidden layers (16×16) grows with the square of the width. With width 32, 2-32-32-3 has 1,251 parameters, about 3.4 times 371.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The part linking hidden layers (16×16) grows with the square of the width.</li>
+      <li>With width 32, 2-32-32-3 has 1,251 parameters, about 3.4 times 371.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Width 16 → 32: the middle box goes from 272 to 1,056 (about four times).</li>
+        <li>Depth 2 → 3: another box of the same size (272) appears and the total goes from 371 to 643.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>depth <input type="range" id="i6d" min="1" max="5" step="1" value="2"><output id="o6d"></output></label>
       <label>width <input type="range" id="i6w" min="1" max="32" step="1" value="16"><output id="o6w"></output></label>
@@ -219,8 +384,10 @@
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">HOW TO READ THE FIGURE</p>
-      <ul><li>Spiral data = 300 points of two classes wound into two spiral arms. Networks of depth 1–5 × width 2, 4, 8, 16, 32 (ReLU) were trained on 210 of them (Adam, 1500 epochs, mean of 3 seeds, precomputed in PyTorch). Cell = accuracy on the 90 points not used for training (test accuracy, chapter 5), small number = parameter count. With 2 classes there is 1 output. Click a cell to load that network (1 output) into the counter above.</li></ul>
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Spiral data = 300 points of two classes wound into two spiral arms. Networks of depth 1–5 × width 2, 4, 8, 16, 32 (ReLU) were trained on 210 of them (Adam, 1500 epochs, mean of 3 seeds, precomputed in PyTorch).</li>
+      <li>Cell = accuracy on the 90 points not used for training (test accuracy, chapter 5), small number = parameter count. With 2 classes there is 1 output.</li>
+      <li>Click a cell to load that network (1 output) into the counter above.</li></ul>
     </div>
     <canvas id="cv6b" aria-label="Grid of test accuracy by depth and width"></canvas>
   </div>
@@ -231,6 +398,12 @@
 <section id="s7">
   <h2 data-short="Sequential vs class"><span class="no">7</span>PyTorch: Sequential or a class</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What are the two ways to write the same model (2-16-16-3) in PyTorch?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Sequential: list the layers in order. x passes through them from top to bottom.</li>
+    <li>A class: build the layers in <code>__init__</code> and write the path x takes in <code>forward</code> yourself.</li>
+    <li>The two models do the same calculation in the same order, with the same parameter count (371).</li>
+    <li>One straight path: Sequential (shorter). A path that splits (a branch), if conditions or several inputs: a class.</li>
+  </ul></div>
   <div class="row2">
     <div class="codebox"><pre><code>import torch.nn as nn
 # 1) Sequential: list the layers in order
@@ -252,7 +425,28 @@ class Net(nn.Module):
         return self.out(x)</code></pre></div>
   </div>
   <ul class="legend"><li><b>__init__</b> builds the layers the model will use and attaches them to self (the model itself)</li><li><b>super().__init__()</b> a fixed line that first sets up nn.Module</li><li><b>forward</b> the path x takes; after net = Net(), calling net(x) runs it</li><li><b>torch.relu</b> the same calculation as nn.ReLU()</li></ul>
-  <p class="say">Counting with <code>sum(p.numel() for p in net.parameters())</code> gives 371 and 371 for the two models (the same; numel = the number of values in one tensor). Sequential is shorter; a class lets you add branches (the path splits in two, e.g. the input is computed along two paths and added), if conditions and several inputs.</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Four flowers (section 5's iris) go in at once. A bundle of samples fed in together = a batch. Shape (4, 16) = 4 flowers × 16 numbers.</li>
+      <li>Small grid = the numbers after that step (4 rows = 4 flowers; blue = positive, red = negative, blank = 0). The same step is shaded in both listings below.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>One forward step</b> several times: the shape goes (4, 2) → (4, 16) → (4, 3), and the parameters add up to 48 + 272 + 51 = 371.</li>
+        <li>At a ReLU step the red cells turn blank (0). Sequential's <code>nn.ReLU()</code> and the class's <code>torch.relu</code> are shaded together.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b7step">One forward step</button>
+      <button type="button" id="b7play">Start to finish</button>
+    </div>
+    <canvas id="cv7" aria-label="A batch of four flowers changing shape through a 2-16-16-3 network, and the same step in both code listings"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">COUNTING PARAMETERS</p><ul class="plain">
+    <li><code>sum(p.numel() for p in net.parameters())</code>. numel = the number of values in one tensor.</li>
+    <li>Both models give 48 + 272 + 51 = 371.</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> Straight-line models: Sequential. Branching paths or special calculations: a class.</p>
 </section>
 
@@ -264,13 +458,74 @@ class Net(nn.Module):
     <canvas id="cv8" aria-label="Diagram and matrices of the trained iris network's weights"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="say">Even a small network has 51 parameters (40 weights + 11 biases) tangled together; large models have millions to billions. So "what does it look at" is studied separately: ways to picture the inside of a network come one at a time in chapters 10, 11 and 14.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Even the small 2-8-3 network has 51 parameters (40 weights + 11 biases) tangled together.</li>
+    <li>One hidden neuron can be read: h = tanh(w·x + b) splits the plane along one straight line (w·x + b = 0) into a negative side and a positive side (values −1 to 1, figure below).</li>
+    <li>But the answer mixes eight neurons through weights, so the "why" cannot be read off directly.</li>
+    <li>Large models have millions to billions of parameters. Ways to picture the inside of a network come one at a time in chapters 10, 11 and 14.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Colour = the value h of one hidden neuron (blue = positive, red = negative), dashes = the line where h = 0. The input x = length and width rescaled to mean 0 and standard deviation 1.</li>
+      <li>Right = the weights this neuron gives to the three output scores.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press neurons 1–8 in turn: every neuron's boundary is one straight line.</li>
+        <li>Look at the weights on the right: the larger a class's positive weight, the more the h &gt; 0 side raises that class's score.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g8n"><span>hidden neuron</span><button type="button" data-v="0" aria-pressed="false">1</button><button type="button" data-v="1" aria-pressed="false">2</button><button type="button" data-v="2" aria-pressed="true">3</button><button type="button" data-v="3" aria-pressed="false">4</button><button type="button" data-v="4" aria-pressed="false">5</button><button type="button" data-v="5" aria-pressed="false">6</button><button type="button" data-v="6" aria-pressed="false">7</button><button type="button" data-v="7" aria-pressed="false">8</button></div>
+    </div>
+    <canvas id="cv8b" aria-label="The value one hidden neuron of the trained iris network gives over the input plane, and its output weights"></canvas>
+    <div class="read" id="r8b" aria-live="polite"></div>
+  </div>
   <p class="key"><b>One line to remember.</b> Every number is visible, but its meaning cannot be read off directly. Understanding needs its own pictures and experiments.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">9</span>Colab lab: fitting a curve, merging layers, iris</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 1, 4 and 5–7 with a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Fit curved data with a straight line (one neuron) and with a 2-layer network → compare MSE and r (regression).</li>
+    <li>Merge two layers with no activation (the weights of section 4's example) into one matrix → check the answers agree, and what happens with a ReLU in between (nonlinearity).</li>
+    <li>Classify iris with <code>nn.Sequential</code> + <code>nn.CrossEntropyLoss</code> and count the parameters (several classes).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch04-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch04-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>model = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 3))
+n_params = sum(p.numel() for p in model.parameters())
+# CrossEntropyLoss = softmax + (−ln p of the correct class) in one step
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.Adam(model.parameters(), lr=0.02)
+for epoch in range(300):
+    loss = loss_fn(model(X), y)
+    opt.zero_grad(); loss.backward(); opt.step()
+with torch.no_grad():
+    p = torch.softmax(model(X), dim=1)
+wrong = (p.argmax(1) != y).nonzero().squeeze(1).tolist()
+print(f"parameters {n_params}   loss {loss.item():.3f}   accuracy {1 - len(wrong) / 150:.1%}   wrong flowers {wrong}")</code></pre></div>
+    <div class="codebox"><pre><code>parameters 51   loss 0.071   accuracy 96.0%   wrong flowers [70, 77, 83, 106, 119, 133]
+flower 0  (setosa)     p = [0.999, 0.001, 0.0]
+flower 70 (versicolor) p = [0.0, 0.217, 0.783]</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Regression: the straight line has MSE 0.188, r 0.81; the 2-layer network has MSE 0.007, r 0.99. It takes a hidden layer and tanh to follow the curve.</li>
+    <li>Merging layers: W = W₂W₁ = [[1.1, −0.2], [0.2, 1.1]], b = (0.16, 0.22). At x = (1, 2) the two layers and W·x + b both give (0.86, 2.62), as in section 4's example.</li>
+    <li>Over 1000 points the largest gap between the two layers and W·x + b is 2.4×10⁻⁷ (rounding error); with a ReLU in between it is 3.28.</li>
+    <li>Iris: X = petal length and width (rescaled to mean 0 and standard deviation 1), y = class number. 6 of the 150 flowers are wrong (96.0%).</li>
+    <li>Flower 70 (versicolor), one of the wrong ones, gets virginica probability 0.783: it lies where the two species overlap (section 5's figure).</li>
+    <li>There is no softmax at the end of the model: <code>nn.CrossEntropyLoss</code> takes the scores before softmax and applies softmax inside.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> A hidden layer with an activation makes curves; layers without an activation collapse into one matrix. K classes → K outputs + CrossEntropyLoss.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
@@ -279,31 +534,34 @@ class Net(nn.Module):
       <tr><td>2 Classification</td><td>overlap caps new-data accuracy at Φ(d/2)</td><td>d = 4: about 98%</td></tr>
       <tr><td>3 Learning rate</td><td>sweep on a log scale, average seeds</td><td>0.001: 65%, 0.1–2: 98%</td></tr>
       <tr><td>4 Nonlinearity</td><td>several linear layers = one matrix</td><td>W₂W₁ = [[1.1, −0.2], [0.2, 1.1]]</td></tr>
-      <tr><td>5 Several classes</td><td>K outputs + softmax + CE</td><td>iris about 96%</td></tr>
+      <tr><td>5 Several classes</td><td>K outputs + softmax + CE</td><td>z = (2, 1, 0.1) → p ≈ (0.659, 0.242, 0.099), iris about 96%</td></tr>
       <tr><td>6 Depth, breadth</td><td>per layer <span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> × <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></td><td>2-16-16-3 = 371</td></tr>
       <tr><td>7 PyTorch</td><td>Sequential or a class</td><td>371 = 371</td></tr>
       <tr><td>8 Understanding</td><td>the numbers are visible, the meaning is not</td><td>51 parameters</td></tr>
+      <tr><td>9 Colab</td><td>the three ideas in code</td><td>line MSE 0.188 → network 0.007, iris 96.0%</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 5, Overfitting) looks at models that do well on the training data but poorly on new data, and at the fixes. The numbers and precomputed experiments were computed with PyTorch.</p>
-  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
       <tr><td><b>accuracy</b></td><td>–</td><td>Number correct ÷ total.</td><td class="num">2</td></tr>
       <tr><td><b>Adam</b></td><td>adaptive moment estimation</td><td>An optimizer that tweaks SGD to learn faster (chapter 7).</td><td class="num">2, 6</td></tr>
       <tr><td><b>argmax</b></td><td>argument of the maximum</td><td>The class with the largest probability.</td><td class="num">5</td></tr>
-      <tr><td><b>CE</b></td><td>cross-entropy</td><td>−ln(probability of the correct class).</td><td class="num">5</td></tr>
+      <tr><td><b>batch</b></td><td>–</td><td>A bundle of samples fed into the network at once.</td><td class="num">7</td></tr>
+      <tr><td><b>CE</b></td><td>cross-entropy</td><td>−ln(probability of the correct class); nn.CrossEntropyLoss in PyTorch.</td><td class="num">5, 9</td></tr>
       <tr><td><b>depth, width</b></td><td>–</td><td>Number of hidden layers; neurons in one layer.</td><td class="num">6</td></tr>
       <tr><td><b>iris</b></td><td>Fisher's iris data set</td><td>Sizes of 150 irises from three species.</td><td class="num">5</td></tr>
       <tr><td><b>MSE</b></td><td>mean squared error</td><td>The loss for regression.</td><td class="num">1</td></tr>
       <tr><td><b>nn.Module</b></td><td>–</td><td>The base of a PyTorch model class.</td><td class="num">7</td></tr>
       <tr><td><b>r</b></td><td>Pearson correlation</td><td>How closely two things move together, −1 to 1.</td><td class="num">1</td></tr>
-      <tr><td><b>ReLU</b></td><td>rectified linear unit</td><td>max(0, z): negatives become 0.</td><td class="num">3, 4</td></tr>
+      <tr><td><b>ReLU</b></td><td>rectified linear unit</td><td>max(0, z): negatives become 0.</td><td class="num">3, 4, 7</td></tr>
       <tr><td><b>seed</b></td><td>random seed</td><td>The random starting value; vary it and run several times.</td><td class="num">3</td></tr>
-      <tr><td><b>Sequential</b></td><td>nn.Sequential</td><td>A model built by listing layers in order.</td><td class="num">7</td></tr>
+      <tr><td><b>Sequential</b></td><td>nn.Sequential</td><td>A model built by listing layers in order.</td><td class="num">7, 9</td></tr>
       <tr><td><b>softmax</b></td><td>–</td><td>Scores → probabilities that add up to 1.</td><td class="num">5</td></tr>
-      <tr><td><b>tanh</b></td><td>hyperbolic tangent</td><td>An S-shaped function that squeezes z into −1 to 1 (like the sigmoid).</td><td class="num">4</td></tr>
+      <tr><td><b>tanh</b></td><td>hyperbolic tangent</td><td>An S-shaped function that squeezes z into −1 to 1 (like the sigmoid).</td><td class="num">4, 8</td></tr>
+      <tr><td><b>Var</b></td><td>variance</td><td>How widely values spread around the mean; the mean of (y − ȳ)².</td><td class="num">1</td></tr>
     </tbody>
   </table></div>
 </section>

@@ -16,20 +16,28 @@
   <p class="kicker">DL-EDU · CHAPTER 11</p>
   <h1>CNN - I</h1>
   <p class="topic">Convolution and pooling</p>
-  <p class="lead">Look at a picture as a 2-D grid instead of unrolling it into a line. A small kernel slides over the picture and finds the same pattern (a stroke, an edge) wherever it is, and pooling shrinks the picture. Fewer parameters than the FFN of chapter 8, and higher accuracy.</p>
+  <p class="lead">A network that looks at a picture as a 2-D grid instead of unrolling it into a line: the CNN.</p>
+  <ol class="plain leadlist">
+    <li><b>The idea</b>: a small kernel slides over the picture and finds the same pattern (a stroke, an edge) wherever it is (sections 1–2)</li>
+    <li><b>Sizes</b>: stride, padding and pooling set the output size (sections 3–5; section 4 is Advanced)</li>
+    <li><b>Building the network</b>: stack conv → ReLU → pool and follow the shapes. On MNIST it has fewer parameters than chapter 8's FFN and higher accuracy (sections 6–7)</li>
+    <li><b>In practice</b>: image transforms, a DataLoader for your own data, adapting the design to the data (sections 8–9)</li>
+    <li><b>Try it</b>: check three ideas in code on Colab (section 10)</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (4) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: sliding kernel, stride and padding, transpose convolution, pooling, following shapes" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: sliding kernel, stride and padding, transpose convolution, pooling, following shapes, MNIST and Gaussians, transforms and design, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m11-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g stroke="var(--line)" fill="var(--surface)"><rect x="34" y="44" width="48" height="48"/></g><path d="M34 60H82M34 76H82M50 44V92M66 44V92" stroke="var(--line)"/><rect x="34" y="44" width="32" height="32" fill="none" stroke="var(--miss)" stroke-width="2.4"/><path d="M84 68H96" stroke="var(--muted)" marker-end="url(#m11-arrow)"/><rect x="98" y="58" width="18" height="18" fill="var(--sigwash)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Sliding kernel</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 1–2</text></g></a>
       <a href="#s3"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="36" y="44" width="48" height="48" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/><rect x="42" y="50" width="36" height="36" fill="var(--sigwash)" stroke="var(--sig)"/><rect x="36" y="44" width="22" height="22" fill="none" stroke="var(--miss)" stroke-width="2"/><rect x="50" y="44" width="22" height="22" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 3"/><text x="98" y="72" font-size="11" fill="var(--muted)" font-family="var(--mono)">S,P</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Stride, padding</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 3</text></g></a>
-      <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="30" y="58" width="20" height="20" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M54 68H66" stroke="var(--muted)" marker-end="url(#m11-arrow)"/><rect x="70" y="46" width="44" height="44" fill="var(--wash)" stroke="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Transpose conv</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
+      <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><rect x="30" y="58" width="20" height="20" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M54 68H66" stroke="var(--muted)" marker-end="url(#m11-arrow)"/><rect x="70" y="46" width="44" height="44" fill="var(--wash)" stroke="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Transpose conv</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 4</text></g></a>
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="28" y="46" width="44" height="44" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M28 68H72M50 46V90" stroke="var(--sig)"/><path d="M76 68H88" stroke="var(--muted)" marker-end="url(#m11-arrow)"/><rect x="92" y="57" width="22" height="22" fill="var(--sigwash)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Pooling</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 5</text></g></a>
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><rect x="22" y="50" width="22" height="36" fill="var(--surface)" stroke="var(--ok)"/><rect x="52" y="56" width="18" height="24" fill="var(--surface)" stroke="var(--ok)"/><rect x="56" y="52" width="18" height="24" fill="var(--surface)" stroke="var(--ok)"/><rect x="82" y="60" width="12" height="16" fill="var(--surface)" stroke="var(--ok)"/><rect x="86" y="56" width="12" height="16" fill="var(--surface)" stroke="var(--ok)"/><rect x="106" y="48" width="6" height="40" fill="var(--wash)" stroke="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Following shapes</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 6</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m11-arrow)"/><path d="M304 85H318" marker-end="url(#m11-arrow)"/><path d="M456 85H470" marker-end="url(#m11-arrow)"/><path d="M608 85H622" marker-end="url(#m11-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Draw a digit → CNN; shifted digits; Gaussian widths</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
-      <a href="#s8"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Transforms, DataLoader, design practice</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">sections 8–9</text></a>
+      <a href="#s7"><rect x="16" y="150" width="300" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="166" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ CNN vs FFN: MNIST, Gaussian widths</text><text x="166" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s8"><rect x="332" y="150" width="252" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="458" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Transforms, DataLoader, design</text><text x="458" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">sections 8–9</text></a>
+      <a href="#s10"><rect x="600" y="150" width="160" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="680" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab lab</text><text x="680" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 10</text></a>
     </svg>
   </div>
 </header>
@@ -42,17 +50,34 @@
     <dt>CNN</dt><dd><b>convolutional neural network</b>. A neural network with convolution layers.</dd>
     <dt>kernel (filter)</dt><dd>A small grid of weights that slides over the picture (3×3 here).</dd>
     <dt>feature map</dt><dd>The output picture the kernel makes as it slides: a map of "where, and how strongly, this pattern appears".</dd>
+    <dt>weight sharing</dt><dd>Using the same kernel (the same 9 numbers) at every position of the picture.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Lay the kernel over one spot of the picture (9 cells for a 3×3 kernel).</li>
+    <li>For each of the 9 overlapping cells multiply (input × kernel), then add everything → one output cell.</li>
+    <li>Move the kernel one cell and repeat. Across the whole picture this gives the output picture (the feature map).</li>
+    <li>Every position uses the same kernel (weight sharing). So a pattern is found the same way wherever it is.</li>
+  </ol></div>
   <div class="eq" data-tex="\Co{y_{i,j}} = \sum_{m=0}^{2} \sum_{n=0}^{2} \Cb{x_{i+m,\, j+n}} \cdot \Cv{k_{m,n}} \;(+\, b)"></div>
   <ul class="legend"><li class="c-sig"><b>x</b> input picture</li><li class="c-vio"><b>k</b> kernel</li><li class="c-miss"><b>y</b> output (feature map)</li><li><b>b</b> bias (one number per kernel)</li><li><b>i, j</b> row and column of the output cell; <b>m, n</b> row and column inside the kernel (all counted from 0)</li></ul>
-  <p class="say">In words: lay the kernel over the picture, multiply the 9 overlapping cells pairwise and add them all up: one output cell. Move one step and repeat. The same kernel is used across the whole picture (weight sharing).</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the single output cell (2, 0)</p>
     <p>Multiply the window at rows 2–4, columns 0–2 of the input by the vertical-edge kernel cell by cell, and add.</p>
     <div class="eq" data-tex="\Cb{\begin{bmatrix} 0 & 0 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{bmatrix}} \odot \Cv{\begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}} \;\to\; 1 \cdot 1 + 1 \cdot 1 + 1 \cdot 1 = \Co{3}"></div>
-    <div class="mean"><b>→ Meaning.</b> Small values on the left (0) and large ones on the right (1) give a large positive number, the reverse a large negative one, and equal values everywhere give 0. This kernel is a "vertical-edge detector".</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Small values on the left (0) and large ones on the right (1): a large positive number (3 here).</li>
+      <li>The reverse (large on the left, small on the right): a large negative number. All 9 values equal: 0.</li>
+      <li>So this kernel is a "vertical-edge detector".</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Play from start</b>: the orange window moves one cell at a time and fills the output cell by cell. The line below shows that cell's sum.</li>
+        <li>Switch the kernel to <b>horizontal edge</b>: large values appear at the top and bottom edges. <b>Blur</b> is the mean of the 9 cells.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g1k"><span>kernel</span><button type="button" data-v="v" aria-pressed="true">vertical edge</button><button type="button" data-v="h" aria-pressed="false">horizontal edge</button><button type="button" data-v="blur" aria-pressed="false">blur</button></div>
       <button type="button" id="b1step">One step</button>
@@ -61,7 +86,34 @@
     <canvas id="cv1" aria-label="A 3×3 kernel sliding over a 7×7 input and the 5×5 output"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Convolution = slide a small kernel, multiply cell by cell, add. The same kernel finds the same pattern anywhere in the picture.</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left = the 7×7 input, right = the 5×5 output. Lines = the input cells the chosen output cell uses. An input cell's colour = the weight it is multiplied by (blue +, red −).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click a few output cells, or <b>Move automatically</b>: the conv always looks at just the 9 window cells, and the colour pattern (w₁…w₉) moves along unchanged.</li>
+        <li>Switch to <b>Linear (chapter 8's FFN)</b>: one output cell looks at all 49 inputs, and clicking another cell changes every colour.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g1c"><span>layer</span><button type="button" data-v="conv" aria-pressed="true">conv 3×3</button><button type="button" data-v="fc" aria-pressed="false">Linear (chapter 8's FFN)</button></div>
+      <button type="button" id="b1cnext">Next output cell</button>
+      <button type="button" id="b1cplay">Move automatically</button>
+    </div>
+    <canvas id="cv1c" aria-label="The input cells and weights one output cell uses: a 3×3 conv compared with a Linear layer"></canvas>
+    <div class="read" id="r1c" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: how many numbers turn 7×7 into 5×5</p>
+    <div class="eq" data-tex="\begin{gathered} \text{conv } 3{\times}3: 9 + 1 = \Cg{10} \\ \text{Linear } (49 \to 25): 49 \cdot 25 + 25 = \Cr{1{,}250} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Conv: the 25 output cells share the same 10 numbers (w₁…w₉ and b).</li>
+      <li>Linear: every output cell has its own 49 weights and 1 bias.</li>
+      <li>For a 28×28 output from a 28×28 picture, a Linear layer needs 784 · 784 + 784 = 615,440 numbers; a 3×3 conv still needs 10.</li>
+    </ul></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> Convolution = slide a small kernel, multiply cell by cell, add. The same kernel (few weights) finds the same pattern anywhere in the picture.</p>
 </section>
 
 <!-- 2 -->
@@ -69,6 +121,13 @@
   <h2 data-short="Feature maps, kernels"><span class="no">2</span>Feature maps and kernels</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does the output change when the kernel numbers change? What do a trained CNN's kernels look like?</p></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click kernel cells to change their numbers (−1 → 0 → 1 → 2). If the 9 cells add up to 0 only edges remain; if they add up to 1 the brightness stays (see the line below).</li>
+        <li>Click the preset kernels in turn, and change the input with <b>Other digit</b>. The lower picture shows the trained CNN's kernels.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g2k"><span>preset kernel</span><button type="button" data-v="v" aria-pressed="true">vertical edge</button><button type="button" data-v="h" aria-pressed="false">horizontal edge</button><button type="button" data-v="blur" aria-pressed="false">blur</button><button type="button" data-v="sharp" aria-pressed="false">sharpen</button><button type="button" data-v="id" aria-pressed="false">identity</button></div>
       <button type="button" id="b2next">Other digit</button>
@@ -78,13 +137,41 @@
     <p class="say">Below: the 8 first-layer kernels of the CNN trained on MNIST in section 7 (its structure is in section 6), and the 8 feature maps they make from the digit above.</p>
     <canvas id="cv2b" aria-label="The 8 kernels and 8 feature maps of the trained CNN's first layer"></canvas>
   </div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Channel = how many values sit on one cell of a picture. A grey picture has 1, a colour picture 3 (R, G, B). After a conv layer, the number of feature maps becomes the number of channels.</li>
+    <li>One kernel = <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> slices of K×K (one per incoming channel).</li>
+    <li>Each slice is laid over its own channel, multiplied cell by cell and summed → <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> sums.</li>
+    <li>Add those sums together, plus one bias: one output cell.</li>
+    <li>So one kernel holds <span class="mi" data-tex="C_{\mathrm{in}} \cdot K^2 + 1">C_in·K² + 1</span> numbers. With <span class="mi" data-tex="C_{\mathrm{out}}">C_out</span> kernels there are <span class="mi" data-tex="C_{\mathrm{out}}">C_out</span> output feature maps.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered} \text{Conv2d}(\Cb{C_{\text{in}}}, \Co{C_{\text{out}}}, K): \quad \text{weight} = (\Co{C_{\text{out}}}, \Cb{C_{\text{in}}}, K, K) \\ \text{parameters} = \Co{C_{\text{out}}} \cdot \Cb{C_{\text{in}}} \cdot K^2 + \Co{C_{\text{out}}} \end{gathered}"></div>
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="C_{\mathrm{in}}">C_in</span></b> number of incoming feature maps (1 for a grey picture)</li><li class="c-miss"><b><span class="mi" data-tex="C_{\mathrm{out}}">C_out</span></b> number of kernels = outgoing feature maps</li><li><b>K</b> cells along one side of the kernel</li></ul>
-  <p class="say">One kernel is <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> grids of K×K. Each grid is laid over its own feature map, multiplied cell by cell and summed; the <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> sums are added together, plus one bias: one output cell. So one kernel holds <span class="mi" data-tex="C_{\mathrm{in}} \cdot K^2 + 1">C_in·K² + 1</span> numbers, and there are <span class="mi" data-tex="C_{\mathrm{out}}">C_out</span> such kernels.</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>3 input channels (5×5) and 2 kernels. One kernel = 3 slices of 3×3 + a bias. Output = 2 feature maps (3×3, one per kernel).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Next cell</b>: an orange window appears at the same spot in all three channels, and each slice gives its sum s₁, s₂, s₃. Output cell = s₁ + s₂ + s₃ + b.</li>
+        <li>Switch to <b>kernel 2</b>: three other slices make the second feature map from the same input.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g2c"><span>kernel</span><button type="button" data-v="0" aria-pressed="true">kernel 1</button><button type="button" data-v="1" aria-pressed="false">kernel 2</button></div>
+      <button type="button" id="b2cstep">Next cell</button>
+      <button type="button" id="b2cplay">Play from start</button>
+    </div>
+    <canvas id="cv2c" aria-label="The 3 slices of a kernel laid over 3 input channels, summed, plus a bias, giving one output cell"></canvas>
+    <div class="read" id="r2c" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: this chapter's MNIST CNN</p>
-    <div class="eq" data-tex="\begin{gathered} \text{Conv2d}(1, 8, 5): 8 \cdot 1 \cdot 25 + 8 = 208 \\ \text{Conv2d}(8, 16, 5): 16 \cdot 8 \cdot 25 + 16 = 3{,}216 \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> One kernel makes one feature map (8 kernels → 8 maps). A second-layer kernel looks at all 8 maps of the layer before (8 grids of 5×5: 200 numbers + 1 bias). The kernels above were not set by hand but learned. In the feature maps, some highlight whole strokes, some one side of a stroke, some the background.</div>
+    <p class="h">WORKED EXAMPLE: the figure above and this chapter's MNIST CNN</p>
+    <div class="eq" data-tex="\begin{gathered} \text{Conv2d}(3, 2, 3): 2 \cdot 3 \cdot 9 + 2 = 56 \ (\text{figure above}) \\ \text{Conv2d}(1, 8, 5): 8 \cdot 1 \cdot 25 + 8 = 208 \\ \text{Conv2d}(8, 16, 5): 16 \cdot 8 \cdot 25 + 16 = 3{,}216 \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One kernel makes one feature map (8 kernels → 8 maps).</li>
+      <li>A second-layer kernel looks at all 8 maps of the layer before: 8 slices of 5×5 = 200 numbers + 1 bias.</li>
+      <li>The 8 kernels in the lower part of the first figure were not set by hand but learned. In their feature maps, some highlight whole strokes, some one side of a stroke, some the background.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Number of kernels = output channels = feature maps. The weight shape is (<span class="mi" data-tex="C_{\mathrm{out}}">C_out</span>, <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span>, K, K).</p>
 </section>
@@ -101,13 +188,30 @@
     <dt>⌊x⌋</dt><dd>Round down: drop the fraction (⌊13.5⌋ = 13).</dd>
   </dl></div>
   <div class="eq" data-tex="\Co{O} = \left\lfloor \frac{\Cb{N} + 2\Cg{P} - \Cv{K}}{\Cr{S}} \right\rfloor + 1"></div>
-  <p class="say">Why +1: after padding, one side has N + 2P cells. The kernel sits at the first position once, then moves S cells at a time ⌊(N + 2P − K)/S⌋ more times (end cells where the whole kernel no longer fits are dropped). Output cells = 1 + the number of moves.</p>
+  <div class="say"><p class="tag">WHY THIS FORMULA</p><ol class="plain">
+    <li>After padding, one side has N + 2P cells.</li>
+    <li>The kernel sits at the first position once.</li>
+    <li>Then it moves S cells at a time, ⌊(N + 2P − K)/S⌋ more times. End cells where the whole kernel no longer fits are dropped.</li>
+    <li>Output cells = 1 + the number of moves. That is where the +1 comes from.</li>
+  </ol></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLES</p>
     <div class="eq" data-tex="\begin{aligned} N{=}28,\ K{=}5,\ P{=}2,\ S{=}1&: \tfrac{28 + 4 - 5}{1} + 1 = 28 \\ N{=}28,\ K{=}3,\ P{=}1,\ S{=}2&: \left\lfloor \tfrac{28 + 2 - 3}{2} \right\rfloor + 1 = 13 + 1 = 14 \\ N{=}32,\ K{=}3,\ P{=}0,\ S{=}1&: \tfrac{32 - 3}{1} + 1 = 30 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> With an odd K, padding (K − 1)/2 and stride 1 keep the size ("same"). With the same padding, stride 2 halves an even N exactly (28 → 14) and rounds half of an odd N up (7 → 4). Without padding (stride 1), every layer loses K − 1 cells.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With an odd K, padding (K − 1)/2 and stride 1 keep the size ("same").</li>
+      <li>With the same padding, stride 2 halves an even N exactly (28 → 14) and rounds half of an odd N up (7 → 4).</li>
+      <li>Without padding (stride 1), every layer loses K − 1 cells.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Start values (N 7, K 3, S 2, P 1): the gap between the red window (first position) and the dashed green one (second position) is S.</li>
+        <li>Set S to 1: the output has the input's size ("same"). Then set P to 0: K − 1 cells are lost.</li>
+        <li>N 8, K 3, S 2, P 0: the division is not exact, so end cells are dropped (see the line below).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>input N <input type="range" id="i3n" min="4" max="10" step="1" value="7"><output id="o3n"></output></label>
       <label>kernel K <input type="range" id="i3k" min="1" max="5" step="1" value="3"><output id="o3k"></output></label>
@@ -126,13 +230,25 @@
   <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If convolution shrinks a picture, what layer grows it back? (Chapter 10's decoder grew pictures with Linear layers. This layer grows them while keeping the 2-D layout: the GAN generator of chapter 15, section 3.)</p></div>
   <div class="eq" data-tex="\Co{O} = (\Cb{N} - 1) \cdot \Cr{S} - 2P + \Cv{K}"></div>
-  <p class="say">In words: each input cell stamps (its value × the kernel) onto the output like a rubber stamp. Stamps are placed stride cells apart, and where they overlap they add up. The stamps start at cells 0, S, …, (N − 1)S and the last one covers K cells, so the output has (N − 1)S + K cells. P works the opposite way from conv padding: it cuts P cells off each edge of the output (every example in this chapter has P = 0).</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Each input cell stamps (its value × the kernel) onto the output like a rubber stamp.</li>
+    <li>Stamps are placed stride cells apart, and where they overlap they add up.</li>
+    <li>The stamps start at cells 0, S, …, (N − 1)S and the last one covers K cells, so the output has (N − 1)S + K cells.</li>
+    <li>P works the opposite way from conv padding: it cuts P cells off each edge of the output (every example in this chapter has P = 0).</li>
+  </ol></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 2×2 input, 3×3 kernel (all ones), stride 2</p>
     <div class="eq" data-tex="\begin{gathered} \Cb{\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}} \;\to\; \Co{\begin{bmatrix} 1 & 1 & 3 & 2 & 2 \\ 1 & 1 & 3 & 2 & 2 \\ 4 & 4 & 10 & 6 & 6 \\ 3 & 3 & 7 & 4 & 4 \\ 3 & 3 & 7 & 4 & 4 \end{bmatrix}} \\ O = (2 - 1) \cdot 2 + 3 = 5 \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> The centre 10 = 1 + 2 + 3 + 4: all four stamps overlap there. The kernel is learned too, so the layer learns "how to grow".</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The centre 10 = 1 + 2 + 3 + 4: all four stamps overlap there.</li>
+      <li>The kernel is learned too, so the layer learns "how to grow".</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press <b>Stamp next cell</b> four times: one input cell stamps at a time, and overlapping cells grow. With stride 1 the stamps overlap more and the output is 4×4.</li></ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g4s"><span>stride</span><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="true">2</button></div>
       <button type="button" id="b4step">Stamp next cell</button>
@@ -152,18 +268,49 @@ up2 = nn.ConvTranspose2d(16, 8, kernel_size=2, stride=2)
 <section id="s5">
   <h2 data-short="Pooling"><span class="no">5</span>Max and mean pooling; pool or stride?</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What is the simplest way to halve a feature map?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Pooling = split the feature map into 2×2 blocks and keep one number per block.</li>
+    <li>Max pool = the block's maximum. Mean pool = the block's mean.</li>
+    <li>Width and height halve (a quarter of the cells), and there are 0 parameters to learn.</li>
+    <li>If a pattern moves a little inside the same block, the number kept stays the same → more robust to small shifts.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 4×4 → 2×2 (one value per 2×2 block)</p>
     <div class="eq" data-tex="\Cb{\begin{bmatrix} 1 & 3 & 2 & 0 \\ 4 & 2 & 1 & 1 \\ 0 & 1 & 5 & 2 \\ 2 & 0 & 3 & 4 \end{bmatrix}} \;\xrightarrow{\text{max}}\; \Co{\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}} \qquad \xrightarrow{\text{mean}}\; \Cg{\begin{bmatrix} 2.5 & 1 \\ 0.75 & 3.5 \end{bmatrix}}"></div>
-    <div class="mean"><b>→ Meaning.</b> Max keeps only "was the pattern in this block?": if the pattern moves by a cell or two, the answer often stays the same. There are no parameters to learn.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Top-left block (1, 3, 4, 2): max = 4, mean = 10/4 = 2.5.</li>
+      <li>Max keeps only "was the pattern in this block?": if the pattern moves by a cell or two, the answer often stays the same.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Other feature map</b>, <b>Other digit</b>: the digit's shape survives 28 → 14 → 7. Max (top) keeps strokes thick and sharp; mean (bottom) blurs them.</li></ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b5ch">Other feature map</button>
       <button type="button" id="b5next">Other digit</button>
     </div>
     <canvas id="cv5" aria-label="A 28×28 feature map reduced to 14×14 and 7×7 by max and mean pooling"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left = an 8×8 feature map (one vertical stroke), middle = after one max pool (4×4), right = after two (2×2). Grey dashes = where it was before the shift; orange border = a cell whose value changed.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move <b>shift</b> from 0 to 1: cells change in the 8×8 map, but the 4×4 stays the same.</li>
+        <li>2–3 cells: the 4×4 changes but the 2×2 stays the same. At 4 cells the 2×2 changes too.</li>
+        <li>Choose <b>column 3</b> and shift by just 1: the stroke crosses a block boundary, so both the 4×4 and the 2×2 change. The absorbing happens often, but not always.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>shift (cells) <input type="range" id="i5s" min="0" max="4" step="1" value="0"><output id="o5s"></output></label>
+      <div class="seg" id="g5b"><span>stroke starts at</span><button type="button" data-v="0" aria-pressed="true">column 0 (left edge of a block)</button><button type="button" data-v="3" aria-pressed="false">column 3 (right edge of a block)</button></div>
+    </div>
+    <canvas id="cv5b" aria-label="Shifting a vertical stroke sideways: changed cells in the 8×8 feature map and in the 4×4 and 2×2 maps after max pooling"></canvas>
+    <div class="read" id="r5b" aria-live="polite"></div>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Way to shrink</th><th>Code</th><th>Parameters</th><th>Notes</th></tr></thead>
@@ -173,15 +320,25 @@ up2 = nn.ConvTranspose2d(16, 8, kernel_size=2, stride=2)
       <tr><td>stride-2 conv</td><td><code>nn.Conv2d(8, 8, 3, stride=2, padding=1)</code></td><td>584</td><td>Learns how to shrink as well. Common in large modern networks.</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>One line to remember.</b> Pooling = one value per 2×2 block (max or mean). Half the size, zero parameters.</p>
+  <p class="key"><b>One line to remember.</b> Pooling = one value per 2×2 block (max or mean). Half the size, zero parameters, and small shifts are often absorbed.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="Following shapes"><span class="no">6</span>The canonical CNN and following its shapes</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does the tensor's (C, H, W) change from layer to layer?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does the tensor's (C, H, W) change from layer to layer? Which part of the input does one cell of the last layer see?</p></div>
   <div class="eq" data-tex="\big[\, \text{conv} \to \text{ReLU} \to \text{pool} \,\big] \times n \;\to\; \text{flatten} \;\to\; \text{Linear}"></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Stack n blocks of conv (padding keeps the size) → ReLU → max pool (halves the size).</li>
+    <li>Each block adds channels (8 → 16) and halves H and W.</li>
+    <li>Flatten: unroll (C, H, W) into one line → length C × H × W.</li>
+    <li>The last Linear gives one score per class (10 for MNIST).</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Switch networks: a box = the tensor (C, H, W) after that layer, violet number = that layer's parameters. In all three networks most parameters sit in the Linear layers.</li></ol>
+    </div>
     <div class="ctl"><div class="seg" id="g6n"><span>network</span><button type="button" data-v="mnist" aria-pressed="true">this chapter's MNIST CNN</button><button type="button" data-v="fmnist" aria-pressed="false">FMNIST CNN (section 9)</button><button type="button" data-v="cifar" aria-pressed="false">same design, CIFAR10</button></div></div>
     <canvas id="cv6" aria-label="The tensor's (C, H, W) and the parameter count at every layer"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
@@ -207,7 +364,40 @@ MaxPool2d (1, 16, 7, 7)
 Flatten (1, 784)
 Linear (1, 10)</code></pre></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Channels grow while H and W shrink. The flatten length C × H × W is the input size of the first Linear. Here 16 × 7 × 7 = 784 only happens to equal 28×28: these are not pixels but the values of 16 feature maps.</p>
+  <div class="say"><p class="tag">WHAT ONE CELL SEES: THE RECEPTIVE FIELD</p><ul class="plain">
+    <li>Receptive field = the part of the input picture that one output cell of a layer uses.</li>
+    <li>One 5×5 conv gives 5×5. It widens with every layer, and faster once pooling makes the grid coarser.</li>
+    <li>j = how many input cells you move when you step one cell sideways in that layer. It is 1 in the input and is multiplied by S at every layer with stride S.</li>
+  </ul></div>
+  <div class="eq" data-tex="\Co{r_{\text{out}}} = \Cb{r_{\text{in}}} + (\Cv{K} - 1) \cdot j_{\text{in}}, \qquad j_{\text{out}} = j_{\text{in}} \cdot \Cr{S}"></div>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="r_{\mathrm{in}}">r_in</span></b> the region of one cell before the layer (one side; 1 for an input cell)</li><li class="c-miss"><b><span class="mi" data-tex="r_{\mathrm{out}}">r_out</span></b> the region of one cell after the layer</li><li class="c-vio"><b>K</b> kernel size (2 for a 2×2 pool)</li><li class="c-fa"><b>S</b> stride</li></ul>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: this chapter's MNIST CNN (one side)</p>
+    <div class="eq" data-tex="\begin{aligned} \text{conv } 5{\times}5\ (S{=}1)&: r = 1 + 4 \cdot 1 = 5, & j &= 1 \\ \text{pool } 2\ (S{=}2)&: r = 5 + 1 \cdot 1 = 6, & j &= 2 \\ \text{conv } 5{\times}5\ (S{=}1)&: r = 6 + 4 \cdot 2 = 14, & j &= 2 \\ \text{pool } 2\ (S{=}2)&: r = 14 + 1 \cdot 2 = \Co{16}, & j &= 4 \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One cell of the last 7×7 map sees 16×16 of the 28×28 input. A first-layer cell sees only 5×5.</li>
+      <li>That is why the second layer can pick up shapes bigger than one stroke (loops, corners).</li>
+      <li>For edge cells, part of the region lies outside the picture (padding zeros).</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click a cell of the feature map on the right: the region it sees (orange square) appears on the digit on the left.</li>
+        <li>Go conv1 → pool1 → conv2 → pool2: the region widens 5 → 6 → 14 → 16 cells.</li>
+        <li>Click a corner cell: part of the region falls outside the picture (dashed).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6b"><span>layer</span><button type="button" data-v="0" aria-pressed="false">conv1</button><button type="button" data-v="1" aria-pressed="false">pool1</button><button type="button" data-v="2" aria-pressed="false">conv2</button><button type="button" data-v="3" aria-pressed="true">pool2</button></div>
+      <button type="button" id="b6bch">Other feature map</button>
+      <button type="button" id="b6bnext">Other digit</button>
+    </div>
+    <canvas id="cv6b" aria-label="The input region one cell of the chosen layer sees (receptive field)"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> Channels grow while H and W shrink. The flatten length C × H × W is the input size of the first Linear (16 × 7 × 7 = 784 only happens to equal 28×28: these are not pixels but the values of 16 feature maps). The deeper the layer, the wider the region one cell sees (5 → 16).</p>
 </section>
 
 <!-- 7 -->
@@ -218,9 +408,20 @@ Linear (1, 10)</code></pre></div>
     <p class="h">RESULTS: MNIST 28×28, 3 epochs, 10,000 test images (PyTorch)</p>
     <p>Chapter 8's FFN took pictures shrunk to 14×14 (196 inputs). For a fair comparison, an FFN 784-64-10 that takes the full 28×28 was trained here for the same 3 epochs.</p>
     <div class="eq" data-tex="\begin{gathered} \text{CNN}: \Cg{98.6\%}\ (11{,}274 \text{ parameters}) \\ \text{FFN 784-64-10}: 96.2\%\ (50{,}890) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Less than a quarter of the FFN's parameters (11,274/50,890 ≈ 0.22), and more accurate. Sharing one kernel across the picture needs few weights, and it uses what pictures are like: nearby cells belong together.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Less than a quarter of the FFN's parameters (11,274/50,890 ≈ 0.22), and more accurate.</li>
+      <li>Reason 1: sharing one kernel across the picture needs few weights (section 1).</li>
+      <li>Reason 2: it uses what pictures are like: nearby cells belong together.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Clear</b> and drag to draw a digit in the left grid. The bars on the right = the probabilities of the 10 digits.</li>
+        <li><b>Load an MNIST digit</b>: see where the 16 layer-2 feature maps respond on a real test digit.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b7clear">Clear</button>
       <button type="button" id="b7sample">Load an MNIST digit</button>
@@ -231,11 +432,28 @@ Linear (1, 10)</code></pre></div>
   <div class="calc">
     <p class="h">RESULTS: digits moved sideways (no shifting during training)</p>
     <div class="eq" data-tex="\begin{gathered} 2 \text{ px}: \text{CNN } \Cg{95.9\%},\ \text{FFN } \Cr{71.1\%} \\ 4 \text{ px}: \text{CNN } 72.3\%,\ \text{FFN } \Cr{29.6\%} \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> The same kernel finds the same pattern anywhere, and pooling absorbs small shifts, so the CNN holds up far better. Move the digit a lot and the CNN drops too: it is not fully shift-invariant.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The same kernel finds the same pattern anywhere, and pooling absorbs small shifts (section 5), so the CNN holds up far better.</li>
+      <li>Move the digit a lot and the CNN drops too: it is not fully shift-invariant.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv7b" aria-label="CNN and FFN accuracy against the number of pixels shifted"></canvas></div>
-  <p class="say">The next task: a 32×32 picture holds one round blob whose value is largest in the middle (1) and falls off outward in a bell shape (to 0): a Gaussian. σ = its width: σ 1.5–2.5 is 'narrow', 3–4 is 'wide'. The blob sits at a random place, and noise (standard deviation 0.3) is added to every cell. The label = narrow or wide.</p>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Across = pixels shifted (left or right), up = test accuracy. At 0 the two are close; as the shift grows, the red line (FFN) falls first.</li></ul>
+    </div>
+    <canvas id="cv7b" aria-label="CNN and FFN accuracy against the number of pixels shifted"></canvas>
+  </div>
+  <div class="say"><p class="tag">THE NEXT TASK: GAUSSIAN WIDTH</p><ul class="plain">
+    <li>A 32×32 picture holds one round blob whose value is largest in the middle (1) and falls off outward in a bell shape (to 0): a Gaussian.</li>
+    <li>σ = the blob's width. σ 1.5–2.5 is 'narrow', 3–4 is 'wide'. The label = narrow or wide.</li>
+    <li>The blob sits at a random place, and noise (standard deviation 0.3) is added to every cell.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press <b>Other examples</b> a few times: wherever the blob sits, and despite the noise, only its width decides the answer.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b7g">Other examples</button></div>
     <canvas id="cv7c" aria-label="Examples of narrow and wide Gaussian pictures"></canvas>
   </div>
@@ -243,7 +461,10 @@ Linear (1, 10)</code></pre></div>
     <p class="h">RESULTS: Gaussian width classification (4,000 training, 1,000 test images)</p>
     <p>CNN: conv 3×3 (6 maps) → mean pool → conv 3×3 (4 maps) → mean pool → Linear(256 → 2), where 256 = 4 maps × 8 × 8; 60 + 220 + 514 = 794 parameters. FFN 1024-8-2: 32 × 32 = 1,024 inputs, 8 hidden neurons; 8,200 + 18 = 8,218 parameters.</p>
     <div class="eq" data-tex="\begin{gathered} \text{CNN}: \Cg{99.7\%}\ (794 \text{ parameters}) \\ \text{FFN 1024-8-2}: 91.2\%\ (8{,}218) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> The task is to measure the "width" of a round blob wherever it sits. Wherever it moves, the same kernel measures the same shape.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The task is to measure the "width" of a round blob wherever it sits.</li>
+      <li>Wherever it moves, the same kernel measures the same shape. So the CNN, with about 1/10 of the parameters, is more accurate.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> A CNN uses what pictures are like ("nearby cells, same pattern anywhere") with few weights. That is why it is more accurate and more robust to shifts.</p>
 </section>
@@ -253,6 +474,10 @@ Linear (1, 10)</code></pre></div>
   <h2 data-short="Transforms, DataLoader"><span class="no">8</span>Image transforms and custom DataLoaders</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we alter the training pictures a little every time? How do we feed our own data to a DataLoader?</p></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Draw again</b>: a new random rotation, shift and scale for the same garment. During training every epoch sees slightly different pictures like these. Try <b>Other garment</b> too.</li></ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b8roll">Draw again</button>
       <button type="button" id="b8next">Other garment</button>
@@ -268,7 +493,17 @@ train_tf = T.Compose([                   # the transforms inside, in order
     T.Normalize((0.5,), (0.5,)),       # (x − 0.5)/0.5 → −1 to 1
 ])
 test_tf = T.Compose([T.ToTensor(), T.Normalize((0.5,), (0.5,))])</code></pre></div>
-  <p class="say">A PIL picture = a picture object of PIL, Python's image library. Normalize(mean, standard deviation) turns x into (x − mean)/standard deviation per channel (the same formula as chapter 6's z-score). A grey picture has one channel, so each argument is a one-value tuple (0.5,). translate=(0.1, 0.1) allows a shift of up to 10% sideways and up or down (2.8 cells for 28).</p>
+  <div class="say"><p class="tag">READING THE CODE</p><ul class="plain">
+    <li>A PIL picture = a picture object of PIL, Python's image library.</li>
+    <li>ToTensor: PIL picture → tensor (C, H, W), values 0 to 1.</li>
+    <li>Normalize(mean, standard deviation): turns x into (x − mean)/standard deviation per channel (the same formula as chapter 6's z-score). A grey picture has one channel, so each argument is a one-value tuple (0.5,).</li>
+    <li>translate=(0.1, 0.1): a shift of up to 10% sideways and up or down (2.8 cells for 28).</li>
+  </ul></div>
+  <div class="say"><p class="tag">KEY POINTS: YOUR OWN DATA IN A DATALOADER</p><ol class="plain">
+    <li>A Dataset class needs just two functions: __len__ (how many pictures in all) and __getitem__ (the i-th picture and its label).</li>
+    <li>Transform inside __getitem__, on the fly, and every epoch gets different pictures.</li>
+    <li>The DataLoader groups them into batches and shuffles (chapter 5, section 4).</li>
+  </ol></div>
   <div class="codebox"><pre><code>class MyData(torch.utils.data.Dataset):
     def __init__(self, imgs, labels, tf=None):
         self.imgs, self.labels, self.tf = imgs, labels, tf
@@ -287,6 +522,11 @@ loader = torch.utils.data.DataLoader(
 <section id="s9">
   <h2 data-short="Design practice"><span class="no">9</span>Design practice: EMNIST, CIFAR10, FMNIST</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>When the data changes, which parts of the network change? How well does it recognise clothes (FMNIST)?</p></div>
+  <div class="say"><p class="tag">KEY POINTS: THREE THINGS TO CHANGE</p><ol class="plain">
+    <li>The first conv's <span class="mi" data-tex="C_{\mathrm{in}}">C_in</span> = the number of input channels (grey 1, colour 3).</li>
+    <li>The flatten length = the product of the last (C, H, W). If the picture size changes, recompute it as in section 6.</li>
+    <li>The last Linear's number of outputs = the number of classes.</li>
+  </ol></div>
   <div class="tbl"><table>
     <thead><tr><th>Data</th><th>Input (C, H, W)</th><th>Classes</th><th>What to change</th><th>Result</th></tr></thead>
     <tbody>
@@ -296,37 +536,88 @@ loader = torch.utils.data.DataLoader(
     </tbody>
   </table></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Click a cell to read its count below. Rows = true class, columns = prediction. In the Shirt row, see which predictions the red cells gather in.</li></ol>
+    </div>
     <canvas id="cv9" aria-label="Confusion matrix of the FMNIST CNN"></canvas>
     <div class="read" id="r9" aria-live="polite"></div>
   </div>
   <div class="calc">
     <p class="h">RESULTS: 10,000 FMNIST test images, recall per class (chapter 9, section 2)</p>
     <div class="eq" data-tex="\begin{gathered} \text{Shirt}: \Cr{68.6\%} \quad \text{Coat}: 79.0\% \quad \text{T-shirt}: 88.0\% \\ \dots \quad \text{Trouser}: 98.2\% \quad \text{Sandal}: \Cg{99.0\%} \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Shirts, T-shirts, pullovers and coats are hard to tell apart in 28×28 grey even for people. Don't look only at overall accuracy; use the confusion matrix to see where it goes wrong (click a cell for its count).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Shirts, T-shirts, pullovers and coats are hard to tell apart in 28×28 grey even for people.</li>
+      <li>Don't look only at overall accuracy; use the confusion matrix to see where it goes wrong.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Match three things (input channels, picture size → flatten, number of classes) and the same design runs on other data.</p>
 </section>
 
 <!-- 10 -->
 <section id="s10">
-  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">10</span>Colab lab: one convolution, output sizes, shifted digits</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 1, 3 and 7 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Slide the vertical-edge kernel over a 7×7 picture by hand → check that torch.nn.functional.conv2d gives the same numbers. Use the same kernel on a handwritten digit and look at the feature map (section 1).</li>
+    <li>Try five (K, S, P) settings → compare the formula ⌊(N + 2P − K)/S⌋ + 1 with the output size of a real nn.Conv2d (section 3).</li>
+    <li>Train a small CNN and an FFN on 8×8 handwritten digits → shift the digits by 1–2 pixels and compare accuracies (section 7).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch11-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch11-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
+x = torch.zeros(7, 7); x[2:5, 2:5] = 1
+# Vertical-edge kernel: left column −1, right column +1
+k = torch.tensor([[-1., 0., 1.]] * 3)
+y_hand = torch.zeros(5, 5)
+for i in range(5):
+    for j in range(5):
+        # multiply the 9 cells of the window and add
+        y_hand[i, j] = (x[i:i + 3, j:j + 3] * k).sum()
+y_torch = F.conv2d(x.view(1, 1, 7, 7), k.view(1, 1, 3, 3))[0, 0]
+print(y_hand)
+print("output (2, 0):", y_hand[2, 0].item(), "   largest |hand − conv2d|:", (y_hand - y_torch).abs().max().item())
+# Check: the hand computation and conv2d agree in every cell
+assert torch.equal(y_hand, y_torch)</code></pre></div>
+    <div class="codebox"><pre><code>tensor([[ 1.,  1.,  0., -1., -1.],
+        [ 2.,  2.,  0., -2., -2.],
+        [ 3.,  3.,  0., -3., -3.],
+        [ 2.,  2.,  0., -2., -2.],
+        [ 1.,  1.,  0., -1., -1.]])
+output (2, 0): 3.0    largest |hand − conv2d|: 0.0</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>The data is scikit-learn's bundled load_digits (1,797 handwritten digits of 8×8), so nothing is downloaded. 1,257 for training, 540 for testing.</li>
+    <li>The same vertical-edge kernel (padding 1) on a picture of the digit 0: an 8×8 feature map with values from −2.19 to 2.5.</li>
+    <li>Output sizes (N = 28): (K, S, P) = (5, 1, 2) → 28, (3, 2, 1) → 14, (3, 1, 0) → 26, (4, 2, 1) → 14, (7, 3, 0) → 8. In all five, formula = real layer. MaxPool2d(2) gives 14 by the same formula.</li>
+    <li>Shifted digits (mean of left and right), 0 / 1 / 2 pixels: CNN (1,898 parameters) 98.0% / 70.4% / 29.0%, FFN 64-32-10 (2,410) 97.2% / 48.1% / 14.4%.</li>
+    <li>In an 8×8 picture one pixel is 1/8 of the width, so both drop a lot. Still, the CNN, with fewer parameters, is right 22.3 points more often at 1 pixel and 14.6 points more at 2 (the same pattern as section 7's 28×28 MNIST).</li>
+  </ul></div>
+  <p class="note">Your changes in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> conv2d is exactly the multiply-and-add you do by hand, the output size follows one line of formula, and a CNN copes with shifted pictures better than an FFN.</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2 data-short="Summary, dictionary"><span class="no">11</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Convolution</td><td>slide a kernel, multiply, add</td><td>vertical edge: 3</td></tr>
+      <tr><td>1 Convolution</td><td>slide a kernel, multiply, add; weight sharing</td><td>vertical edge: 3; 10 numbers vs Linear 1,250</td></tr>
       <tr><td>2 Feature maps</td><td>kernels = feature maps</td><td>Conv2d(1, 8, 5): 208 parameters</td></tr>
       <tr><td>3 Stride, padding</td><td>O = ⌊(N + 2P − K)/S⌋ + 1</td><td>28 → 14 (K 3, P 1, S 2)</td></tr>
       <tr><td>4 Transpose conv</td><td>stamp and add; grows</td><td>2×2 → 5×5, centre 10</td></tr>
-      <tr><td>5 Pooling</td><td>one per 2×2, 0 parameters</td><td>stride conv: 584 parameters</td></tr>
-      <tr><td>6 Shapes</td><td>channels ↑, H·W ↓, flatten = C·H·W</td><td>(16, 7, 7) → 784</td></tr>
+      <tr><td>5 Pooling</td><td>one per 2×2, 0 parameters, absorbs small shifts</td><td>stride conv: 584 parameters</td></tr>
+      <tr><td>6 Shapes</td><td>channels ↑, H·W ↓, flatten = C·H·W, region seen ↑</td><td>(16, 7, 7) → 784; receptive field 16×16</td></tr>
       <tr><td>7 CNN vs FFN</td><td>fewer weights, more accurate, shift-robust</td><td>98.6% vs 96.2%</td></tr>
       <tr><td>8 Transforms</td><td>random changes on training data only</td><td>Rotation, Affine, Erasing</td></tr>
       <tr><td>9 Design</td><td><span class="mi" data-tex="C_{\mathrm{in}}">C_in</span>, flatten, number of classes</td><td>FMNIST 89.95%</td></tr>
+      <tr><td>10 Colab</td><td>three ideas in code</td><td>hand = conv2d; 1-pixel shift: CNN 70.4% vs FFN 48.1%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 12, CNN - II) borrows large pretrained CNNs (transfer learning), looks at well-known CNN designs (AlexNet, VGG, ResNet) and at style transfer. The numbers were computed with PyTorch; the drawing and feature-map figures run the same CNN weights, shrunk to 8 bits, in the browser (test accuracy 98.56%).</p>
-  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">The next chapter (chapter 12, CNN - II) borrows large pretrained CNNs (transfer learning), looks at well-known CNN designs (AlexNet, VGG, ResNet) and at style transfer. The numbers in sections 7 and 9 were computed with PyTorch; the drawing and feature-map figures run the same CNN weights, shrunk to 8 bits, in the browser (test accuracy 98.56%). The numbers in section 10 come from a real run of the notebook.</p>
+  <h3 id="s11b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
@@ -339,8 +630,10 @@ loader = torch.utils.data.DataLoader(
       <tr><td><b>K (kernel)</b></td><td>kernel, filter</td><td>The small sliding grid of weights.</td><td class="num">1, 3</td></tr>
       <tr><td><b>P (padding)</b></td><td>padding</td><td>Zeros put around the edge.</td><td class="num">3</td></tr>
       <tr><td><b>pooling</b></td><td>max / mean pooling</td><td>Shrinking each block to its maximum or mean.</td><td class="num">5</td></tr>
+      <tr><td><b>receptive field</b></td><td>receptive field</td><td>The part of the input picture one output cell sees.</td><td class="num">6</td></tr>
       <tr><td><b>S (stride)</b></td><td>stride</td><td>How many cells the kernel moves at a time.</td><td class="num">3</td></tr>
       <tr><td><b>transpose conv</b></td><td>transposed convolution</td><td>A layer that grows a picture by stamping value × kernel.</td><td class="num">4</td></tr>
+      <tr><td><b>weight sharing</b></td><td>weight sharing</td><td>Using the same kernel at every position of the picture.</td><td class="num">1</td></tr>
     </tbody>
   </table></div>
 </section>

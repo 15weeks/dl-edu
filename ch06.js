@@ -219,7 +219,314 @@ $("b7run").addEventListener("click", () => {
 });
 $("b7reset").addEventListener("click", reset7);
 
+/* ================= 2절 둘째 그림: hidden layer 10개를 sigmoid와 ReLU로 학습 (2026-12-24) =================
+   Section 2, second figure: train 10 hidden layers with sigmoid and with ReLU (2026-12-24)
+   두 원 data 200점, network 2-16×10-1, SGD η 0.1, batch 20, seed 1. 이 browser에서 학습한다
+   Two rings, 200 points, network 2-16×10-1, SGD η 0.1, batch 20, seed 1. Trained live in this browser */
+const D2b = makeData("circles", 200, makeRng(7), 0.1), EP2b = 60;
+const S2b = { nets: null, W0: null, hist: [[], []], ep: 0, timer: 0 };
+function reset2b() {
+  stopRun(S2b);
+  S2b.nets = ["sigmoid", "relu"].map(a => new TinyNet([2, ...Array(10).fill(16), 1], { hidden: a, seed: 1, init: a === "relu" ? "kaiming" : "xavier", opt: { name: "sgd", lr: 0.1 } }));
+  S2b.W0 = S2b.nets.map(n => n.W[0].map(r => r.slice()));
+  S2b.hist = S2b.nets.map(n => [n.loss(D2b.X, D2b.Y)]); S2b.ep = 0; upd2b();
+}
+// layer 1 weight가 처음 값에서 바뀐 크기의 평균
+// Mean size of the change of the layer-1 weights since the start
+const dW2b = k => { const W = S2b.nets[k].W[0], W0 = S2b.W0[k]; let s = 0, n = 0; W.forEach((r, j) => r.forEach((v, i) => { s += Math.abs(v - W0[j][i]); n++; })); return s / n; };
+const F2b = fig("cv2b", w => (stacked(w, 200, 3, 16) ? 900 : 300), (ctx, w, h, c) => {
+  const P = panels(w, h, 3, 16, 200), col = [c.miss, c.ok], nm = ["sigmoid", "ReLU"];
+  {
+    const p = P[0], B = { l: p.x + 38, t: p.y + 30, w: p.w - 46, h: p.h - 72 };
+    const A = axes(ctx, c, B, [0, EP2b], [0, 1], { xt: [0, 20, 40, 60], yt: [0, 0.25, 0.5, 0.75, 1], xlabel: "epoch" });
+    panelTitle(ctx, c, tr("학습 loss (BCE)", "Training loss (BCE)"), B.l, p.y + 14);
+    line(ctx, [[B.l, A.Y(Math.LN2)], [B.l + B.w, A.Y(Math.LN2)]], c.muted, 1.2, [5, 4]);
+    txtBg(ctx, c, tr("ln 2 ≈ 0.693 (모든 점에 p = 0.5)", "ln 2 ≈ 0.693 (p = 0.5 for every point)"), B.l + B.w - 4, A.Y(Math.LN2) + 17, { color: c.muted, size: 10.5, align: "right" });
+    S2b.hist.forEach((H, k) => {
+      clipBox(ctx, B); line(ctx, H.map((v, i) => [A.X(i), A.Y(Math.min(v, 1))]), col[k], 2.2); ctx.restore();
+      const v = H[H.length - 1], x = A.X(H.length - 1);
+      txtBg(ctx, c, `${nm[k]} ${fx(v, 3)}`, Math.min(x + 4, B.l + B.w - 4), A.Y(Math.min(v, 1)) - 7, { color: col[k], size: 11.5, w: "700", align: x + 90 > B.l + B.w ? "right" : "left" });
+    });
+  }
+  [0, 1].forEach(k => {
+    const p = P[k + 1], side = Math.min(p.w - 12, p.h - 64), B = { l: p.x + (p.w - side) / 2, t: p.y + 40, w: side, h: side }, xr = [-1.45, 1.45];
+    const net = S2b.nets[k], acc = Math.round(net.accuracy(D2b.X, D2b.Y) * 100);
+    panelTitle(ctx, c, tr(`${nm[k]} network의 답`, `What the ${nm[k]} network says`), p.x + 4, p.y + 14);
+    txt(ctx, `accuracy ${acc}%`, p.x + 4, p.y + 31, { color: col[k], size: 11.5, w: "700" });
+    drawField(ctx, c, B, xr, xr, (x, y) => net.probs([x, y]), { cell: 6 });
+    const A = { X: v => B.l + (v - xr[0]) / (xr[1] - xr[0]) * B.w, Y: v => B.t + B.h - (v - xr[0]) / (xr[1] - xr[0]) * B.h };
+    drawPoints(ctx, c, A, D2b.X, D2b.Y, { r: 2.6 });
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(B.l + 0.5, B.t + 0.5, B.w - 1, B.h - 1);
+  });
+});
+function upd2b() {
+  paint(F2b);
+  const L = S2b.hist.map(H => H[H.length - 1]), acc = S2b.nets.map(n => Math.round(n.accuracy(D2b.X, D2b.Y) * 100)), done = S2b.ep >= EP2b;
+  $("r2b").textContent = tr(`epoch ${S2b.ep}/${EP2b} (두 원 data 200점, hidden layer 10개 × neuron 16, SGD η 0.1)\nsigmoid: loss ${fx(L[0], 4)}, accuracy ${acc[0]}%, layer 1 weight가 바뀐 크기 ${S2b.ep ? sci(dW2b(0)) : "0"}\nReLU:    loss ${fx(L[1], 4)}, accuracy ${acc[1]}%, layer 1 weight가 바뀐 크기 ${S2b.ep ? sci(dW2b(1)) : "0"}${done ? "\n→ sigmoid: 입력 쪽 layer가 거의 바뀌지 않아 모든 점에 p ≈ 0.5라고 답한다 (loss ≈ ln 2). ReLU: 두 원을 가른다" : ""}`,
+    `epoch ${S2b.ep}/${EP2b} (two rings, 200 points, 10 hidden layers × 16 neurons, SGD η 0.1)\nsigmoid: loss ${fx(L[0], 4)}, accuracy ${acc[0]}%, change in layer-1 weights ${S2b.ep ? sci(dW2b(0)) : "0"}\nReLU:    loss ${fx(L[1], 4)}, accuracy ${acc[1]}%, change in layer-1 weights ${S2b.ep ? sci(dW2b(1)) : "0"}${done ? "\n→ sigmoid: the input-side layers barely change, so it answers p ≈ 0.5 for every point (loss ≈ ln 2). ReLU: separates the two rings" : ""}`);
+  $("b2brun").textContent = S2b.timer ? tr("멈춤", "Pause") : tr("둘 다 학습", "Train both");
+}
+$("b2brun").addEventListener("click", () => {
+  if (S2b.timer) { stopRun(S2b); upd2b(); return; }
+  if (S2b.ep >= EP2b) reset2b();
+  runSteps(S2b, EP2b, () => {
+    for (let r = 0; r < 2 && S2b.ep < EP2b; r++) { S2b.nets.forEach((n, k) => { n.epoch(D2b.X, D2b.Y, 20); S2b.hist[k].push(n.loss(D2b.X, D2b.Y)); }); S2b.ep++; }
+    upd2b(); if (S2b.ep >= EP2b) return false;
+  }, 40, upd2b);
+  upd2b();
+});
+$("b2breset").addEventListener("click", reset2b);
+
+/* ================= 3절 둘째 그림: 같은 틀린 예측을 GD로 고치기, MSE vs cross-entropy (2026-12-24) =================
+   Section 3, second figure: fixing the same wrong prediction with GD, MSE vs cross-entropy (2026-12-24)
+   sample 하나, 정답 y = 1, p = σ(z). z만 고친다: z ← z − η ∂L/∂z, η = 1. MSE: ∂L/∂z = −2(1 − p)²p, cross-entropy: ∂L/∂z = p − 1
+   One sample, answer y = 1, p = σ(z). Only z is updated: z ← z − η ∂L/∂z, η = 1. MSE: ∂L/∂z = −2(1 − p)²p; cross-entropy: ∂L/∂z = p − 1 */
+const N3b = 80, sg = z => 1 / (1 + Math.exp(-z));
+const S3b = { p0: 0.01, k: 0, timer: 0, T: null };
+// 두 loss의 z 경로 (80걸음). gm3, gb3 = 3절 위의 |∂L/∂z|
+// z paths for both losses (80 steps). gm3, gb3 = |∂L/∂z| from section 3 above
+function traj3b() {
+  S3b.T = [gm3, gb3].map(g => { let z = Math.log(S3b.p0 / (1 - S3b.p0)); const out = [z]; for (let i = 0; i < N3b; i++) { z += 1 * g(sg(z)); out.push(z); } return out; });
+  S3b.cross = S3b.T.map(T => T.findIndex(z => sg(z) > 0.5));
+}
+const F3b = fig("cv3b", w => (stacked(w, 260, 2, 28) ? 580 : 300), (ctx, w, h, c) => {
+  const P = panels(w, h, 2, 28, 260), col = [c.miss, c.sig], nm = ["MSE", "cross-entropy"], k = S3b.k;
+  {
+    const p = P[0], B = { l: p.x + 38, t: p.y + 44, w: p.w - 48, h: p.h - 90 }, zr = [-6, 6];
+    const A = axes(ctx, c, B, zr, [0, 1], { xt: [-6, -3, 0, 3, 6], yt: [0, 0.5, 1], xlabel: tr("z (sigmoid에 넣는 점수)", "z (score fed to the sigmoid)") });
+    panelTitle(ctx, c, tr(`p = σ(z) 위의 두 공 (걸음 ${k})`, `Two balls on p = σ(z) (step ${k})`), B.l, p.y + 14);
+    line(ctx, curve(A, sg, zr, 240), c.muted, 2);
+    line(ctx, [[B.l, A.Y(0.5)], [B.l + B.w, A.Y(0.5)]], c.line, 1.2, [5, 4]);
+    [0, 1].forEach(j => {
+      const T = S3b.T[j];
+      for (let i = 0; i < k; i += 1) { const z = clamp(T[i], zr[0], zr[1]); dot(ctx, A.X(z), A.Y(sg(T[i])), 1.8, col[j]); }
+      const z = T[k];
+      if (j === 0) dot(ctx, A.X(clamp(z, zr[0], zr[1])), A.Y(sg(z)), 8, null, col[j]); else dot(ctx, A.X(clamp(z, zr[0], zr[1])), A.Y(sg(z)), 5, col[j], c.bg);
+    });
+    txt(ctx, "○ MSE", B.l, p.y + 31, { color: col[0], size: 11.5, w: "700" });
+    txt(ctx, "● cross-entropy", B.l + 58, p.y + 31, { color: col[1], size: 11.5, w: "700" });
+  }
+  {
+    const p = P[1], B = { l: p.x + 38, t: p.y + 44, w: p.w - 48, h: p.h - 90 };
+    const A = axes(ctx, c, B, [0, N3b], [0, 1], { xt: [0, 20, 40, 60, 80], yt: [0, 0.5, 1], xlabel: tr("GD 걸음 (η = 1)", "GD step (η = 1)") });
+    const cr = [1, 0].map(j => (S3b.cross[j] >= 0 && S3b.cross[j] <= k ? tr(`${nm[j]} ${S3b.cross[j]}걸음`, `${nm[j]} ${S3b.cross[j]} steps`) : tr(`${nm[j]} 아직`, `${nm[j]} not yet`)));
+    txt(ctx, tr(`p > 0.5까지: ${cr.join(", ")}`, `steps to p > 0.5: ${cr.join(", ")}`), B.l, p.y + 31, { color: c.ink, size: 11.5, w: "600" });
+    panelTitle(ctx, c, tr("정답에 준 확률 p", "Probability p given to the answer"), B.l, p.y + 14);
+    line(ctx, [[B.l, A.Y(0.5)], [B.l + B.w, A.Y(0.5)]], c.line, 1.2, [5, 4]);
+    [0, 1].forEach(j => {
+      const T = S3b.T[j], m = S3b.cross[j];
+      line(ctx, T.slice(0, k + 1).map((z, i) => [A.X(i), A.Y(sg(z))]), col[j], 2.4);
+      if (m >= 0 && m <= k) { line(ctx, [[A.X(m), A.Y(sg(T[m]))], [A.X(m), B.t + B.h]], col[j], 1.2, [3, 3]); dot(ctx, A.X(m), A.Y(sg(T[m])), 5, col[j], c.bg); }
+    });
+  }
+});
+function upd3b() {
+  paint(F3b);
+  const k = S3b.k, ps = S3b.T.map(T => sg(T[k])), g = [gm3(ps[0]), gb3(ps[1])], m = S3b.cross;
+  const tail = (j, ko) => (m[j] >= 0 && m[j] <= k ? (ko ? `, p > 0.5까지 ${m[j]}걸음` : `, p > 0.5 after ${m[j]} steps`) : "");
+  $("r3b").textContent = tr(`걸음 ${k}/${N3b} (η = 1, 처음 p = ${S3b.p0})\nMSE:           p = ${fx(ps[0], 3)}, 이번 힘 |∂L/∂z| = ${fx(g[0], 4)}${tail(0, 1)}\ncross-entropy: p = ${fx(ps[1], 3)}, 이번 힘 |∂L/∂z| = ${fx(g[1], 4)}${tail(1, 1)}${k >= N3b ? (S3b.p0 < 0.05 ? "\n→ 크게 틀린 곳에서 MSE는 힘이 거의 0이라 오래 기어간다" : "\n→ 조금만 틀리면 두 loss가 비슷하게 간다. MSE가 느린 것은 크게 틀렸을 때다") : ""}`,
+    `step ${k}/${N3b} (η = 1, starting p = ${S3b.p0})\nMSE:           p = ${fx(ps[0], 3)}, push now |∂L/∂z| = ${fx(g[0], 4)}${tail(0, 0)}\ncross-entropy: p = ${fx(ps[1], 3)}, push now |∂L/∂z| = ${fx(g[1], 4)}${tail(1, 0)}${k >= N3b ? (S3b.p0 < 0.05 ? "\n→ where it is badly wrong, MSE's push is nearly 0, so it crawls for a long time" : "\n→ when only a little wrong, the two losses move alike. MSE is slow only when badly wrong") : ""}`);
+  $("b3brun").textContent = S3b.timer ? tr("멈춤", "Pause") : tr("GD 80걸음", "80 GD steps");
+}
+$("b3brun").addEventListener("click", () => {
+  if (S3b.timer) { stopRun(S3b); upd3b(); return; }
+  if (S3b.k >= N3b) S3b.k = 0;
+  runSteps(S3b, N3b, () => { S3b.k++; upd3b(); if (S3b.k >= N3b) return false; }, 70, upd3b);
+  upd3b();
+});
+$("b3breset").addEventListener("click", () => { stopRun(S3b); S3b.k = 0; upd3b(); });
+bindSeg("g3b", v => { stopRun(S3b); S3b.p0 = +v; S3b.k = 0; traj3b(); upd3b(); });
+
+/* ================= 4절 그림: 마지막 layer → logit z → loss 함수 (안에서 sigmoid·softmax) → L (2026-12-24) =================
+   Section 4 figure: last layer → logit z → loss function (sigmoid or softmax inside) → L (2026-12-24)
+   숫자는 아래 code와 같은 예: K class z = [2, 1, 0] 정답 0, 2 class z = 0.5 정답 1. regression ŷ = 2.5 정답 3, multi-label z = [2, −1, 0.5] 정답 [1, 0, 1]
+   The same examples as the code below: K classes z = [2, 1, 0] answer 0; 2 classes z = 0.5 answer 1; regression ŷ = 2.5 answer 3; multi-label z = [2, −1, 0.5] answers [1, 0, 1] */
+const T4b = { reg: { z: [2.5], y: [3] }, bin: { z: [0.5], y: [1] }, multi: { z: [2, 1, 0], y: [0] }, ml: { z: [2, -1, 0.5], y: [1, 0, 1] } };
+const S4b = { t: "multi", stage: 3, timer: 0 };
+function info4b(t) {
+  const d = T4b[t], z = d.z, f3 = a => "[" + a.map(v => fx(v, 3)).join(", ") + "]";
+  if (t === "reg") return { title: tr("regression (숫자 하나)", "Regression (one number)"), name: "nn.MSELoss()", inside: [tr("① activation 없음", "① no activation"), `② (ŷ − y)² = (${fx(z[0], 1)} − ${d.y[0]})²`], L: (z[0] - d.y[0]) ** 2, pred: tr(`ŷ = z = ${fx(z[0], 1)} 그대로 쓴다`, `ŷ = z = ${fx(z[0], 1)}, used as it is`), ans: tr(`정답 y = ${d.y[0]}`, `answer y = ${d.y[0]}`) };
+  if (t === "bin") { const p = sg(z[0]); return { title: tr("2 class", "Two classes"), name: "nn.BCEWithLogitsLoss()", inside: [`① p = σ(z) = ${fx(p, 3)}`, `② −ln p = −ln ${fx(p, 3)}`], L: -Math.log(p), pred: `torch.sigmoid(z) = ${fx(p, 3)} > 0.5 → class 1`, ans: tr("정답 y = 1", "answer y = 1") }; }
+  if (t === "multi") { const p = softmaxV(z); return { title: tr("K class (하나만 정답, K = 3)", "K classes (one correct, K = 3)"), name: "nn.CrossEntropyLoss()", inside: [`① softmax(z) = ${f3(p)}`, tr(`② −ln(정답 class의 확률) = −ln ${fx(p[0], 3)}`, `② −ln(probability of the answer) = −ln ${fx(p[0], 3)}`)], L: -Math.log(p[0]), pred: tr(`torch.softmax(z, 1) → 가장 큰 것 = class 0`, `torch.softmax(z, 1) → largest = class 0`), ans: tr("정답 class 0", "answer class 0") }; }
+  const p = z.map(sg), l = p.map((v, i) => -Math.log(d.y[i] ? v : 1 - v));
+  return { title: tr("label 3개, 각각 예/아니오", "Three labels, each yes/no"), name: "nn.BCEWithLogitsLoss()", inside: [`① σ(z) = ${f3(p)}`, tr(`② label마다 BCE ${f3(l)} → 평균`, `② BCE per label ${f3(l)} → mean`)], L: meanOf(l), pred: `torch.sigmoid(z) > 0.5 → [${p.map(v => (v > 0.5 ? 1 : 0)).join(", ")}]`, ans: tr("정답 [1, 0, 1]", "answers [1, 0, 1]") };
+}
+const F4b = fig("cv4b", w => (w >= 700 ? 262 : 430), (ctx, w, h, c) => {
+  const I = info4b(S4b.t), z = T4b[S4b.t].z, st = S4b.stage, wide = w >= 700, K = z.length;
+  panelTitle(ctx, c, tr(`문제: ${I.title}`, `Task: ${I.title}`), 8, 18);
+  // 상자 하나: 지난 단계면 진하게, 아직이면 흐리게 / one box: solid once its stage is reached, faint before
+  const box = (x, y, bw, bh, on, col, dash) => { ctx.save(); ctx.globalAlpha = on ? 1 : 0.35; if (dash) ctx.setLineDash([5, 3]); rrect(ctx, x, y, bw, bh, 8, c.bg, col, on ? 1.8 : 1.2); ctx.restore(); };
+  // 칸에 맞게 글자 크기를 줄인다 / shrink the font until the text fits its box
+  const fit = (s, maxW, size) => { let sz = size; while (sz > 8.5 && textW(ctx, s, sz, "400", true) > maxW) sz -= 0.5; return sz; };
+  const zs = z.map((v, i) => (K === 1 ? `z = ${fx(v, 2)}` : `z${SUB(i + 1)} = ${fx(v, 2)}`));
+  if (wide) {
+    const y0 = 34, bh = 126, gap = 30, wl = 116, wz = 120, wo = 104, wls = w - 16 - wl - wz - wo - 3 * gap;
+    const xl = 8, xz = xl + wl + gap, xs = xz + wz + gap, xo = xs + wls + gap, my = y0 + bh / 2;
+    box(xl, y0, wl, bh, true, c.sig);
+    txt(ctx, tr("마지막 layer", "last layer"), xl + wl / 2, y0 + 18, { color: c.ink, size: 12, w: "600", align: "center" });
+    z.forEach((_, i) => dot(ctx, xl + wl / 2, y0 + 56 + (i - (K - 1) / 2) * 22, 8, c.sigwash, c.sig));
+    txt(ctx, tr(`neuron ${K}개`, `${K} neuron${K > 1 ? "s" : ""}`), xl + wl / 2, y0 + bh - 22, { color: c.muted, size: 11, align: "center" });
+    txt(ctx, tr("activation 없음", "no activation"), xl + wl / 2, y0 + bh - 7, { color: c.sig, size: 11, w: "700", align: "center" });
+    arrowS(ctx, xl + wl + 4, my, xz - 4, my, st >= 1 ? c.ink : c.line, 1.6, 7);
+    box(xz, y0, wz, bh, st >= 1, c.sig);
+    txt(ctx, "logit z", xz + wz / 2, y0 + 18, { color: c.ink, size: 12, w: "600", align: "center" });
+    zs.forEach((s, i) => txt(ctx, st >= 1 ? s : "…", xz + wz / 2, y0 + 48 + i * 20 + (K === 1 ? 14 : 0), { color: c.ink, size: 12, mono: true, align: "center" }));
+    txt(ctx, I.ans, xz + wz / 2, y0 + bh - 10, { color: c.muted, size: 11, align: "center" });
+    arrowS(ctx, xz + wz + 4, my, xs - 4, my, st >= 2 ? c.ink : c.line, 1.6, 7);
+    box(xs, y0, wls, bh, st >= 2, c.miss, true);
+    txt(ctx, I.name, xs + 12, y0 + 20, { color: c.miss, size: 12.5, w: "700", mono: true });
+    txt(ctx, tr("loss 함수 안에서 하는 일:", "what happens inside the loss:"), xs + 12, y0 + 42, { color: c.muted, size: 11 });
+    I.inside.forEach((s, i) => { ctx.save(); ctx.globalAlpha = st >= 2 ? 1 : 0.3; txt(ctx, s, xs + 12, y0 + 66 + i * 24, { color: c.ink, size: fit(s, wls - 22, 11.5), mono: true }); ctx.restore(); });
+    arrowS(ctx, xs + wls + 4, my, xo - 4, my, st >= 3 ? c.ink : c.line, 1.6, 7);
+    box(xo, y0, wo, bh, st >= 3, c.ok);
+    txt(ctx, "loss L", xo + wo / 2, y0 + 18, { color: c.ink, size: 12, w: "600", align: "center" });
+    txt(ctx, st >= 3 ? fx(I.L, 4) : "…", xo + wo / 2, my + 8, { color: c.ok, size: 17, w: "700", mono: true, align: "center" });
+    // 예측할 때만 쓰는 길 (loss 밖) / the path used only for predictions (outside the loss)
+    const py = y0 + bh + 26, pw = xo + wo - xz;
+    arrowS(ctx, xz + wz / 2, y0 + bh + 2, xz + wz / 2, py - 2, st >= 3 ? c.muted : c.line, 1.4, 6);
+    ctx.save(); ctx.globalAlpha = st >= 3 ? 1 : 0.35; rrect(ctx, xz, py, pw, 48, 8, c.wash, c.line); ctx.restore();
+    txt(ctx, tr("예측할 때만 (학습 loss와 따로):", "Only for predictions (separate from the training loss):"), xz + 12, py + 19, { color: c.muted, size: 11 });
+    ctx.save(); ctx.globalAlpha = st >= 3 ? 1 : 0.3; txt(ctx, I.pred, xz + 12, py + 38, { color: c.ink, size: fit(I.pred, pw - 22, 11.5), mono: true }); ctx.restore();
+  } else {
+    const x0 = 8, bw = w - 16, gap = 22, hs = [52, 56, 82, 44];
+    let y = 32; const ys = hs.map(hh => { const v = y; y += hh + gap; return v; });
+    box(x0, ys[0], bw, hs[0], true, c.sig);
+    txt(ctx, tr("마지막 layer", "last layer"), x0 + 10, ys[0] + 20, { color: c.ink, size: 12, w: "600" });
+    txt(ctx, tr(`neuron ${K}개, activation 없음`, `${K} neuron${K > 1 ? "s" : ""}, no activation`), x0 + 10, ys[0] + 39, { color: c.sig, size: 11, w: "700" });
+    z.forEach((_, i) => dot(ctx, x0 + bw - 22 - i * 24, ys[0] + hs[0] / 2, 8, c.sigwash, c.sig));
+    const down = (k, on) => arrowS(ctx, w / 2, ys[k] + hs[k] + 3, w / 2, ys[k + 1] - 3, on ? c.ink : c.line, 1.6, 7);
+    down(0, st >= 1);
+    box(x0, ys[1], bw, hs[1], st >= 1, c.sig);
+    txt(ctx, "logit z", x0 + 10, ys[1] + 20, { color: c.ink, size: 12, w: "600" });
+    txt(ctx, st >= 1 ? zs.join("   ") : "…", x0 + 10, ys[1] + 40, { color: c.ink, size: fit(zs.join("   "), bw - 20, 11.5), mono: true });
+    txt(ctx, I.ans, x0 + bw - 10, ys[1] + 20, { color: c.muted, size: 11, align: "right" });
+    down(1, st >= 2);
+    box(x0, ys[2], bw, hs[2], st >= 2, c.miss, true);
+    txt(ctx, I.name, x0 + 10, ys[2] + 20, { color: c.miss, size: 12, w: "700", mono: true });
+    I.inside.forEach((s, i) => { ctx.save(); ctx.globalAlpha = st >= 2 ? 1 : 0.3; txt(ctx, s, x0 + 10, ys[2] + 44 + i * 22, { color: c.ink, size: fit(s, bw - 20, 11), mono: true }); ctx.restore(); });
+    down(2, st >= 3);
+    box(x0, ys[3], bw, hs[3], st >= 3, c.ok);
+    txt(ctx, "loss L", x0 + 10, ys[3] + 27, { color: c.ink, size: 12, w: "600" });
+    txt(ctx, st >= 3 ? fx(I.L, 4) : "…", x0 + bw - 12, ys[3] + 29, { color: c.ok, size: 16, w: "700", mono: true, align: "right" });
+    const py = ys[3] + hs[3] + 16;
+    ctx.save(); ctx.globalAlpha = st >= 3 ? 1 : 0.35; rrect(ctx, x0, py, bw, 50, 8, c.wash, c.line); ctx.restore();
+    txt(ctx, tr("예측할 때만 (학습 loss와 따로):", "Only for predictions (separate from the loss):"), x0 + 10, py + 19, { color: c.muted, size: 11 });
+    ctx.save(); ctx.globalAlpha = st >= 3 ? 1 : 0.3; txt(ctx, I.pred, x0 + 10, py + 39, { color: c.ink, size: fit(I.pred, bw - 20, 11), mono: true }); ctx.restore();
+  }
+});
+function upd4b() {
+  paint(F4b);
+  const I = info4b(S4b.t), st = S4b.stage;
+  const ko = [`마지막 layer가 점수 z를 낸다 (activation 없음).`, `logit z: ${T4b[S4b.t].z.map(v => fx(v, 1)).join(", ")} → loss 함수에 그대로 넣는다.`, `${I.name}이 안에서 ${I.inside.join(", ")}.`, `L = ${fx(I.L, 4)}. 예측할 때는 따로: ${I.pred}`];
+  const en = [`The last layer outputs the score z (no activation).`, `logit z: ${T4b[S4b.t].z.map(v => fx(v, 1)).join(", ")} → goes straight into the loss.`, `Inside ${I.name}: ${I.inside.join(", ")}.`, `L = ${fx(I.L, 4)}. For predictions, separately: ${I.pred}`];
+  $("r4b").textContent = tr(ko.slice(0, st + 1).join("\n"), en.slice(0, st + 1).join("\n"));
+  $("b4bplay").textContent = S4b.timer ? tr("멈춤", "Pause") : tr("forward 보내기", "Send forward");
+}
+$("b4bplay").addEventListener("click", () => {
+  if (S4b.timer) { stopRun(S4b); upd4b(); return; }
+  S4b.stage = 0; upd4b();
+  runSteps(S4b, 3, () => { S4b.stage++; upd4b(); }, 700, upd4b);
+  upd4b();
+});
+bindSeg("g4b", v => { stopRun(S4b); S4b.t = v; S4b.stage = 3; upd4b(); });
+
+/* ================= 4절 Advanced 그림: |z|가 아주 크면 float32 sigmoid가 0이 된다 (2026-12-24) =================
+   Section 4 Advanced figure: for very large |z| the float32 sigmoid becomes 0 (2026-12-24)
+   정답 y = 1. BCELoss(sigmoid(z)): σ(z)를 float32로 먼저 계산, 0이면 ln 0 대신 −100으로 자른다 → loss 100. BCEWithLogitsLoss(z) = ln(1 + e⁻ᶻ)를 안정된 꼴로
+   Answer y = 1. BCELoss(sigmoid(z)): σ(z) first, in float32; when it is 0, ln 0 is cut at −100 → loss 100. BCEWithLogitsLoss(z) = ln(1 + e⁻ᶻ) in a stable form */
+const sig32 = z => Math.fround(1 / (1 + Math.fround(Math.exp(-z))));
+const bceRaw = z => { const p = sig32(z); return p > 0 ? Math.min(100, -Math.log(p)) : 100; };
+const bceLogit = z => Math.max(-z, 0) + Math.log1p(Math.exp(-Math.abs(z)));
+const Z32 = -Math.log(3.4028234663852886e38);   // 이보다 작은 z에서 e⁻ᶻ가 float32 최대를 넘는다 / below this z, e⁻ᶻ exceeds the float32 maximum
+const S4c = { z: -120 };
+const F4c = fig("cv4c", w => (w >= 560 ? 280 : 320), (ctx, w, h, c) => {
+  const B = { l: 46, t: 34, w: w - 60, h: h - 80 }, zr = [-140, 10];
+  const A = axes(ctx, c, B, zr, [0, 150], { xt: [-140, -120, -100, -80, -60, -40, -20, 0].filter(v => w >= 560 || v % 40 === 0), yt: [0, 50, 100, 150], xlabel: tr("logit z (정답 y = 1)", "logit z (answer y = 1)") });
+  panelTitle(ctx, c, tr("loss: 두 가지로 계산", "Loss computed two ways"), B.l, 16);
+  line(ctx, [[A.X(Z32), B.t], [A.X(Z32), B.t + B.h]], c.muted, 1.2, [4, 3]);
+  txtBg(ctx, c, tr(`z < ${fx(Z32, 1)}: float32 σ(z) = 0`, `z < ${fx(Z32, 1)}: float32 σ(z) = 0`), A.X(Z32) + 5, B.t + 14, { color: c.muted, size: 10.5, w: "600" });
+  clipBox(ctx, B);
+  line(ctx, curve(A, bceLogit, zr, 600), c.ok, 2.6);
+  line(ctx, curve(A, bceRaw, zr, 1200), c.miss, 2.2, [7, 4]);
+  ctx.restore();
+  dot(ctx, A.X(S4c.z), A.Y(bceLogit(S4c.z)), 5.5, c.ok, c.bg); dot(ctx, A.X(S4c.z), A.Y(bceRaw(S4c.z)), 5.5, c.miss, c.bg);
+  const lx = B.l + B.w - 6, ly = B.t + 34;
+  txt(ctx, tr("— BCEWithLogitsLoss(z): 맞는 값", "— BCEWithLogitsLoss(z): right value"), lx, ly, { color: c.ok, size: 11, w: "700", align: "right" });
+  txt(ctx, tr("- - BCELoss(torch.sigmoid(z))", "- - BCELoss(torch.sigmoid(z))"), lx, ly + 16, { color: c.miss, size: 11, w: "700", align: "right" });
+});
+function upd4c() {
+  paint(F4c);
+  const z = S4c.z, p = sig32(z), r = bceRaw(z), g = bceLogit(z);
+  const ez = "e" + SUP(Math.round(-z)), why = p === 0 ? tr(`${ez} ≈ ${sci(Math.exp(-z))} > float32 최대 3.4×10³⁸ → ∞ → 1/(1 + ∞) = 0`, `${ez} ≈ ${sci(Math.exp(-z))} > float32 maximum 3.4×10³⁸ → ∞ → 1/(1 + ∞) = 0`) : "";
+  $("r4c").textContent = tr(`z = ${fx(z, 0)}: float32 torch.sigmoid(z) = ${p === 0 ? "0" : sci(p)}${why ? "  (" + why + ")" : ""}\nBCELoss(sigmoid(z)) = ${fx(r, r < 10 ? 4 : 1)}${p === 0 ? "  ← ln 0 대신 −100으로 잘라 낸 값 (틀림)" : ""}\nBCEWithLogitsLoss(z) = ${fx(g, g < 10 ? 4 : 1)}  ← ln(1 + ${ez}), 맞는 값`,
+    `z = ${fx(z, 0)}: float32 torch.sigmoid(z) = ${p === 0 ? "0" : sci(p)}${why ? "  (" + why + ")" : ""}\nBCELoss(sigmoid(z)) = ${fx(r, r < 10 ? 4 : 1)}${p === 0 ? "  ← ln 0 cut off at −100 (wrong)" : ""}\nBCEWithLogitsLoss(z) = ${fx(g, g < 10 ? 4 : 1)}  ← ln(1 + ${ez}), the right value`);
+}
+bindRange("i4cz", "o4cz", v => fx(v, 0), v => { S4c.z = v; upd4c(); });
+
+/* ================= 5절 둘째 그림: z-score (또는 min-max)를 두 단계로 (2026-12-24) =================
+   Section 5, second figure: z-score (or min-max) in two steps (2026-12-24)
+   아래 등고선 그림과 같은 data X5 (100점, x₂가 x₁보다 5배 크다). 단계 0 원래 → 1 빼기 → 2 나누기. 눈금은 data에 맞춰 같이 줄어든다
+   The same data X5 as the contour figure below (100 points, x₂ 5× larger than x₁). Stage 0 original → 1 subtract → 2 divide. The axis zooms with the data */
+const ST5 = [0, 1].map(j => { const v = X5.map(r => r[j]); return { mu: meanOf(v), sd: sdOf(v), lo: Math.min(...v), hi: Math.max(...v) }; });
+const JIT5 = (() => { const r = makeRng(51); return X5.map(() => r.u() * 2 - 1); })();
+const S5b = { mode: "z", stage: 0, from: 0, t: 1, timer: 0 };
+function val5b(v, j, s) { const S = ST5[j], z = S5b.mode === "z"; if (s === 0) return v; const a = v - (z ? S.mu : S.lo); return s === 1 ? a : a / (z ? S.sd : S.hi - S.lo); }
+const F5b = fig("cv5b", w => (w >= 560 ? 250 : 270), (ctx, w, h, c) => {
+  const e = S5b.t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * S5b.t) : 1, zmode = S5b.mode === "z";
+  const V = [0, 1].map(j => X5.map(r => { const a = val5b(r[j], j, S5b.from), b = val5b(r[j], j, S5b.stage); return a + (b - a) * e; }));
+  const all = V[0].concat(V[1]), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 0.1, xr = [lo0 - pad, hi0 + pad];
+  const wide = w >= 560, lw = wide ? 150 : 40, B = { l: lw, t: wide ? 48 : 66, w: w - lw - 16, h: h - (wide ? 96 : 110) };
+  const X = v => B.l + (v - xr[0]) / (xr[1] - xr[0]) * B.w, rows = [B.t + B.h * 0.27, B.t + B.h * 0.77], col = [c.sig, c.miss];
+  const stepName = zmode ? [tr("원래 값 x", "original x"), tr("① x − μ (평균 빼기)", "① x − μ (subtract the mean)"), tr("② (x − μ) ÷ σ (z-score)", "② (x − μ) ÷ σ (z-score)")] : [tr("원래 값 x", "original x"), tr("① x − min", "① x − min"), tr("② (x − min) ÷ (max − min)", "② (x − min) ÷ (max − min)")];
+  panelTitle(ctx, c, tr(`feature마다 값 100개, 같은 눈금: ${stepName[S5b.t < 1 ? S5b.from : S5b.stage]}`, `100 values per feature, one shared axis: ${stepName[S5b.t < 1 ? S5b.from : S5b.stage]}`), 8, 18);
+  ticksR(xr[0], xr[1], w >= 560 ? 8 : 5).forEach(v => { line(ctx, [[X(v), B.t - 6], [X(v), B.t + B.h]], c.line, 1); txt(ctx, fmtNum(v), X(v), B.t + B.h + 15, { color: c.muted, size: 10.5, mono: true, align: "center" }); });
+  if (xr[0] < 0 && xr[1] > 0) line(ctx, [[X(0), B.t - 6], [X(0), B.t + B.h]], c.muted, 1.4);
+  [0, 1].forEach(j => {
+    const y = rows[j], v = V[j], m = meanOf(v), s = sdOf(v), mn = Math.min(...v), mx = Math.max(...v);
+    txt(ctx, j ? "x₂" : "x₁", 10, y + 5, { color: col[j], size: 15, w: "700" });
+    const stat = zmode ? `μ ${fx(m, 2)}  σ ${fx(s, 2)}` : `${fx(mn, 2)} ~ ${fx(mx, 2)}`;
+    if (wide) txt(ctx, stat, 34, y + 4, { color: col[j], size: 11.5, w: "600", mono: true }); else txt(ctx, stat, B.l, y - 30, { color: col[j], size: 11, w: "600", mono: true });
+    v.forEach((a, i) => { ctx.globalAlpha = 0.7; dot(ctx, X(a), y + JIT5[i] * 10, 2.6, col[j]); ctx.globalAlpha = 1; });
+    if (zmode) {
+      line(ctx, [[X(m), y - 18], [X(m), y + 16]], c.ink, 2);
+      line(ctx, [[X(m - s), y - 22], [X(m + s), y - 22]], col[j], 1.6, [4, 3]);
+      [m - s, m + s].forEach(q => line(ctx, [[X(q), y - 26], [X(q), y - 18]], col[j], 1.6));
+    } else {
+      line(ctx, [[X(mn), y - 22], [X(mx), y - 22]], col[j], 1.6, [4, 3]);
+      [mn, mx].forEach(q => line(ctx, [[X(q), y - 26], [X(q), y - 18]], col[j], 1.6));
+    }
+  });
+  txt(ctx, zmode ? tr("세로선 = 평균 μ, 점선 = μ ± σ", "vertical line = mean μ, dashed = μ ± σ") : tr("점선 = 가장 작은 값 ~ 가장 큰 값", "dashed = smallest to largest value"), w >= 560 ? B.l + B.w : 8, w >= 560 ? 18 : 35, { color: c.muted, size: 10.5, align: w >= 560 ? "right" : "left" });
+});
+function upd5b() {
+  paint(F5b);
+  const s = S5b.stage, zmode = S5b.mode === "z", A = ST5[0], Bq = ST5[1];
+  const ko = zmode ? [`원래 값: x₁ 평균 ${fx(A.mu)}, standard deviation ${fx(A.sd)} · x₂ 평균 ${fx(Bq.mu)}, standard deviation ${fx(Bq.sd)}\n→ x₂가 x₁보다 약 ${fx(Bq.sd / A.sd, 1)}배 넓게 퍼져 있다`,
+    `① x − μ: 두 feature 모두 평균 0. 퍼짐 (standard deviation ${fx(A.sd)}, ${fx(Bq.sd)})은 그대로`,
+    `② (x − μ) ÷ σ: 두 feature 모두 평균 0, standard deviation 1 → 크기가 같아졌다 (아래 등고선 그림의 z-score 쪽: 둥근 골짜기)`]
+    : [`원래 값: x₁ ${fx(A.lo)} ~ ${fx(A.hi)}, x₂ ${fx(Bq.lo)} ~ ${fx(Bq.hi)}`, `① x − min: 가장 작은 값이 0 (x₁ 0 ~ ${fx(A.hi - A.lo)}, x₂ 0 ~ ${fx(Bq.hi - Bq.lo)})`, `② ÷ (max − min): 두 feature 모두 0 ~ 1`];
+  const en = zmode ? [`original: x₁ mean ${fx(A.mu)}, standard deviation ${fx(A.sd)} · x₂ mean ${fx(Bq.mu)}, standard deviation ${fx(Bq.sd)}\n→ x₂ spreads about ${fx(Bq.sd / A.sd, 1)} times wider than x₁`,
+    `① x − μ: both features now have mean 0. The spread (standard deviation ${fx(A.sd)}, ${fx(Bq.sd)}) is unchanged`,
+    `② (x − μ) ÷ σ: both features have mean 0 and standard deviation 1 → the same size (contour figure below, z-score side: a round valley)`]
+    : [`original: x₁ ${fx(A.lo)} to ${fx(A.hi)}, x₂ ${fx(Bq.lo)} to ${fx(Bq.hi)}`, `① x − min: the smallest value becomes 0 (x₁ 0 to ${fx(A.hi - A.lo)}, x₂ 0 to ${fx(Bq.hi - Bq.lo)})`, `② ÷ (max − min): both features now run 0 to 1`];
+  $("r5b").textContent = tr(ko[s], en[s]);
+  const nextKo = zmode ? ["① 평균 빼기", "② standard deviation으로 나누기", "처음으로"] : ["① min 빼기", "② (max − min)으로 나누기", "처음으로"];
+  const nextEn = zmode ? ["① Subtract the mean", "② Divide by the standard deviation", "Back to the start"] : ["① Subtract the min", "② Divide by (max − min)", "Back to the start"];
+  $("b5bstep").textContent = tr(nextKo[s], nextEn[s]);
+}
+function go5b(to) {
+  stopRun(S5b);
+  S5b.from = S5b.stage; S5b.stage = to; S5b.t = 0;
+  if (reduceMotion) { S5b.t = 1; upd5b(); return; }
+  // 20칸 × 40 ms = 0.8초 동안 옮긴다 / move over 20 frames × 40 ms = 0.8 s
+  runSteps(S5b, 20, () => { S5b.t = Math.min(1, S5b.t + 1 / 20); paint(F5b); if (S5b.t >= 1) return false; }, 40, () => { S5b.t = 1; upd5b(); });
+  upd5b();
+}
+$("b5bstep").addEventListener("click", () => go5b((S5b.stage + 1) % 3));
+bindSeg("g5b", v => { stopRun(S5b); S5b.mode = v; S5b.stage = 0; S5b.from = 0; S5b.t = 1; upd5b(); });
+
 // 처음 그리기
 // First paint
 upd1(); upd2(); upd3(); upd5(); batch6(); upd6(); reset7();
+reset2b(); traj3b(); upd3b(); upd4b(); upd4c(); upd5b();
 repaintAll();

@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · CHAPTER 12</p>
   <h1>CNN - II</h1>
   <p class="topic">Transfer learning and style transfer</p>
-  <p class="lead">Borrowing the body of a network that is already trained and using it on a new problem (transfer learning); the residual connection that made very deep CNNs possible; and style transfer, which moves a picture's style (its pattern) using feature statistics (the Gram matrix).</p>
+  <p class="lead">Borrowing a network that is already trained to solve a new problem that has few labels (transfer learning).</p>
+  <ol class="plain leadlist">
+    <li><b>Borrow</b>: what transfer learning is, what to freeze when, and how much it helps with little data (sections 1–2)</li>
+    <li><b>Big CNNs</b>: AlexNet, VGG, ResNet and the residual connection; borrowing ResNet-18 and VGG-16 trained on ImageNet (sections 3–4)</li>
+    <li><b>Try</b>: check two of the ideas in code in Colab (section 8). Section 9 is the summary</li>
+    <li><b>Further</b> (<span class="adv">Advanced</span>): autoencoder pretraining, the Gram matrix, style transfer (sections 5–7). For a fast read: sections 1–4 → 8 → 9</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Sections marked <span class="adv">Advanced</span> (5, 6, 7) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: borrowing a body, famous CNNs and residuals, large pretrained networks, autoencoder pretraining, the Gram matrix" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: borrowing a body, big CNNs and residuals, borrowing ResNet and VGG, the Colab lab, and the Advanced sections: autoencoder pretraining, the Gram matrix, style transfer" style="font-family: var(--sans);">
       <defs><marker id="m12-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
-      <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><rect x="24" y="52" width="58" height="32" rx="4" fill="var(--surface)" stroke="var(--sig)"/><text x="53" y="72" font-size="11" text-anchor="middle" fill="var(--sig)">🔒 body</text><rect x="88" y="52" width="26" height="32" rx="4" fill="var(--wash)" stroke="var(--miss)"/><text x="101" y="72" font-size="10" text-anchor="middle" fill="var(--miss)">new</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Borrow a body</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 1–2</text></g></a>
-      <a href="#s3"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="62" width="22" height="18" fill="var(--sigwash)" stroke="var(--sig)"/><rect x="76" y="62" width="22" height="18" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M62 71H76" stroke="var(--muted)" marker-end="url(#m12-arrow)"/><path d="M34 71C34 44 104 44 104 71" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#m12-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Residual</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 3</text></g></a>
-      <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><rect x="30" y="74" width="16" height="14" fill="var(--muted)" opacity="0.6"/><rect x="54" y="52" width="16" height="36" fill="var(--sig)" opacity="0.8"/><rect x="78" y="48" width="16" height="40" fill="var(--ok)" opacity="0.8"/><rect x="102" y="54" width="16" height="34" fill="var(--vio)" opacity="0.8"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Borrow ResNet, VGG</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
-      <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M28 50L56 62V76L28 88Z" fill="var(--surface)" stroke="var(--sig)"/><path d="M84 50L60 62V76L84 88Z" fill="var(--surface)" stroke="var(--line)" stroke-dasharray="3 3"/><path d="M88 69H100" stroke="var(--muted)" marker-end="url(#m12-arrow)"/><rect x="102" y="58" width="14" height="22" fill="var(--wash)" stroke="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ AE pretraining</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 5</text></g></a>
-      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--vio)"><rect x="44" y="48" width="14" height="14" opacity="0.7"/><rect x="60" y="48" width="14" height="14" opacity="0.35"/><rect x="76" y="48" width="14" height="14" opacity="0.1"/><rect x="44" y="64" width="14" height="14" opacity="0.35"/><rect x="60" y="64" width="14" height="14" opacity="0.7"/><rect x="76" y="64" width="14" height="14" opacity="0.35"/><rect x="44" y="80" width="14" height="14" opacity="0.1"/><rect x="60" y="80" width="14" height="14" opacity="0.35"/><rect x="76" y="80" width="14" height="14" opacity="0.7"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Gram matrix</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 6</text></g></a>
-      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m12-arrow)"/><path d="M304 85H318" marker-end="url(#m12-arrow)"/><path d="M456 85H470" marker-end="url(#m12-arrow)"/><path d="M608 85H622" marker-end="url(#m12-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Style transfer: content from one picture, pattern (Gram matrix) from another → gradient descent on the pixels</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="172" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><rect x="42" y="52" width="58" height="32" rx="4" fill="var(--surface)" stroke="var(--sig)"/><text x="71" y="72" font-size="11" text-anchor="middle" fill="var(--sig)">🔒 body</text><rect x="106" y="52" width="26" height="32" rx="4" fill="var(--wash)" stroke="var(--miss)"/><text x="119" y="72" font-size="10" text-anchor="middle" fill="var(--miss)">new</text><text x="86" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Borrow a body</text><text x="86" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">freeze, new head · sections 1–2</text></g></a>
+      <a href="#s3"><g transform="translate(208,0)"><rect y="36" width="172" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="58" y="62" width="22" height="18" fill="var(--sigwash)" stroke="var(--sig)"/><rect x="94" y="62" width="22" height="18" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M80 71H94" stroke="var(--muted)" marker-end="url(#m12-arrow)"/><path d="M52 71C52 44 122 44 122 71" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#m12-arrow)"/><text x="86" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Big CNNs, residual</text><text x="86" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">AlexNet, VGG, ResNet · section 3</text></g></a>
+      <a href="#s4"><g transform="translate(400,0)"><rect y="36" width="172" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><rect x="48" y="74" width="16" height="14" fill="var(--muted)" opacity="0.6"/><rect x="72" y="52" width="16" height="36" fill="var(--sig)" opacity="0.8"/><rect x="96" y="48" width="16" height="40" fill="var(--ok)" opacity="0.8"/><rect x="120" y="54" width="16" height="34" fill="var(--vio)" opacity="0.8"/><text x="86" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Borrow ResNet, VGG</text><text x="86" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">CIFAR10 · section 4</text></g></a>
+      <a href="#s8"><g transform="translate(592,0)"><rect y="36" width="172" height="98" rx="8" fill="var(--surface)" stroke="var(--miss)"/><rect x="52" y="46" width="68" height="42" rx="4" fill="var(--surface)" stroke="var(--miss)"/><path d="M60 52L72 59L60 66Z" fill="var(--miss)"/><path d="M78 57H112M78 65H104M60 76H112" stroke="var(--miss)" stroke-width="1.6"/><text x="86" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Colab lab</text><text x="86" y="124" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 8</text></g></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M188 85H206" marker-end="url(#m12-arrow)"/><path d="M380 85H398" marker-end="url(#m12-arrow)"/><path d="M572 85H590" marker-end="url(#m12-arrow)"/></g>
+      <rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><text x="30" y="172" font-size="12.5" font-weight="700" fill="var(--vio)">Advanced</text><text x="30" y="190" font-size="10.5" fill="var(--muted)">can be skipped</text>
+      <a href="#s5"><rect x="184" y="156" width="184" height="40" rx="6" fill="var(--surface)" stroke="var(--vio)"/><text x="276" y="172" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ AE pretraining</text><text x="276" y="188" font-size="10.5" text-anchor="middle" fill="var(--vio)">no labels first · section 5</text></a>
+      <a href="#s6"><rect x="376" y="156" width="184" height="40" rx="6" fill="var(--surface)" stroke="var(--vio)"/><text x="468" y="172" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Gram matrix</text><text x="468" y="188" font-size="10.5" text-anchor="middle" fill="var(--vio)">pattern as numbers · section 6</text></a>
+      <a href="#s7"><rect x="568" y="156" width="184" height="40" rx="6" fill="var(--surface)" stroke="var(--vio)"/><text x="660" y="172" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Style transfer</text><text x="660" y="188" font-size="10.5" text-anchor="middle" fill="var(--vio)">gradient descent on pixels · section 7</text></a>
     </svg>
   </div>
 </header>
@@ -37,6 +45,20 @@
 <section id="s1">
   <h2 data-short="Transfer learning"><span class="no">1</span>Transfer learning: what, why and when</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if there are only a few hundred labelled pictures? Can we borrow a network that already learned from other data?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>body</dt><dd>(also called the backbone). The layers before the head; they pull features out of the picture.</dd>
+    <dt>head</dt><dd>The last layer, attached after the body. It gives a score per class.</dd>
+    <dt>source, target</dt><dd>Source data = the data the network learned first (e.g. ImageNet). Target data = the data of the new problem.</dd>
+    <dt>freeze</dt><dd>With <code>requires_grad = False</code> those weights do not change during training (chapter 9, section 8).</dd>
+    <dt>fine-tune</dt><dd>Start from the borrowed weights and train the whole network further, usually with a small learning rate.</dd>
+    <dt>ImageNet</dt><dd>Photos in 1000 classes, about 1.28 million training images. The standard data for training big CNNs.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Train the whole network on the source data (big data).</li>
+    <li>Copy the body's weights. Attach a new head sized for the number of classes in your problem.</li>
+    <li>With few labels, freeze the body and train only the new head → few parameters are trained, so little data is enough.</li>
+    <li>With plenty of labels, also train the body a little further (fine-tune).</li>
+  </ol></div>
   <div class="stage">
     <svg viewBox="0 0 700 190" role="img" aria-label="Transfer learning: freeze a body trained on big data and train only a new head" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m12-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -58,7 +80,27 @@
       </g>
     </svg>
   </div>
-  <p class="say">In words: early layers learn things every picture uses, such as edges and textures; late layers learn what fits only that data. So borrow the early layers and attach a new end (head). Fine-tuning = starting from the borrowed weights and training the whole network further (usually with a small learning rate).</p>
+  <div class="say"><p class="tag">WHY BORROWING WORKS</p><ul class="plain">
+    <li>Early layers learn things every photo uses: edges, colours, textures.</li>
+    <li>Late layers learn what is tuned to separating the source data's classes.</li>
+    <li>So borrow the early layers and attach a new end (head). If the new data is very different from the first data, borrow only the early layers.</li>
+    <li>Similar or different = compared with the data learned first (e.g. ImageNet photos → your own photos is similar; photos → X-rays is different).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>ResNet-18 = an 18-layer CNN trained on ImageNet (sections 3–4). Its conv layers are drawn as five groups (stem, layer1–4). The number under a group = its parameter count; the small text in a group = roughly what it responds to.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press the four cases in turn: each group switches between 🔒 frozen (blue), trained (green) and removed (dashed), and the number of trained parameters changes.</li>
+        <li><b>Little, similar</b>: only the new head's 5,130 parameters are trained. <b>Much, similar</b>: all 11,181,642.</li>
+        <li>The bar at the bottom: each group's length is proportional to its parameter count. The last group, layer4, alone takes 75.1%.</li>
+      </ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g1c"><span>my data</span><button type="button" data-v="fs" aria-pressed="true">little, similar</button><button type="button" data-v="fd" aria-pressed="false">little, different</button><button type="button" data-v="ms" aria-pressed="false">much, similar</button><button type="button" data-v="md" aria-pressed="false">much, different</button></div></div>
+    <canvas id="cv1" aria-label="ResNet-18's five groups and a new head: for each case, the frozen groups and the number of trained parameters"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
   <div class="codebox"><pre><code># body = the conv part of chapter 11's CNN (output 16×7×7 = 784 numbers)
 for p in body.parameters():
     p.requires_grad = False            # freeze the body (chapter 9, section 8)
@@ -71,7 +113,26 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
 <section id="s2">
   <h2 data-short="MNIST ↔ FMNIST"><span class="no">2</span>MNIST ↔ FMNIST: transfer with little data</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does a CNN body learned on digits (MNIST) help when training on 500 clothing pictures (FMNIST)? Which layers should be frozen?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>MNIST</dt><dd>Handwritten digit pictures, 10 classes, 28 × 28 greyscale, 60,000 for training (chapter 8).</dd>
+    <dt>FMNIST</dt><dd><b>Fashion-MNIST</b>. Pictures of clothes, shoes and bags, 10 classes, 28 × 28 greyscale like MNIST, 60,000 for training (chapter 11, section 9).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">HOW THE EXPERIMENT RUNS</p><ol class="plain">
+    <li>Train chapter 11's small CNN (two convs + a head) on all of the source data (MNIST).</li>
+    <li>Copy the weights of the two convs. The head (Linear 784 → 10) is new, with random weights.</li>
+    <li>Retrain on the target data (500 FMNIST images, 50 per class) for 40 epochs, choosing per layer whether to freeze it.</li>
+    <li>Measure the accuracy on the 10,000 FMNIST test images. Do it 3 times and average.</li>
+    <li>Compare: the same thing starting from random weights. And the other direction, FMNIST → MNIST.</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>With <b>borrowed</b> values, freeze layer 1 and layer 2 one at a time: the four green bars are almost the same height (79.5–79.9%).</li>
+        <li>Switch to <b>random</b> and freeze both: only the head is trained, and it drops to 72.0%.</li>
+        <li>Switch the direction to <b>FMNIST → MNIST</b>: for the same freezing, borrowed values are always above random ones, and a random body with both layers frozen is the lowest (84.1%).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g2d"><span>direction</span><button type="button" data-v="mnist_fmnist" aria-pressed="true">MNIST → FMNIST</button><button type="button" data-v="fmnist_mnist" aria-pressed="false">FMNIST → MNIST</button></div>
       <div class="seg" id="g2i"><span>start</span><button type="button" data-v="pre" aria-pressed="true">borrowed</button><button type="button" data-v="rand" aria-pressed="false">random</button></div>
@@ -82,9 +143,16 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
   <div class="calc">
-    <p class="h">RESULTS: chapter 11's CNN. Trained on all of the source data (learned first) → retrained on 500 images of the target data (the new problem; 50 per class) for 40 epochs, 10,000 test images, mean of 3 runs</p>
+    <p class="h">RESULTS: test accuracy, mean of 3 runs</p>
     <div class="eq" data-tex="\begin{aligned} \text{MNIST} \to \text{FMNIST}&: \text{borrowed } \Cg{79.5\%} \quad \text{random } 77.9\% \\ &\phantom{:} \text{random body frozen } \Cr{72.0\%} \\ &\phantom{:} \text{all 60,000 labelled: } 87.9\% \\ \text{FMNIST} \to \text{MNIST}&: \text{borrowed } \Cg{92.8\%} \quad \text{random } 91.5\% \\ &\phantom{:} \text{random body frozen } \Cr{84.1\%} \\ &\phantom{:} \text{all 60,000 labelled: } 98.6\% \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> Borrowing is 1–2 points better: the edges and strokes a small body learns serve both digits and clothes, but the two datasets differ a lot (section 1's 'little data, different'), so the gain is small. Which layers to freeze? For MNIST → FMNIST, with borrowed values every freezing choice gives 79.5–79.9%, and that 0.4-point spread is about the size of the run-to-run spread (SD 0.4–0.6 points), so it means nothing. Freezing random values hurts: layer 2 only 77.3%, layer 1 only 76.6%, both 72.0%. Even so, 72.0% comes from training only the head (7,850 parameters): random convolutions still make usable features. The bigger the body and the source data, the bigger the gain (section 4).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Borrowing beats random by 1–2 points (MNIST → FMNIST 79.5% vs 77.9%).</li>
+      <li>Why the gain is small: the edges and strokes a small body learns serve both digits and clothes, but the two datasets differ a lot (section 1's 'little data, different').</li>
+      <li>With borrowed values every freezing choice gives 79.5–79.9%. That 0.4-point spread is about the size of the run-to-run spread (SD 0.4–0.6 points), so it means nothing.</li>
+      <li>Freezing random values hurts: layer 2 only 77.3%, layer 1 only 76.6%, both 72.0%.</li>
+      <li>Even so, 72.0% comes from training only the head (7,850 parameters): random convolutions still make usable features.</li>
+      <li>The bigger the body and the source data, the bigger the gain (section 4).</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> With little data a borrowed body beats a random one. How much depends on how big and how similar the source data and body are.</p>
 </section>
@@ -93,6 +161,12 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
 <section id="s3">
   <h2 data-short="AlexNet, VGG, ResNet"><span class="no">3</span>Famous CNN architectures: AlexNet, VGG, ResNet</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Which large CNNs can we borrow, and how did they manage to get so deep?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>fc</dt><dd>fully-connected layer (nn.Linear). Every input connects to every output.</dd>
+    <dt>VGG</dt><dd><b>Visual Geometry Group</b> (a lab at the University of Oxford). The name of the CNN that lab built.</dd>
+    <dt>ResNet</dt><dd><b>residual network</b>. A CNN that uses the h + f(h) shortcut below.</dd>
+    <dt>shortcut</dt><dd>A path that skips layers and adds the input unchanged to the output.</dd>
+  </dl></div>
   <div class="tbl"><table>
     <thead><tr><th>Name (year)</th><th>Depth = conv + fc</th><th class="num">Parameters</th><th>Key idea</th></tr></thead>
     <tbody>
@@ -101,18 +175,60 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
       <tr><td>ResNet-18 (2015)</td><td>17&nbsp;+&nbsp;1&nbsp;=&nbsp;18</td><td class="num">11,689,512</td><td>Residual connection h + f(h); trained with up to 152 layers on ImageNet</td></tr>
     </tbody>
   </table></div>
-  <p class="say">Parameter counts come from building the torchvision structures without downloading trained weights. Depth is the number of layers with weights; it is the number in the names (VGG-16, ResNet-18; ResNet does not count the three 1×1 convs on its shortcuts). fc = fully-connected layer (nn.Linear).</p>
+  <div class="say"><p class="tag">HOW TO READ THE TABLE</p><ul class="plain">
+    <li>Depth = the number of layers with weights. It is the number in the names (VGG-16, ResNet-18).</li>
+    <li>ResNet does not count the three 1×1 convs on its shortcuts (20 convs = 17 on the main path + 3 shortcuts).</li>
+    <li>The parameter counts come from building the torchvision structures without downloading trained weights.</li>
+  </ul></div>
+  <div class="say"><p class="tag">WHERE THE PARAMETERS ARE</p><ul class="plain">
+    <li>A conv layer has k × k × (input channels) × (output channels) + bias. The picture size does not matter.</li>
+    <li>An fc layer has (inputs) × (outputs) + bias. VGG-16's first fc takes 512 × 7 × 7 = 25,088 inputs, so it has 25,088 × 4,096 + 4,096 = 102,764,544.</li>
+    <li>That is why 96.0% of AlexNet's parameters and 89.4% of VGG-16's sit in their three fc layers.</li>
+    <li>ResNet-18 averages its last feature map (7 × 7 cells) per channel and feeds only 512 numbers to its fc → the fc has 513,000, just 4.4% of the total.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Switch between the three networks: one bar = one layer with weights, height = parameter count. Blue = conv, orange = fc, grey = ResNet's 1×1 shortcut convs.</li>
+        <li>VGG-16: the first fc (fc6) alone is 74.3% of the total. Pick a layer with the layer slider (or click a bar) to see its formula.</li>
+        <li>ResNet-18: the orange bar is short. Its late convs (512 → 512) are the big ones instead.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g3n"><span>network</span><button type="button" data-v="AlexNet" aria-pressed="false">AlexNet</button><button type="button" data-v="VGG-16" aria-pressed="true">VGG-16</button><button type="button" data-v="ResNet-18" aria-pressed="false">ResNet-18</button></div>
+      <label>layer <input type="range" id="i3l" min="1" max="16" step="1" value="14"><output id="o3l"></output></label>
+    </div>
+    <canvas id="cv3b" aria-label="Parameters per layer of AlexNet, VGG-16 and ResNet-18, and the shares of conv and fc"></canvas>
+    <div class="read" id="r3b" aria-live="polite"></div>
+  </div>
   <div class="eq" data-tex="\begin{gathered} \text{plain}: \Cr{h_{l+1}} = f(h_l) \qquad \text{residual}: \Cg{h_{l+1}} = h_l + f(h_l) \\ \Rightarrow\; \text{for the residual: } \frac{\partial h_{l+1}}{\partial h_l} = \Cg{I} + \frac{\partial f}{\partial h_l} \end{gathered}"></div>
   <ul class="legend"><li><b><span class="mi" data-tex="h_l">h_l</span></b> the output of layer l (a vector of 32 numbers)</li><li><b><span class="mi" data-tex="f(h) = \tanh(Wh)">f(h) = tanh(Wh)</span></b> what one layer computes (W = that layer's weights)</li><li><b><span class="mi" data-tex="\partial h_{l+1} / \partial h_l">∂h(l+1)/∂h(l)</span></b> how much <span class="mi" data-tex="h_{l+1}">h(l+1)</span> changes when <span class="mi" data-tex="h_l">h_l</span> changes a little. A vector differentiated by a vector gives a 32×32 matrix; each time the gradient goes back through one layer it is multiplied by this matrix (its transpose)</li><li class="c-ok"><b>I</b> the identity matrix (multiplying by it changes nothing, like the number 1). The term through which the shortcut (adding <span class="mi" data-tex="h_l">h_l</span> unchanged) passes the gradient on unchanged (×1)</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>The gradient travels from the output side to the input side, back through one layer at a time, and is multiplied at each layer (chapter 3, section 6, backpropagation).</li>
+    <li>Plain layers: if each pass multiplies by a number below 1, after 30 passes it is almost 0 (vanishing gradient, chapter 2, section 9).</li>
+    <li>Residual: what is multiplied is I + (something small), i.e. "1 + a small number". Even 30 multiplications do not make it vanish.</li>
+  </ol></div>
   <div class="calc">
     <p class="h">RESULTS: width 32 (h has 32 numbers), 30 tanh layers, factor by which the gradient changes from layer 30 back to layer 0 (mean of 5 random draws; the same calculation as the figure)</p>
     <p>The weights are random numbers with mean 0 and the standard deviation (SD) given below. SD 1/√32 is chapter 9's Xavier value: √(2/(32 + 32)) = √(1/32) = 1/√32.</p>
     <div class="eq" data-tex="\begin{aligned} \text{SD } 0.5/\sqrt{32}&: \text{plain } \Cr{\approx 5.8 \times 10^{-10}} \quad \text{residual } \Cg{\approx 5.3} \\ \text{SD } 1/\sqrt{32}&: \text{plain } \approx 0.092 \quad \text{residual } \approx 15 \end{aligned}"></div>
     <p>To see the average factor per layer, take the 30th root (multiplied 30 times, it gives the factor above):</p>
     <div class="eq" data-tex="\begin{aligned} \text{per layer (SD } 0.5/\sqrt{32})&: \text{plain } (5.8 \times 10^{-10})^{1/30} \approx \Cr{0.49} \\ &\phantom{:} \text{residual } 5.3^{1/30} \approx \Cg{1.06} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> In a plain stack the gradient roughly halves at every layer (×0.49), so after 30 multiplications it is gone (chapter 9, initialization). With residuals, thanks to I, each layer multiplies it by "1 + a small number" (here ×1.06), so the gradient reaches the input side even in deep networks. It can grow slowly, though (about ×15 at SD 1/√32; chapter 2, exploding gradient).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>In a plain stack the gradient roughly halves at every layer (×0.49), so after 30 multiplications it is gone (chapter 9, initialization).</li>
+      <li>With residuals, thanks to I, each layer multiplies it by "1 + a small number" (here ×1.06), so the gradient reaches the input side even in deep networks.</li>
+      <li>It can grow slowly, though (about ×15 at SD 1/√32; chapter 2, exploding gradient).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Set the slider to 0.3–0.75: for plain layers (red) the gradient vanishes towards the input side (layer 0). For residuals (green) it does not shrink; it even grows a little.</li>
+        <li>Set the slider to 1.25–2: now both grow towards the input side (exploding gradient).</li>
+      </ol>
+    </div>
     <div class="ctl"><label>weight SD × √32 <input type="range" id="i3s" min="0.3" max="2" step="0.05" value="0.5"><output id="o3s"></output></label></div>
     <canvas id="cv3" aria-label="Gradient size at every layer: plain and residual"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
@@ -124,14 +240,51 @@ opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=1e
 <section id="s4">
   <h2 data-short="ResNet, VGG transfer"><span class="no">4</span>Transfer with ResNet-18 and VGG-16 (CIFAR10)</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Borrowing a large network trained on ImageNet, how well can we do with only 5,000 photos?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>CIFAR10</dt><dd>32 × 32 colour photos in 10 classes (aeroplane, car, bird, cat …). Chapter 11, section 9.</dd>
+    <dt>stride</dt><dd>How many cells the kernel moves at a time (chapter 11, section 3). With stride 2 the output's width and height roughly halve.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">SETTINGS</p><ol class="plain">
+    <li>Data: CIFAR10, 5,000 training images (500 per class), 2,000 test images.</li>
+    <li>Small CNN (chapter 11 section 6's CIFAR10 CNN, 136,874 parameters): the 32×32 images as they are, trained from scratch for 30 epochs.</li>
+    <li>ResNet-18 and VGG-16 frozen: the images are enlarged to 224×224 and normalised the ImageNet way (below). The body is frozen and only the last Linear trains, for 60 epochs.</li>
+    <li>ResNet-18 fine-tuned: everything trains at 112×112 (half of 224, to save compute) for 4 epochs (lr 10⁻⁴).</li>
+  </ol></div>
   <div class="stage">
     <canvas id="cv4" aria-label="CIFAR10 with 5,000 images: test accuracy of a small CNN from scratch, ResNet-18 and VGG-16"></canvas>
   </div>
   <div class="calc" id="c4">
-    <p class="h">RESULTS AND SETTINGS</p>
-    <p>CIFAR10, 5,000 training images (500 per class), 2,000 test images. The small CNN (chapter 11 section 6's CIFAR10 CNN, 136,874 parameters) trains on the 32×32 images for 30 epochs. ResNet-18 and VGG-16 see the images enlarged to 224×224 and normalised the ImageNet way: each colour channel minus the ImageNet mean (0.485, 0.456, 0.406), divided by the SD (0.229, 0.224, 0.225) (chapter 6's z-score, so the input matches what the network saw in training). The body is frozen and only the last Linear trains, for 60 epochs. Fine-tuning trains everything at 112×112 (half of 224, to save compute) for 4 epochs (lr 10⁻⁴).</p>
+    <p class="h">RESULTS: accuracy on the 2,000 test images</p>
     <div class="eq" data-tex="\begin{aligned} \text{small CNN from scratch}&: \Cr{52.1\%} \\ \text{ResNet-18 frozen}&: \Cg{83.3\%} \qquad \text{fine-tuned}: \Cg{88.3\%} \\ \text{VGG-16 frozen}&: 80.4\% \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> Even with the body frozen and only one final layer trained, it is far better than a small CNN trained from scratch. The features learned from ImageNet's roughly 1.28 million images carry over to CIFAR10 photos.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With the body frozen and only the last layer (5,130 parameters) trained, it is 31.2 points above the small CNN trained from scratch (136,874 parameters).</li>
+      <li>The features learned from ImageNet's roughly 1.28 million images carry over to CIFAR10 photos.</li>
+      <li>Fine-tuning everything lifts it further (83.3% → 88.3%), but then 11,181,642 parameters are trained and the computation is far larger.</li>
+    </ul></div>
+  </div>
+  <div class="say"><p class="tag">MATCH THE INPUT TO WHAT THE NETWORK LEARNED ON</p><ol class="plain">
+    <li>Size: ResNet-18 has five stride-2 steps, so it shrinks width and height by 2⁵ = 32. At 224×224 the last feature map is 7×7; at 32×32 it is 1×1 (figure below).</li>
+    <li>Colour: each channel minus the ImageNet mean (0.485, 0.456, 0.406), divided by the SD (0.229, 0.224, 0.225) (chapter 6's z-score), so the input range matches what the network saw in training.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Change the input size 224 → 112 → 32: each square = the feature map at that stage (sizes relative to 224×224). On the right (below when narrow) = the cells of the last feature map, the output of layer4.</li>
+        <li>At 32×32 as it is, layer4 outputs 1×1, a single cell. At 224×224 it is 7×7 = 49 cells.</li>
+      </ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g4s"><span>input size</span><button type="button" data-v="32" aria-pressed="false">32×32 (CIFAR10 as is)</button><button type="button" data-v="112" aria-pressed="false">112×112</button><button type="button" data-v="224" aria-pressed="true">224×224 (ImageNet size)</button></div></div>
+    <canvas id="cv4b" aria-label="How ResNet-18's feature maps shrink for each input size, and the cells of the last feature map"></canvas>
+    <div class="read" id="r4b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: pixel values 0 and 1 (darkest, brightest) normalised the ImageNet way</p>
+    <div class="eq" data-tex="\begin{aligned} \text{R}&: \tfrac{0 - 0.485}{0.229} \approx -2.12, & \tfrac{1 - 0.485}{0.229} &\approx 2.25 \\ \text{G}&: \tfrac{0 - 0.456}{0.224} \approx -2.04, & \tfrac{1 - 0.456}{0.224} &\approx 2.43 \\ \text{B}&: \tfrac{0 - 0.406}{0.225} \approx -1.80, & \tfrac{1 - 0.406}{0.225} &\approx 2.64 \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Values that were 0–1 become about −2.12 to 2.64. The means and SDs were measured over all ImageNet photos, so ImageNet photos end up with mean 0 and SD 1 per channel.</li>
+      <li>The borrowed network's first conv was trained on inputs in this range. Skip the normalization and a different range goes in than in training.</li>
+    </ul></div>
   </div>
   <div class="codebox"><pre><code>m = torchvision.models.resnet18(weights="IMAGENET1K_V1")
 for p in m.parameters():
@@ -155,7 +308,11 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
   <div class="calc">
     <p class="h">RESULTS: a conv autoencoder trained on 60,000 FMNIST images (no labels) → its encoder + a new head on 500 labelled images</p>
     <div class="eq" data-tex="\begin{aligned} \text{random}&: 77.9\% \\ \text{AE body frozen}&: \Cg{78.5\%} \qquad \text{fine-tuned}: 78.4\% \\ \text{body from MNIST classes}&: 79.5\% \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> In this small experiment the gain is only about half a point (similar in size to the spread across the 3 runs). Features that rebuild well are not necessarily the best for classifying. Today the same idea (learn without labels first) runs with far bigger networks and data and gives large gains (self-supervised learning).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>In this small experiment the gain is only about half a point (77.9% → 78.5%), similar in size to the spread across the 3 runs.</li>
+      <li>Features that rebuild well are not necessarily the best for classifying.</li>
+      <li>Today the same idea (learn without labels first) runs with far bigger networks and data and gives large gains (self-supervised learning).</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Learn first from unlabelled data (pretraining), finish with the few labels. Check the size of the gain by experiment.</p>
 </section>
@@ -171,9 +328,20 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
     <p class="h">WORKED EXAMPLE: 3 feature maps of 4 cells each</p>
     <p>Row i of F is feature map i unrolled. G = F Fᵀ holds the dot products between rows.</p>
     <div class="eq" data-tex="F = \begin{bmatrix} 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & 1 \end{bmatrix} \;\Rightarrow\; G = F F^{\top} = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}"></div>
-    <div class="mean"><b>→ Meaning.</b> One cell: G₁₂ = 1·1 + 0·1 + 1·0 + 0·0 = 1 (feature maps 1 and 2 are on together only at the first position). Summing over every position k throws away "where" and keeps only "what goes with what".</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One cell: G₁₂ = 1·1 + 0·1 + 1·0 + 0·0 = 1. Feature maps 1 and 2 are on together only at the first position.</li>
+      <li>Summing over every position k throws away "where" and keeps only "what goes with what".</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click cells of the feature maps to switch them on and off: the numbers in G change at once. G₁₂ = the number of cells where feature maps 1 and 2 are both on.</li>
+        <li>Press "Shuffle positions" a few times: the cells of all three feature maps are shuffled the same way, so the pictures change but G stays the same.</li>
+        <li>"Reset" goes back to the worked example above (G₁₂ = 1).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b6shuf">Shuffle positions</button>
       <button type="button" id="b6reset">Reset</button>
@@ -191,14 +359,27 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we put one picture's pattern onto another picture's content?</p></div>
   <div class="eq" data-tex="\begin{gathered} L(\Co{x}) = \alpha \, \underbrace{\big\| F^{\text{4\_2}}(\Co{x}) - F^{\text{4\_2}}(\Cb{c}) \big\|^2}_{\text{content}} + \beta \sum_{l} \underbrace{\big\| G^{l}(\Co{x}) - G^{l}(\Cr{s}) \big\|^2}_{\text{style}} \\ \Co{x} \leftarrow \Co{x} - \eta \frac{\partial L}{\partial \Co{x}} \end{gathered}"></div>
   <ul class="legend"><li class="c-sig"><b>c</b> content picture</li><li class="c-fa"><b>s</b> style picture</li><li class="c-miss"><b>x</b> the picture being made (its pixels change)</li><li><b>α, β</b> weights of content and style (here α = 1, β = 10³, 10⁴, 10⁵)</li><li><b><span class="mi" data-tex="F^{\text{4\_2}}">F^4_2</span></b> the feature maps of relu4_2: the ReLU output after the second conv of VGG-16's fourth block</li><li><b><span class="mi" data-tex="G^{l}">G^l</span></b> the Gram matrix of layer l (section 6); l = relu1_1, relu2_1, …, relu5_1 (after the first conv of each block), five layers</li><li><b><span class="mi" data-tex="\|a - b\|^2">‖a − b‖²</span></b> the sum over cells of the squared differences</li><li><b>η</b> learning rate</li></ul>
-  <p class="say">The actual computation scales things down: G is divided by C·H·W (channels × height × width), the differences are averaged (MSE) instead of summed, and the style term is the mean over the five layers. That makes the style term tiny, which is why β is as large as 10³ to 10⁵. x is changed with chapter 7's Adam (lr 0.02) instead of the plain step in the formula.</p>
-  <ol class="try">
+  <div class="say"><p class="tag">STEPS</p><ol class="plain">
     <li>Borrow VGG-16 and freeze it. What is trained is not the network but the pixels of picture x: carrying backpropagation all the way to the input pixels gives ∂L/∂x (the weights stay frozen).</li>
     <li>Content: make a deep layer's feature maps (relu4_2) match c → what is where.</li>
     <li>Style: make the Gram matrices of five layers (relu1_1 to relu5_1) match s → colours and texture.</li>
     <li>Start x from c and change it 300 times with Adam.</li>
-  </ol>
+  </ol></div>
+  <div class="say"><p class="tag">WHAT THE ACTUAL COMPUTATION CHANGES</p><ul class="plain">
+    <li>G is divided by C·H·W (channels × height × width).</li>
+    <li>The differences are averaged (MSE) instead of summed, and the style term is the mean over the five layers.</li>
+    <li>That makes the style term tiny, which is why β is as large as 10³ to 10⁵.</li>
+    <li>x is changed with chapter 7's Adam (lr 0.02) instead of the plain step in the formula.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Raise the β slider from 10³ to 10⁵: the pattern gets stronger and the house fainter.</li>
+        <li>Switch the style between stained glass and waves: the same house takes on different colours and texture.</li>
+        <li>The strip below: iterations 0 (x = c) to 300, the pattern appearing step by step (stained glass, β = 10⁵).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g7s"><span>style</span><button type="button" data-v="0" aria-pressed="true">stained glass</button><button type="button" data-v="1" aria-pressed="false">waves</button></div>
       <label>β <input type="range" id="i7b" min="0" max="2" step="1" value="2"><output id="o7b"></output></label>
@@ -207,40 +388,94 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
     <div class="read" id="r7" aria-live="polite"></div>
     <canvas id="cv7b" aria-label="The pattern appearing over the iterations (stained glass, β = 10⁵, iterations 0 → 300)"></canvas>
   </div>
-  <p class="say">Every picture was drawn by code (the house, the stained glass, the waves; no photos or artworks were used). Size 160×160 pixels.</p>
+  <p class="note">Every picture was drawn by code (the house, the stained glass, the waves; no photos or artworks were used). Size 160×160 pixels.</p>
   <p class="key"><b>One line to remember.</b> Style transfer = gradient descent on the pixels of "content difference + Gram difference", both measured by a frozen CNN.</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="Summary, dictionary"><span class="no">8</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">8</span>Colab lab: a borrowed body and the residual connection</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the two ideas of sections 1 and 3 (freezing and borrowing a body, the residual) ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Build a small network (64 → 32 → 10) that learned digits 0–9 (the source network).</li>
+    <li>Freeze its body and borrow it for a new question, "is it odd?", with 1 label per digit, 10 in all → compare the accuracy and the number of trained parameters with training from scratch (transfer learning).</li>
+    <li>In an MLP with 30 layers, compare the size of the first layer's gradient for plain layers and residual blocks (y = x + F(x)) (the residual connection).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch12-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch12-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>for p in body.parameters():
+    p.requires_grad = False
+count = lambda net: sum(p.numel() for p in net.parameters() if p.requires_grad)
+acc_b, acc_s = [], []
+for seed in range(20):
+    g = np.random.default_rng(seed)
+    pick = [g.choice(np.flatnonzero(d_new == c)) for c in range(10)]
+    test = np.setdiff1d(np.arange(len(d_new)), pick)
+    torch.manual_seed(seed)
+    borrowed = nn.Sequential(body, nn.Linear(32, 2))
+    scratch = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 2))
+    for net, acc in ((borrowed, acc_b), (scratch, acc_s)):
+        train(net, X_new[pick], y_new[pick])
+        acc.append(accuracy(net, X_new[test], y_new[test]))
+print(f"borrowed body + new head: {np.mean(acc_b):.1%}   trained parameters {count(borrowed):,}")
+print(f"from scratch:             {np.mean(acc_s):.1%}   trained parameters {count(scratch):,}")
+print(f"borrowed wins {sum(b &gt; s for b, s in zip(acc_b, acc_s))} of 20 draws")
+# Check: the borrowed one is better by more than 3 points and trains less than a tenth of the parameters
+assert np.mean(acc_b) &gt; np.mean(acc_s) + 0.03 and count(borrowed) &lt; count(scratch) / 10</code></pre></div>
+    <div class="codebox"><pre><code>borrowed body + new head: 82.9%   trained parameters 66
+from scratch:             77.9%   trained parameters 2,146
+borrowed wins 20 of 20 draws</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Data: <code>load_digits</code> (1797 handwritten 8 × 8 digits that ship inside scikit-learn), split in half: 898 source pictures (digit labels) and 899 for the new problem (50.4% odd). Nothing is downloaded.</li>
+    <li>Source network: it gets 96.1% of the other half's digits right. Its body (Linear 64 → 32, ReLU) is what we borrow.</li>
+    <li>Trained parameters: the borrowed one trains only the new head, 32 × 2 + 2 = 66; from scratch trains 64 × 32 + 32 + 66 = 2,146. Trained on the same 10 pictures, the borrowed one is 5.0 points higher and won all 20 of the 20 draws.</li>
+    <li>Residual: after 30 layers, the first layer's gradient size is 2.1×10⁻⁸ for plain layers and 7.6 for residual blocks. The same shape as the figure in section 3.</li>
+    <li>Real transfer learning downloads the weights of a big network trained on ImageNet, such as ResNet-18, as in section 4. This notebook shows the same idea without any download.</li>
+    <li>In "Things to try", train the source on digits 0–4 only and make the new problem "which of 5–9 is it": the borrowed body can even lose to training from scratch, because features learned to tell 0–4 apart do not fit 5–9 well (section 1's table, 'different').</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> With few labels, freeze a borrowed body and train only a new head (66 vs 2,146 parameters). Residual blocks carry the gradient to the first layer even in deep networks.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Transfer</td><td>borrowed body + new head</td><td>–</td></tr>
+      <tr><td>1 Transfer</td><td>borrowed body + new head; the less data, the more you freeze</td><td>little, similar: only 5,130 trained</td></tr>
       <tr><td>2 MNIST ↔ FMNIST</td><td>small body, small gain</td><td>79.5% vs 77.9%</td></tr>
-      <tr><td>3 Famous CNNs</td><td>residuals keep the gradient alive</td><td>ResNet-18: ≈ 11.7M parameters</td></tr>
-      <tr><td>4 ResNet, VGG</td><td>an ImageNet body gives a big gain</td><td>52.1% → 83.3% (CIFAR10)</td></tr>
-      <tr><td>5 AE pretraining</td><td>learn without labels first</td><td>77.9% → 78.5%</td></tr>
-      <tr><td>6 Gram matrix</td><td>feature dot products without position</td><td>G₁₂ = 1</td></tr>
-      <tr><td>7 Style transfer</td><td>gradient descent on the pixels</td><td>β = 10³ to 10⁵</td></tr>
+      <tr><td>3 Famous CNNs</td><td>residuals keep the gradient alive</td><td>ResNet-18: ≈ 11.7M parameters, VGG-16: 89.4% in fc</td></tr>
+      <tr><td>4 ResNet, VGG</td><td>an ImageNet body gives a big gain; match the input</td><td>52.1% → 83.3% (CIFAR10)</td></tr>
+      <tr><td>5 AE pretraining (Advanced)</td><td>learn without labels first</td><td>77.9% → 78.5%</td></tr>
+      <tr><td>6 Gram matrix (Advanced)</td><td>feature dot products without position</td><td>G₁₂ = 1</td></tr>
+      <tr><td>7 Style transfer (Advanced)</td><td>gradient descent on the pixels</td><td>β = 10³ to 10⁵</td></tr>
+      <tr><td>8 Colab</td><td>two ideas in code</td><td>borrowed body 82.9% vs from scratch 77.9%</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 13, RNN) handles ordered data (time series, text) instead of pictures. The numbers were computed with PyTorch. CIFAR10: Krizhevsky (2009). VGG-16 and ResNet-18 weights: torchvision (ImageNet).</p>
-  <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
       <tr><td><b>AE</b></td><td>autoencoder</td><td>A network that learns to squeeze its input and rebuild it (chapter 10).</td><td class="num">5</td></tr>
       <tr><td><b>body</b></td><td>body (backbone)</td><td>The layers before the head; they pull features out of the picture.</td><td class="num">1</td></tr>
+      <tr><td><b>CIFAR10</b></td><td>Canadian Institute For Advanced Research, 10 classes</td><td>32 × 32 colour photos in 10 classes.</td><td class="num">4</td></tr>
       <tr><td><b>fc</b></td><td>fully-connected layer</td><td>A layer where every input connects to every output (nn.Linear).</td><td class="num">3</td></tr>
       <tr><td><b>fine-tune</b></td><td>fine-tuning</td><td>Starting from borrowed weights and training everything further (usually with a small lr).</td><td class="num">1, 4, 5</td></tr>
+      <tr><td><b>FMNIST</b></td><td>Fashion-MNIST</td><td>Photos of clothes, shoes and bags in 10 classes, 28 × 28.</td><td class="num">2</td></tr>
+      <tr><td><b>freeze</b></td><td>–</td><td>requires_grad = False: those weights do not change during training.</td><td class="num">1, 2, 4, 8</td></tr>
       <tr><td><b>Gram</b></td><td>Gram matrix</td><td>Table of dot products between features (style).</td><td class="num">6</td></tr>
       <tr><td><b>head</b></td><td>classification head</td><td>The last layer(s) attached after the body.</td><td class="num">1</td></tr>
       <tr><td><b>ImageNet</b></td><td>ImageNet</td><td>Photos in 1000 classes, about 1.28 million training images.</td><td class="num">1, 3, 4</td></tr>
+      <tr><td><b>MNIST</b></td><td>Modified National Institute of Standards and Technology</td><td>Handwritten digit pictures in 10 classes, 28 × 28.</td><td class="num">2</td></tr>
       <tr><td><b>pretraining</b></td><td>pretraining</td><td>Learning first from another task (other data, rebuilding).</td><td class="num">5</td></tr>
       <tr><td><b>ResNet</b></td><td>residual network</td><td>A CNN with h + f(h) shortcuts.</td><td class="num">3</td></tr>
+      <tr><td><b>shortcut</b></td><td>shortcut connection</td><td>A path that skips layers and adds the input unchanged.</td><td class="num">3</td></tr>
+      <tr><td><b>source, target</b></td><td>source data, target data</td><td>The data learned first; the data of the new problem.</td><td class="num">1, 2</td></tr>
+      <tr><td><b>stride</b></td><td>stride</td><td>How many cells the kernel moves at a time (chapter 11, section 3).</td><td class="num">4</td></tr>
       <tr><td><b>transfer</b></td><td>transfer learning</td><td>Borrowing a network learned on other data.</td><td class="num">1</td></tr>
       <tr><td><b>VGG</b></td><td>Visual Geometry Group (Oxford)</td><td>A CNN of 3×3 convs stacked deep.</td><td class="num">3, 7</td></tr>
     </tbody>

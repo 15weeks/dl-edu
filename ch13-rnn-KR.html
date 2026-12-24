@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · 13장</p>
   <h1>RNN</h1>
   <p class="topic">sequence, GRU, LSTM</p>
-  <p class="lead">순서가 있는 data(time series, 글, 소리)를 한 칸씩 읽으며 "지금까지의 요약" hidden state를 넘겨 가는 network. gate로 기억을 조절하는 GRU·LSTM, 그리고 먼 과거를 잊는 한계까지 (14장 attention의 출발점).</p>
-  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(6절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
+  <p class="lead">순서가 있는 data를 한 칸씩 읽으며 "지금까지의 요약" hidden state를 넘겨 가는 network, RNN을 다룬다.</p>
+  <ol class="plain leadlist">
+    <li><b>읽는 법</b>: 순서가 정보인 data, hidden state가 이어지는 RNN, PyTorch의 shape (1–3절)</li>
+    <li><b>써 보기</b>: 다음 값 맞히기, sine wave 이어 그리기, 글자 embedding과 글 만들기 (4–5절)</li>
+    <li><b>gate</b>: GRU와 LSTM이 기억을 조절하는 법 (6절, Advanced)</li>
+    <li><b>한계</b>: 멀리 있는 입력일수록 gradient가 사라진다 → 14장 attention (7절)</li>
+    <li><b>해 보기</b>: Colab에서 세 가지를 code로 확인한다 (8절)</li>
+  </ol>
+  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(6절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다. 기초 절 안의 점선 상자 (<span class="adv">Advanced</span>)도 건너뛰어도 된다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 순서, hidden state, shape, 예측, embedding, gate, 한계" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 순서, hidden state, shape, 예측, embedding, gate, 한계, Colab 실습" style="font-family: var(--sans);">
       <defs><marker id="m13-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M24 76Q38 48 52 70T80 66T108 56" fill="none" stroke="var(--sig)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① 순서가 정보</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1절</text></g></a>
       <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g fill="var(--surface)" stroke="var(--sig)"><rect x="22" y="56" width="22" height="22"/><rect x="58" y="56" width="22" height="22"/><rect x="94" y="56" width="22" height="22"/></g><path d="M44 67H58M80 67H94" stroke="var(--ok)" stroke-width="1.6" marker-end="url(#m13-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② hidden state</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">2~3절</text></g></a>
       <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M22 68Q34 46 46 68T70 68" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><path d="M70 68Q82 46 94 68T116 68" fill="none" stroke="var(--miss)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ 다음 값 예측</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">4절</text></g></a>
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="40" y="62" font-size="14" font-weight="700" fill="var(--sig)" font-family="var(--mono)">a e</text><text x="72" y="84" font-size="14" font-weight="700" fill="var(--muted)" font-family="var(--mono)">t s</text><text x="100" y="60" font-size="14" font-weight="700" fill="var(--miss)" font-family="var(--mono)">␣</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 글자 embedding</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">5절</text></g></a>
-      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M24 54H112" stroke="var(--ok)" stroke-width="2.4"/><g fill="var(--surface)" stroke="var(--ok)"><circle cx="46" cy="54" r="7"/><circle cx="68" cy="54" r="7"/><circle cx="90" cy="54" r="7"/></g><text x="46" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">f</text><text x="68" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">i</text><text x="90" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">o</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ GRU, LSTM gate</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">6절</text></g></a>
+      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M24 54H112" stroke="var(--ok)" stroke-width="2.4"/><g fill="var(--surface)" stroke="var(--ok)"><circle cx="46" cy="54" r="7"/><circle cx="68" cy="54" r="7"/><circle cx="90" cy="54" r="7"/></g><text x="46" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">f</text><text x="68" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">i</text><text x="90" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">o</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ GRU, LSTM gate</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · 6절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m13-arrow)"/><path d="M304 85H318" marker-end="url(#m13-arrow)"/><path d="M456 85H470" marker-end="url(#m13-arrow)"/><path d="M608 85H622" marker-end="url(#m13-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">한계: 멀수록 gradient가 사라지고, 한 칸씩이라 느리다 → 14장 attention은 어느 칸이든 바로 본다</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">7절</text></a>
+      <a href="#s7"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--fa)"><rect x="32" y="166" width="8" height="24" opacity="0.25"/><rect x="44" y="174" width="8" height="16" opacity="0.45"/><rect x="56" y="180" width="8" height="10" opacity="0.7"/><rect x="68" y="184" width="8" height="6"/></g><text x="290" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ 한계: 멀수록 gradient가 사라진다 → attention</text><text x="290" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">7절</text></a>
+      <a href="#s8"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab 실습</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">code로 확인 · 8절</text></a>
     </svg>
   </div>
 </header>
@@ -37,7 +45,19 @@
 <section id="s1">
   <h2 data-short="순서가 정보"><span class="no">1</span>sequence data가 따로 필요한 이유</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>지금까지의 network는 입력의 순서를 신경 썼나? 순서가 바뀌면?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>sequence = 순서가 있는 값의 줄 <span class="mi" data-tex="x_1, x_2, \dots, x_L">x_1, x_2, …, x_L</span>. 한 칸 = 한 시점의 값, 글자 하나, 단어 하나.</li>
+    <li>정보가 값보다 순서에 있다: 같은 값들을 섞으면 흐름이 사라진다 (아래 첫 그림).</li>
+    <li>길이 L이 sample마다 다르다 (짧은 문장, 긴 문장).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>순서 섞기</b>: 왼쪽 곡선은 noise처럼 되지만, 오른쪽 값의 distribution은 그대로다.</li>
+        <li><b>원래대로</b>: 다음 값을 앞의 흐름에서 짐작할 수 있다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b1shuf">순서 섞기</button>
       <button type="button" id="b1back">원래대로</button>
@@ -53,8 +73,28 @@
       <tr><td>소리, 영상</td><td>짧은 구간, frame</td><td>움직임, 말소리</td></tr>
     </tbody>
   </table></div>
-  <p class="say">답: FFN은 입력 칸마다 weight가 따로 있을 뿐 칸의 이웃이나 순서를 모른다. 그래서 모든 data의 칸을 같은 방식으로 섞어도 똑같이 배운다 (8장 4절). 하지만 sequence는 길이가 제각각이고 다음 값이 앞의 흐름에 달려 있어, 입력 칸 수가 정해진 FFN에 맞지 않는다. 한 칸씩 읽으며 기억을 넘기는 구조가 맞다.</p>
-  <p class="key"><b>기억할 한 줄.</b> sequence에서는 값보다 순서에 정보가 있다. 길이도 제각각이다.</p>
+  <div class="say"><p class="tag">FFN이 sequence에 맞지 않는 까닭</p><ul class="plain">
+    <li>FFN은 입력 칸마다 weight가 따로 있을 뿐, 칸의 이웃이나 순서를 모른다: 모든 data의 칸을 같은 방식으로 섞어도 똑같이 배운다 (8장 4절).</li>
+    <li>FFN의 입력 칸 수는 정해져 있다: 길이가 다른 sequence는 자르거나 0으로 채워야 한다.</li>
+    <li>RNN은 한 칸씩 읽으며 기억 (hidden state h, 2절)을 다음 칸으로 넘긴다. 같은 weight를 칸마다 다시 쓰므로 길이에 상관없다.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>길이 L을 3 → 12로: FFN (위)은 6칸을 넘는 값을 버리거나 빈칸을 0으로 채운다. RNN (아래)은 초록 상자만 늘어난다.</li>
+        <li><b>RNN으로 읽기 ▶</b>: 한 칸씩 h가 계산되어 오른쪽으로 넘어간다 (2절의 식, <span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8).</li>
+        <li>아래 글의 weight 수: FFN은 L마다 다르고, RNN은 늘 24개다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>길이 L <input type="range" id="i1bL" min="3" max="12" step="1" value="9"><output id="o1bL"></output></label>
+      <button type="button" id="b1bread">RNN으로 읽기 ▶</button>
+    </div>
+    <canvas id="cv1b" aria-label="길이가 바뀔 때 입력 칸이 정해진 FFN과, 같은 상자를 칸마다 다시 쓰는 RNN"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
+  <p class="key"><b>기억할 한 줄.</b> sequence에서는 값보다 순서에 정보가 있고, 길이가 제각각이다. 그래서 같은 상자를 칸마다 다시 쓰는 RNN을 쓴다.</p>
 </section>
 
 <!-- 2 -->
@@ -65,14 +105,31 @@
     <dt>RNN</dt><dd><b>recurrent neural network</b>. 출력 일부(h)를 다음 칸의 입력으로 되돌려 넣는 network.</dd>
     <dt>hidden state <span class="mi" data-tex="h_t">h_t</span></dt><dd>t번째 칸까지 읽은 것의 요약.</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>칸 t에서 지금 입력 <span class="mi" data-tex="x_t">x_t</span>와 바로 앞의 요약 <span class="mi" data-tex="h_{t-1}">h_{t−1}</span>을 받는다.</li>
+    <li>둘에 weight를 곱해 더하고 tanh에 넣는다 → 새 요약 <span class="mi" data-tex="h_t">h_t</span> (−1~1).</li>
+    <li><span class="mi" data-tex="h_t">h_t</span>를 다음 칸으로 넘긴다. 출력이 필요하면 <span class="mi" data-tex="y_t = W_y h_t">y_t = W_y h_t</span>.</li>
+    <li><span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span>, b는 모든 칸이 같이 쓴다 (칸마다 새 weight가 아니다).</li>
+  </ol></div>
   <div class="eq" data-tex="\Co{h_t} = \tanh\!\big( W_x \Cb{x_t} + W_h \Cg{h_{t-1}} + b \big), \qquad y_t = W_y \Co{h_t}"></div>
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="x_t">x_t</span></b> 지금 칸의 입력</li><li class="c-ok"><b><span class="mi" data-tex="h_{t−1}">h_{t−1}</span></b> 바로 앞의 요약</li><li class="c-miss"><b><span class="mi" data-tex="h_t">h_t</span></b> 새 요약</li><li><b><span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span>, <span class="mi" data-tex="W_y">W_y</span></b> 모든 칸이 같이 쓰는 weight matrix (숫자 하나짜리면 <span class="mi" data-tex="w_x">w_x</span>, <span class="mi" data-tex="w_h">w_h</span>)</li><li><b>b</b> bias</li><li><b><span class="mi" data-tex="y_t">y_t</span></b> t번째 칸의 출력 (필요할 때 h에서 만든다)</li></ul>
   <div class="calc">
     <p class="h">예제: 숫자 하나짜리 RNN, <span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8, b = 0, 입력 1, 0, 0, 1, h₀ = 0 (앞 칸의 h는 반올림하지 않은 값을 넣는다)</p>
     <div class="eq" data-tex="\begin{aligned} h_1 &= \tanh(0.5 \cdot 1 + 0.8 \cdot 0) = \tanh(0.5) \approx 0.4621 \\ h_2 &= \tanh(0.5 \cdot 0 + 0.8\, h_1) \approx \tanh(0.3697) \approx 0.3537 \\ h_3 &= \tanh(0.5 \cdot 0 + 0.8\, h_2) \approx \tanh(0.2830) \approx 0.2757 \\ h_4 &= \tanh(0.5 \cdot 1 + 0.8\, h_3) \approx \tanh(0.7205) \approx \Co{0.6172} \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 입력이 0인 동안에도 h는 0.46 → 0.35 → 0.28로 첫 1을 조금씩 잊어 가며 들고 간다. 마지막 1이 들어오면 남은 기억 0.28의 0.8배(≈ 0.22)가 0.5 × 1에 더해져, h₄ ≈ 0.62로 첫 칸의 0.46보다 크다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>입력이 0인 동안에도 h는 0.46 → 0.35 → 0.28: 첫 1을 조금씩 잊으며 들고 간다 (칸마다 × 0.8 뒤 tanh).</li>
+      <li>마지막 1이 들어오면 남은 기억 0.8 × 0.28 ≈ 0.22가 0.5 × 1에 더해져, h₄ ≈ 0.62로 첫 칸의 0.46보다 크다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>한 칸</b>을 누를 때마다 h가 하나씩 계산된다. 아래 글에 그 칸의 계산식이 나온다.</li>
+        <li>위의 x 칸 (0, 1)을 누르면 입력이 0 ↔ 1로 바뀐다.</li>
+        <li><span class="mi" data-tex="w_h">w_h</span>를 0으로: 앞 칸을 바로 잊는다 (h = tanh(<span class="mi" data-tex="w_x x_t">w_x x_t</span>)). 1.2 근처로: 한 번 들어온 1이 끝까지 남는다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label><span class="mi" data-tex="w_x">w_x</span> <input type="range" id="i2x" min="-2" max="2" step="0.05" value="0.5"><output id="o2x"></output></label>
       <label><span class="mi" data-tex="w_h">w_h</span> <input type="range" id="i2h" min="-1.5" max="1.5" step="0.05" value="0.8"><output id="o2h"></output></label>
@@ -82,13 +139,18 @@
     <canvas id="cv2" aria-label="시간 방향으로 펼친 RNN과 칸마다의 hidden state"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> RNN = 같은 weight로 한 칸씩: <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span>). h가 기억이다.</p>
+  <p class="key"><b>기억할 한 줄.</b> RNN = 같은 weight로 한 칸씩: <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b). h가 기억이다.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="PyTorch RNN shape"><span class="no">3</span>PyTorch의 RNN class와 shape</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>nn.RNN에 넣는 tensor와 나오는 tensor의 shape는?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>nn.RNN = 2절의 식을 vector와 matrix로, 모든 칸과 모든 sample에 한 번에 계산한다.</li>
+    <li>입력 x: (batch N, 길이 L, 입력 크기 <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) (batch_first=True일 때).</li>
+    <li>나오는 것 둘: y = 모든 칸의 h (N, L, H), <span class="mi" data-tex="h_n">h_n</span> = 마지막 칸의 h (layer 수, N, H).</li>
+  </ul></div>
   <div class="row2">
     <div class="codebox"><pre><code>rnn = nn.RNN(input_size=8, hidden_size=16,
              num_layers=2, batch_first=True)
@@ -109,14 +171,23 @@ bias_hh_l1 (16,)</code></pre></div>
   </div>
   <ul class="legend"><li><b>num_layers=2</b> RNN 두 개를 쌓는다: 둘째 layer(l1)는 첫 layer(l0)가 칸마다 낸 h를 입력으로 읽는다</li><li><b>weight_ih_l0 (16, 8)</b> 2절의 <span class="mi" data-tex="W_x">W_x</span> (hidden × 입력). ih = input → hidden, hh = hidden → hidden</li><li><b>weight_hh_l0 (16, 16)</b> 2절의 <span class="mi" data-tex="W_h">W_h</span></li><li><b>bias_ih + bias_hh</b> 둘을 더한 것이 2절의 b</li><li><b>weight_ih_l1 (16, 16)</b> 둘째 layer의 입력은 첫 layer의 h(16개)</li><li><b>y</b> 모든 칸의 마지막 layer h. <span class="mi" data-tex="W_y">W_y</span>는 nn.RNN 안에 없어서, 출력이 필요하면 nn.Linear를 따로 붙인다 (4절의 model도 그렇게 했다)</li><li>batch_first를 빼면 (기본 False) 입력은 (길이, batch, 입력) 순서다</li></ul>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>slider를 움직이면 세 tensor의 shape가 바뀐다. 축마다 이름과 크기가 적혀 있다 (앞면의 칸 = 둘째·셋째 축, 뒤로 쌓인 장 수 = 첫째 축).</li>
+        <li>batch_first를 <b>False</b>로: 입력과 출력의 앞 두 축이 (N, L) → (L, N)으로 바뀐다. <span class="mi" data-tex="h_n">h_n</span>은 그대로다.</li>
+        <li>layer를 3으로: <span class="mi" data-tex="h_n">h_n</span>의 첫 축만 3이 된다. 출력 y는 마지막 layer의 h라 shape가 그대로다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>batch N <input type="range" id="i3N" min="1" max="8" step="1" value="3"><output id="o3N"></output></label>
       <label>길이 L <input type="range" id="i3L" min="1" max="10" step="1" value="5"><output id="o3L"></output></label>
       <label>입력 <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span> <input type="range" id="i3i" min="1" max="16" step="1" value="8"><output id="o3i"></output></label>
       <label>hidden H <input type="range" id="i3H" min="1" max="32" step="1" value="16"><output id="o3H"></output></label>
       <label>layer <input type="range" id="i3n" min="1" max="3" step="1" value="2"><output id="o3n"></output></label>
+      <div class="seg" id="g3bf"><span>batch_first</span><button type="button" data-v="1" aria-pressed="true">True</button><button type="button" data-v="0" aria-pressed="false">False</button></div>
     </div>
-    <canvas id="cv3" aria-label="입력, 출력, h_n tensor의 shape"></canvas>
+    <canvas id="cv3" aria-label="입력, 출력, h_n tensor의 shape와 축 이름"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> batch_first=True면 입력 (N, L, <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) → 출력 (N, L, H), <span class="mi" data-tex="h_n">h_n</span> (layer 수, N, H).</p>
@@ -126,20 +197,60 @@ bias_hh_l1 (16,)</code></pre></div>
 <section id="s4">
   <h2 data-short="다음 값 예측"><span class="no">4</span>주기 3 무늬 예측, sine wave 이어 그리기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>RNN이 무늬를 기억해 다음 값을 맞히고, 배운 적 없는 미래까지 이어 그릴 수 있나?</p></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>할 일: 지금까지 읽은 값 <span class="mi" data-tex="x_1, \dots, x_t">x_1 … x_t</span>로 다음 값 <span class="mi" data-tex="x_{t+1}">x_{t+1}</span>을 맞힌다.</li>
+    <li>model: nn.RNN 뒤에 nn.Linear를 붙여, 칸마다 <span class="mi" data-tex="h_t">h_t</span> → "다음 값" 하나를 낸다.</li>
+    <li>예 1: 주기 3 무늬 1, 0, 0, 1, 0, 0, … (120칸). 바로 앞 값만으로는 다음 값을 다 맞힐 수 없다.</li>
+    <li>예 2: sine wave. 학습한 뒤, 자기 예측을 다음 입력으로 넣어 미래를 이어 그린다.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>한 칸</b>씩: x가 하나씩 나온다. FFN은 앞 값이 0이면 다음이 0인지 1인지 몰라 늘 0이라 답하고, 세 칸마다 한 번 틀린다.</li>
+        <li>h 그림: RNN의 h는 세 값 (약 0.98, 0.66, 0.48)을 되풀이한다 (방금 1 / 0 하나 / 0 둘). 점선 아래면 "다음은 1"이라 답해 다 맞힌다.</li>
+        <li><b>120칸 모두</b>: 아래 결과 1과 같은 숫자가 나온다 (RNN 100%, FFN 67.2%).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b4bstep">한 칸</button>
+      <button type="button" id="b4bplay">처음부터 재생 ▶</button>
+      <button type="button" id="b4ball">120칸 모두</button>
+    </div>
+    <canvas id="cv4b" aria-label="주기 3 무늬에서 앞 값만 보는 FFN과 h를 들고 가는 RNN이 다음 값을 맞히는 그림"></canvas>
+    <div class="read" id="r4b" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">결과 1: 주기 3 무늬 1, 0, 0, 1, 0, 0, … 의 다음 값 (PyTorch)</p>
-    <div class="eq" data-tex="\text{RNN (hidden 4)}: \Cg{100\%} \qquad \text{바로 앞 값만 보는 FFN}: \Cr{67.2\%}"></div>
-    <div class="mean"><b>→ 뜻.</b> 바로 앞 값만 보면: 앞이 1인 칸(1/3)은 다음이 늘 0이라 다 맞히고, 앞이 0인 칸(2/3)은 다음이 0과 1 반반이라 반만 맞힌다: 1/3 × 1 + 2/3 × 1/2 = 2/3. 실험에서는 116칸 중 78칸, 78/116 ≈ 67.2%. RNN은 "0이 몇 번 나왔나"를 h에 들고 있어 다 맞힌다.</div>
+    <p class="h">결과 1: 주기 3 무늬 1, 0, 0, 1, 0, 0, … 의 다음 값 (PyTorch로 학습)</p>
+    <div class="eq" data-tex="\begin{gathered} \text{RNN (hidden 4)}: \Cg{100\%} \\ \text{바로 앞 값만 보는 FFN}: \Cr{67.2\%} \end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>앞 값만 보면: 앞이 1인 칸 (1/3)은 다음이 늘 0이라 다 맞히고, 앞이 0인 칸 (2/3)은 다음이 0과 1 반반이라 반만 맞힌다.</li>
+      <li>그래서 1/3 × 1 + 2/3 × 1/2 = 2/3. 실험에서는 처음 3개 예측을 뺀 116칸 중 78칸: 78/116 ≈ 67.2%.</li>
+      <li>RNN은 "1 뒤로 몇 칸 왔나"를 h에 들고 있어 다 맞힌다. 위 그림의 RNN은 weight를 손으로 골랐고, 결과 1의 RNN (hidden 4)은 학습으로 찾았다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>hidden 1: 곡선이 진동하지 못한다.</li>
+        <li>hidden 2: 처음에는 겹치다가 peak가 점점 어긋난다 (그림 위쪽의 앞 50칸 → 뒤 50칸 RMSE).</li>
+        <li>hidden 4, 16: 150칸 내내 진짜와 거의 겹친다.</li>
+      </ol>
+    </div>
     <div class="ctl"><div class="seg" id="g4h"><span>hidden</span><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="16" aria-pressed="false">16</button></div></div>
     <canvas id="cv4" aria-label="sine wave와 RNN이 자기 예측으로 이어 그린 곡선"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
   <div class="calc">
-    <p class="h">결과 2: sin(0.3t)를 200칸으로 학습 → 이어서 150칸을 자기 예측만으로, RMSE</p>
-    <div class="eq" data-tex="\text{hidden } 1: \Cr{0.90} \qquad 2: 0.22 \qquad 4: \Cg{0.19} \qquad 16: 0.21"></div>
-    <div class="mean"><b>→ 뜻.</b> RMSE = 예측과 진짜의 차이를 제곱해 평균 낸 뒤 √한 값 (6장 3절 MSE의 √). 늘 0이라고만 답해도 RMSE ≈ 0.71이니, hidden 1개(0.90)는 그보다 못하다. 2개 이상이면 물결을 이어 가지만, 작은 오차가 쌓여 시간이 갈수록 물결의 peak가 진짜와 조금씩 어긋난다 (phase가 밀린다). 자기 예측을 다시 넣는 생성은 오차가 쌓인다.</div>
+    <p class="h">결과 2: sin(0.3t)를 t = 0~199로 학습 → t = 199부터 150칸을 예측만으로 (예측 하나를 다음 칸의 입력으로), RMSE</p>
+    <div class="eq" data-tex="\text{hidden } 1: \Cr{0.89} \qquad 2: 0.35 \qquad 4: 0.028 \qquad 16: \Cg{0.0057}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>RMSE = 예측과 진짜의 차이를 제곱해 평균 낸 뒤 √한 값 (6장 3절 MSE의 √). 늘 0이라고만 답해도 RMSE ≈ 0.70이다.</li>
+      <li>hidden 1 (0.89)은 그보다 못하다: 흔들리려면 상태가 적어도 2개 (위치와 속도처럼) 있어야 한다.</li>
+      <li>hidden 2는 오차가 쌓인다: 앞 50칸의 RMSE 0.13 → 뒤 50칸 0.52 (peak가 밀린다).</li>
+      <li>hidden 4, 16은 진짜와 거의 겹친다. 그래도 뒤 50칸의 오차가 앞 50칸보다 크다: 자기 예측을 다시 넣는 생성은 오차가 쌓인다.</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> RNN은 기억(h)으로 무늬를 잇는다. 자기 예측으로 계속 생성하면 오차가 쌓인다.</p>
 </section>
@@ -147,18 +258,50 @@ bias_hh_l1 (16,)</code></pre></div>
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="embedding, 글 생성"><span class="no">5</span>hidden state와 embedding</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>글자나 단어는 숫자가 아닌데 어떻게 넣나? 다음 글자를 맞히는 LSTM은 무엇을 배우나?</p></div>
-  <p class="say">글자 번호(a = 1, b = 2, c = 3 …)를 그대로 넣으면 b가 a와 c의 중간이라는 없는 관계가 생긴다. 그래서 글자마다 숫자 8개짜리 vector를 하나씩 주고, 그 숫자도 weight처럼 gradient descent로 고친다.</p>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>글자나 단어는 숫자가 아닌데 어떻게 넣나? 다음 글자를 맞히는 model은 무엇을 배우나?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>글자 번호 (a = 1, b = 2, c = 3 …)를 그대로 넣으면 "b는 a와 c의 중간"이라는 없는 관계가 생긴다.</li>
+    <li>embedding = 글자마다 숫자 8개짜리 vector를 하나씩 적어 둔 표 E (글자 24개 × 8). 글자 번호 k가 들어오면 E의 k번째 행 <span class="mi" data-tex="e_k = E[k]">e_k = E[k]</span>를 꺼낸다.</li>
+    <li>같은 일을 식으로 쓰면: one-hot vector (k번째 칸만 1인 24칸) × E = E의 k번째 행.</li>
+    <li>E의 숫자도 weight처럼 gradient descent로 고친다.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>다음 글자</b>: 'l', 'o', 'r', … 가 번호가 되고, 표 E에서 그 행 (주황 테두리)을 꺼내 오른쪽 vector가 된다.</li>
+        <li>'m'은 두 번 나온다 (lorem, ipsum): 두 번 다 같은 행이다.</li>
+        <li>표의 색: 파랑 = 양수, 빨강 = 음수, 진할수록 크다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5bstep">다음 글자</button>
+      <button type="button" id="b5bplay">단어 읽기 ▶</button>
+    </div>
+    <canvas id="cv5b" aria-label="글자를 번호로 바꾸고 embedding 표 E에서 그 행을 꺼내 vector로 만드는 그림"></canvas>
+    <div class="read" id="r5b" aria-live="polite"></div>
+  </div>
   <div class="eq" data-tex="\begin{gathered} \text{글자 } k \;\to\; \Cv{e_k} = E[k] \in \mathbb{R}^{8} \;\to\; \text{LSTM} \;\to\; h_t \\ \;\to\; \operatorname{softmax}(W h_t / \Cr{T}) = \text{다음 글자 확률} \end{gathered}"></div>
-  <ul class="legend"><li class="c-vio"><b>E</b> 글자마다 학습되는 8개짜리 vector 표 (nn.Embedding)</li><li><b>W</b> <span class="mi" data-tex="h_t">h_t</span>를 글자마다 점수 하나로 바꾸는 matrix</li><li class="c-fa"><b>T</b> temperature (1장 5절): 크면 고르게, 작으면 가장 그럴듯한 것만</li><li><b>LSTM</b> 6절에서 볼, 기억을 더 오래 가지는 RNN. 여기서는 2절의 RNN 상자로 읽으면 된다</li></ul>
+  <ul class="legend"><li class="c-vio"><b>E</b> 글자마다 학습되는 8개짜리 vector 표 (nn.Embedding)</li><li><b>W</b> <span class="mi" data-tex="h_t">h_t</span>를 글자마다 점수 하나로 바꾸는 matrix</li><li class="c-fa"><b>T</b> temperature (1장 5절): 크면 고르게, 작으면 가장 그럴듯한 것만</li><li><span class="advref"><b>LSTM</b> gate로 기억을 더 오래 가지게 만든 RNN (6절, Advanced). 여기서는 2절의 RNN 상자로 읽으면 된다</span></li></ul>
   <div class="calc">
     <p class="h">예제: 다음 글자 세 개의 점수가 (2, 1, 0)일 때 T = 0.5, 1, 2</p>
     <p>점수를 T로 나눈 뒤 softmax한다. T = 0.5이면 점수가 (4, 2, 0)이 되어 차이가 두 배로 벌어진다.</p>
     <div class="eq" data-tex="\begin{aligned} T = 0.5: \; & \frac{(e^{4},\ e^{2},\ e^{0})}{e^{4} + e^{2} + e^{0}} \\ & \approx \frac{(54.60,\ 7.39,\ 1)}{62.99} \approx (\Cr{0.867},\ 0.117,\ 0.016) \end{aligned}"></div>
     <div class="eq" data-tex="\begin{gathered} T = 1: \; (0.665,\ 0.245,\ 0.090) \\ T = 2: \; (0.506,\ 0.307,\ \Cr{0.186}) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> T가 작으면 1등 글자가 87%를 가져가 늘 같은 글을 되풀이하기 쉽고, 크면 3등 글자도 19%라 새롭지만 틀린 글자가 섞인다. 아래 표의 글은 T = 0.8로 만들었다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>T가 작으면 1등 글자가 87%를 가져가 늘 같은 글을 되풀이하기 쉽다.</li>
+      <li>T가 크면 3등 글자도 19%라 새롭지만 틀린 글자가 섞인다.</li>
+      <li>아래 표의 글은 T = 0.8로 만들었다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>지도: 파랑 모음 (a, e, i, o, u)이 한쪽 (오른쪽)에 모였다.</li>
+        <li>T를 0.3으로: 같은 말을 되풀이하기 쉽다. 1.4로: 새롭지만 틀린 글자가 섞인다. <b>다시 만들기</b>로 다른 글을 본다.</li>
+      </ol>
+    </div>
     <canvas id="cv5" aria-label="글자 embedding의 2D 지도"></canvas>
     <div class="ctl">
       <label>temperature T <input type="range" id="i5t" min="0.2" max="1.5" step="0.05" value="0.8"><output id="o5t"></output></label>
@@ -171,8 +314,13 @@ bias_hh_l1 (16,)</code></pre></div>
     <thead><tr><th class="num">학습 횟수</th><th class="num">loss</th><th>"l"로 시작해 만든 글</th></tr></thead>
     <tbody id="t5"></tbody>
   </table></div>
-  <p class="say">처음에는 아무 글자나 (loss 3.17 ≈ ln 24 ≈ 3.18: 24글자를 고르게 찍을 때의 cross-entropy, 1장 7절), 100번이면 라틴어 같은 새 단어, 300번이면 단어 모양이 거의 맞고, 1,500번이면 원문을 그대로 외워 낸다 (글이 1,848글자뿐이라 overfitting, 5장). embedding 지도(글자마다 8개 숫자를, 가장 많이 퍼진 두 방향으로 내려 그린 것: PCA)에서는 모음(a, e, i, o, u)이 한쪽에 모였다: 아무도 모음을 알려 주지 않았지만, 다음 글자를 맞힐 때 모음끼리 비슷한 자리에 쓰이기 때문이다.</p>
-  <p class="key"><b>기억할 한 줄.</b> embedding = 글자·단어를 학습되는 vector로 바꾸는 표. 다음 글자 예측만으로 철자와 단어를 배운다.</p>
+  <div class="say"><p class="tag">학습하며 배운 것</p><ul class="plain">
+    <li>1번 (loss 3.17): 아무 글자나. 3.17 ≈ ln 24 ≈ 3.18 = 24글자를 고르게 찍을 때의 cross-entropy (1장 7절).</li>
+    <li>100번: 라틴어 같은 새 단어. 300번: 단어 모양이 거의 맞다.</li>
+    <li>1,500번: 원문을 그대로 외워 낸다. 학습 글이 1,848글자뿐이라 overfitting이다 (5장).</li>
+    <li>embedding 지도 (글자마다 8개 숫자를, 가장 많이 퍼진 두 방향으로 내려 그린 것: PCA)에서 모음이 한쪽에 모였다. 아무도 모음을 알려 주지 않았지만, 다음 글자를 맞힐 때 모음끼리 비슷하게 쓰이기 때문이다.</li>
+  </ul></div>
+  <p class="key"><b>기억할 한 줄.</b> embedding = 글자·단어를 학습되는 vector로 바꾸는 표 (번호 → 행 꺼내기). 다음 글자 예측만으로 철자와 단어를 배운다.</p>
 </section>
 
 <!-- 6 -->
@@ -180,7 +328,11 @@ bias_hh_l1 (16,)</code></pre></div>
   <h2 data-short="GRU, LSTM"><span class="no">6</span>GRU와 LSTM: gate로 기억 조절 <span class="adv">Advanced</span></h2>
   <p class="advnote">빨리 읽을 때는 건너뛰어도 된다. 뒤의 기초 절은 이 절 없이 읽힌다.</p>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>무엇을 잊고 무엇을 남길지 network가 스스로 정하게 하려면?</p></div>
-  <p class="say">gate = σ(…)로 만든 0~1 숫자. 곱하면 0은 막고 1은 다 통과시킨다 (σ = sigmoid, 6장 1절).</p>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>gate = σ(…)로 만든 0~1 숫자 (σ = sigmoid, 6장 1절). 값에 곱하면 0은 막고 1은 다 통과시킨다.</li>
+    <li>LSTM: gate 셋 (forget f, input i, output o)으로, h와 따로 둔 긴 기억 c (cell 상태)를 고친다.</li>
+    <li>GRU: gate 둘 (update z, reset r)로 h를 바로 고친다. LSTM보다 가볍다.</li>
+  </ul></div>
   <div class="eq" data-tex="\begin{aligned} \Cr{f_t} &= \sigma(W_f [h_{t-1}, x_t] + b_f), \quad \Cb{i_t} = \sigma(W_i [h_{t-1}, x_t] + b_i), \quad \Co{o_t} = \sigma(W_o [h_{t-1}, x_t] + b_o) \\ g_t &= \tanh(W_g [h_{t-1}, x_t] + b_g) \\ \Cg{c_t} &= \Cr{f_t} \odot \Cg{c_{t-1}} + \Cb{i_t} \odot g_t, \qquad h_t = \Co{o_t} \odot \tanh(\Cg{c_t}) \end{aligned}"></div>
   <ul class="legend"><li class="c-fa"><b>f</b> forget: 옛 기억을 얼마나 남길지 (0~1)</li><li class="c-sig"><b>i</b> input: 새것을 얼마나 넣을지 (0~1)</li><li class="c-miss"><b>o</b> output: 기억을 얼마나 내보일지 (0~1)</li><li><b>g</b> 새로 넣을 후보 (−1~1)</li><li class="c-ok"><b>c</b> cell 상태 (긴 기억)</li><li><b>[h, x]</b> 두 vector를 이어 붙인 것</li><li><b>⊙</b> 칸끼리 곱하기</li><li><b><span class="mi" data-tex="W_f">W_f</span>, <span class="mi" data-tex="W_i">W_i</span>, <span class="mi" data-tex="W_o">W_o</span>, <span class="mi" data-tex="W_g">W_g</span></b> gate마다 따로 학습되는 weight</li></ul>
   <div class="calc">
@@ -191,9 +343,21 @@ bias_hh_l1 (16,)</code></pre></div>
     <div class="eq" data-tex="h_t = \Co{0.8} \times \tanh(1.5) \approx 0.8 \times 0.905 = 0.724"></div>
     <p><span class="mi" data-tex="c_t = f\,c_{t-1} + i\,g">c_t = f·c_{t−1} + i·g</span>에서 <span class="mi" data-tex="c_{t−1}">c_{t−1}</span>이 1 늘면 <span class="mi" data-tex="c_t">c_t</span>는 f만큼 는다 (<span class="mi" data-tex="\partial c_t / \partial c_{t-1} = f">∂c_t/∂c_{t−1} = f</span>). 그래서 c를 따라 한 칸 거슬러 갈 때마다 chain rule(2장 4절)로 gradient에 f가 곱해지고, 50칸이면 f를 50번 곱한다. 이렇게 칸을 거슬러 가는 backprop을 BPTT라 한다.</p>
     <div class="eq" data-tex="f = 0.9: \; 0.9^{50} \approx 0.0052, \qquad f = 0.99: \; 0.99^{50} \approx \Cg{0.605}"></div>
-    <div class="mean"><b>→ 뜻.</b> 옛 기억 2.0의 90%를 남기고 새 후보 −0.6의 절반을 더했다. f가 1에 가까우면 50칸 뒤에도 gradient의 약 60%가 남는다. 2절의 숫자 하나짜리 RNN은 한 칸마다 <span class="mi" data-tex="w_h">w_h</span> × (tanh의 derivative ≤ 1), 즉 0.8 이하가 곱해져, 50칸이면 <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span> 이하로 줄어든다 (7절).</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>옛 기억 2.0의 90%를 남기고 (1.8), 새 후보 −0.6의 절반을 더했다 (−0.3).</li>
+      <li>f가 1에 가까우면 50칸 뒤에도 gradient의 약 60%가 남는다.</li>
+      <li>2절의 숫자 하나짜리 RNN은 한 칸마다 <span class="mi" data-tex="w_h">w_h</span> × (tanh의 derivative ≤ 1), 즉 0.8 이하가 곱해져, 50칸이면 <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span> 이하로 줄어든다 (7절).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>forget f를 0.99로: 2칸째에 넣은 +1이 거의 줄지 않는다. 0.5로: 몇 칸 만에 사라진다.</li>
+        <li>input i를 0으로: 아무것도 들어가지 않아 c가 0에 머문다.</li>
+        <li>output o는 c를 바꾸지 않고, 밖으로 보이는 h만 줄인다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>forget f <input type="range" id="i6f" min="0" max="1" step="0.01" value="0.9"><output id="o6f"></output></label>
       <label>input i <input type="range" id="i6i" min="0" max="1" step="0.01" value="1"><output id="o6i"></output></label>
@@ -212,57 +376,194 @@ bias_hh_l1 (16,)</code></pre></div>
       <tr><td>LSTM</td><td>4 (i, f, g, o)</td><td class="num">18,944</td><td>따로 있는 c가 긴 기억 통로</td></tr>
     </tbody>
   </table></div>
-  <p class="say">parameter 수 (3절의 식): RNN = 64×8 + 64×64 + 2×64 = 4,736 (<span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span>, bias 두 개). GRU는 이것이 3묶음이라 4,736 × 3 = 14,208, LSTM은 4묶음이라 4,736 × 4 = 18,944.</p>
+  <div class="say"><p class="tag">parameter 수 (3절의 식)</p><ul class="plain">
+    <li>RNN 한 묶음 = <span class="mi" data-tex="W_x">W_x</span> (64×8) + <span class="mi" data-tex="W_h">W_h</span> (64×64) + bias 두 개 (2×64) = 4,736.</li>
+    <li>GRU는 이 묶음이 3개: 4,736 × 3 = 14,208. LSTM은 4개: 4,736 × 4 = 18,944.</li>
+  </ul></div>
   <p class="key"><b>기억할 한 줄.</b> LSTM의 <span class="mi" data-tex="c_t">c_t</span> = f·<span class="mi" data-tex="c_{t−1}">c_{t−1}</span> + i·g: forget이 1에 가까우면 기억과 gradient가 오래 간다. GRU는 더 가벼운 친척.</p>
 </section>
 
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="한계 → attention"><span class="no">7</span>RNN의 한계 → attention으로</h2>
-  <div class="ask"><p class="tag">알고 싶은 것</p><p>100칸 앞의 입력이 마지막 출력에 얼마나 영향을 주나? 실제로 먼 것을 기억할 수 있나?</p></div>
-  <div class="stage"><canvas id="cv7" aria-label="거리에 따른 gradient 크기: RNN, LSTM, forget bias 3인 LSTM"></canvas></div>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>100칸 앞의 입력이 마지막 출력에 얼마나 영향을 주나? RNN은 먼 과거를 기억할 수 있나?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>gradient <span class="mi" data-tex="\partial h_T / \partial x_t">∂h_T/∂x_t</span></dt><dd>t번째 입력 <span class="mi" data-tex="x_t">x_t</span>를 조금 바꿀 때 마지막 칸 T의 <span class="mi" data-tex="h_T">h_T</span>가 변하는 정도 (2장).</dd>
+    <dt>BPTT</dt><dd><b>backpropagation through time</b>. 펼친 RNN (2절 그림)을 마지막 칸에서 거꾸로 따라가는 backprop.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>학습은 gradient로 weight를 고친다. 먼 입력의 gradient가 거의 0이면, 그 입력을 쓰는 법을 배울 수 없다.</li>
+    <li>한 칸 거슬러 갈 때마다 gradient에 수 하나가 곱해진다: <span class="mi" data-tex="w_h (1 - h_t^2)">w_h (1 − h_t²)</span> (아래 식 (4)).</li>
+    <li>이 수가 1보다 작으면, d칸 거슬러 갈 때 d번 곱해져 gradient가 지수적으로 작아진다.</li>
+    <li>그래서 RNN은 먼 입력을 잊는다. 게다가 한 칸씩 차례로 계산해야 해서 긴 sequence는 느리다.</li>
+  </ol></div>
+  <div class="eq" data-tex="\begin{aligned} h_t &= \tanh(z_t), \quad z_t = w_x x_t + w_h h_{t-1} && \text{(1)} \\ \frac{\partial h_t}{\partial z_t} &= 1 - h_t^2 && \text{(2)} \\ \frac{\partial z_t}{\partial h_{t-1}} &= w_h && \text{(3)} \\ \frac{\partial h_t}{\partial h_{t-1}} &= w_h\,(1 - h_t^2) && \text{(4)} \\ \frac{\partial h_T}{\partial x_t} &= w_x (1 - h_t^2) \prod_{k=t+1}^{T} w_h (1 - h_k^2) && \text{(5)} \end{aligned}"></div>
+  <ul class="legend"><li><b>(1)</b> 2절의 식 (숫자 하나짜리, b = 0)</li><li><b>(2)</b> tanh의 derivative = 1 − tanh²</li><li><b>(3)</b> <span class="mi" data-tex="z_t">z_t</span>에서 <span class="mi" data-tex="h_{t-1}">h_{t−1}</span>에 곱한 수</li><li><b>(4)</b> chain rule (2장 4절): (2) × (3)</li><li><b>(5)</b> <span class="mi" data-tex="x_t">x_t</span>에서 <span class="mi" data-tex="h_t">h_t</span>까지 <span class="mi" data-tex="w_x (1 - h_t^2)">w_x (1 − h_t²)</span>, 그 뒤 (4)를 칸마다 한 번씩 곱한다</li></ul>
   <div class="calc">
-    <p class="h">결과 1: hidden 32, 100칸, 학습 전 (PyTorch autograd), 50칸 앞 입력의 gradient</p>
-    <p>gradient = 그 입력을 조금 바꿀 때 마지막 출력(마지막 칸 h의 합)이 변하는 정도. forget bias = 6절 식의 <span class="mi" data-tex="b_f">b_f</span>를 처음에 얼마로 두나: PyTorch 기본은 0 근처라 f ≈ σ(0) = 0.5, 흔한 설정은 1, 여기서는 3도 시험했다.</p>
-    <div class="eq" data-tex="\begin{array}{ccc} \text{RNN} & \text{LSTM (기본)} & \text{LSTM, forget bias 3} \\ \text{약 } \Cr{10^{-13}} & \text{약 } \Cr{10^{-12}} & \text{약 } \Cg{10^{-2}} \end{array}"></div>
-    <div class="mean"><b>→ 뜻.</b> 그림에서 거리 0 → 50 사이에 RNN의 gradient는 <span class="mi" data-tex="10^{-0.7}">10^-0.7</span>에서 <span class="mi" data-tex="10^{-13.4}">10^-13.4</span>로 줄었다: 한 칸에 <span class="mi" data-tex="10^{-12.7/50} \approx 0.56">10^(−12.7/50) ≈ 0.56</span>배씩 곱해진 셈이다 (기본 LSTM은 약 0.62배). 그래서 멀수록 지수적으로 작아진다 (12장 3절과 같은 이유). forget gate를 1 가까이(bias 3 → σ(3) ≈ 0.95)에서 시작하면 c를 통해 gradient가 거의 그대로 온다.</div>
+    <p class="h">예제: 2절의 숫자 (<span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8, 입력 1, 0, 0, 1)에서 h₄는 x₄와 x₁에 얼마나 민감한가</p>
+    <div class="eq" data-tex="\begin{aligned} \frac{\partial h_4}{\partial x_4} &= w_x (1 - h_4^2) \approx 0.5 \times (1 - 0.6172^2) \approx \Cb{0.3095} \\ \frac{\partial h_4}{\partial x_1} &= w_x (1 - h_1^2) \cdot w_h (1 - h_2^2) \cdot w_h (1 - h_3^2) \cdot w_h (1 - h_4^2) \\ &\approx 0.3932 \times 0.6999 \times 0.7392 \times 0.4952 \approx \Cr{0.1007} \end{aligned}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>3칸 앞의 x₁은 지금의 x₄보다 영향이 약 1/3이다 (0.1007 / 0.3095 ≈ 0.33).</li>
+      <li>h₄에서 한 칸씩 거슬러 갈 때 0.4952, 0.7392, 0.6999가 곱해졌다. 모두 1보다 작다: 1 − h² ≤ 1이고 <span class="mi" data-tex="w_h">w_h</span> = 0.8이다.</li>
+      <li>50칸이면 이런 수 50개를 곱한다. 모두 0.8 이하라 <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span> 이하가 된다.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv7b" aria-label="첫 값 기억하기 실험: 거리별 accuracy"></canvas></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>한 칸 거슬러</b>를 몇 번: 막대가 오른쪽 (x₃₀)에서 왼쪽으로 하나씩 생긴다. 세로축은 log 눈금이라, 계단처럼 내려가는 것 = 칸마다 1보다 작은 수가 곱해지는 것.</li>
+        <li><b>x₁까지 거슬러 ▶</b>: <span class="mi" data-tex="w_h">w_h</span> = 0.8이면 x₁ (29칸 앞)의 gradient는 약 7.9×10⁻⁸, x₃₀의 약 1.8×10⁻⁷배다.</li>
+        <li><span class="mi" data-tex="w_h">w_h</span>를 0.05 ~ 1.5로 움직인다: 어느 값에서도 x₁의 gradient는 x₃₀의 10⁻⁶배보다 작다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label><span class="mi" data-tex="w_h">w_h</span> <input type="range" id="i7ah" min="0.05" max="1.5" step="0.05" value="0.8"><output id="o7ah"></output></label>
+      <button type="button" id="b7astep">한 칸 거슬러</button>
+      <button type="button" id="b7aplay">x₁까지 거슬러 ▶</button>
+    </div>
+    <canvas id="cv7a" aria-label="숫자 하나짜리 RNN에서 마지막 h를 각 입력으로 미분한 크기 (log 눈금), 마지막 칸에서 거꾸로"></canvas>
+    <div class="read" id="r7a" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul>
+        <li>① PyTorch nn.RNN (hidden 32, 학습 전): 무작위 입력 sequence 20개 (100칸)의 평균 gradient.</li>
+        <li>② 0/1 무작위 sequence의 첫 값을 D칸 뒤에 맞히도록 학습한 RNN (hidden 16, 2,000번 학습), seed 3개. 초록 = 성공 (시험 accuracy 90% 넘음).</li>
+      </ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li>D를 5 → 80으로: ①의 점이 내려가고 (gradient가 작아지고), ②의 점이 100%에서 찍기 (50%)로 떨어진다.</li></ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g7r"><span>D</span><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="40" aria-pressed="true">40</button><button type="button" data-v="80" aria-pressed="false">80</button></div></div>
+    <canvas id="cv7r" aria-label="PyTorch RNN의 거리별 gradient와, 첫 값 기억하기 실험의 거리별 accuracy"></canvas>
+    <div class="read" id="r7r" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">결과 2: 0/1 무작위 sequence의 첫 값을 D칸 뒤에 맞히기, hidden 16, 2,000번 학습, seed 3개 중 성공한 수 (성공 = 시험 accuracy 90% 넘음)</p>
-    <div class="eq" data-tex="\begin{array}{lccc} & \text{RNN} & \text{LSTM (bias 1)} & \text{LSTM (bias 3)} \\ D = 40 & 2/3 & \Cr{0/3} & \Cg{3/3} \\ D = 80 & \Cr{0/3} & \Cr{0/3} & \Cr{0/3} \end{array}"></div>
-    <div class="mean"><b>→ 뜻.</b> LSTM이라고 저절로 오래 기억하지는 않는다: forget bias 초기값과 학습 시간에 따라 다르다. 80칸이면 이 학습량으로는 셋 다 찍는 수준이다. 게다가 RNN은 한 칸씩 차례로 계산하므로 긴 글은 느리다. 14장의 attention은 모든 칸을 한 번에, 거리에 상관없이 바로 본다.</div>
+    <p class="h">결과: 진짜 크기의 RNN (PyTorch)</p>
+    <p>① gradient: 거리 0에서 50까지</p>
+    <div class="eq" data-tex="10^{-0.7} \to 10^{-13.4}, \quad \text{한 칸에 } 10^{-12.7/50} \approx \Cr{0.56}\text{배}"></div>
+    <p>② 첫 값 기억하기: 성공한 seed 수</p>
+    <div class="eq" data-tex="D \le 20:\ \Cg{3/3}, \quad D = 40:\ 2/3, \quad D = 80:\ \Cr{0/3}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>①: 진짜 RNN에서도 gradient가 칸마다 평균 약 0.56배씩 줄어, 50칸 앞이면 약 10⁻¹³이다 (12장 3절과 같은 이유: 1보다 작은 수의 곱이 쌓인다).</li>
+      <li>②: 20칸까지는 seed 3개 모두 100%를 맞히지만, 40칸이면 하나가 실패하고 (46.4%), 80칸이면 셋 다 찍기 수준 (47.9%)이다.</li>
+      <li>그래서 먼 과거에 답이 있는 문제 (긴 글의 앞부분)는 RNN에게 어렵다. 게다가 1,000칸짜리 글은 차례로 1,000번 계산해야 해서 느리다.</li>
+      <li>14장의 attention은 모든 칸을 한 번에, 거리와 상관없이 바로 본다.</li>
+    </ul></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> RNN의 기억은 칸마다 곱해지며 옅어진다. gate가 늦출 뿐 없애지는 못한다 → attention.</p>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> LSTM은 더 오래 기억하나: forget gate와 forget bias</p>
+    <div class="say"><p class="tag">핵심</p><ul class="plain">
+      <li><span class="advref">LSTM = gate (0~1 사이의 곱)로 긴 기억 c를 조절하는 RNN. forget gate f = 옛 기억 c를 몇 %씩 남길지 (6절).</span></li>
+      <li>c를 따라 한 칸 거슬러 갈 때 gradient에 곱해지는 수가 f다. f가 1에 가까우면 gradient가 오래 남는다.</li>
+      <li>forget bias = f = σ(… + <span class="mi" data-tex="b_f">b_f</span>)의 <span class="mi" data-tex="b_f">b_f</span>를 처음에 얼마로 두나. PyTorch 기본은 0 근처 → f ≈ σ(0) = 0.5. 흔한 설정은 1, 여기서는 3도 시험했다 (σ(3) ≈ 0.95).</li>
+    </ul></div>
+    <div class="stage">
+      <div class="guide">
+        <p class="tag">그림 읽는 법</p>
+        <ul><li>위 ①과 같은 실험 (hidden 32, 100칸, 학습 전)에 LSTM 둘을 더했다. 빨강 = RNN, 파랑 = LSTM (기본값), 초록 = LSTM (forget bias 3).</li></ul>
+      </div>
+      <canvas id="cv7" aria-label="거리에 따른 gradient 크기: RNN, LSTM, forget bias 3인 LSTM"></canvas>
+    </div>
+    <div class="calc">
+      <p class="h">결과 1: 50칸 앞 입력의 gradient (hidden 32, 학습 전)</p>
+      <div class="eq" data-tex="\begin{array}{ccc} \text{RNN} & \text{LSTM (기본)} & \text{LSTM, forget bias 3} \\ \text{약 } \Cr{10^{-13}} & \text{약 } \Cr{10^{-12}} & \text{약 } \Cg{10^{-2}} \end{array}"></div>
+      <div class="mean"><b>→ 뜻.</b><ul class="plain">
+        <li>기본 LSTM도 한 칸에 약 0.62배씩 줄어 RNN (0.56배)과 크게 다르지 않다.</li>
+        <li>forget gate를 1 가까이 (bias 3 → σ(3) ≈ 0.95)에서 시작하면 c를 통해 gradient가 거의 그대로 온다.</li>
+      </ul></div>
+    </div>
+    <div class="stage"><canvas id="cv7b" aria-label="첫 값 기억하기 실험: 거리별 accuracy, RNN과 LSTM 둘"></canvas></div>
+    <div class="calc">
+      <p class="h">결과 2: 첫 값을 D칸 뒤에 맞히기 (위 ②와 같은 실험), seed 3개 중 성공한 수</p>
+      <div class="eq" data-tex="\begin{array}{lccc} & \text{RNN} & \text{LSTM (bias 1)} & \text{LSTM (bias 3)} \\ D = 40 & 2/3 & \Cr{0/3} & \Cg{3/3} \\ D = 80 & \Cr{0/3} & \Cr{0/3} & \Cr{0/3} \end{array}"></div>
+      <div class="mean"><b>→ 뜻.</b><ul class="plain">
+        <li>LSTM이라고 저절로 오래 기억하지는 않는다: forget bias 초기값과 학습 시간에 따라 다르다.</li>
+        <li>80칸이면 이 학습량으로는 셋 다 찍는 수준이다. gate는 기억이 옅어지는 것을 늦출 뿐 없애지는 못한다.</li>
+      </ul></div>
+    </div>
+  </div>
+  <p class="key"><b>기억할 한 줄.</b> RNN의 기억은 칸마다 1보다 작은 수가 곱해지며 옅어진다: 먼 입력은 배우기 어렵고, 한 칸씩이라 느리다 → 14장 attention.</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="정리, 약자 사전"><span class="no">8</span>정리와 약자 사전</h2>
+  <h2 data-short="Colab 실습"><span class="no">8</span>Colab 실습: RNN을 code로</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>2, 4, 7절의 세 생각을 code 몇 줄로 직접 확인하려면?</p></div>
+  <div class="say"><p class="tag">notebook에서 할 일 (CPU로 1분 안쪽)</p><ol class="plain">
+    <li>RNN 한 칸 <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b)를 for 문으로 계산해 nn.RNN과 같은지, 출력 shape가 무엇인지 본다 (2–3절).</li>
+    <li>작은 RNN (hidden 8)에 sin(0.3t)를 학습시키고, 150칸을 예측만으로 이어 그려 RMSE를 잰다 (4절).</li>
+    <li>마지막 출력의 gradient를 입력마다 재서, 거리에 따라 줄어드는 것을 본다 (7절).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch13-lab-KR.ipynb" target="_blank" rel="noopener">▶ Colab에서 열기</a> <a class="nbdl" href="colab/ch13-lab-KR.ipynb" download>notebook 내려받기 (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>import torch, torch.nn as nn
+torch.manual_seed(0)
+rnn = nn.RNN(input_size=3, hidden_size=4, batch_first=True)
+x = torch.randn(2, 5, 3)
+with torch.no_grad():
+    y, h_n = rnn(x)
+    print("x", tuple(x.shape), "-&gt; y", tuple(y.shape), " h_n", tuple(h_n.shape))
+    W_x, W_h = rnn.weight_ih_l0, rnn.weight_hh_l0
+    b = rnn.bias_ih_l0 + rnn.bias_hh_l0
+    h = torch.zeros(2, 4)
+    hand = []
+    for t in range(5):
+        # h_t = tanh(W_x x_t + W_h h_{t-1} + b), batch 2개를 한 번에
+        h = torch.tanh(x[:, t] @ W_x.T + h @ W_h.T + b)
+        hand.append(h)
+    hand = torch.stack(hand, dim=1)
+    diff = (hand - y).abs().max().item()
+print("sample 0, h_5 by hand:", hand[0, -1].numpy().round(4))
+print("sample 0, nn.RNN y   :", y[0, -1].numpy().round(4))
+print(f"largest difference over all {hand.numel()} numbers: {diff:.1e}")
+# 확인: 손 계산과 nn.RNN이 같고, h_n = 마지막 칸의 y
+assert diff &lt; 1e-6 and torch.equal(h_n[0], y[:, -1])</code></pre></div>
+    <div class="codebox"><pre><code>x (2, 5, 3) -&gt; y (2, 5, 4)  h_n (1, 2, 4)
+sample 0, h_5 by hand: [-0.5804 -0.6055 -0.5339 -0.603 ]
+sample 0, nn.RNN y   : [-0.5804 -0.6055 -0.5339 -0.603 ]
+largest difference over all 40 numbers: 1.2e-07</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">notebook의 다른 결과 (실제로 돌린 값)</p><ul class="plain">
+    <li>손 계산과 nn.RNN의 차이 1.2×10⁻⁷ = float32 계산의 반올림 차이뿐이다. <span class="mi" data-tex="h_n">h_n</span>은 y의 마지막 칸과 똑같다.</li>
+    <li>sine (hidden 8, 800번 학습): 학습 MSE 6.2×10⁻⁶. 이어 그린 150칸의 RMSE 0.0033 (늘 0이라 답하면 0.702). 처음 4칸: 예측 −0.011, −0.309, −0.578, −0.794 / 진짜 −0.010, −0.305, −0.573, −0.789.</li>
+    <li>gradient (hidden 32, 학습 전, sequence 20개 평균): 거리 0: 2.6×10⁻¹, 1: 3.6×10⁻¹, 5: 1.1×10⁻², 10: 5.2×10⁻³, 20: 2.9×10⁻⁵, 50: 8.4×10⁻¹², 99: 1.4×10⁻²². 거리 0 → 50은 평균 한 칸에 0.62배.</li>
+    <li>바로 앞 몇 칸은 들쭉날쭉하지만 (거리 1이 거리 0보다 크다), 크게 보면 지수적으로 줄어든다. notebook의 RNN은 7절 그림과 다른 무작위 weight라 숫자가 조금 다르다 (7절: 한 칸에 0.56배).</li>
+  </ul></div>
+  <p class="note">Colab에서 고친 것은 File → Save a copy in Drive로 내 Google Drive에 저장된다. 원본은 바뀌지 않는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> nn.RNN은 2절의 식을 모든 칸에 한 번에 계산하고, h로 sine wave를 이어 가지만, 먼 입력의 gradient는 지수적으로 사라진다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="정리, 약자 사전"><span class="no">9</span>정리와 약자 사전</h2>
   <div class="tbl"><table>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
-      <tr><td>1 sequence</td><td>순서에 정보가 있다</td><td>–</td></tr>
-      <tr><td>2 RNN</td><td><span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span>)</td><td>h₄ ≈ 0.6172</td></tr>
+      <tr><td>1 sequence</td><td>순서에 정보가 있고 길이가 제각각이다</td><td>입력 L칸 FFN: L × 4 + 4개, RNN: 24개 (hidden 4)</td></tr>
+      <tr><td>2 RNN</td><td><span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b)</td><td>h₄ ≈ 0.6172</td></tr>
       <tr><td>3 shape</td><td>(N, L, <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) → (N, L, H), <span class="mi" data-tex="h_n">h_n</span> (layer 수, N, H)</td><td>(3, 5, 16), (2, 3, 16)</td></tr>
-      <tr><td>4 예측</td><td>기억으로 무늬를 잇는다</td><td>주기 3: 100% vs 67%</td></tr>
-      <tr><td>5 embedding</td><td>글자 → 학습되는 vector</td><td>loss 3.17 → 0.12</td></tr>
+      <tr><td>4 예측</td><td>기억으로 무늬를 잇는다</td><td>주기 3: 100% vs 67%, sine hidden 4: RMSE 0.028</td></tr>
+      <tr><td>5 embedding</td><td>글자 → 학습되는 vector (표에서 행 꺼내기)</td><td>loss 3.17 → 0.12</td></tr>
       <tr><td>6 LSTM, GRU</td><td>gate가 기억을 조절</td><td>parameter 4×, 3×</td></tr>
-      <tr><td>7 한계</td><td>멀수록 gradient가 사라진다</td><td>50칸: 약 10⁻¹³</td></tr>
+      <tr><td>7 한계</td><td>멀수록 gradient가 사라진다</td><td>50칸: 약 10⁻¹³, D = 80: 0/3</td></tr>
+      <tr><td>8 Colab</td><td>세 가지를 code로</td><td>손 계산 = nn.RNN (차이 1.2×10⁻⁷)</td></tr>
     </tbody>
   </table></div>
   <p class="note">다음 장(14장 Transformer)에서는 attention으로 모든 칸을 한 번에 보는 방법을 다룬다. 숫자는 PyTorch로 계산했고, 글 만들기는 같은 LSTM weight로 browser에서 한다.</p>
-  <h3 id="s8b" data-short="약자 사전">약자 사전</h3>
+  <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
-      <tr><td><b>BPTT</b></td><td>backpropagation through time</td><td>시간 역전파</td><td>펼친 RNN을 거꾸로 따라가는 backprop.</td><td class="num">6</td></tr>
+      <tr><td><b>batch_first</b></td><td>–</td><td>–</td><td>True면 tensor의 첫 축이 batch: (N, L, H).</td><td class="num">3</td></tr>
+      <tr><td><b>BPTT</b></td><td>backpropagation through time</td><td>시간 역전파</td><td>펼친 RNN을 거꾸로 따라가는 backprop.</td><td class="num">6, 7</td></tr>
       <tr><td><b>embedding</b></td><td>embedding</td><td>–</td><td>글자·단어 번호를 학습되는 vector로 바꾸는 표.</td><td class="num">5</td></tr>
       <tr><td><b>gate</b></td><td>gate</td><td>문</td><td>0~1 값으로 얼마나 통과시킬지 정하는 곱.</td><td class="num">6</td></tr>
       <tr><td><b>GRU</b></td><td>gated recurrent unit</td><td>–</td><td>gate가 둘인 가벼운 RNN.</td><td class="num">6</td></tr>
       <tr><td><b><span class="mi" data-tex="h_t">h_t</span></b></td><td>hidden state</td><td>은닉 상태</td><td>지금까지 읽은 것의 요약.</td><td class="num">2</td></tr>
       <tr><td><b>LSTM</b></td><td>long short-term memory</td><td>장단기 기억</td><td>cell 상태와 gate 셋을 가진 RNN.</td><td class="num">6</td></tr>
+      <tr><td><b>one-hot</b></td><td>–</td><td>–</td><td>한 칸만 1이고 나머지는 0인 vector.</td><td class="num">5</td></tr>
       <tr><td><b>RMSE</b></td><td>root mean squared error</td><td>평균 제곱근 오차</td><td>오차 제곱 평균의 제곱근.</td><td class="num">4</td></tr>
       <tr><td><b>RNN</b></td><td>recurrent neural network</td><td>순환 신경망</td><td>h를 다음 칸으로 넘기는 network.</td><td class="num">2</td></tr>
     </tbody>

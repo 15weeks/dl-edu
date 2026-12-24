@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · 14장</p>
   <h1>Transformer</h1>
   <p class="topic">attention, ViT, LLM</p>
-  <p class="lead">한 칸씩 기억을 넘기는 대신(13장), 모든 칸이 다른 칸을 바로 본다 (글을 만드는 GPT는 앞 칸만, 6절). query·key·value로 "어디를 볼지" 정하는 attention에서 시작해 Transformer block, 그림을 patch로 읽는 ViT, 다음 token을 맞히는 LLM까지. 실제 GPT-2 small의 attention과 확률을 본다.</p>
-  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(7절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
+  <p class="lead">token마다 "어디를 볼지" 비율을 정해 정보를 섞는 attention과, 그것을 쌓은 Transformer를 다룬다.</p>
+  <ol class="plain leadlist">
+    <li><b>어디를 볼까</b>: attention의 생각, query·key·value로 비율을 계산하는 네 단계 (1–2절)</li>
+    <li><b>여러 관점과 순서</b>: self-attention, multi-head attention, positional encoding (3–4절)</li>
+    <li><b>쌓기</b>: Transformer block, encoder·decoder와 causal mask (5–6절)</li>
+    <li><b>쓰기</b>: 그림을 patch로 읽는 ViT (7절), 다음 token을 맞히는 LLM (8절)</li>
+    <li><b>해 보기</b>: Colab에서 attention, mask, 다음 글자 model을 code로 확인한다 (9절)</li>
+  </ol>
+  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(7절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다. 기초 절 안의 점선 상자 (<span class="adv">Advanced</span>)도 건너뛰어도 된다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: attention, Q K V, multi-head, 위치, block, mask, ViT, LLM" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: attention, Q K V, positional encoding, Transformer block, ViT, LLM, Colab 실습" style="font-family: var(--sans);">
       <defs><marker id="m14-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g fill="var(--surface)" stroke="var(--line)"><rect x="18" y="74" width="20" height="14"/><rect x="42" y="74" width="20" height="14"/><rect x="66" y="74" width="20" height="14"/><rect x="90" y="74" width="20" height="14"/></g><path d="M100 72Q64 36 28 72" fill="none" stroke="var(--miss)" stroke-width="3"/><path d="M100 72Q76 52 52 72" fill="none" stroke="var(--miss)" stroke-width="1.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① 어디를 볼까</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1절</text></g></a>
       <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="68" y="64" font-size="11" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)">softmax(QKᵀ/√d<tspan font-size="8" dy="3">k</tspan><tspan dy="-3">)V</tspan></text><g fill="var(--miss)"><rect x="40" y="72" width="12" height="12" opacity="0.8"/><rect x="54" y="72" width="12" height="12" opacity="0.25"/><rect x="68" y="72" width="12" height="12" opacity="0.4"/><rect x="82" y="72" width="12" height="12" opacity="0.1"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Q, K, V</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">2~3절</text></g></a>
       <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M20 66Q28 50 36 66T52 66T68 66T84 66T100 66T116 66" fill="none" stroke="var(--sig)" stroke-width="1.8"/><path d="M20 76Q44 60 68 76T116 76" fill="none" stroke="var(--fa)" stroke-width="1.8"/><text x="68" y="106" font-size="11" font-weight="600" text-anchor="middle" fill="var(--ink)">③ positional encoding</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">4절</text></g></a>
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><rect x="34" y="46" width="68" height="16" rx="3" fill="var(--surface)" stroke="var(--miss)"/><text x="68" y="58" font-size="9.5" text-anchor="middle" fill="var(--miss)">attention</text><rect x="34" y="68" width="68" height="16" rx="3" fill="var(--surface)" stroke="var(--sig)"/><text x="68" y="80" font-size="9.5" text-anchor="middle" fill="var(--sig)">FFN</text><path d="M28 90V44M28 44H32M28 66H32" stroke="var(--ok)" stroke-width="1.6" fill="none"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Transformer block</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">5~6절</text></g></a>
-      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sigwash)" stroke="var(--sig)"><rect x="38" y="46" width="14" height="14"/><rect x="54" y="46" width="14" height="14"/><rect x="70" y="46" width="14" height="14"/><rect x="38" y="62" width="14" height="14"/><rect x="54" y="62" width="14" height="14" fill="var(--wash)" stroke="var(--miss)"/><rect x="70" y="62" width="14" height="14"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ViT: patch</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">7절</text></g></a>
+      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><g fill="var(--sigwash)" stroke="var(--sig)"><rect x="38" y="46" width="14" height="14"/><rect x="54" y="46" width="14" height="14"/><rect x="70" y="46" width="14" height="14"/><rect x="38" y="62" width="14" height="14"/><rect x="54" y="62" width="14" height="14" fill="var(--wash)" stroke="var(--miss)"/><rect x="70" y="62" width="14" height="14"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ViT: patch</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · 7절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m14-arrow)"/><path d="M304 85H318" marker-end="url(#m14-arrow)"/><path d="M456 85H470" marker-end="url(#m14-arrow)"/><path d="M608 85H622" marker-end="url(#m14-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">LLM: block을 쌓고 "다음 token 맞히기"만 엄청나게 많이 학습 (GPT-2 small의 실제 확률)</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">8절</text></a>
+      <a href="#s8"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="260" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ LLM: block을 쌓고 "다음 token 맞히기"를 아주 많이 학습</text><text x="260" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">GPT-2 small의 실제 확률 · 8절</text></a>
+      <a href="#s9"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab 실습</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">code로 확인 · 9절</text></a>
     </svg>
   </div>
 </header>
@@ -37,8 +45,28 @@
 <section id="s1">
   <h2 data-short="어디를 볼까"><span class="no">1</span>attention의 아이디어: 어디를 볼까</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"it"이 무엇을 가리키는지 알려면 문장의 어느 단어를 봐야 하나? 13장처럼 한 칸씩 넘기지 않고 바로 볼 수 있나?</p></div>
-  <p class="say">token = model이 한 칸으로 읽는 글 조각 (단어나 단어의 일부, 8절). 아래 그림은 GPT-2 small: OpenAI가 2019년에 공개한 작은 LLM이다 (8절). Transformer block(5절)을 12개 쌓았고 (layer 1~12), block마다 attention을 따로 하는 head(3절)가 12개다. GPT-2는 글을 만드는 model이라 앞 단어만 본다 (이유는 6절).</p>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>token</dt><dd>model이 한 칸으로 읽는 글 조각 (단어나 단어의 일부, 8절).</dd>
+    <dt>attention</dt><dd>token마다 다른 token을 "얼마나 볼지" 비율을 정하고, 그 비율로 정보를 섞어 오는 계산.</dd>
+    <dt>GPT-2 small</dt><dd>OpenAI가 2019년에 공개한 작은 LLM (글을 만드는 model, 8절). 아래 그림의 model.</dd>
+    <dt>layer, head</dt><dd>GPT-2 small은 Transformer block(5절)을 12개 쌓았고 (layer 1~12), block마다 따로 attention을 하는 head(3절)가 12개다.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>13장 RNN: 정보가 hidden state를 타고 한 칸씩 넘어간다. 아래 문장에서 "animal"의 정보가 "it"에 닿으려면 7번 넘어가야 한다.</li>
+    <li>attention: "it"이 앞의 모든 token을 바로 본다. 거리와 상관없이 한 번에.</li>
+    <li>보는 양은 비율이다. token 하나가 앞 token들에 주는 비율의 합 = 1 (100%).</li>
+    <li>그 비율로 앞 token들의 정보를 섞어 자기 vector를 새로 만든다 (계산은 2절).</li>
+    <li>GPT-2는 글을 만드는 model이라 앞 token만 본다 (이유는 6절).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>단어를 눌러 본다: 그 단어(파랑)에서 앞 단어로 가는 선의 굵기와 칸의 색 = 비율.</li>
+        <li>처음 그림 (layer 5, head 4)에서 "it"은 "animal"로 가는 선이 가장 굵다.</li>
+        <li>layer·head slider를 바꾸면 같은 "it"이 전혀 다른 곳을 본다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>layer <input type="range" id="i1l" min="1" max="12" step="1" value="5"><output id="o1l"></output></label>
       <label>head <input type="range" id="i1h" min="1" max="12" step="1" value="4"><output id="o1h"></output></label>
@@ -50,9 +78,13 @@
     <p class="h">결과: GPT-2 small (layer 12개 × head 12개)에서 "it"이 "animal"을 가장 많이 보는 head</p>
     <div class="eq" data-tex="\text{layer 5, head 4}: \; a(\text{it} \to \text{animal}) \approx \Cg{0.846}"></div>
     <p>a(it → animal): "it"이 "animal"에 주는 attention 비율.</p>
-    <div class="mean"><b>→ 뜻.</b> 단어마다 앞의 모든 단어에 "얼마나 볼지" 비율(합 1)을 정하고, 그 비율로 정보를 섞어 온다. 거리가 멀어도 한 번에 본다. 다른 head는 전혀 다른 것을 본다 (layer·head slider).</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>"it"이 자기를 포함한 token 9개 ("The" ~ "it")에 주는 비율 가운데 84.6%가 "animal"로 간다.</li>
+      <li>"animal"은 7칸 떨어져 있지만 한 번에 본다.</li>
+      <li>다른 head는 전혀 다른 것을 본다 (layer·head slider, 3절).</li>
+    </ul></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> attention = 단어마다 "다른 단어를 얼마나 볼지" 비율을 정해 정보를 섞는 것. 거리와 상관없이 한 번에.</p>
+  <p class="key"><b>기억할 한 줄.</b> attention = token마다 "다른 token을 얼마나 볼지" 비율을 정해 정보를 섞는 것. 거리와 상관없이 한 번에.</p>
 </section>
 
 <!-- 2 -->
@@ -60,44 +92,150 @@
   <h2 data-short="Q, K, V"><span class="no">2</span>query, key, value와 scaled dot-product attention</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"얼마나 볼지" 비율은 어떻게 계산하나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>Q (query)</dt><dd>내가 찾는 것 ("질문").</dd>
-    <dt>K (key)</dt><dd>각 token에 붙은 tag. Q와 dot product가 크면 잘 맞는다.</dd>
-    <dt>V (value)</dt><dd>실제로 가져갈 내용.</dd>
-    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>Q, K vector 하나의 칸 수 (숫자 몇 개인지).</dd>
+    <dt>Q (query)</dt><dd>token마다 하나씩 있는 "찾는 것" vector. Q의 행 i = token i의 query <span class="mi" data-tex="q_i">q_i</span>.</dd>
+    <dt>K (key)</dt><dd>token마다 붙은 tag vector. K의 행 j = <span class="mi" data-tex="k_j">k_j</span>. <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span> (dot product)가 크면 잘 맞는다.</dd>
+    <dt>V (value)</dt><dd>token마다 실제로 건네줄 내용 vector. V의 행 j = <span class="mi" data-tex="v_j">v_j</span>.</dd>
+    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>q, k vector 하나의 칸 수 (숫자 몇 개인지).</dd>
+    <dt>softmax</dt><dd>숫자 여러 개를 합이 1인 비율로 바꾸는 함수 (4장 5절): 칸마다 e를 올리고 그 합으로 나눈다.</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심: 네 단계</p><ul class="plain">
+    <li><b>① 점수</b> <span class="mi" data-tex="S = QK^{\top}">S = QKᵀ</span>: 칸 (i, j) = <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span> = token i의 질문이 token j의 tag와 얼마나 맞나.</li>
+    <li><b>② 나누기</b> <span class="mi" data-tex="S / \sqrt{d_k}">S / √d_k</span>: 칸 수 <span class="mi" data-tex="d_k">d_k</span>가 커도 점수 크기가 비슷하게 맞춘다 (이름의 scaled, 셋째 그림).</li>
+    <li><b>③ softmax</b> (행마다): 칸 (i, j) = token i가 token j를 보는 비율 <span class="mi" data-tex="A_{ij}">A_ij</span>. 행마다 합 1.</li>
+    <li><b>④ 섞기</b> <span class="mi" data-tex="O = AV">O = AV</span>: 출력의 행 <span class="mi" data-tex="o_i = \sum_j A_{ij} v_j">o_i = Σ A_ij v_j</span> = value들의 weighted average.</li>
+  </ul></div>
   <div class="eq" data-tex="\text{Attention}(\Cb{Q}, \Cv{K}, \Cg{V}) = \Co{\operatorname{softmax}}\!\left( \frac{\Cb{Q} \Cv{K}^{\top}}{\sqrt{d_k}} \right) \Cg{V}"></div>
-  <p class="say">√<span class="mi" data-tex="d_k">d_k</span>로 나누는 이유 (이름의 scaled): 칸 수 <span class="mi" data-tex="d_k">d_k</span>가 크면 dot product가 커져 softmax가 한 칸에 몰리므로 크기를 맞춘다.</p>
+  <ul class="legend"><li class="c-sig"><b>Q</b> token 수 × <span class="mi" data-tex="d_k">d_k</span></li><li class="c-vio"><b>K</b> token 수 × <span class="mi" data-tex="d_k">d_k</span></li><li class="c-ok"><b>V</b> token 수 × value 칸 수</li><li class="c-miss"><b>softmax</b> 행마다 따로</li></ul>
   <div class="calc">
-    <p class="h">예제: token 3개, <span class="mi" data-tex="d_k">d_k</span> = 2</p>
+    <p class="h">예제: token 3개, <span class="mi" data-tex="d_k">d_k</span> = 2 (첫째·둘째 그림도 이 예제)</p>
     <div class="eq" data-tex="\Cb{Q} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \; \Cv{K} = \begin{bmatrix} 2 & 0 \\ 0 & 2 \\ 1 & 1 \end{bmatrix}, \; \Cg{V} = \begin{bmatrix} 10 & 0 \\ 0 & 10 \\ 5 & 5 \end{bmatrix}"></div>
-    <p>1행 한 줄만 (q₁ = Q의 1행, 즉 token 1의 query; o₁ = 출력의 1행): 점수 → √2로 나누기 → softmax → value 섞기.</p>
-    <div class="eq" data-tex="\begin{aligned} q_1 K^{\top} &= (2,\ 0,\ 1) \;\to\; \div\sqrt{2} \approx (1.414,\ 0,\ 0.707) \;\to\; \operatorname{softmax} \approx (\Co{0.576},\ 0.140,\ 0.284) \\ o_1 &\approx 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (\Cg{7.18},\ \Cg{2.82}) \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> token 1의 질문 (1, 0)은 key (2, 0)과 가장 잘 맞아 token 1의 value에 가장 큰 비율(57.6%)을 준다. 출력은 value들의 weighted average다.</div>
+    <p>1행 (token 1)만 따라간다. <span class="mi" data-tex="q_1">q₁</span> = Q의 1행 = (1, 0).</p>
+    <p>① 점수: <span class="mi" data-tex="q_1">q₁</span>과 key 세 개의 dot product.</p>
+    <div class="eq" data-tex="q_1 K^{\top} = (1 \cdot 2 + 0 \cdot 0,\ \ 1 \cdot 0 + 0 \cdot 2,\ \ 1 \cdot 1 + 0 \cdot 1) = (2,\ 0,\ 1)"></div>
+    <p>② <span class="mi" data-tex="\sqrt{d_k} = \sqrt{2} \approx 1.414">√d_k = √2 ≈ 1.414</span>로 나눈다.</p>
+    <div class="eq" data-tex="(2,\ 0,\ 1) \div \sqrt{2} = (\sqrt{2},\ 0,\ 1/\sqrt{2}) \approx (1.414,\ 0,\ 0.707)"></div>
+    <p>③ softmax: 칸마다 e를 올리고, 그 합으로 나눈다.</p>
+    <div class="eq" data-tex="(e^{\sqrt{2}},\ e^{0},\ e^{1/\sqrt{2}}) \approx (4.113,\ 1,\ 2.028), \qquad 4.113 + 1 + 2.028 = 7.141"></div>
+    <div class="eq" data-tex="a_1 \approx \left( \frac{4.113}{7.141},\ \frac{1}{7.141},\ \frac{2.028}{7.141} \right) \approx (\Co{0.576},\ 0.140,\ 0.284)"></div>
+    <p>④ 비율 <span class="mi" data-tex="a_1">a₁</span> (A의 1행)로 value 세 개를 섞는다.</p>
+    <div class="eq" data-tex="o_1 \approx 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (5.76 + 1.42,\ \ 1.40 + 1.42) = (\Cg{7.18},\ \Cg{2.82})"></div>
+    <p>2행과 3행도 같은 네 단계로 계산하면:</p>
+    <div class="eq" data-tex="S = \begin{bmatrix} 2 & 0 & 1 \\ 0 & 2 & 1 \\ 2 & 2 & 2 \end{bmatrix}, \quad A \approx \begin{bmatrix} 0.576 & 0.140 & 0.284 \\ 0.140 & 0.576 & 0.284 \\ 0.333 & 0.333 & 0.333 \end{bmatrix}, \quad O \approx \begin{bmatrix} 7.18 & 2.82 \\ 2.82 & 7.18 \\ 5 & 5 \end{bmatrix}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>token 1의 질문 (1, 0)은 key (2, 0)과 가장 잘 맞아 token 1 자신에 가장 큰 비율 (57.6%)을 준다.</li>
+      <li>출력 (7.18, 2.82)은 value 세 개의 weighted average라 <span class="mi" data-tex="v_1">v₁</span> = (10, 0) 쪽으로 끌려 있다.</li>
+      <li>3행: <span class="mi" data-tex="q_3">q₃</span> = (1, 1)의 점수가 (2, 2, 2)로 같아 비율이 1/3씩, 출력은 value의 그냥 평균 (5, 5)다.</li>
+    </ul></div>
   </div>
   <div class="stage">
-    <div class="ctl"><button type="button" id="b2step">다음 단계</button></div>
-    <canvas id="cv2" aria-label="Q Kᵀ, √d_k로 나누기, softmax, V를 곱하기를 shape와 함께"></canvas>
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>다음 단계 ▶</b>를 세 번: ① 점수에 이어 ② ÷√2 → ③ softmax → ④ 출력이 차례로 켜진다. 아래 줄에 고른 행의 계산이 나온다.</li>
+        <li>③에서 A 오른쪽의 Σ: 행마다 합이 1.000이다.</li>
+        <li><b>token 3</b>을 고른다: 점수가 (2, 2, 2)로 같아 ③에서 1/3씩, ④에서 출력 = value의 평균 (5, 5).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2prev">◀ 이전 단계</button>
+      <button type="button" id="b2step">다음 단계 ▶</button>
+      <div class="seg" id="g2row"><span>행 (query)</span><button type="button" data-v="0" aria-pressed="true">token 1</button><button type="button" data-v="1" aria-pressed="false">token 2</button><button type="button" data-v="2" aria-pressed="false">token 3</button></div>
+    </div>
+    <canvas id="cv2" aria-label="Q Kᵀ, √d_k로 나누기, softmax, V 곱하기를 고른 행 하나씩"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: 질문과 tag의 dot product → 비율 → 내용의 weighted average.</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>왼쪽 = query q (파랑)와 key 세 개 (보라). 가운데 = 비율 a (주황 막대, 합 1). 오른쪽 = value 세 개 (초록)와 출력 o (주황 점). o와 value를 잇는 선의 굵기 = 비율.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>q의 끝을 끌거나 왼쪽 평면을 누른다: q가 <span class="mi" data-tex="k_2">k₂</span> 쪽으로 가면 token 2의 막대가 커지고, o가 <span class="mi" data-tex="v_2">v₂</span> 쪽으로 간다.</li>
+        <li><b>q₁</b>, <b>q₂</b>, <b>q₃</b>: 예제의 세 행. o가 (7.18, 2.82), (2.82, 7.18), (5, 5)로 간다.</li>
+        <li><b>3q₁ = (3, 0)</b>: 방향은 q₁과 같고 길이만 3배. 비율이 token 1에 몰리고 o가 <span class="mi" data-tex="v_1">v₁</span>에 가까워진다. 점수가 크면 softmax가 한 칸에 몰린다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2bq1">q₁ = (1, 0)</button>
+      <button type="button" id="b2bq2">q₂ = (0, 1)</button>
+      <button type="button" id="b2bq3">q₃ = (1, 1)</button>
+      <button type="button" id="b2blong">3q₁ = (3, 0)</button>
+    </div>
+    <canvas id="cv2b" aria-label="query를 끌면 key와의 점수, softmax 비율, value를 섞은 출력이 바뀌는 그림"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">왜 √d_k로 나누나</p><ul class="plain">
+    <li>dot product는 칸 <span class="mi" data-tex="d_k">d_k</span>개의 곱을 더한 것이다. 칸이 많을수록 점수가 크게 흩어진다 (standard deviation ≈ <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>).</li>
+    <li>점수 차이가 크면 softmax가 한 칸에 몰린다 (그 칸 ≈ 1, 나머지 ≈ 0). 그러면 나머지 칸의 gradient가 거의 0이 되어 학습이 잘 안 된다.</li>
+    <li><span class="mi" data-tex="\sqrt{d_k}">√d_k</span>로 나누면 점수가 흩어진 정도가 <span class="mi" data-tex="d_k">d_k</span>와 상관없이 비슷해진다 (standard deviation ≈ 1).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>query 하나와 key 8개. 칸마다 평균 0, standard deviation 1인 무작위 수다 (학습 전의 vector와 비슷하다). 막대 = key 8개에 주는 비율 (합 1).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><span class="mi" data-tex="d_k">d_k</span>를 2에서 512까지 올린다: 왼쪽 (나누지 않음)은 막대 하나가 거의 1이 되고 나머지는 0에 붙는다. 오른쪽 (√d_k로 나눔)은 여러 막대가 남는다.</li>
+        <li><span class="mi" data-tex="d_k">d_k</span> = 512에서 <b>다른 무작위 vector</b>를 여러 번: 왼쪽의 가장 큰 막대는 거의 늘 0.9를 넘고, 오른쪽에서는 대개 0.5 아래다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label><span class="mi" data-tex="d_k">d_k</span> <input type="range" id="i2d" min="0" max="8" step="1" value="5"><output id="o2d"></output></label>
+      <button type="button" id="b2cnew">다른 무작위 vector</button>
+    </div>
+    <canvas id="cv2c" aria-label="d_k를 바꾸며 softmax 비율을 나누지 않을 때와 √d_k로 나눌 때 비교"></canvas>
+    <div class="read" id="r2c" aria-live="polite"></div>
+  </div>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> 왜 하필 <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>인가: 점수의 variance = <span class="mi" data-tex="d_k">d_k</span></p>
+    <ul class="plain"><li>가정: q와 k의 칸 <span class="mi" data-tex="q_m, k_m">q_m, k_m</span> (m = 1, …, <span class="mi" data-tex="d_k">d_k</span>)은 모두 서로 독립이고, 평균 0, variance 1.</li></ul>
+    <div class="eq" data-tex="\begin{aligned} \operatorname{Var}(q \cdot k) &= \operatorname{Var}\Big( \textstyle\sum_{m=1}^{d_k} q_m k_m \Big) && \text{dot product의 정의} \\ &= \textstyle\sum_{m=1}^{d_k} \operatorname{Var}(q_m k_m) && \text{항끼리 독립} \\ &= \textstyle\sum_{m=1}^{d_k} E[q_m^2]\, E[k_m^2] && q_m, k_m \text{ 독립, } E[q_m k_m] = 0 \\ &= \textstyle\sum_{m=1}^{d_k} 1 \cdot 1 = d_k && E[q_m^2] = \text{variance} = 1 \end{aligned}"></div>
+    <ul class="plain">
+      <li>그래서 점수의 standard deviation = <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>: <span class="mi" data-tex="d_k">d_k</span> = 64면 8, 512면 약 22.6.</li>
+      <li><span class="mi" data-tex="\sqrt{d_k}">√d_k</span>로 나눈 점수의 variance = <span class="mi" data-tex="d_k / (\sqrt{d_k})^2 = 1">d_k / (√d_k)² = 1</span>.</li>
+    </ul>
+  </div>
+  <p class="key"><b>기억할 한 줄.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: ① 질문과 tag의 dot product → ② √d_k로 나누기 → ③ 행마다 비율 → ④ 내용의 weighted average.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="self, multi-head"><span class="no">3</span>self-attention과 multi-head attention</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>Q, K, V는 어디서 오나? 여러 종류의 관계(문법, 'it'이 가리키는 말, 바로 앞 단어)를 동시에 보려면?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>X</dt><dd>문장의 token vector를 한 행씩 쌓은 matrix (token 수 × d).</dd>
+    <dt>self-attention</dt><dd>Q, K, V를 모두 같은 X에서 만드는 attention.</dd>
+    <dt>head</dt><dd>자기 weight로 attention을 한 번 하는 단위. head가 h개면 attention을 h번 따로 한다.</dd>
+    <dt>[a, b]</dt><dd>vector나 matrix를 옆으로 이어 붙이기 (concatenate).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li><b>self</b>: 같은 X에 weight 세 개를 곱해 Q, K, V를 만든다. 2절의 Q, K, V는 이렇게 만든 결과라고 보면 된다.</li>
+    <li><b>multi-head</b>: 폭 d를 h조각으로 나눠, head마다 폭 <span class="mi" data-tex="d_k = d/h">d_k = d/h</span>로 2절의 attention을 따로 한다.</li>
+    <li><b>이어 붙이기</b>: head h개의 출력 (폭 d/h씩)을 옆으로 이어 붙이면 다시 폭 d. 여기에 <span class="mi" data-tex="W^O">W^O</span>를 곱해 섞는다.</li>
+    <li>head마다 weight가 달라서 서로 다른 관계를 본다 (아래 GPT-2 그림).</li>
+    <li>GPT-2 small: d = 768, head 12개 → head마다 <span class="mi" data-tex="d_k">d_k</span> = 64, <span class="mi" data-tex="\sqrt{d_k} = 8">√d_k = 8</span>.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{aligned} &\Cb{Q} = X W^{Q},\ \ \Cv{K} = X W^{K},\ \ \Cg{V} = X W^{V} \quad (\text{head 하나}) \\ &\text{head}_i = \text{Attention}(X W^{Q}_i,\ X W^{K}_i,\ X W^{V}_i) \\ &\text{MultiHead}(X) = [\text{head}_1, \dots, \text{head}_h] \, W^{O} \quad (\text{head } h\text{개}) \end{aligned}"></div>
   <ul class="legend"><li><b>X</b> token마다 한 행 (token 수 × d)</li><li><b>d</b> token vector 하나의 칸 수</li><li><b>h</b> head 수. head 하나의 Q, K 칸 수는 <span class="mi" data-tex="d_k">d_k</span> = d/h</li><li><b><span class="mi" data-tex="W^Q_i">W^Q_i</span>, <span class="mi" data-tex="W^K_i">W^K_i</span>, <span class="mi" data-tex="W^V_i">W^V_i</span></b> head i의 weight, 크기 d × d/h</li><li><b><span class="mi" data-tex="W^O">W^O</span></b> 이어 붙인 결과를 섞는 weight, d × d</li></ul>
-  <p class="say">쉽게 말하면: 같은 문장 X에서 세 가지 weight로 Q, K, V를 만든다 (self). d를 h조각으로 나눠 head마다 따로 attention을 하고 이어 붙인다. GPT-2 small: d = 768, head 12개 → head마다 <span class="mi" data-tex="d_k">d_k</span> = 64, <span class="mi" data-tex="\sqrt{d_k} = 8">√d_k = 8</span>.</p>
   <div class="calc">
     <p class="h">예제: GPT-2 small 한 layer, 문장이 token 10개일 때</p>
     <p>d = 768, h = 12이면 head 하나의 폭은 768 ÷ 12 = 64다. shape를 따라간다.</p>
     <div class="eq" data-tex="\begin{aligned} &\underbrace{X}_{10 \times 768} \underbrace{W^{Q}_i}_{768 \times 64} = \underbrace{Q_i}_{10 \times 64} \;\to\; \text{head}_i: 10 \times 64 \\ &\xrightarrow{\text{12개 이어 붙이기}}\; 10 \times 768 \;\xrightarrow{\times W^{O}\ (768 \times 768)}\; 10 \times 768 \end{aligned}"></div>
     <p>weight 수를 센다 (bias 빼고).</p>
     <div class="eq" data-tex="Q, K, V: 3 \times 12 \times (768 \times 64) = 1{,}769{,}472, \qquad W^{O}: 768 \times 768 = 589{,}824"></div>
-    <div class="mean"><b>→ 뜻.</b> 3 × 12 × 768 × 64는 3 × 768 × 768과 같다: head를 12개로 나눠도 weight 수와 계산량은 폭 768짜리 head 하나일 때와 같다. 대신 12개 head가 서로 다른 관계를 따로 본다. 입력과 출력의 shape(10 × 768)도 같아서 layer를 계속 쌓을 수 있다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>3 × 12 × 768 × 64는 3 × 768 × 768과 같다: head를 12개로 나눠도 weight 수와 계산량은 폭 768짜리 head 하나일 때와 같다.</li>
+      <li>대신 12개 head가 서로 다른 관계를 따로 본다.</li>
+      <li>입력과 출력의 shape (10 × 768)가 같아서 layer를 계속 쌓을 수 있다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>오른쪽 (좁은 화면은 아래) 작은 그림 12개 = 같은 layer의 head 12개. 무늬가 서로 다르다. 하나를 누르면 큰 표가 그 head가 된다.</li>
+        <li><b>바로 앞 head</b>: 대각선 바로 아래 칸만 진하다 (token마다 바로 앞 token을 본다). <b>첫 token head</b>: 첫 열만 진하다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>layer <input type="range" id="i3l" min="1" max="12" step="1" value="5"><output id="o3l"></output></label>
       <label>head <input type="range" id="i3h" min="1" max="12" step="1" value="12"><output id="o3h"></output></label>
@@ -105,13 +243,17 @@
       <button type="button" id="b3it">"it" head</button>
       <button type="button" id="b3first">첫 token head</button>
     </div>
-    <canvas id="cv3" aria-label="head 하나의 attention 표"></canvas>
+    <canvas id="cv3" aria-label="head 하나의 attention 표와 같은 layer의 head 12개"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <div class="calc">
     <p class="h">결과: GPT-2 small, 같은 문장, head 144개 가운데</p>
     <div class="eq" data-tex="\begin{gathered} \text{layer 5, head 12}: \text{바로 앞 token에 평균 } \Cg{99.9\%} \\ \text{144개 평균}: \text{첫 token에 } \Co{64.4\%} \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> head마다 맡은 일이 다르다: 바로 앞 단어만 보는 head, 가리키는 말을 찾는 head. 많은 head는 볼 것이 없을 때 첫 token에 attention을 몰아 둔다 (attention sink): 사람이 정한 규칙이 아니라 학습에서 생긴 버릇이다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>head마다 맡은 일이 다르다: 바로 앞 단어만 보는 head, 가리키는 말을 찾는 head.</li>
+      <li>많은 head는 볼 것이 없을 때 첫 token에 attention을 몰아 둔다 (attention sink).</li>
+      <li>사람이 정한 규칙이 아니라 학습에서 생긴 버릇이다.</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> self-attention = 같은 X에서 Q, K, V. multi-head = 여러 관점을 따로 보고 이어 붙이기.</p>
 </section>
@@ -120,14 +262,45 @@
 <section id="s4">
   <h2 data-short="positional encoding"><span class="no">4</span>positional encoding</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>attention은 순서를 모른다 (단어를 섞어도 같은 비율). 자리를 어떻게 알려 주나?</p></div>
-  <p class="say">Q, K, V는 token vector만으로 만들어지므로, 두 단어 사이의 점수는 그 단어들이 어디 있든 같다. 3절의 '바로 앞' head가 자리를 아는 것도 token vector에 더한 자리 정보 (이 절) 덕분이다.</p>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>PE</dt><dd><b>positional encoding</b> (위치 부호화). 자리마다 정해진 vector.</dd>
+    <dt>pos</dt><dd>token의 자리 번호 (0부터 센다).</dd>
+    <dt>radian</dt><dd>각도 단위. 1 radian ≈ 57.3°, 한 바퀴 = 2π ≈ 6.283 radian.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>attention 점수 <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span>는 두 token의 vector로만 정해진다. 같은 두 단어는 문장의 어느 자리에 있어도 점수가 같다 → 순서를 모른다.</li>
+    <li>그래서 자리마다 정해진 vector PE(pos)를 token vector에 더한다. 3절의 '바로 앞' head도 이 자리 정보 덕분에 '바로 앞'을 안다.</li>
+    <li>PE(pos) = vector 하나 (칸 d개). PE(pos, k) = 그 vector의 k번 칸, 숫자 하나.</li>
+    <li>칸을 둘씩 묶은 i번째 쌍 (칸 2i, 2i + 1) = 반지름 1인 원 위의 점 하나: 각도 <span class="mi" data-tex="\theta_i(pos)">θ_i(pos)</span>의 sin과 cos.</li>
+    <li>i가 작은 쌍의 점은 원을 빨리, i가 큰 쌍의 점은 천천히 돈다 → 자리마다 각도의 조합이 다르다.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered} PE(\Cb{pos}) = \big[\, PE(\Cb{pos}, 0),\ PE(\Cb{pos}, 1),\ \dots,\ PE(\Cb{pos}, d-1) \,\big] \\[6pt] x_{\text{입력}} = e_{\text{token}} + PE(\Cb{pos}) \end{gathered}"></div>
-  <div class="eq" data-tex="PE(\Cb{pos}, 2i) = \sin\!\left( \frac{\Cb{pos}}{10000^{2i/d}} \right), \qquad PE(\Cb{pos}, 2i{+}1) = \cos\!\left( \frac{\Cb{pos}}{10000^{2i/d}} \right)"></div>
-  <ul class="legend"><li class="c-sig"><b>pos</b> token의 자리 (0부터 센다)</li><li><b><span class="mi" data-tex="e_{\text{token}}">e_token</span></b> token의 embedding vector (13장 5절의 <span class="mi" data-tex="e_k">e_k</span>), 칸 d개</li><li><b>PE(pos)</b> 그 자리에 더하는 vector 전체 (칸 d개)</li><li><b>PE(pos, k)</b> 그 vector의 k번 칸, 숫자 하나 (k = 0 ~ d − 1)</li><li><b>i</b> 칸을 둘씩 묶은 번호: 칸 2i는 sin, 칸 2i + 1은 cos</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \theta_i(\Cb{pos}) = \frac{\Cb{pos}}{10000^{2i/d}} \\[6pt] PE(\Cb{pos}, 2i) = \sin \theta_i(\Cb{pos}), \qquad PE(\Cb{pos}, 2i{+}1) = \cos \theta_i(\Cb{pos}) \end{gathered}"></div>
+  <ul class="legend"><li class="c-sig"><b>pos</b> token의 자리 (0부터 센다)</li><li><b><span class="mi" data-tex="e_{\text{token}}">e_token</span></b> token의 embedding vector (13장 5절의 <span class="mi" data-tex="e_k">e_k</span>), 칸 d개</li><li><b>PE(pos)</b> 그 자리에 더하는 vector 전체 (칸 d개)</li><li><b>PE(pos, k)</b> 그 vector의 k번 칸, 숫자 하나 (k = 0 ~ d − 1)</li><li><b>i</b> 쌍 번호 (칸을 둘씩 묶은 번호) (i = 0 ~ d/2 − 1): 칸 2i는 sin, 칸 2i + 1은 cos</li><li><b><span class="mi" data-tex="\theta_i(pos)">θ_i(pos)</span></b> 쌍 i의 점이 자리 pos에서 있는 각도 (radian). 자리가 1 늘 때마다 <span class="mi" data-tex="1/10000^{2i/d}">1/10000^(2i/d)</span> radian씩 돈다</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>원 하나 = 칸 한 쌍. 원 위 점의 세로 좌표가 칸 2i (sin), 가로 좌표가 칸 2i + 1 (cos)이다. 중심에서 점까지 그은 선은 시계 바늘처럼 돈다. 아래 막대가 그 칸 d개, 즉 vector PE(pos) 전체다.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>pos = 1 (처음 값): 쌍 0의 점은 1 radian (약 57°), 쌍 1의 점은 0.01 radian 돌아 있다. 파란 막대 = PE(1) ≈ [0.841, 0.540, 0.010, 1.000] (아래 예제와 같다).</li>
+        <li><b>▶ pos 늘리기</b>: 쌍 0의 점은 빨리, 쌍 1의 점은 아주 천천히 돈다. 주황 점 (거리 Δ만큼 뒤 자리 pos + Δ)과의 각도 차이는 그대로라, 아래 줄의 dot product도 그대로다.</li>
+        <li><b>d = 8</b>: 쌍 4개 (원 4개), 자리마다 1, 0.1, 0.01, 0.001 radian.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g4d"><span>d</span><button type="button" data-v="4" aria-pressed="true">4 (예제)</button><button type="button" data-v="8" aria-pressed="false">8</button></div>
+      <label>pos <input type="range" id="i4cp" min="0" max="60" step="1" value="1"><output id="o4cp"></output></label>
+      <label>거리 Δ <input type="range" id="i4cd" min="0" max="10" step="1" value="1"><output id="o4cd"></output></label>
+      <button type="button" id="b4cplay">▶ pos 늘리기</button>
+    </div>
+    <canvas id="cv4c" aria-label="PE(pos)의 칸 한 쌍 = 원 위의 점: 자리가 늘면 쌍마다 다른 빠르기로 돈다"></canvas>
+    <div class="read" id="r4c" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">예제: d = 4일 때 자리 0, 1, 2의 PE</p>
-    <p>d = 4이면 칸은 k = 0, 1, 2, 3이고 묶음은 i = 0(칸 0, 1)과 i = 1(칸 2, 3)이다. 분모는 i = 0일 때 10000⁰ = 1, i = 1일 때 <span class="mi" data-tex="10000^{2/4} = 100">10000^(2/4) = 100</span>이다.</p>
-    <p>칸 하나 먼저: 자리 1의 칸 2는 묶음 i = 1의 sin이다.</p>
+    <p>d = 4이면 칸은 k = 0, 1, 2, 3이고 쌍은 i = 0(칸 0, 1)과 i = 1(칸 2, 3)이다. 분모는 i = 0일 때 10000⁰ = 1, i = 1일 때 <span class="mi" data-tex="10000^{2/4} = 100">10000^(2/4) = 100</span>이다.</p>
+    <p>칸 하나 먼저: 자리 1의 칸 2는 쌍 i = 1의 sin이다.</p>
     <div class="eq" data-tex="PE(1, 2) = \sin\!\left(\frac{1}{10000^{2 \cdot 1/4}}\right) = \sin\frac{1}{100} = \sin 0.01 \approx 0.010"></div>
     <p>네 칸을 모두 채우면 자리마다 vector 하나다 (각도는 radian).</p>
     <div class="eq" data-tex="PE(0) = [\sin 0,\ \cos 0,\ \sin 0,\ \cos 0] = [0,\ 1,\ 0,\ 1]"></div>
@@ -136,23 +309,48 @@
     <p>거리가 1인 두 쌍(0과 1, 1과 2)의 dot product를 비교한다.</p>
     <div class="eq" data-tex="PE(0) \cdot PE(1) \approx 0 \times 0.841 + 1 \times 0.540 + 0 \times 0.010 + 1 \times 1.000 = \Cg{1.540}"></div>
     <div class="eq" data-tex="\begin{aligned} PE(1) \cdot PE(2) &\approx 0.841 \times 0.909 + 0.540 \times (-0.416) + 0.010 \times 0.020 + 1.000 \times 1.000 \\[4pt] &\approx 0.7645 - 0.2246 + 0.0002 + 1.0000 \approx \Cg{1.540} \end{aligned}"></div>
-    <p>묶음마다 두 칸의 곱을 더하면 각도의 차이만 남는다 (<span class="mi" data-tex="\sin a \sin b + \cos a \cos b = \cos(a - b)">sin a sin b + cos a cos b = cos(a − b)</span>):</p>
+    <p>쌍마다 두 칸의 곱을 더하면 각도의 차이만 남는다 (<span class="mi" data-tex="\sin a \sin b + \cos a \cos b = \cos(a - b)">sin a sin b + cos a cos b = cos(a − b)</span>):</p>
     <div class="eq" data-tex="\begin{aligned} PE(1) \cdot PE(2) &= \cos(2 - 1) + \cos(0.02 - 0.01) \\ &= \cos 1 + \cos 0.01 \approx \Cg{1.540} \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 앞 묶음(칸 0, 1)은 자리가 하나 늘 때 1 radian씩 빨리 돌고(초침), 뒤 묶음(칸 2, 3)은 0.01 radian씩 천천히 돈다(시침). 두 dot product가 모두 cos 1 + cos 0.01 ≈ 1.540인 것처럼, PE끼리의 dot product는 자리가 아니라 거리에만 따른다. 거리가 2이면 cos 2 + cos 0.02 ≈ 0.584로 작아진다. GPT-2는 이 식 대신 자리마다 vector를 학습한다: 그래도 가까운 자리끼리 비슷해진다 (cosine 유사도: 자리 10과 11은 0.998, 10과 40은 0.64).</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>쌍 0 (칸 0, 1)의 점은 자리가 하나 늘 때 1 radian씩 빨리 돌고, 쌍 1 (칸 2, 3)의 점은 0.01 radian씩 천천히 돈다 (시계의 초침과 시침처럼).</li>
+      <li>두 dot product가 모두 cos 1 + cos 0.01 ≈ 1.540이다: PE끼리의 dot product는 자리가 아니라 거리에만 따른다.</li>
+      <li>거리가 2이면 cos 2 + cos 0.02 ≈ 0.584로 작아진다.</li>
+      <li>GPT-2는 이 식 대신 자리마다 vector를 학습한다. 그래도 가까운 자리끼리 비슷해진다 (cosine 유사도: 자리 10과 11은 0.998, 10과 40은 0.64; 아래 그림).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>자리 pos slider: 위 그림의 검은 테두리 세로줄이 PE(pos) (d = 64)다. 위쪽 칸 (k가 작은 칸)은 자리마다 빨리, 아래쪽 칸은 천천히 바뀐다.</li>
+        <li>아래 그림: 고른 자리와 가까운 자리일수록 유사도가 1에 가깝다. 파랑 = sin 식, 주황 점선 = GPT-2가 학습한 위치 vector.</li>
+      </ol>
+    </div>
     <div class="ctl"><label>자리 pos <input type="range" id="i4p" min="0" max="63" step="1" value="10"><output id="o4p"></output></label></div>
     <canvas id="cv4" aria-label="positional encoding 물결 그림"></canvas>
     <canvas id="cv4b" aria-label="고른 자리와 다른 자리의 유사도: sin 식과 GPT-2가 학습한 위치"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> positional encoding = token vector에 자리 무늬를 더한다. sin 식이든 학습이든 가까운 자리는 비슷하다.</p>
+  <p class="key"><b>기억할 한 줄.</b> positional encoding = token vector에 자리 무늬 PE(pos)를 더한다. 칸 한 쌍이 원 위의 점 하나, 쌍마다 도는 빠르기가 다르고, 가까운 자리는 비슷하다.</p>
 </section>
 
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Transformer block"><span class="no">5</span>Transformer block: attention + FFN + residual + layer norm</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>attention 하나로 끝인가? 실제 Transformer의 한 layer에는 무엇이 들어 있나?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>MHA</dt><dd><b>multi-head attention</b> (3절).</dd>
+    <dt>FFN</dt><dd><b>feed-forward network</b>. token마다 따로 쓰는 작은 fully-connected network (8장).</dd>
+    <dt>LN</dt><dd><b>layer normalization</b>. token 하나의 d개 숫자를 평균 0, variance 1로 맞춘다.</dd>
+    <dt>residual</dt><dd>입력을 출력에 그대로 더하는 길 (12장 ResNet).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심: block 하나의 여섯 단계</p><ul class="plain">
+    <li>① LN → ② MHA: token끼리 정보를 섞는다 → ③ 입력 x를 더한다 (residual).</li>
+    <li>④ LN → ⑤ FFN: token마다 따로 가공한다 → ⑥ ③의 값을 더한다 (residual).</li>
+    <li>attention은 행 (token) 사이를 섞고, FFN은 행마다 따로 일한다.</li>
+    <li>residual 덕분에 block은 '고칠 양'만 배우면 되고, 깊이 쌓아도 gradient가 잘 흐른다.</li>
+    <li>입력과 출력의 shape가 같아서 (token 수 × d) 같은 block을 N번 쌓는다.</li>
+  </ul></div>
   <div class="stage">
     <svg viewBox="0 0 680 210" role="img" aria-label="Transformer block: layer norm, attention, 더하기, layer norm, FFN, 더하기" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m14-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -176,7 +374,41 @@
     </svg>
   </div>
   <div class="eq" data-tex="x \leftarrow x + \Co{\text{MHA}}(\text{LN}(x)), \qquad x \leftarrow x + \Cb{\text{FFN}}(\text{LN}(x))"></div>
-  <ul class="legend"><li><b>←</b> 오른쪽 값으로 x를 바꾼다</li><li class="c-miss"><b>MHA</b> 3절의 multi-head attention</li><li><b>LN</b> layer normalization: token 하나의 d개 숫자를 평균 0, variance 1로 맞춘 뒤, 칸마다 학습하는 수를 곱하고 더한다 (6장의 batch normalization은 batch 안의 같은 칸끼리 맞춘다)</li><li class="c-sig"><b>FFN</b> token마다 따로 쓰는 작은 fully-connected network (8장)</li></ul>
+  <ul class="legend"><li><b>←</b> 오른쪽 값으로 x를 바꾼다</li><li class="c-miss"><b>MHA</b> 3절의 multi-head attention</li><li><b>LN</b> layer normalization: token 하나의 d개 숫자를 평균 0, variance 1로 맞춘 뒤, 칸마다 학습하는 수를 곱하고 더한다</li><li class="c-sig"><b>FFN</b> token마다 따로 쓰는 작은 fully-connected network (8장)</li></ul>
+  <div class="calc">
+    <p class="h">예제: LN, token 하나 x = (2, 4, 6, 8) (d = 4; 아래 그림의 token 1)</p>
+    <div class="eq" data-tex="\text{LN}(x)_m = \gamma_m \, \frac{x_m - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta_m"></div>
+    <ul class="legend"><li><b>μ, σ²</b> 이 token의 d개 숫자의 평균과 variance</li><li><b>ε</b> 0으로 나누지 않게 더하는 아주 작은 수 (PyTorch 기본 10⁻⁵)</li><li><b><span class="mi" data-tex="\gamma_m, \beta_m">γ_m, β_m</span></b> 칸 m마다 학습하는 수 (처음에는 γ = 1, β = 0)</li></ul>
+    <p>① 평균</p>
+    <div class="eq" data-tex="\mu = \frac{2 + 4 + 6 + 8}{4} = 5"></div>
+    <p>② variance</p>
+    <div class="eq" data-tex="\sigma^2 = \frac{(2-5)^2 + (4-5)^2 + (6-5)^2 + (8-5)^2}{4} = \frac{9 + 1 + 1 + 9}{4} = 5"></div>
+    <p>③ 빼고 나누기 (γ = 1, β = 0, ε는 아주 작아 빼고 계산)</p>
+    <div class="eq" data-tex="\frac{x - \mu}{\sqrt{\sigma^2}} = \frac{(-3,\ -1,\ 1,\ 3)}{\sqrt{5}} \approx (-1.342,\ -0.447,\ 0.447,\ 1.342)"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>결과의 평균은 0, variance는 (9/5 + 1/5 + 1/5 + 9/5) ÷ 4 = 1이다.</li>
+      <li>그래서 attention과 FFN에 들어가는 값의 크기가 늘 비슷하다.</li>
+      <li>token마다 따로 한다: 다른 token은 보지 않는다.<span class="advref"> 6장 6절의 batch normalization (batch 안의 여러 sample에서 같은 칸끼리 맞추는 방법)과 다르다.</span></li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>token 3개 × 칸 4개 (d = 4). 왼쪽 = 이 단계에 들어가는 값, 오른쪽 = 나오는 값. 가운데 선 = 어느 행이 어느 행을 만드나. weight는 학습 전의 무작위 값이다 (head 1개, <span class="mi" data-tex="W^O">W^O</span> 없이, FFN 4 → 8 → 4).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>다음 단계</b>로 ①~⑥을 차례로: ① LN에서 token 1 = (2, 4, 6, 8)이 (−1.342, −0.447, 0.447, 1.342)가 된다 (위 예제).</li>
+        <li>② attention: 선이 행 사이를 잇는다 (token끼리 섞기). ⑤ FFN: 선이 자기 행 안에만 있다 (token마다 따로).</li>
+        <li>③, ⑥: 그 단계에 들어가기 전의 값을 더한다 (residual). shape는 끝까지 3 × 4다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5next">다음 단계</button>
+      <button type="button" id="b5play">▶ 차례로</button>
+    </div>
+    <canvas id="cv5" aria-label="token 3개가 LN, attention, 더하기, LN, FFN, 더하기를 차례로 지나가는 그림"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
   <div class="tbl"><table>
     <caption>block 하나의 parameter (d 64, head 4, FFN 256; <code>nn.TransformerEncoderLayer</code>로 셌다)</caption>
     <thead><tr><th>부분</th><th>계산</th><th class="num">parameter</th></tr></thead>
@@ -187,13 +419,24 @@
       <tr><td><b>합계</b></td><td></td><td class="num"><b>49,984</b></td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>기억할 한 줄.</b> Transformer block = (LN → attention → 더하기) → (LN → FFN → 더하기). parameter의 약 2/3는 FFN에 있다.</p>
+  <p class="key"><b>기억할 한 줄.</b> Transformer block = (LN → attention → 더하기) → (LN → FFN → 더하기). attention은 token끼리 섞고 FFN은 token마다 따로. parameter의 약 2/3는 FFN에 있다.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="encoder, decoder, mask"><span class="no">6</span>encoder, decoder, masking</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>글을 만들 때는 아직 쓰지 않은 뒷말을 보면 안 된다. 어떻게 막나?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>causal mask</dt><dd>미래 칸 (j &gt; i)의 점수에 −∞를 더해, 그 칸의 비율을 0으로 만드는 표.</dd>
+    <dt>encoder</dt><dd>입력 전체를 서로 다 보며 읽는 block 묶음 (mask 없음).</dd>
+    <dt>decoder</dt><dd>글을 한 token씩 만들며 앞만 보는 block 묶음 (causal mask). 10장 autoencoder의 encoder·decoder와 뜻이 다르다.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>글을 만들 때 token i는 아직 쓰지 않은 뒤의 token (j &gt; i)을 볼 수 없다.</li>
+    <li>그래서 softmax 전에 점수 표의 j &gt; i 칸에 −∞를 더한다.</li>
+    <li><span class="mi" data-tex="e^{-\infty} = 0">e^(−∞) = 0</span>이라 그 칸의 비율은 정확히 0이 되고, 남은 칸끼리 합 1을 나눠 갖는다.</li>
+    <li>학습 때도 같은 mask를 쓴다. 그래서 문장 하나로 모든 자리를 한 번에 학습한다 (8절).</li>
+  </ol></div>
   <div class="eq" data-tex="\text{mask}_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases} \qquad A = \operatorname{softmax}\!\left( \frac{QK^{\top}}{\sqrt{d_k}} + \text{mask} \right) \quad (e^{-\infty} = 0)"></div>
   <ul class="legend"><li><b>i</b> 보는 token (행, query)</li><li><b>j</b> 보이는 token (열, key)</li><li><b>A</b> attention 비율 표 (행마다 합 1)</li></ul>
   <div class="calc">
@@ -202,18 +445,25 @@
     <div class="eq" data-tex="(0,\ \sqrt{2},\ 1/\sqrt{2}) + (0,\ 0,\ -\infty) = (0,\ \sqrt{2},\ -\infty)"></div>
     <div class="eq" data-tex="\operatorname{softmax}: \frac{(e^{0},\ e^{\sqrt{2}},\ e^{-\infty})}{e^{0} + e^{\sqrt{2}} + 0} \approx \frac{(1,\ 4.113,\ 0)}{5.113} \approx (\Co{0.196},\ \Co{0.804},\ 0)"></div>
     <div class="eq" data-tex="o_2 \approx 0.196 \cdot (10, 0) + 0.804 \cdot (0, 10) + 0 \cdot (5, 5) = (1.96,\ 8.04)"></div>
-    <div class="mean"><b>→ 뜻.</b> mask가 없으면 2행은 (0.140, 0.576, 0.284)로 아직 오지 않은 token 3도 28% 본다. mask를 켜면 token 3의 몫이 정확히 0이 되고, 앞의 둘이 합 1을 나눠 가진다. 글을 만들 때 뒷말을 미리 보는 반칙이 막힌다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>mask가 없으면 2행은 (0.140, 0.576, 0.284)로, 아직 오지 않은 token 3도 28% 본다.</li>
+      <li>mask를 켜면 token 3의 몫이 정확히 0이 되고, 앞의 둘이 합 1을 나눠 가진다.</li>
+      <li>글을 만들 때 뒷말을 미리 보는 반칙이 막힌다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li><b>켬</b>과 <b>끔</b>을 번갈아: 켜면 대각선 위 칸 (미래)이 −∞가 되고 softmax 뒤 0이 된다. 1행은 (1, 0, 0), 2행은 (0.196, 0.804, 0). 3행은 미래가 없어 그대로다.</li></ol>
+    </div>
     <div class="ctl"><div class="seg" id="g6m"><span>causal mask</span><button type="button" data-v="on" aria-pressed="true">켬</button><button type="button" data-v="off" aria-pressed="false">끔</button></div></div>
     <canvas id="cv6" aria-label="mask를 켜고 끈 점수와 softmax"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="say">여기서 encoder = 입력 전체를 서로 다 보며 읽는 block 묶음, decoder = 글을 한 token씩 만들며 앞만 보는 block 묶음이다 (10장 autoencoder의 encoder·decoder와 뜻이 다르다).</p>
   <div class="tbl"><table>
     <thead><tr><th>구조</th><th>mask</th><th>예</th><th>잘하는 일</th></tr></thead>
     <tbody>
-      <tr><td>encoder만</td><td>없음 (모두가 모두를)</td><td>BERT, ViT</td><td>이해, 분류</td></tr>
+      <tr><td>encoder만</td><td>없음 (모두가 모두를)</td><td>BERT<span class="advref">, 그림을 patch로 읽는 ViT (7절)</span></td><td>이해, 분류</td></tr>
       <tr><td>decoder만</td><td>causal (앞만)</td><td>GPT, 대부분의 LLM</td><td>글 만들기</td></tr>
       <tr><td>encoder + decoder</td><td>decoder에 causal, decoder는 encoder 출력도 본다</td><td>처음 Transformer (2017, 번역)</td><td>번역, 요약</td></tr>
     </tbody>
@@ -227,7 +477,13 @@
   <p class="advnote">빨리 읽을 때는 건너뛰어도 된다. 뒤의 기초 절은 이 절 없이 읽힌다.</p>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>그림도 문장처럼 token으로 나눠 Transformer에 넣을 수 있나?</p></div>
   <div class="eq" data-tex="\underbrace{28 \times 28}_{\text{그림}} \;\to\; \underbrace{16 \times 49}_{7\times7 \text{ patch } 16\text{개}} \;\xrightarrow{\text{Linear}}\; 16 \times 64 \;\to\; \underbrace{[\text{CLS}; \dots] + \text{pos}}_{17 \times 64} \;\to\; \text{block} \times 2 \;\to\; \text{CLS} \to 10"></div>
-  <p class="say">CLS = 학습하는 vector 하나로, patch 16개 앞에 붙인 17번째 token이다 ([CLS; …] = 맨 앞에 이어 붙이기). pos = 자리마다 학습하는 vector (4절). block 2개를 지난 뒤 CLS 자리의 출력만 Linear로 숫자 10개 (0~9의 점수)로 바꾼다.</p>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>28 × 28 그림을 7 × 7 patch 16개로 자른다. patch 하나 (pixel 49개) = token 하나.</li>
+    <li>Linear로 patch마다 vector (칸 64개)를 만든다.</li>
+    <li>CLS = 학습하는 vector 하나. patch 16개 앞에 17번째 token으로 붙인다 ([CLS; …] = 맨 앞에 이어 붙이기).</li>
+    <li>pos = 자리마다 학습하는 vector (4절)를 더한다.</li>
+    <li>block 2개를 지난 뒤 CLS 자리의 출력만 Linear로 숫자 10개 (0~9의 점수)로 바꾼다.</li>
+  </ol></div>
   <div class="stage">
     <div class="ctl">
       <button type="button" id="b7next">다른 숫자</button>
@@ -240,7 +496,11 @@
   <div class="calc">
     <p class="h">결과: MNIST, 시험 10,000장 (ViT 4 epoch, 11장 CNN 3 epoch; PyTorch)</p>
     <div class="eq" data-tex="\begin{gathered} \text{ViT (d 64, layer 2개)}: 96.7\%\ (\text{parameter } 105{,}098\text{개}) \\ \text{11장 CNN}: \Cg{98.6\%}\ (\text{parameter } 11{,}274\text{개}) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> 작은 data에서는 CNN이 이긴다: CNN은 "가까운 칸끼리, 어디서나 같은 무늬"라는 가정을 처음부터 갖고, ViT는 그것까지 data에서 배워야 한다. data가 아주 많으면(수억 장) ViT가 CNN을 앞선다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>작은 data에서는 CNN이 이긴다.</li>
+      <li>CNN은 "가까운 칸끼리, 어디서나 같은 무늬"라는 가정을 처음부터 갖고, ViT는 그것까지 data에서 배워야 한다.</li>
+      <li>data가 아주 많으면 (수억 장) ViT가 CNN을 앞선다.</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> ViT = 그림을 patch token으로 잘라 Transformer에 넣기. CLS token의 출력으로 분류한다.</p>
 </section>
@@ -249,13 +509,52 @@
 <section id="s8">
   <h2 data-short="LLM"><span class="no">8</span>LLM: 다음 token 예측</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>ChatGPT 같은 LLM은 결국 무엇을 학습한 것인가?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>LLM</dt><dd><b>large language model</b> (대규모 언어 model). 아주 큰 decoder Transformer (6절).</dd>
+    <dt>BPE</dt><dd><b>byte-pair encoding</b>. 자주 붙어 나오는 글 조각을 합쳐 token 표를 만드는 법.</dd>
+    <dt>greedy</dt><dd>확률이 가장 큰 token 하나를 고르는 방법.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>글을 token으로 나눈다 (BPE, 첫째 그림).</li>
+    <li>causal Transformer (6절)가 자리 t마다 vector <span class="mi" data-tex="h_t">h_t</span>를 낸다. <span class="mi" data-tex="h_t">h_t</span>는 token 1~t만 보고 만든 것이다.</li>
+    <li><span class="mi" data-tex="W h_t">W h_t</span> = token 종류마다 점수 하나 → softmax → 다음 token의 확률.</li>
+    <li>학습: 진짜 다음 token의 확률이 커지도록 L = −ln p를 줄인다. 문장 하나에서 자리마다 문제가 하나씩 생긴다 (둘째 그림).</li>
+    <li>글 만들기: 확률에서 token 하나를 고르고, 입력 끝에 붙여 다시 넣는다. 한 token씩 반복한다.</li>
+  </ol></div>
   <div class="eq" data-tex="p(\Co{x_{t+1}} \mid x_1, \dots, x_t) = \operatorname{softmax}\!\left( \frac{W h_t}{\Cr{T}} \right), \qquad L = -\ln p(\text{진짜 다음 token})"></div>
   <ul class="legend"><li class="c-miss"><b><span class="mi" data-tex="x_{t+1}">x_{t+1}</span></b> 다음 token</li><li><b><span class="mi" data-tex="h_t">h_t</span></b> 마지막 layer가 t번째 token 자리에서 낸 vector (GPT-2: 768개)</li><li><b>W</b> <span class="mi" data-tex="h_t">h_t</span>를 token 종류마다 점수 하나로 바꾸는 matrix (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> temperature (13장 5절과 같다)</li></ul>
   <div class="stage">
     <canvas id="cv8b" aria-label="영어 문장과 한국어 문장을 GPT-2 token으로 나눈 것"></canvas>
   </div>
-  <p class="say">GPT-2는 BPE (자주 붙어 나오는 조각을 합쳐 token 표를 만드는 법)로 token 표를 만들었다. 이 표는 영어 위주라 한국어는 글자 하나가 byte 조각 2~3개(▢)로 쪼개진다 (byte = 컴퓨터가 글자를 저장하는 작은 단위; UTF-8에서 한글 한 글자는 3 byte). '나는 커피를 마신다.' (한글 8자 + 띄어쓰기 2 + 마침표 = 11글자)가 24 token이 된다. 한국어용 LLM은 다른 token 표를 쓴다.</p>
+  <div class="say"><p class="tag">영어와 한국어의 token</p><ul class="plain">
+    <li>GPT-2의 token 표 (50,257종)는 BPE로 만들었고 영어 위주다. 위 그림의 영어 문장은 60글자 → 13 token: 단어 대부분이 token 하나다 (didn't는 둘).</li>
+    <li>한국어는 글자 하나가 byte 조각 2~3개 (▢)로 쪼개진다. byte = 컴퓨터가 글자를 저장하는 작은 단위이고, UTF-8에서 한글 한 글자는 3 byte다.</li>
+    <li>'나는 커피를 마신다.' (한글 8자 + 띄어쓰기 2 + 마침표 = 11글자)가 24 token이 된다. 한국어용 LLM은 다른 token 표를 쓴다.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>▶ 문제 1부터</b>: 입력 (파랑)이 한 token씩 늘고, 맞힐 token (주황)이 한 칸씩 뒤로 간다.</li>
+        <li>아래 표의 한 행 = 문제 하나 = causal mask의 한 행 (6절). 문제 t는 token 1~t만 보고 token t + 1을 맞힌다.</li>
+        <li>token 13개짜리 문장 하나에서 문제 12개가 나온다. 학습은 이 12문제를 한 번에 푼다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>문제 t <input type="range" id="i8c" min="1" max="12" step="1" value="8"><output id="o8c"></output></label>
+      <button type="button" id="b8cplay">▶ 문제 1부터</button>
+    </div>
+    <canvas id="cv8c" aria-label="문장 하나에서 자리마다 다음 token 문제가 하나씩 생기는 그림"></canvas>
+    <div class="read" id="r8c" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>문장</b> button으로 앞 글 (prompt)을 바꾼다: "cup of" 다음은 coffee, tea가 위에 온다.</li>
+        <li>temperature T를 0.3으로 내리면 1등에 몰리고, 2로 올리면 고르게 퍼진다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g8p"><span>문장</span><button type="button" data-v="0" aria-pressed="false">France</button><button type="button" data-v="1" aria-pressed="true">cup of</button><button type="button" data-v="2" aria-pressed="false">cat sat</button><button type="button" data-v="3" aria-pressed="false">1, 2, 3, 4,</button></div>
       <label>temperature T <input type="range" id="i8t" min="0.3" max="2" step="0.05" value="1"><output id="o8t"></output></label>
@@ -268,40 +567,98 @@
     <div class="eq" data-tex="\text{I drank a cup of} \to \text{coffee } \Cg{27.4\%},\ \text{tea } 15.6\% \qquad \text{The capital of France is} \to \text{the } 8.5\%,\ \text{Paris } \Cr{3.2\%}"></div>
     <p>학습할 때의 loss는 진짜 다음 token에 준 확률로 정해진다. 진짜 다음 token이 "coffee"였다면, 또 "Paris"였다면:</p>
     <div class="eq" data-tex="L = -\ln 0.274 \approx \Cg{1.295}, \qquad L = -\ln 0.032 \approx \Cr{3.442}"></div>
-    <div class="mean"><b>→ 뜻.</b> 작은 GPT-2는 문법은 알지만 지식은 약하다 ("Paris"가 5등). 같은 구조를 수천 배 키우고 data를 늘리고, 사람의 피드백으로 다듬은 것이 오늘의 LLM이다. 가장 그럴듯한 것만 이어 붙이면 (greedy): "Deep learning is a very powerful tool for learning about the world around us. It's a tool that can help us".</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>작은 GPT-2는 문법은 알지만 지식은 약하다 ("Paris"가 5등).</li>
+      <li>같은 구조를 수천 배 키우고 data를 늘리고, 사람의 피드백으로 다듬은 것이 오늘의 LLM이다.</li>
+      <li>가장 그럴듯한 것만 이어 붙이면 (greedy): "Deep learning is a very powerful tool for learning about the world around us. It's a tool that can help us".</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> LLM = causal Transformer를 "다음 token 맞히기"로 아주 많이 학습한 것. 출력은 확률이고, temperature로 고르는 법을 정한다.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="정리, 약자 사전"><span class="no">9</span>정리와 약자 사전</h2>
+  <h2 data-short="Colab 실습"><span class="no">9</span>Colab 실습: attention을 손으로, mask, 다음 글자 model</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>2, 6, 8절의 세 생각을 code 몇 줄로 직접 확인하려면?</p></div>
+  <div class="say"><p class="tag">notebook에서 할 일 (CPU로 1분 안쪽)</p><ol class="plain">
+    <li>2절 예제 (token 3개)를 식 그대로 네 줄로 계산하고, PyTorch의 <code>scaled_dot_product_attention</code>과 같은지 본다 (2절).</li>
+    <li>점수 표의 미래 칸에 −∞를 넣어 그 칸의 비율이 0이 되는지 본다 (6절).</li>
+    <li>attention layer 하나 + Linear로 된 작은 model이 "the cat sat on the mat. "의 다음 글자를 배우고, greedy로 글을 만든다 (8절).</li>
+  </ol><ul class="plain">
+    <li>내려받는 것이 없다: GPT-2 같은 큰 model 대신 글자 11종짜리 작은 model을 직접 학습한다. 글자 하나 = token 하나.</li>
+  </ul></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch14-lab-KR.ipynb" target="_blank" rel="noopener">▶ Colab에서 열기</a> <a class="nbdl" href="colab/ch14-lab-KR.ipynb" download>notebook 내려받기 (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>Q = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])
+K = torch.tensor([[2., 0.], [0., 2.], [1., 1.]])
+V = torch.tensor([[10., 0.], [0., 10.], [5., 5.]])
+d_k = Q.shape[1]
+# ① 점수, ② √d_k로 나누기
+S = Q @ K.T / d_k ** 0.5
+# ③ 행마다 softmax
+A = torch.softmax(S, dim=1)
+# ④ value 섞기
+O = A @ V
+print("A =\n", A.numpy().round(3))
+print("row sums:", A.sum(dim=1).numpy())
+print("O =\n", O.numpy().round(2))
+O_torch = F.scaled_dot_product_attention(Q, K, V)
+print("same as PyTorch:", torch.allclose(O, O_torch))</code></pre></div>
+    <div class="codebox"><pre><code>A =
+ [[0.576 0.14  0.284]
+ [0.14  0.576 0.284]
+ [0.333 0.333 0.333]]
+row sums: [1. 1. 1.]
+O =
+ [[7.18 2.82]
+ [2.82 7.18]
+ [5.   5.  ]]
+same as PyTorch: True</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">notebook의 다른 결과 (실제로 돌린 값)</p><ul class="plain">
+    <li>causal mask: A의 1행 = (1, 0, 0), 2행 = (0.196, 0.804, 0). PyTorch의 <code>is_causal=True</code>와 같은 출력이다 (6절 예제와 같은 숫자).</li>
+    <li>작은 model (parameter 4,139개, 글자 11종, 8글자 window 184개): loss가 step 0의 2.873에서 step 300의 0.141로 준다.</li>
+    <li>step 0의 2.873은 모두 같은 확률로 찍을 때의 ln 11 ≈ 2.398보다 크다: 처음 무작위 weight가 엉뚱한 글자에 큰 점수를 준다.</li>
+    <li>앞 글자 8개를 다 보면 다음 글자를 100% 맞힌다. loss가 0이 안 되는 까닭: window 앞쪽 자리는 본 글자가 적다 ('t' 하나만 보면 다음이 'h', ' ', '.' 중 무엇인지 모른다).</li>
+    <li>greedy로 "the cat "에서 시작하면: 'the cat sat on the mat. the cat sat on'.</li>
+  </ul></div>
+  <p class="note">Colab에서 고친 것은 File → Save a copy in Drive로 내 Google Drive에 저장된다. 원본은 바뀌지 않는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 손으로 쓴 attention 네 줄 = PyTorch. mask로 미래를 0으로 가리고, 다음 token 맞히기를 한 token씩 되풀이하면 글이 된다.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="정리, 약자 사전"><span class="no">10</span>정리와 약자 사전</h2>
   <div class="tbl"><table>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
       <tr><td>1 attention</td><td>어디를 볼지 비율을 정해 섞기</td><td>it → animal 0.846</td></tr>
-      <tr><td>2 Q, K, V</td><td>softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V</td><td>(0.576, 0.140, 0.284)</td></tr>
+      <tr><td>2 Q, K, V</td><td>softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V, 네 단계</td><td>(0.576, 0.140, 0.284) → o₁ ≈ (7.18, 2.82)</td></tr>
       <tr><td>3 multi-head</td><td>head마다 다른 관계</td><td>바로 앞 99.9%</td></tr>
-      <tr><td>4 위치</td><td>token + 자리 무늬</td><td>PE(0)·PE(1) = PE(1)·PE(2) ≈ 1.540</td></tr>
-      <tr><td>5 block</td><td>attention + FFN, residual, LN</td><td>49,984개 (d 64)</td></tr>
+      <tr><td>4 위치</td><td>token + 자리 무늬 (칸 한 쌍 = 원 위의 점)</td><td>PE(0)·PE(1) = PE(1)·PE(2) ≈ 1.540</td></tr>
+      <tr><td>5 block</td><td>LN → attention → 더하기 → LN → FFN → 더하기</td><td>49,984개 (d 64); LN (2, 4, 6, 8) → (−1.342, −0.447, 0.447, 1.342)</td></tr>
       <tr><td>6 mask</td><td>미래를 −∞로</td><td>(0.196, 0.804)</td></tr>
       <tr><td>7 ViT</td><td>patch를 token으로</td><td>96.7% vs CNN 98.6%</td></tr>
-      <tr><td>8 LLM</td><td>다음 token 맞히기</td><td>coffee 27.4%</td></tr>
+      <tr><td>8 LLM</td><td>다음 token 맞히기</td><td>coffee 27.4%; 13 token → 문제 12개</td></tr>
+      <tr><td>9 Colab</td><td>세 가지를 code로</td><td>손 계산 = PyTorch; 다음 글자 100%</td></tr>
     </tbody>
   </table></div>
   <p class="note">다음 장(15장 GAN·Diffusion)에서는 그림을 만드는 생성 model을 본다. 숫자는 PyTorch와 Hugging Face transformers (GPT-2 small, MIT license)로 계산했다.</p>
-  <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
+  <h3 id="s10b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>BERT</b></td><td>Bidirectional Encoder Representations from Transformers</td><td>–</td><td>encoder만 쓴 Transformer (양쪽을 다 본다).</td><td class="num">6</td></tr>
       <tr><td><b>BPE</b></td><td>byte-pair encoding</td><td>–</td><td>자주 붙어 나오는 조각을 합쳐 token 표를 만드는 법.</td><td class="num">8</td></tr>
+      <tr><td><b>causal mask</b></td><td>–</td><td>–</td><td>미래 칸에 −∞를 더해 비율을 0으로.</td><td class="num">6</td></tr>
       <tr><td><b>CLS</b></td><td>classification token</td><td>분류 token</td><td>맨 앞에 붙여 전체 요약을 모으는 token.</td><td class="num">7</td></tr>
       <tr><td><b>FFN</b></td><td>feed-forward network</td><td>–</td><td>token마다 따로 쓰는 작은 fully-connected network (8장).</td><td class="num">5</td></tr>
       <tr><td><b>GPT</b></td><td>generative pre-trained transformer</td><td>–</td><td>decoder만 쓴 Transformer, 다음 token 예측.</td><td class="num">8</td></tr>
+      <tr><td><b>greedy</b></td><td>–</td><td>–</td><td>확률이 가장 큰 token 하나를 고르기.</td><td class="num">8</td></tr>
+      <tr><td><b>head</b></td><td>attention head</td><td>–</td><td>자기 weight로 attention을 한 번 하는 단위.</td><td class="num">3</td></tr>
       <tr><td><b>LLM</b></td><td>large language model</td><td>대규모 언어 model</td><td>아주 큰 GPT류 model.</td><td class="num">8</td></tr>
-      <tr><td><b>LN</b></td><td>layer normalization</td><td>층 정규화</td><td>token마다 vector를 평균 0, variance 1로 맞추기 (5절; 6장 batch normalization과 비교).</td><td class="num">5</td></tr>
+      <tr><td><b>LN</b></td><td>layer normalization</td><td>층 정규화</td><td>token마다 vector를 평균 0, variance 1로 맞추기.</td><td class="num">5</td></tr>
       <tr><td><b>MHA</b></td><td>multi-head attention</td><td>–</td><td>여러 head의 attention을 이어 붙인 것.</td><td class="num">3, 5</td></tr>
       <tr><td><b>PE</b></td><td>positional encoding</td><td>위치 부호화</td><td>자리를 알려 주는 vector.</td><td class="num">4</td></tr>
       <tr><td><b>Q, K, V</b></td><td>query, key, value</td><td>질문, 이름표, 내용</td><td>attention의 세 재료.</td><td class="num">2</td></tr>

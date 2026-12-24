@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · CHAPTER 13</p>
   <h1>RNN</h1>
   <p class="topic">Sequences, GRU, LSTM</p>
-  <p class="lead">A network that reads ordered data (time series, text, sound) one step at a time and carries a hidden state, a "summary so far", from step to step. GRUs and LSTMs control that memory with gates, and the chapter ends with the limit of forgetting the distant past (the starting point for attention in chapter 14).</p>
-  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (6) can be skipped; the other sections carry the chapter's core.</p>
+  <p class="lead">The RNN: a network that reads ordered data one step at a time and carries a hidden state, a "summary so far", from step to step.</p>
+  <ol class="plain leadlist">
+    <li><b>How it reads</b>: data whose order is information, the RNN's hidden state, the shapes in PyTorch (sections 1–3)</li>
+    <li><b>Using it</b>: predicting the next value, continuing a sine wave, character embeddings and generating text (sections 4–5)</li>
+    <li><b>Gates</b>: how GRUs and LSTMs control memory (section 6, Advanced)</li>
+    <li><b>Limits</b>: the farther back an input is, the more its gradient vanishes → attention in chapter 14 (section 7)</li>
+    <li><b>Try it</b>: check three ideas in code in Colab (section 8)</li>
+  </ol>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (6) can be skipped; the other sections carry the chapter's core. Dashed boxes marked <span class="adv">Advanced</span> inside basic sections can be skipped too.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: order, hidden state, shapes, prediction, embeddings, gates, limits" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: order, hidden state, shapes, prediction, embeddings, gates, limits, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m13-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M24 76Q38 48 52 70T80 66T108 56" fill="none" stroke="var(--sig)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Order is information</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 1</text></g></a>
       <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g fill="var(--surface)" stroke="var(--sig)"><rect x="22" y="56" width="22" height="22"/><rect x="58" y="56" width="22" height="22"/><rect x="94" y="56" width="22" height="22"/></g><path d="M44 67H58M80 67H94" stroke="var(--ok)" stroke-width="1.6" marker-end="url(#m13-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Hidden state</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 2–3</text></g></a>
       <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M22 68Q34 46 46 68T70 68" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/><path d="M70 68Q82 46 94 68T116 68" fill="none" stroke="var(--miss)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Predict the next</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="40" y="62" font-size="14" font-weight="700" fill="var(--sig)" font-family="var(--mono)">a e</text><text x="72" y="84" font-size="14" font-weight="700" fill="var(--muted)" font-family="var(--mono)">t s</text><text x="100" y="60" font-size="14" font-weight="700" fill="var(--miss)" font-family="var(--mono)">␣</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Char embeddings</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 5</text></g></a>
-      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M24 54H112" stroke="var(--ok)" stroke-width="2.4"/><g fill="var(--surface)" stroke="var(--ok)"><circle cx="46" cy="54" r="7"/><circle cx="68" cy="54" r="7"/><circle cx="90" cy="54" r="7"/></g><text x="46" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">f</text><text x="68" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">i</text><text x="90" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">o</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ GRU, LSTM gates</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 6</text></g></a>
+      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M24 54H112" stroke="var(--ok)" stroke-width="2.4"/><g fill="var(--surface)" stroke="var(--ok)"><circle cx="46" cy="54" r="7"/><circle cx="68" cy="54" r="7"/><circle cx="90" cy="54" r="7"/></g><text x="46" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">f</text><text x="68" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">i</text><text x="90" y="58" font-size="9" text-anchor="middle" fill="var(--ok)">o</text><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ GRU, LSTM gates</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 6</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m13-arrow)"/><path d="M304 85H318" marker-end="url(#m13-arrow)"/><path d="M456 85H470" marker-end="url(#m13-arrow)"/><path d="M608 85H622" marker-end="url(#m13-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Limits: gradients fade with distance, and step-by-step is slow → chapter 14's attention looks at any step directly</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s7"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--fa)"><rect x="32" y="166" width="8" height="24" opacity="0.25"/><rect x="44" y="174" width="8" height="16" opacity="0.45"/><rect x="56" y="180" width="8" height="10" opacity="0.7"/><rect x="68" y="184" width="8" height="6"/></g><text x="290" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Limits: gradients vanish with distance → attention</text><text x="290" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s8"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab lab</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 8</text></a>
     </svg>
   </div>
 </header>
@@ -37,7 +45,19 @@
 <section id="s1">
   <h2 data-short="Order is information"><span class="no">1</span>Why sequences need their own models</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Did the networks so far care about the order of their inputs? What if the order changes?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Sequence = an ordered row of values <span class="mi" data-tex="x_1, x_2, \dots, x_L">x_1, x_2, …, x_L</span>. One step = the value at one moment, one character, one word.</li>
+    <li>The information is in the order more than in the values: shuffling the same values destroys the flow (first figure below).</li>
+    <li>The length L differs from sample to sample (short sentences, long sentences).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Shuffle the order</b>: the curve on the left turns into noise, but the distribution of values on the right stays the same.</li>
+        <li><b>Restore</b>: the next value can be guessed from the flow before it.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b1shuf">Shuffle the order</button>
       <button type="button" id="b1back">Restore</button>
@@ -53,8 +73,28 @@
       <tr><td>Sound, video</td><td>a short slice, a frame</td><td>motion, speech</td></tr>
     </tbody>
   </table></div>
-  <p class="say">The answer: an FFN has a separate weight for each input position but knows nothing about neighbours or order, so it learns just as well when every sample's inputs are shuffled the same way (chapter 8, section 4). But sequences vary in length and each next value depends on the flow before it, which does not fit an FFN with a fixed number of inputs. A structure that reads one step at a time and passes memory along fits better.</p>
-  <p class="key"><b>One line to remember.</b> In a sequence the information is in the order more than in the values, and lengths vary.</p>
+  <div class="say"><p class="tag">WHY AN FFN DOES NOT FIT SEQUENCES</p><ul class="plain">
+    <li>An FFN has a separate weight for each input position but knows nothing about neighbours or order: it learns just as well when every sample's inputs are shuffled the same way (chapter 8, section 4).</li>
+    <li>An FFN has a fixed number of inputs: sequences of other lengths must be cut or padded with 0.</li>
+    <li>An RNN reads one step at a time and passes its memory (the hidden state h, section 2) to the next step. It reuses the same weights at every step, so any length works.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move the length L from 3 to 12: the FFN (top) drops values beyond its 6 slots or fills empty slots with 0. The RNN (bottom) just adds green boxes.</li>
+        <li><b>Read with the RNN ▶</b>: h is computed one step at a time and passed to the right (section 2's formula, <span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8).</li>
+        <li>Weight counts in the text below: the FFN's change with L; the RNN always has 24.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>length L <input type="range" id="i1bL" min="3" max="12" step="1" value="9"><output id="o1bL"></output></label>
+      <button type="button" id="b1bread">Read with the RNN ▶</button>
+    </div>
+    <canvas id="cv1b" aria-label="When the length changes: an FFN with a fixed number of input slots, and an RNN that reuses the same box at every step"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> In a sequence the information is in the order more than in the values, and lengths vary. That is why we use an RNN, which reuses the same box at every step.</p>
 </section>
 
 <!-- 2 -->
@@ -65,14 +105,31 @@
     <dt>RNN</dt><dd><b>recurrent neural network</b>. A network that feeds part of its output (h) back in as input at the next step.</dd>
     <dt>hidden state <span class="mi" data-tex="h_t">h_t</span></dt><dd>A summary of everything read up to step t.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>At step t the RNN takes the current input <span class="mi" data-tex="x_t">x_t</span> and the previous summary <span class="mi" data-tex="h_{t-1}">h_{t−1}</span>.</li>
+    <li>It multiplies both by weights, adds them and passes the sum through tanh → the new summary <span class="mi" data-tex="h_t">h_t</span> (−1 to 1).</li>
+    <li><span class="mi" data-tex="h_t">h_t</span> goes on to the next step. When an output is needed, <span class="mi" data-tex="y_t = W_y h_t">y_t = W_y h_t</span>.</li>
+    <li><span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span> and b are shared by every step (not new weights per step).</li>
+  </ol></div>
   <div class="eq" data-tex="\Co{h_t} = \tanh\!\big( W_x \Cb{x_t} + W_h \Cg{h_{t-1}} + b \big), \qquad y_t = W_y \Co{h_t}"></div>
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="x_t">x_t</span></b> input at this step</li><li class="c-ok"><b><span class="mi" data-tex="h_{t−1}">h_{t−1}</span></b> the previous summary</li><li class="c-miss"><b><span class="mi" data-tex="h_t">h_t</span></b> the new summary</li><li><b><span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span>, <span class="mi" data-tex="W_y">W_y</span></b> weight matrices shared by every step (<span class="mi" data-tex="w_x">w_x</span>, <span class="mi" data-tex="w_h">w_h</span> when they are single numbers)</li><li><b>b</b> bias</li><li><b><span class="mi" data-tex="y_t">y_t</span></b> the output at step t (made from h when needed)</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: a one-number RNN, <span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8, b = 0, inputs 1, 0, 0, 1, h₀ = 0 (each step uses the unrounded h of the step before)</p>
     <div class="eq" data-tex="\begin{aligned} h_1 &= \tanh(0.5 \cdot 1 + 0.8 \cdot 0) = \tanh(0.5) \approx 0.4621 \\ h_2 &= \tanh(0.5 \cdot 0 + 0.8\, h_1) \approx \tanh(0.3697) \approx 0.3537 \\ h_3 &= \tanh(0.5 \cdot 0 + 0.8\, h_2) \approx \tanh(0.2830) \approx 0.2757 \\ h_4 &= \tanh(0.5 \cdot 1 + 0.8\, h_3) \approx \tanh(0.7205) \approx \Co{0.6172} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> While the input is 0, h carries the first 1 along, fading 0.46 → 0.35 → 0.28. When the last 1 arrives, 0.8 × the remaining 0.28 (≈ 0.22) is added to 0.5 × 1, so h₄ ≈ 0.62 is larger than the first step's 0.46.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>While the input is 0, h still carries the first 1, fading 0.46 → 0.35 → 0.28 (× 0.8 then tanh at each step).</li>
+      <li>When the last 1 arrives, the remaining memory 0.8 × 0.28 ≈ 0.22 is added to 0.5 × 1, so h₄ ≈ 0.62 is larger than the first step's 0.46.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Each press of <b>One step</b> computes one more h. The text below shows that step's calculation.</li>
+        <li>Click an x cell (0, 1) at the top to switch that input between 0 and 1.</li>
+        <li>Set <span class="mi" data-tex="w_h">w_h</span> to 0: the previous step is forgotten at once (h = tanh(<span class="mi" data-tex="w_x x_t">w_x x_t</span>)). Near 1.2: a 1 that came in stays to the end.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label><span class="mi" data-tex="w_x">w_x</span> <input type="range" id="i2x" min="-2" max="2" step="0.05" value="0.5"><output id="o2x"></output></label>
       <label><span class="mi" data-tex="w_h">w_h</span> <input type="range" id="i2h" min="-1.5" max="1.5" step="0.05" value="0.8"><output id="o2h"></output></label>
@@ -82,13 +139,18 @@
     <canvas id="cv2" aria-label="The RNN unrolled over time with the hidden state at each step"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> RNN = the same weights, one step at a time: <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span>). h is the memory.</p>
+  <p class="key"><b>One line to remember.</b> RNN = the same weights, one step at a time: <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b). h is the memory.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="PyTorch RNN shapes"><span class="no">3</span>The RNN class in PyTorch and its shapes</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What shapes go into nn.RNN and what shapes come out?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>nn.RNN = section 2's formula with vectors and matrices, computed for every step and every sample in one call.</li>
+    <li>Input x: (batch N, length L, input size <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) (with batch_first=True).</li>
+    <li>Two things come out: y = the h of every step (N, L, H), and <span class="mi" data-tex="h_n">h_n</span> = the h of the last step (layers, N, H).</li>
+  </ul></div>
   <div class="row2">
     <div class="codebox"><pre><code>rnn = nn.RNN(input_size=8, hidden_size=16,
              num_layers=2, batch_first=True)
@@ -109,14 +171,23 @@ bias_hh_l1 (16,)</code></pre></div>
   </div>
   <ul class="legend"><li><b>num_layers=2</b> stacks two RNNs: the second layer (l1) reads, as its input, the h that the first layer (l0) gives at every step</li><li><b>weight_ih_l0 (16, 8)</b> section 2's <span class="mi" data-tex="W_x">W_x</span> (hidden × input). ih = input → hidden, hh = hidden → hidden</li><li><b>weight_hh_l0 (16, 16)</b> section 2's <span class="mi" data-tex="W_h">W_h</span></li><li><b>bias_ih + bias_hh</b> added together they act as section 2's b</li><li><b>weight_ih_l1 (16, 16)</b> the second layer's input is the first layer's h (16 numbers)</li><li><b>y</b> the last layer's h at every step. <span class="mi" data-tex="W_y">W_y</span> is not inside nn.RNN; when an output is needed, add an nn.Linear (the model in section 4 does this)</li><li>Without batch_first (default False) the input order is (length, batch, input)</li></ul>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move the sliders and the shapes of the three tensors change. Every axis is labelled with its name and size (cells on the front sheet = the 2nd and 3rd axes; the number of sheets stacked behind = the 1st axis).</li>
+        <li>Set batch_first to <b>False</b>: the first two axes of the input and output switch from (N, L) to (L, N). <span class="mi" data-tex="h_n">h_n</span> does not change.</li>
+        <li>Set layers to 3: only the first axis of <span class="mi" data-tex="h_n">h_n</span> becomes 3. The output y is the last layer's h, so its shape stays.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>batch N <input type="range" id="i3N" min="1" max="8" step="1" value="3"><output id="o3N"></output></label>
       <label>length L <input type="range" id="i3L" min="1" max="10" step="1" value="5"><output id="o3L"></output></label>
       <label>input <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span> <input type="range" id="i3i" min="1" max="16" step="1" value="8"><output id="o3i"></output></label>
       <label>hidden H <input type="range" id="i3H" min="1" max="32" step="1" value="16"><output id="o3H"></output></label>
       <label>layers <input type="range" id="i3n" min="1" max="3" step="1" value="2"><output id="o3n"></output></label>
+      <div class="seg" id="g3bf"><span>batch_first</span><button type="button" data-v="1" aria-pressed="true">True</button><button type="button" data-v="0" aria-pressed="false">False</button></div>
     </div>
-    <canvas id="cv3" aria-label="Shapes of the input, output and h_n tensors"></canvas>
+    <canvas id="cv3" aria-label="Shapes and axis names of the input, output and h_n tensors"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <p class="key"><b>One line to remember.</b> With batch_first=True: input (N, L, <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) → output (N, L, H), <span class="mi" data-tex="h_n">h_n</span> (layers, N, H).</p>
@@ -126,20 +197,60 @@ bias_hh_l1 (16,)</code></pre></div>
 <section id="s4">
   <h2 data-short="Predict the next"><span class="no">4</span>Predicting a period-3 pattern; extrapolating a sine wave</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can an RNN remember a pattern to predict the next value, and keep drawing into a future it never saw?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>The task: from the values read so far, <span class="mi" data-tex="x_1, \dots, x_t">x_1 … x_t</span>, guess the next value <span class="mi" data-tex="x_{t+1}">x_{t+1}</span>.</li>
+    <li>The model: nn.RNN followed by an nn.Linear, which turns <span class="mi" data-tex="h_t">h_t</span> into one "next value" at every step.</li>
+    <li>Example 1: the period-3 pattern 1, 0, 0, 1, 0, 0, … (120 steps). The previous value alone cannot predict every next value.</li>
+    <li>Example 2: a sine wave. After training, the model feeds its own predictions back in as the next inputs to draw the future.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>One step</b> a few times: x appears one value at a time. After a 0 the FFN cannot tell whether a 0 or a 1 comes next, so it always answers 0 and is wrong once every three steps.</li>
+        <li>The h plot: the RNN's h repeats three values (about 0.98, 0.66, 0.48) (just saw 1 / one 0 / two 0s). Below the dashed line it answers "next is 1" and gets every step right.</li>
+        <li><b>All 120 steps</b>: gives the same numbers as result 1 below (RNN 100%, FFN 67.2%).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b4bstep">One step</button>
+      <button type="button" id="b4bplay">Play from start ▶</button>
+      <button type="button" id="b4ball">All 120 steps</button>
+    </div>
+    <canvas id="cv4b" aria-label="Guessing the next value of the period-3 pattern: an FFN that sees only the previous value and an RNN that carries h"></canvas>
+    <div class="read" id="r4b" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">RESULT 1: the next value of the period-3 pattern 1, 0, 0, 1, 0, 0, … (PyTorch)</p>
-    <div class="eq" data-tex="\text{RNN (hidden 4)}: \Cg{100\%} \qquad \text{FFN seeing only the previous value}: \Cr{67.2\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> Looking only at the previous value: after a 1 (1/3 of the steps) the next is always 0, so all are right; after a 0 (2/3) the next is 0 or 1 half the time each, so half are right: 1/3 × 1 + 2/3 × 1/2 = 2/3. The experiment got 78 of 116 steps, 78/116 ≈ 67.2%. The RNN keeps "how many 0s so far" in h and gets every one.</div>
+    <p class="h">RESULT 1: the next value of the period-3 pattern 1, 0, 0, 1, 0, 0, … (trained in PyTorch)</p>
+    <div class="eq" data-tex="\begin{gathered} \text{RNN (hidden 4)}: \Cg{100\%} \\ \text{FFN seeing only the previous value}: \Cr{67.2\%} \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Looking only at the previous value: after a 1 (1/3 of the steps) the next is always 0, so all are right; after a 0 (2/3) the next is 0 or 1 half the time each, so half are right.</li>
+      <li>So 1/3 × 1 + 2/3 × 1/2 = 2/3. The experiment, which drops the first 3 predictions, got 78 of 116 steps: 78/116 ≈ 67.2%.</li>
+      <li>The RNN keeps "how many steps since the last 1" in h and gets every one. The RNN in the figure above has hand-picked weights; the RNN in result 1 (hidden 4) found its weights by training.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>hidden 1: the curve cannot oscillate.</li>
+        <li>hidden 2: it overlaps at first, then the peaks drift apart (the RMSE of the first 50 → last 50 steps at the top of the figure).</li>
+        <li>hidden 4, 16: almost on top of the truth for all 150 steps.</li>
+      </ol>
+    </div>
     <div class="ctl"><div class="seg" id="g4h"><span>hidden</span><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="16" aria-pressed="false">16</button></div></div>
     <canvas id="cv4" aria-label="A sine wave and the curve the RNN continues from its own predictions"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
   <div class="calc">
-    <p class="h">RESULT 2: trained on 200 steps of sin(0.3t) → the next 150 steps from its own predictions only, RMSE</p>
-    <div class="eq" data-tex="\text{hidden } 1: \Cr{0.90} \qquad 2: 0.22 \qquad 4: \Cg{0.19} \qquad 16: 0.21"></div>
-    <div class="mean"><b>→ Meaning.</b> RMSE = the square root of the mean of the squared differences between prediction and truth (√ of the MSE in chapter 6, section 3). Always answering 0 already gives RMSE ≈ 0.71, so hidden 1 (0.90) is worse than that. With 2 or more units it keeps the wave going, but small errors pile up and the peaks drift a little away from the true ones as time goes on (the phase slips). Generating by feeding predictions back accumulates error.</div>
+    <p class="h">RESULT 2: trained on sin(0.3t) for t = 0–199 → 150 steps from t = 199 by prediction only (each prediction becomes the next step's input), RMSE</p>
+    <div class="eq" data-tex="\text{hidden } 1: \Cr{0.89} \qquad 2: 0.35 \qquad 4: 0.028 \qquad 16: \Cg{0.0057}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>RMSE = the square root of the mean of the squared differences between prediction and truth (√ of the MSE in chapter 6, section 3). Always answering 0 already gives RMSE ≈ 0.70.</li>
+      <li>hidden 1 (0.89) is worse than that: to oscillate it needs at least 2 state numbers (like position and velocity).</li>
+      <li>hidden 2 piles up error: RMSE 0.13 over the first 50 steps → 0.52 over the last 50 (the peaks slip).</li>
+      <li>hidden 4 and 16 almost overlap the truth. Even so the last 50 steps have a larger error than the first 50: generating by feeding predictions back accumulates error.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> An RNN continues a pattern through its memory h. Generating from its own predictions piles up error.</p>
 </section>
@@ -147,18 +258,50 @@ bias_hh_l1 (16,)</code></pre></div>
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Embeddings, generating text"><span class="no">5</span>Hidden states and embeddings</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Characters and words are not numbers, so how do they go in? What does an LSTM learn by predicting the next character?</p></div>
-  <p class="say">Feeding in the character number as it is (a = 1, b = 2, c = 3 …) would invent a relation that is not there: b halfway between a and c. So each character gets its own vector of 8 numbers, and those numbers are tuned by gradient descent just like weights.</p>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Characters and words are not numbers, so how do they go in? What does a model learn by predicting the next character?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Feeding in the character number as it is (a = 1, b = 2, c = 3 …) would invent a relation that is not there: "b is halfway between a and c".</li>
+    <li>Embedding = a table E that holds one vector of 8 numbers per character (24 characters × 8). When character number k comes in, row k of E, <span class="mi" data-tex="e_k = E[k]">e_k = E[k]</span>, is picked out.</li>
+    <li>The same thing as a formula: a one-hot vector (24 slots, only slot k is 1) × E = row k of E.</li>
+    <li>The numbers in E are tuned by gradient descent just like weights.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Next character</b>: 'l', 'o', 'r', … each becomes a number, and its row of table E (orange frame) is picked out as the vector on the right.</li>
+        <li>'m' appears twice (lorem, ipsum): both times it is the same row.</li>
+        <li>Colours in the table: blue = positive, red = negative, darker = larger.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5bstep">Next character</button>
+      <button type="button" id="b5bplay">Read the words ▶</button>
+    </div>
+    <canvas id="cv5b" aria-label="A character becomes a number and its row is picked from the embedding table E as a vector"></canvas>
+    <div class="read" id="r5b" aria-live="polite"></div>
+  </div>
   <div class="eq" data-tex="\begin{gathered} \text{character } k \;\to\; \Cv{e_k} = E[k] \in \mathbb{R}^{8} \;\to\; \text{LSTM} \;\to\; h_t \\ \;\to\; \operatorname{softmax}(W h_t / \Cr{T}) = \text{next-character probabilities} \end{gathered}"></div>
-  <ul class="legend"><li class="c-vio"><b>E</b> a learned table of 8-number vectors, one per character (nn.Embedding)</li><li><b>W</b> a matrix that turns <span class="mi" data-tex="h_t">h_t</span> into one score per character</li><li class="c-fa"><b>T</b> temperature (chapter 1, section 5): high = more even, low = only the most likely</li><li><b>LSTM</b> an RNN that keeps memory longer, shown in section 6; here read it as section 2's RNN box</li></ul>
+  <ul class="legend"><li class="c-vio"><b>E</b> a learned table of 8-number vectors, one per character (nn.Embedding)</li><li><b>W</b> a matrix that turns <span class="mi" data-tex="h_t">h_t</span> into one score per character</li><li class="c-fa"><b>T</b> temperature (chapter 1, section 5): high = more even, low = only the most likely</li><li><span class="advref"><b>LSTM</b> an RNN given gates so that it keeps memory longer (section 6, Advanced). Here read it as section 2's RNN box</span></li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: three next characters with scores (2, 1, 0), at T = 0.5, 1, 2</p>
     <p>Divide the scores by T, then apply softmax. With T = 0.5 the scores become (4, 2, 0), so the gaps double.</p>
     <div class="eq" data-tex="\begin{aligned} T = 0.5: \; & \frac{(e^{4},\ e^{2},\ e^{0})}{e^{4} + e^{2} + e^{0}} \\ & \approx \frac{(54.60,\ 7.39,\ 1)}{62.99} \approx (\Cr{0.867},\ 0.117,\ 0.016) \end{aligned}"></div>
     <div class="eq" data-tex="\begin{gathered} T = 1: \; (0.665,\ 0.245,\ 0.090) \\ T = 2: \; (0.506,\ 0.307,\ \Cr{0.186}) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> With a low T the top character takes 87% and the text tends to repeat itself; with a high T even the third character gets 19%, so the text is new but has wrong characters in it. The text in the table below was made with T = 0.8.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With a low T the top character takes 87%, and the text tends to repeat itself.</li>
+      <li>With a high T even the third character gets 19%, so the text is new but has wrong characters in it.</li>
+      <li>The text in the table below was made with T = 0.8.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>The map: the blue vowels (a, e, i, o, u) gather on one side (the right).</li>
+        <li>Set T to 0.3: the text tends to repeat. To 1.4: new, but with wrong characters. <b>Generate again</b> shows another text.</li>
+      </ol>
+    </div>
     <canvas id="cv5" aria-label="A 2-D map of the character embeddings"></canvas>
     <div class="ctl">
       <label>temperature T <input type="range" id="i5t" min="0.2" max="1.5" step="0.05" value="0.8"><output id="o5t"></output></label>
@@ -171,8 +314,13 @@ bias_hh_l1 (16,)</code></pre></div>
     <thead><tr><th class="num">Steps</th><th class="num">Loss</th><th>Text generated from "l"</th></tr></thead>
     <tbody id="t5"></tbody>
   </table></div>
-  <p class="say">At first any characters (loss 3.17 ≈ ln 24 ≈ 3.18: the cross-entropy of guessing evenly among 24 characters, chapter 1, section 7); after 100 steps new Latin-looking words; after 300 the words are nearly right; after 1,500 it recites the original word for word (the text is only 1,848 characters, so it overfits, chapter 5). On the embedding map (each character's 8 numbers drawn along the two directions in which they spread most: PCA) the vowels (a, e, i, o, u) gather on one side: nobody told it about vowels, but they play similar roles when predicting the next character.</p>
-  <p class="key"><b>One line to remember.</b> Embedding = a table that turns characters or words into learned vectors. Predicting the next character alone teaches spelling and words.</p>
+  <div class="say"><p class="tag">WHAT TRAINING TAUGHT IT</p><ul class="plain">
+    <li>Step 1 (loss 3.17): any characters. 3.17 ≈ ln 24 ≈ 3.18 = the cross-entropy of guessing evenly among 24 characters (chapter 1, section 7).</li>
+    <li>100 steps: new Latin-looking words. 300 steps: the words are nearly right.</li>
+    <li>1,500 steps: it recites the original word for word. The training text is only 1,848 characters, so it overfits (chapter 5).</li>
+    <li>On the embedding map (each character's 8 numbers drawn along the two directions in which they spread most: PCA) the vowels gather on one side. Nobody told it about vowels, but vowels are used in similar ways when predicting the next character.</li>
+  </ul></div>
+  <p class="key"><b>One line to remember.</b> Embedding = a table that turns characters or words into learned vectors (number → pick a row). Predicting the next character alone teaches spelling and words.</p>
 </section>
 
 <!-- 6 -->
@@ -180,7 +328,11 @@ bias_hh_l1 (16,)</code></pre></div>
   <h2 data-short="GRU, LSTM"><span class="no">6</span>GRU and LSTM: gates that control memory <span class="adv">Advanced</span></h2>
   <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can the network decide for itself what to forget and what to keep?</p></div>
-  <p class="say">A gate is a number from 0 to 1 made by σ(…): multiplying by it blocks at 0 and lets everything through at 1 (σ = sigmoid, chapter 6, section 1).</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Gate = a number from 0 to 1 made by σ(…) (σ = sigmoid, chapter 6, section 1). Multiplying a value by it blocks at 0 and lets everything through at 1.</li>
+    <li>LSTM: three gates (forget f, input i, output o) update a long memory c (the cell state), kept separate from h.</li>
+    <li>GRU: two gates (update z, reset r) update h directly. Lighter than an LSTM.</li>
+  </ul></div>
   <div class="eq" data-tex="\begin{aligned} \Cr{f_t} &= \sigma(W_f [h_{t-1}, x_t] + b_f), \quad \Cb{i_t} = \sigma(W_i [h_{t-1}, x_t] + b_i), \quad \Co{o_t} = \sigma(W_o [h_{t-1}, x_t] + b_o) \\ g_t &= \tanh(W_g [h_{t-1}, x_t] + b_g) \\ \Cg{c_t} &= \Cr{f_t} \odot \Cg{c_{t-1}} + \Cb{i_t} \odot g_t, \qquad h_t = \Co{o_t} \odot \tanh(\Cg{c_t}) \end{aligned}"></div>
   <ul class="legend"><li class="c-fa"><b>f</b> forget: how much old memory to keep (0 to 1)</li><li class="c-sig"><b>i</b> input: how much new to write (0 to 1)</li><li class="c-miss"><b>o</b> output: how much memory to show (0 to 1)</li><li><b>g</b> the new candidate (−1 to 1)</li><li class="c-ok"><b>c</b> cell state (long memory)</li><li><b>[h, x]</b> the two vectors joined end to end</li><li><b>⊙</b> element-by-element product</li><li><b><span class="mi" data-tex="W_f">W_f</span>, <span class="mi" data-tex="W_i">W_i</span>, <span class="mi" data-tex="W_o">W_o</span>, <span class="mi" data-tex="W_g">W_g</span></b> separate learned weights for each gate</li></ul>
   <div class="calc">
@@ -191,9 +343,21 @@ bias_hh_l1 (16,)</code></pre></div>
     <div class="eq" data-tex="h_t = \Co{0.8} \times \tanh(1.5) \approx 0.8 \times 0.905 = 0.724"></div>
     <p>In <span class="mi" data-tex="c_t = f\,c_{t-1} + i\,g">c_t = f·c_{t−1} + i·g</span>, raising <span class="mi" data-tex="c_{t−1}">c_{t−1}</span> by 1 raises <span class="mi" data-tex="c_t">c_t</span> by f (<span class="mi" data-tex="\partial c_t / \partial c_{t-1} = f">∂c_t/∂c_{t−1} = f</span>). So by the chain rule (chapter 2, section 4) each step back along c multiplies the gradient by f, and over 50 steps f is multiplied 50 times. This backprop that walks back through the steps is called BPTT.</p>
     <div class="eq" data-tex="f = 0.9: \; 0.9^{50} \approx 0.0052, \qquad f = 0.99: \; 0.99^{50} \approx \Cg{0.605}"></div>
-    <div class="mean"><b>→ Meaning.</b> 90% of the old memory 2.0 is kept and half of the new candidate −0.6 is added. With f near 1, about 60% of the gradient is still there after 50 steps. Section 2's one-number RNN multiplies it at every step by <span class="mi" data-tex="w_h">w_h</span> × (the derivative of tanh, ≤ 1), at most 0.8, so after 50 steps at most <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span> is left (section 7).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>90% of the old memory 2.0 is kept (1.8), and half of the new candidate −0.6 is added (−0.3).</li>
+      <li>With f near 1, about 60% of the gradient is still there after 50 steps.</li>
+      <li>Section 2's one-number RNN multiplies it at every step by <span class="mi" data-tex="w_h">w_h</span> × (the derivative of tanh, ≤ 1), at most 0.8, so after 50 steps at most <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span> is left (section 7).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Set forget f to 0.99: the +1 written at step 2 hardly shrinks. At 0.5: it is gone within a few steps.</li>
+        <li>Set input i to 0: nothing is written, so c stays at 0.</li>
+        <li>Output o does not change c; it only shrinks the visible h.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>forget f <input type="range" id="i6f" min="0" max="1" step="0.01" value="0.9"><output id="o6f"></output></label>
       <label>input i <input type="range" id="i6i" min="0" max="1" step="0.01" value="1"><output id="o6i"></output></label>
@@ -212,57 +376,194 @@ bias_hh_l1 (16,)</code></pre></div>
       <tr><td>LSTM</td><td>4 (i, f, g, o)</td><td class="num">18,944</td><td>A separate c is the long-memory channel</td></tr>
     </tbody>
   </table></div>
-  <p class="say">Parameter count (the formula in section 3): RNN = 64×8 + 64×64 + 2×64 = 4,736 (<span class="mi" data-tex="W_x">W_x</span>, <span class="mi" data-tex="W_h">W_h</span>, two biases). A GRU has 3 such sets, 4,736 × 3 = 14,208; an LSTM has 4, 4,736 × 4 = 18,944.</p>
+  <div class="say"><p class="tag">PARAMETER COUNT (THE FORMULA IN SECTION 3)</p><ul class="plain">
+    <li>One RNN set = <span class="mi" data-tex="W_x">W_x</span> (64×8) + <span class="mi" data-tex="W_h">W_h</span> (64×64) + two biases (2×64) = 4,736.</li>
+    <li>A GRU has 3 such sets: 4,736 × 3 = 14,208. An LSTM has 4: 4,736 × 4 = 18,944.</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> The LSTM's <span class="mi" data-tex="c_t">c_t</span> = f·<span class="mi" data-tex="c_{t−1}">c_{t−1}</span> + i·g: with forget near 1, memory and gradients last long. The GRU is a lighter relative.</p>
 </section>
 
 <!-- 7 -->
 <section id="s7">
   <h2 data-short="Limits → attention"><span class="no">7</span>Limits of RNNs → on to attention</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much does an input 100 steps back affect the last output? Can the network actually remember something far away?</p></div>
-  <div class="stage"><canvas id="cv7" aria-label="Gradient size against distance: RNN, LSTM and an LSTM with forget bias 3"></canvas></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much does an input 100 steps back affect the last output? Can an RNN remember the distant past?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>gradient <span class="mi" data-tex="\partial h_T / \partial x_t">∂h_T/∂x_t</span></dt><dd>How much the last step's <span class="mi" data-tex="h_T">h_T</span> changes when the t-th input <span class="mi" data-tex="x_t">x_t</span> is nudged (chapter 2).</dd>
+    <dt>BPTT</dt><dd><b>backpropagation through time</b>. Backprop that walks back along the unrolled RNN (the figure in section 2) from the last step.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Training changes weights by their gradients. If a distant input's gradient is almost 0, the network cannot learn how to use that input.</li>
+    <li>Each step back multiplies the gradient by one number: <span class="mi" data-tex="w_h (1 - h_t^2)">w_h (1 − h_t²)</span> (formula (4) below).</li>
+    <li>If that number is below 1, going d steps back multiplies it d times, and the gradient shrinks exponentially.</li>
+    <li>So an RNN forgets distant inputs. And because it must compute one step after another, long sequences are slow.</li>
+  </ol></div>
+  <div class="eq" data-tex="\begin{aligned} h_t &= \tanh(z_t), \quad z_t = w_x x_t + w_h h_{t-1} && \text{(1)} \\ \frac{\partial h_t}{\partial z_t} &= 1 - h_t^2 && \text{(2)} \\ \frac{\partial z_t}{\partial h_{t-1}} &= w_h && \text{(3)} \\ \frac{\partial h_t}{\partial h_{t-1}} &= w_h\,(1 - h_t^2) && \text{(4)} \\ \frac{\partial h_T}{\partial x_t} &= w_x (1 - h_t^2) \prod_{k=t+1}^{T} w_h (1 - h_k^2) && \text{(5)} \end{aligned}"></div>
+  <ul class="legend"><li><b>(1)</b> section 2's formula (one number, b = 0)</li><li><b>(2)</b> the derivative of tanh = 1 − tanh²</li><li><b>(3)</b> the number that multiplies <span class="mi" data-tex="h_{t-1}">h_{t−1}</span> in <span class="mi" data-tex="z_t">z_t</span></li><li><b>(4)</b> chain rule (chapter 2, section 4): (2) × (3)</li><li><b>(5)</b> <span class="mi" data-tex="w_x (1 - h_t^2)">w_x (1 − h_t²)</span> from <span class="mi" data-tex="x_t">x_t</span> to <span class="mi" data-tex="h_t">h_t</span>, then (4) once for every later step</li></ul>
   <div class="calc">
-    <p class="h">RESULT 1: hidden 32, 100 steps, before training (PyTorch autograd), gradient of an input 50 steps back</p>
-    <p>Gradient = how much the last output (the sum of h at the last step) changes when that input is nudged. Forget bias = the starting value of <span class="mi" data-tex="b_f">b_f</span> in section 6's formula: PyTorch's default is near 0, so f ≈ σ(0) = 0.5; 1 is a common setting; here 3 is tried too.</p>
-    <div class="eq" data-tex="\begin{array}{ccc} \text{RNN} & \text{LSTM (default)} & \text{LSTM, forget bias 3} \\ \text{about } \Cr{10^{-13}} & \text{about } \Cr{10^{-12}} & \text{about } \Cg{10^{-2}} \end{array}"></div>
-    <div class="mean"><b>→ Meaning.</b> In the figure the RNN's gradient falls from <span class="mi" data-tex="10^{-0.7}">10^-0.7</span> to <span class="mi" data-tex="10^{-13.4}">10^-13.4</span> between distance 0 and 50: a factor of <span class="mi" data-tex="10^{-12.7/50} \approx 0.56">10^(−12.7/50) ≈ 0.56</span> per step (about 0.62 for the default LSTM). So it shrinks exponentially with distance (the same reason as chapter 12, section 3). Starting the forget gate near 1 (bias 3 → σ(3) ≈ 0.95) lets the gradient come back through c almost intact.</div>
+    <p class="h">WORKED EXAMPLE: with section 2's numbers (<span class="mi" data-tex="w_x">w_x</span> = 0.5, <span class="mi" data-tex="w_h">w_h</span> = 0.8, inputs 1, 0, 0, 1), how sensitive is h₄ to x₄ and to x₁?</p>
+    <div class="eq" data-tex="\begin{aligned} \frac{\partial h_4}{\partial x_4} &= w_x (1 - h_4^2) \approx 0.5 \times (1 - 0.6172^2) \approx \Cb{0.3095} \\ \frac{\partial h_4}{\partial x_1} &= w_x (1 - h_1^2) \cdot w_h (1 - h_2^2) \cdot w_h (1 - h_3^2) \cdot w_h (1 - h_4^2) \\ &\approx 0.3932 \times 0.6999 \times 0.7392 \times 0.4952 \approx \Cr{0.1007} \end{aligned}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>x₁, 3 steps back, has about 1/3 of the effect of the current x₄ (0.1007 / 0.3095 ≈ 0.33).</li>
+      <li>Walking back from h₄, the factors 0.4952, 0.7392 and 0.6999 were multiplied in. All are below 1: 1 − h² ≤ 1 and <span class="mi" data-tex="w_h">w_h</span> = 0.8.</li>
+      <li>Over 50 steps, 50 such factors are multiplied. All are at most 0.8, so the result is at most <span class="mi" data-tex="0.8^{50} \approx 1.4 \times 10^{-5}">0.8^50 ≈ 1.4 × 10^-5</span>.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv7b" aria-label="The recall-the-first-bit experiment: accuracy by distance"></canvas></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>One step back</b> a few times: bars appear one by one from the right (x₃₀) to the left. The vertical axis is logarithmic, so falling like stairs = a factor below 1 multiplied in at each step.</li>
+        <li><b>All the way back to x₁ ▶</b>: with <span class="mi" data-tex="w_h">w_h</span> = 0.8 the gradient of x₁ (29 steps back) is about 7.9×10⁻⁸, about 1.8×10⁻⁷ times that of x₃₀.</li>
+        <li>Move <span class="mi" data-tex="w_h">w_h</span> from 0.05 to 1.5: at every value the gradient of x₁ is less than 10⁻⁶ times that of x₃₀.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label><span class="mi" data-tex="w_h">w_h</span> <input type="range" id="i7ah" min="0.05" max="1.5" step="0.05" value="0.8"><output id="o7ah"></output></label>
+      <button type="button" id="b7astep">One step back</button>
+      <button type="button" id="b7aplay">All the way back to x₁ ▶</button>
+    </div>
+    <canvas id="cv7a" aria-label="In a one-number RNN, the derivative of the last h with respect to each input (log scale), walked back from the last step"></canvas>
+    <div class="read" id="r7a" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul>
+        <li>① PyTorch nn.RNN (hidden 32, before training): the mean gradient over 20 random input sequences (100 steps).</li>
+        <li>② RNNs (hidden 16, 2,000 training steps) trained to recall the first bit of a random 0/1 sequence D steps later, 3 seeds. Green = success (test accuracy above 90%).</li>
+      </ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Move D from 5 to 80: the dot in ① goes down (the gradient shrinks), and the dots in ② fall from 100% to guessing (50%).</li></ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g7r"><span>D</span><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="40" aria-pressed="true">40</button><button type="button" data-v="80" aria-pressed="false">80</button></div></div>
+    <canvas id="cv7r" aria-label="The PyTorch RNN's gradient by distance, and the accuracy by distance in the recall-the-first-bit experiment"></canvas>
+    <div class="read" id="r7r" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">RESULT 2: recall the first bit of a random 0/1 sequence D steps later, hidden 16, 2,000 training steps, successes out of 3 seeds (success = test accuracy above 90%)</p>
-    <div class="eq" data-tex="\begin{array}{lccc} & \text{RNN} & \text{LSTM (bias 1)} & \text{LSTM (bias 3)} \\ D = 40 & 2/3 & \Cr{0/3} & \Cg{3/3} \\ D = 80 & \Cr{0/3} & \Cr{0/3} & \Cr{0/3} \end{array}"></div>
-    <div class="mean"><b>→ Meaning.</b> An LSTM does not remember long by itself: it depends on the starting forget bias and the training time. At 80 steps all three are at guessing level with this much training. On top of that an RNN computes one step after another, so long texts are slow. Chapter 14's attention looks at every step at once, directly, regardless of distance.</div>
+    <p class="h">RESULT: a real-sized RNN (PyTorch)</p>
+    <p>① Gradient: from distance 0 to 50</p>
+    <div class="eq" data-tex="10^{-0.7} \to 10^{-13.4}, \quad \text{per step } 10^{-12.7/50} \approx \Cr{0.56}\times"></div>
+    <p>② Recall the first bit: number of seeds that succeed</p>
+    <div class="eq" data-tex="D \le 20:\ \Cg{3/3}, \quad D = 40:\ 2/3, \quad D = 80:\ \Cr{0/3}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>①: in a real RNN too the gradient shrinks by about 0.56× per step on average, so 50 steps back it is about 10⁻¹³ (the same reason as chapter 12, section 3: products of numbers below 1 pile up).</li>
+      <li>②: up to 20 steps all 3 seeds get 100%, but at 40 steps one fails (46.4%), and at 80 steps all three are at guessing level (47.9%).</li>
+      <li>So problems whose answer lies far in the past (the start of a long text) are hard for an RNN. On top of that a 1,000-step text needs 1,000 computations one after another, which is slow.</li>
+      <li>Chapter 14's attention looks at every step at once, directly, regardless of distance.</li>
+    </ul></div>
   </div>
-  <p class="key"><b>One line to remember.</b> An RNN's memory fades as it is multiplied step by step. Gates slow the fading but cannot remove it → attention.</p>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> Does an LSTM remember longer? The forget gate and the forget bias</p>
+    <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+      <li><span class="advref">LSTM = an RNN that controls a long memory c with gates (multipliers between 0 and 1). Forget gate f = what fraction of the old memory c to keep at each step (section 6).</span></li>
+      <li>Walking one step back along c multiplies the gradient by f. With f near 1, the gradient survives long.</li>
+      <li>Forget bias = the starting value of <span class="mi" data-tex="b_f">b_f</span> in f = σ(… + <span class="mi" data-tex="b_f">b_f</span>). PyTorch's default is near 0 → f ≈ σ(0) = 0.5. 1 is a common setting; here 3 is tried too (σ(3) ≈ 0.95).</li>
+    </ul></div>
+    <div class="stage">
+      <div class="guide">
+        <p class="tag">HOW TO READ IT</p>
+        <ul><li>The same experiment as ① above (hidden 32, 100 steps, before training), with two LSTMs added. Red = RNN, blue = LSTM (default), green = LSTM (forget bias 3).</li></ul>
+      </div>
+      <canvas id="cv7" aria-label="Gradient size against distance: RNN, LSTM and an LSTM with forget bias 3"></canvas>
+    </div>
+    <div class="calc">
+      <p class="h">RESULT 1: gradient of an input 50 steps back (hidden 32, before training)</p>
+      <div class="eq" data-tex="\begin{array}{ccc} \text{RNN} & \text{LSTM (default)} & \text{LSTM, forget bias 3} \\ \text{about } \Cr{10^{-13}} & \text{about } \Cr{10^{-12}} & \text{about } \Cg{10^{-2}} \end{array}"></div>
+      <div class="mean"><b>→ Meaning.</b><ul class="plain">
+        <li>The default LSTM also shrinks by about 0.62× per step, not much different from the RNN (0.56×).</li>
+        <li>Starting the forget gate near 1 (bias 3 → σ(3) ≈ 0.95) lets the gradient come back through c almost intact.</li>
+      </ul></div>
+    </div>
+    <div class="stage"><canvas id="cv7b" aria-label="The recall-the-first-bit experiment: accuracy by distance, for the RNN and two LSTMs"></canvas></div>
+    <div class="calc">
+      <p class="h">RESULT 2: recall the first bit D steps later (the same experiment as ② above), successes out of 3 seeds</p>
+      <div class="eq" data-tex="\begin{array}{lccc} & \text{RNN} & \text{LSTM (bias 1)} & \text{LSTM (bias 3)} \\ D = 40 & 2/3 & \Cr{0/3} & \Cg{3/3} \\ D = 80 & \Cr{0/3} & \Cr{0/3} & \Cr{0/3} \end{array}"></div>
+      <div class="mean"><b>→ Meaning.</b><ul class="plain">
+        <li>An LSTM does not remember long by itself: it depends on the starting forget bias and the training time.</li>
+        <li>At 80 steps all three are at guessing level with this much training. Gates slow the fading of memory but cannot remove it.</li>
+      </ul></div>
+    </div>
+  </div>
+  <p class="key"><b>One line to remember.</b> An RNN's memory fades as a number below 1 is multiplied in at every step: distant inputs are hard to learn, and step-by-step is slow → attention in chapter 14.</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="Summary, dictionary"><span class="no">8</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">8</span>Colab lab: the RNN in code</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 2, 4 and 7 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Compute one RNN step <span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b) in a for loop, check that it equals nn.RNN, and look at the output shapes (sections 2–3).</li>
+    <li>Train a small RNN (hidden 8) on sin(0.3t), continue 150 steps by prediction only, and measure the RMSE (section 4).</li>
+    <li>Measure the gradient of the last output with respect to every input and watch it shrink with distance (section 7).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch13-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch13-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>import torch, torch.nn as nn
+torch.manual_seed(0)
+rnn = nn.RNN(input_size=3, hidden_size=4, batch_first=True)
+x = torch.randn(2, 5, 3)
+with torch.no_grad():
+    y, h_n = rnn(x)
+    print("x", tuple(x.shape), "-&gt; y", tuple(y.shape), " h_n", tuple(h_n.shape))
+    W_x, W_h = rnn.weight_ih_l0, rnn.weight_hh_l0
+    b = rnn.bias_ih_l0 + rnn.bias_hh_l0
+    h = torch.zeros(2, 4)
+    hand = []
+    for t in range(5):
+        # h_t = tanh(W_x x_t + W_h h_{t-1} + b), both batch rows at once
+        h = torch.tanh(x[:, t] @ W_x.T + h @ W_h.T + b)
+        hand.append(h)
+    hand = torch.stack(hand, dim=1)
+    diff = (hand - y).abs().max().item()
+print("sample 0, h_5 by hand:", hand[0, -1].numpy().round(4))
+print("sample 0, nn.RNN y   :", y[0, -1].numpy().round(4))
+print(f"largest difference over all {hand.numel()} numbers: {diff:.1e}")
+# Check: the hand loop equals nn.RNN, and h_n = y at the last step
+assert diff &lt; 1e-6 and torch.equal(h_n[0], y[:, -1])</code></pre></div>
+    <div class="codebox"><pre><code>x (2, 5, 3) -&gt; y (2, 5, 4)  h_n (1, 2, 4)
+sample 0, h_5 by hand: [-0.5804 -0.6055 -0.5339 -0.603 ]
+sample 0, nn.RNN y   : [-0.5804 -0.6055 -0.5339 -0.603 ]
+largest difference over all 40 numbers: 1.2e-07</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>The difference 1.2×10⁻⁷ between the hand loop and nn.RNN is only float32 rounding. <span class="mi" data-tex="h_n">h_n</span> is exactly the last step of y.</li>
+    <li>Sine (hidden 8, 800 training steps): training MSE 6.2×10⁻⁶. RMSE of the 150 continued steps 0.0033 (always answering 0: 0.702). First 4 steps: predicted −0.011, −0.309, −0.578, −0.794 / true −0.010, −0.305, −0.573, −0.789.</li>
+    <li>Gradient (hidden 32, before training, mean of 20 sequences): distance 0: 2.6×10⁻¹, 1: 3.6×10⁻¹, 5: 1.1×10⁻², 10: 5.2×10⁻³, 20: 2.9×10⁻⁵, 50: 8.4×10⁻¹², 99: 1.4×10⁻²². From distance 0 to 50 that is 0.62× per step on average.</li>
+    <li>The first few steps go up and down (distance 1 is larger than distance 0), but overall the decay is exponential. The notebook's RNN has different random weights from the figure in section 7, so the numbers differ a little (section 7: 0.56× per step).</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> nn.RNN computes section 2's formula for every step in one call, and h continues a sine wave, but the gradient of distant inputs vanishes exponentially.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Sequences</td><td>the order carries information</td><td>–</td></tr>
-      <tr><td>2 RNN</td><td><span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span>)</td><td>h₄ ≈ 0.6172</td></tr>
+      <tr><td>1 Sequences</td><td>the order carries information, and lengths vary</td><td>FFN with L inputs: L × 4 + 4, RNN: 24 (hidden 4)</td></tr>
+      <tr><td>2 RNN</td><td><span class="mi" data-tex="h_t">h_t</span> = tanh(<span class="mi" data-tex="W_x">W_x</span> <span class="mi" data-tex="x_t">x_t</span> + <span class="mi" data-tex="W_h">W_h</span> <span class="mi" data-tex="h_{t−1}">h_{t−1}</span> + b)</td><td>h₄ ≈ 0.6172</td></tr>
       <tr><td>3 Shapes</td><td>(N, L, <span class="mi" data-tex="H_{\mathrm{in}}">H_in</span>) → (N, L, H), <span class="mi" data-tex="h_n">h_n</span> (layers, N, H)</td><td>(3, 5, 16), (2, 3, 16)</td></tr>
-      <tr><td>4 Prediction</td><td>memory continues the pattern</td><td>period 3: 100% vs 67%</td></tr>
-      <tr><td>5 Embeddings</td><td>characters → learned vectors</td><td>loss 3.17 → 0.12</td></tr>
+      <tr><td>4 Prediction</td><td>memory continues the pattern</td><td>period 3: 100% vs 67%, sine hidden 4: RMSE 0.028</td></tr>
+      <tr><td>5 Embeddings</td><td>characters → learned vectors (pick a row from a table)</td><td>loss 3.17 → 0.12</td></tr>
       <tr><td>6 LSTM, GRU</td><td>gates control memory</td><td>parameters 4×, 3×</td></tr>
-      <tr><td>7 Limits</td><td>gradients vanish with distance</td><td>50 steps: about 10⁻¹³</td></tr>
+      <tr><td>7 Limits</td><td>gradients vanish with distance</td><td>50 steps: about 10⁻¹³, D = 80: 0/3</td></tr>
+      <tr><td>8 Colab</td><td>three ideas in code</td><td>hand loop = nn.RNN (difference 1.2×10⁻⁷)</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 14, Transformer) looks at every step at once with attention. The numbers were computed with PyTorch; text generation runs the same LSTM weights in the browser.</p>
-  <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b>BPTT</b></td><td>backpropagation through time</td><td>Backprop that walks back along the unrolled RNN.</td><td class="num">6</td></tr>
+      <tr><td><b>batch_first</b></td><td>–</td><td>When True, the first axis of the tensors is the batch: (N, L, H).</td><td class="num">3</td></tr>
+      <tr><td><b>BPTT</b></td><td>backpropagation through time</td><td>Backprop that walks back along the unrolled RNN.</td><td class="num">6, 7</td></tr>
       <tr><td><b>embedding</b></td><td>embedding</td><td>A table that turns character or word numbers into learned vectors.</td><td class="num">5</td></tr>
       <tr><td><b>gate</b></td><td>gate</td><td>A 0-to-1 multiplier deciding how much passes.</td><td class="num">6</td></tr>
       <tr><td><b>GRU</b></td><td>gated recurrent unit</td><td>A lighter RNN with two gates.</td><td class="num">6</td></tr>
       <tr><td><b><span class="mi" data-tex="h_t">h_t</span></b></td><td>hidden state</td><td>A summary of everything read so far.</td><td class="num">2</td></tr>
       <tr><td><b>LSTM</b></td><td>long short-term memory</td><td>An RNN with a cell state and three gates.</td><td class="num">6</td></tr>
+      <tr><td><b>one-hot</b></td><td>–</td><td>A vector with a 1 in one slot and 0 everywhere else.</td><td class="num">5</td></tr>
       <tr><td><b>RMSE</b></td><td>root mean squared error</td><td>The square root of the mean squared error.</td><td class="num">4</td></tr>
       <tr><td><b>RNN</b></td><td>recurrent neural network</td><td>A network that passes h on to the next step.</td><td class="num">2</td></tr>
     </tbody>

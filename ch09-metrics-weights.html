@@ -16,20 +16,28 @@
   <p class="kicker">DL-EDU · CHAPTER 9</p>
   <h1>Metrics &amp; Init</h1>
   <p class="topic">Measuring performance and weight initialization</p>
-  <p class="lead">First half: measuring what accuracy alone hides (confusion matrix, precision, recall, F1). In between: timing, why test can beat train (section 4), and reading weight-matrix shapes (section 5). Second half: how to set the starting weights so the signal survives even in deep networks (Xavier, Kaiming). Then three FFN projects.</p>
+  <p class="lead">How to measure a model's score properly, and how to choose the weights that training starts from.</p>
+  <ol class="plain leadlist">
+    <li><b>Measuring</b>: the confusion matrix, precision, recall and F1, and what happens when positives are rare (sections 1–3)</li>
+    <li><b>Checking</b>: timing, test beating train, reading the shape of a weight matrix (sections 4–5)</li>
+    <li><b>Initialization</b>: what goes wrong when weights start equal, too large or too small; Xavier and Kaiming (sections 6–7)</li>
+    <li><b>Handling weights</b>: freezing, how weights change in training, three FFN projects (sections 8–9)</li>
+    <li><b>Try it</b>: check three of the ideas in code on Colab (section 10)</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (7) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: confusion matrix, four metrics, rare positives, initialization, Xavier and Kaiming" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: confusion matrix, four metrics, rare positives, initialization, Xavier and Kaiming, freezing, FFN projects, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="26" height="22" fill="var(--okwash)" stroke="var(--ok)"/><rect x="68" y="46" width="26" height="22" fill="var(--wash)" stroke="var(--fa)"/><rect x="40" y="70" width="26" height="22" fill="var(--wash)" stroke="var(--miss)"/><rect x="68" y="70" width="26" height="22" fill="var(--sigwash)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Confusion matrix</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 1</text></g></a>
-      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M26 54C60 54 80 70 110 92" fill="none" stroke="var(--sig)" stroke-width="2"/><path d="M26 92C50 70 80 54 110 50" fill="none" stroke="var(--miss)" stroke-width="2"/><path d="M26 86Q68 50 110 86" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Precision, recall</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">F1 · section 2</text></g></a>
+      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M26 54C60 54 80 70 110 92" fill="none" stroke="var(--sig)" stroke-width="2"/><path d="M26 92C50 70 80 54 110 50" fill="none" stroke="var(--vio)" stroke-width="2"/><path d="M26 86Q68 50 110 86" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Precision, recall</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">F1 · section 2</text></g></a>
       <a href="#s3"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sig)" opacity="0.7"><circle cx="34" cy="56" r="3"/><circle cx="46" cy="60" r="3"/><circle cx="58" cy="54" r="3"/><circle cx="40" cy="72" r="3"/><circle cx="54" cy="76" r="3"/><circle cx="66" cy="68" r="3"/><circle cx="34" cy="86" r="3"/><circle cx="50" cy="88" r="3"/><circle cx="80" cy="60" r="3"/><circle cx="92" cy="78" r="3"/><circle cx="76" cy="88" r="3"/></g><rect x="96" y="52" width="7" height="7" fill="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Rare positives</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 3</text></g></a>
       <a href="#s6"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sig)" opacity="0.75"><rect x="28" y="86" width="6" height="4"/><rect x="36" y="78" width="6" height="12"/><rect x="44" y="60" width="6" height="30"/><rect x="52" y="78" width="6" height="12"/><rect x="60" y="86" width="6" height="4"/></g><g fill="var(--fa)" opacity="0.75"><rect x="76" y="56" width="6" height="34"/><rect x="84" y="86" width="6" height="4"/><rect x="92" y="86" width="6" height="4"/><rect x="100" y="56" width="6" height="34"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Why init matters</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 6</text></g></a>
-      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M26 60H110" stroke="var(--ok)" stroke-width="2.2"/><path d="M26 60C60 64 80 80 110 92" fill="none" stroke="var(--fa)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Xavier, Kaiming</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 7</text></g></a>
+      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M26 60H110" stroke="var(--ok)" stroke-width="2.2"/><path d="M26 60C60 64 80 80 110 92" fill="none" stroke="var(--fa)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Xavier, Kaiming</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 7</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m9-arrow)"/><path d="M304 85H318" marker-end="url(#m9-arrow)"/><path d="M456 85H470" marker-end="url(#m9-arrow)"/><path d="M608 85H622" marker-end="url(#m9-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Freezing weights; how weights change in training</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 8</text></a>
-      <a href="#s9"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Three FFN projects</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">adder, heart disease, missing values · 9</text></a>
+      <a href="#s8"><rect x="16" y="150" width="280" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="156" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Freezing, weight change in training</text><text x="156" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">requires_grad · section 8</text></a>
+      <a href="#s9"><rect x="312" y="150" width="248" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="436" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Three FFN projects</text><text x="436" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">adder, heart disease, blanks · section 9</text></a>
+      <a href="#s10"><rect x="576" y="150" width="184" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="668" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab lab</text><text x="668" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 10</text></a>
     </svg>
   </div>
 </header>
@@ -39,17 +47,54 @@
   <h2 data-short="Confusion matrix"><span class="no">1</span>Two kinds of error: the confusion matrix</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>A model that says "positive/negative" can be wrong in two ways. What if we count them separately?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>threshold</dt><dd>The cut-off: a score above it means the model answers "positive".</dd>
     <dt>TP, TN</dt><dd><b>true positive / negative</b>. A positive called positive; a negative called negative.</dd>
     <dt>FP</dt><dd><b>false positive</b>. A negative called positive (a false alarm).</dd>
     <dt>FN</dt><dd><b>false negative</b>. A positive called negative (a miss).</dd>
   </dl></div>
-  <p class="say">The model gives each sample one score and answers positive when the score is above the threshold. The example below draws the scores from normal distributions: negatives with mean −1, positives with mean +1, both with standard deviation 1.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>The model gives each sample one score. A higher score means "more like a positive".</li>
+    <li>Score &gt; threshold → the model answers "positive"; otherwise "negative".</li>
+    <li>2 true answers × 2 model answers = 4 cells. This 2 × 2 table is the confusion matrix.</li>
+    <li>Two right cells: TP, TN. Two wrong cells: FP (false alarm), FN (miss).</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Drop one by one</b>: each sample goes to the cell where its truth (row) meets the model's answer (column). At threshold 0 it ends with TP 8, FN 2, FP 2, TN 8.</li>
+        <li>Lower the threshold to −1 and press <b>Drop all</b>: misses fall to 1 and false alarms rise to 5 (TP 9, FN 1, FP 5, TN 5).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>threshold <input type="range" id="i1s" min="-2" max="2" step="0.1" value="0"><output id="o1s"></output></label>
+      <button type="button" id="b1s">Drop one by one</button>
+      <button type="button" id="b1sall">Drop all</button>
+      <button type="button" id="b1sreset">Reset</button>
+    </div>
+    <canvas id="cv1s" aria-label="Twenty samples dropped one by one into the four cells of the confusion matrix according to their score and the threshold"></canvas>
+    <div class="read" id="r1s" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">EXAMPLE DATA</p><ul class="plain">
+    <li>The scores are drawn from normal distributions: negatives with mean −1, positives with mean +1, both with standard deviation 1.</li>
+    <li>500 negatives and 500 positives were drawn the same way as the 20 in the figure above (the example and the figure below).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 500 negatives, 500 positives, threshold 0</p>
     <div class="eq" data-tex="\Cg{\text{TP}} = 422,\quad \Cr{\text{FN}} = 78,\quad \Co{\text{FP}} = 80,\quad \Cb{\text{TN}} = 420"></div>
-    <div class="mean"><b>→ Meaning.</b> Lower the threshold and misses (FN) fall while false alarms (FP) rise. Which is worse depends on the problem (cancer screening: a miss is worse).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Lower the threshold and misses (FN) fall while false alarms (FP) rise.</li>
+      <li>Which is worse depends on the problem (cancer screening: a miss is worse).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move the threshold: right of the vertical line in the top figure is "positive". The four numbers of the confusion matrix on the right change.</li>
+        <li>Bottom figure: raising the threshold raises precision (violet) and lowers recall (blue) (section 2).</li>
+      </ol>
+    </div>
     <div class="ctl"><label>threshold <input type="range" id="i1t" min="-3" max="3" step="0.05" value="0"><output id="o1t"></output></label></div>
     <canvas id="cv1" aria-label="Two score distributions, a threshold and the confusion matrix"></canvas>
     <canvas id="cv2" aria-label="Accuracy, precision, recall and F1 as the threshold moves"></canvas>
@@ -62,10 +107,30 @@
 <section id="s2">
   <h2 data-short="Precision, recall, F1"><span class="no">2</span>Accuracy, precision, recall, F1</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can the four cells be summed up in a single number?</p></div>
-  <div class="eq" data-tex="\begin{gathered} \text{accuracy} = \frac{\Cg{TP} + \Cb{TN}}{\text{all}}, \quad \text{precision} = \frac{\Cg{TP}}{\Cg{TP} + \Co{FP}} \\ \text{recall} = \frac{\Cg{TP}}{\Cg{TP} + \Cr{FN}}, \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} \end{gathered}"></div>
-  <ul class="legend"><li><b>P, R</b> precision, recall</li><li><b>precision</b> share of "positive" calls that are right (higher with fewer false alarms)</li><li><b>recall</b> share of real positives that are found (higher with fewer misses)</li><li><b>F1</b> the harmonic mean: <span class="mi" data-tex="\tfrac{1}{F_1} = \tfrac{1}{2}\big(\tfrac{1}{P} + \tfrac{1}{R}\big)">1/F1 = (1/P + 1/R)/2</span>. It is pulled toward the smaller one, so it is high only if both are high</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li><b>accuracy</b> = right answers (TP + TN) ÷ all.</li>
+    <li><b>precision</b> = of the samples the model called "positive" (left column of the confusion matrix: TP + FP), the share that really are positive (TP). Higher with fewer false alarms.</li>
+    <li><b>recall</b> = of the real positives (top row: TP + FN), the share the model found (TP). Higher with fewer misses.</li>
+    <li><b>F1</b> = precision and recall combined into one number (harmonic mean). It is high only if both are high.</li>
+  </ul></div>
+  <div class="eq" data-tex="\begin{gathered} \text{accuracy} = \frac{\Cg{TP} + \Cb{TN}}{\text{all}}, \quad \Cv{\text{precision}} = \frac{\Cg{TP}}{\Cg{TP} + \Co{FP}} \\ \Cb{\text{recall}} = \frac{\Cg{TP}}{\Cg{TP} + \Cr{FN}}, \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} \end{gathered}"></div>
+  <ul class="legend"><li><b>P, R</b> precision, recall</li><li><b>F1</b> harmonic mean: <span class="mi" data-tex="\tfrac{1}{F_1} = \tfrac{1}{2}\big(\tfrac{1}{P} + \tfrac{1}{R}\big)">1/F1 = (1/P + 1/R)/2</span>. Pulled toward the smaller one</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ</p>
+      <ul><li>Left: the confusion matrix of the 1000 samples in the lower figure of section 1. Violet outline = the column called "positive" (where precision is counted); blue dashes = the row of real positives (where recall is counted).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press thresholds −1, 0, 1 in turn: the numbers match the three rows of the table below.</li>
+        <li>Threshold 1: precision 0.94, recall 0.50. The F1 bar (0.65) lies closer to the smaller one (dashed) than the plain average (0.72) does.</li>
+      </ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g2t"><span>threshold</span><button type="button" data-v="-1" aria-pressed="false">−1</button><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button></div></div>
+    <canvas id="cv2b" aria-label="The column of the confusion matrix where precision is counted and the row where recall is counted, with bars for precision, recall, their average and F1"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: thresholds −1, 0, 1 (the data above)</p>
+    <p class="h">WORKED EXAMPLE: thresholds −1, 0, 1 (the data of the lower figure in section 1)</p>
     <div class="tbl"><table>
       <thead><tr><th>threshold</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th><th>F1</th></tr></thead>
       <tbody>
@@ -75,7 +140,11 @@
       </tbody>
     </table></div>
     <div class="eq" data-tex="\begin{gathered} \text{threshold } 1:\ \frac{1}{F_1} \approx \frac{1}{2}\Big(\frac{1}{0.94} + \frac{1}{0.50}\Big) \approx \frac{1.06 + 2}{2} \approx 1.53 \\ F_1 \approx \frac{1}{1.53} \approx 0.65 \qquad \text{plain average } \frac{0.94 + 0.50}{2} = 0.72 \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> F1 is pulled toward the smaller one (R ≈ 0.50), so it sits below the plain average 0.72. Precision and recall pull against each other. Decide which one to protect before setting the threshold.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>F1 is pulled toward the smaller one (R ≈ 0.50), so it sits below the plain average 0.72.</li>
+      <li>Precision and recall trade off: raise one with the threshold and the other falls.</li>
+      <li>Decide what to protect (few false alarms, or few misses) before setting the threshold.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Precision hates false alarms, recall hates misses, F1 wants both.</p>
 </section>
@@ -84,8 +153,14 @@
 <section id="s3">
   <h2 data-short="Rare positives"><span class="no">3</span>Metrics when the groups differ in size</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the same model is used where only 1% are positive? (the imbalance of chapter 8, section 7)</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Use the same model (the same score distributions) and change only the share of positives.</li>
+    <li>About 16% of negatives score above 0. The more negatives, the more false alarms (FP).</li>
+    <li>So when positives are rare, precision collapses. Accuracy barely moves.</li>
+    <li>Recall is counted only within the positives, so it does not depend on the share.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: 1000 new samples from the same score distributions, only the share of positives changes, threshold 0 (new samples, so even 50% differs a little from section 2)</p>
+    <p class="h">WORKED EXAMPLE 1: 1000 new samples from the same score distributions, only the share of positives changes, threshold 0 (new samples, so even 50% differs a little from section 2)</p>
     <div class="tbl"><table>
       <thead><tr><th>share of positives</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th></tr></thead>
       <tbody>
@@ -94,26 +169,64 @@
         <tr><td>1% (10)</td><td class="num">8</td><td class="num">150</td><td class="num">2</td><td><b>8/158 ≈ 0.05</b></td><td>8/10 = 0.80</td></tr>
       </tbody>
     </table></div>
-    <div class="mean"><b>→ Meaning.</b> About 16% of negatives score above 0 and raise an alarm whatever the mix. With 990 negatives that alone is about 150, so at 1% positives 150 of the 158 alarms (about 19 of every 20) are false. Accuracy stays near 85%, and answering "all negative" would score 99% accuracy. Recall counts only within the positives, so it should be about 0.84 whatever the share; 0.90 and 0.80 wobble because there are only 50 and 10 positives. For rare classes, look at precision, recall and F1.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>1% positives: with 990 negatives, the negatives alone raise about 150 alarms. 150 of the 158 alarms (about 19 of every 20) are false.</li>
+      <li>Accuracy stays near 85%, and answering "all negative" would score 99% accuracy.</li>
+      <li>Recall should be about 0.84 whatever the share (0.90 and 0.80 wobble because there are only 50 and 10 positives).</li>
+      <li>For rare classes, look at precision, recall and F1.</li>
+    </ul></div>
   </div>
   <div class="stage">
-    <div class="ctl"><label>share of positives <input type="range" id="i3p" min="1" max="50" step="1" value="5"><output id="o3p"></output></label></div>
+    <div class="guide">
+      <p class="tag">HOW TO READ</p>
+      <ul><li>Top: bars for the four numbers. Bottom: the 1000 samples as squares. Inside the thick outline = what the model called "positive" (the alarms) = green (TP) + orange (FP).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move the share of positives from 50% → 1%: the alarm squares turn almost all orange (precision ↓). The accuracy bar stays put.</li>
+        <li>At 5% positives, move the threshold from 0 → 1: alarms fall from 190 to 52. Precision rises and recall falls (worked example 2 below).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>share of positives <input type="range" id="i3p" min="1" max="50" step="1" value="5"><output id="o3p"></output></label>
+      <label>threshold <input type="range" id="i3t" min="-2" max="2" step="0.1" value="0"><output id="o3t"></output></label>
+    </div>
     <canvas id="cv3" aria-label="Four metrics as the share of positives changes"></canvas>
+    <canvas id="cv3b" aria-label="The 1000 samples as squares coloured TP, FP, FN, TN"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> When positives are rare, accuracy says almost nothing. Precision is the first to collapse.</p>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE 2: raising the threshold at 5% positives (second row of the table above)</p>
+    <div class="tbl"><table>
+      <thead><tr><th>threshold</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td class="num">45</td><td class="num">145</td><td class="num">5</td><td>45/190 ≈ 0.24</td><td>45/50 = 0.90</td></tr>
+        <tr><td>1</td><td class="num">28</td><td class="num">24</td><td class="num">22</td><td>28/52 ≈ 0.54</td><td>28/50 = 0.56</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>A higher threshold cuts false alarms sharply (145 → 24): precision 0.24 → 0.54.</li>
+      <li>In exchange, misses grow (5 → 22): recall 0.90 → 0.56.</li>
+      <li>When misses are costly (disease screening), keep the threshold low; when false alarms are costly, keep it high.</li>
+    </ul></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> When positives are rare, accuracy says almost nothing. Precision is the first to collapse, and the threshold chooses between precision and recall.</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="Timing, test > train"><span class="no">4</span>Timing, and test beating train</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How long does training take? If the test score beats the training score, is it a bug?</p></div>
+  <div class="say"><p class="tag">TIMING</p><ol class="plain">
+    <li>Read the start time t0 with time.perf_counter().</li>
+    <li>Train one epoch.</li>
+    <li>Subtract t0 from the end time.</li>
+    <li>A GPU takes the work and the program moves straight on to the next line. So on a GPU, wait with torch.cuda.synchronize() until the work is done, before step 3.</li>
+  </ol></div>
   <div class="codebox"><pre><code>import time
 t0 = time.perf_counter()
 train_one_epoch(net, opt)      # your own one-epoch training function (example name)
-torch.cuda.synchronize()       # GPU only (see below)
+torch.cuda.synchronize()       # GPU only
 print(f"one epoch: {time.perf_counter() - t0:.2f} s")</code></pre></div>
-  <p class="say">A GPU takes the work and the program moves straight on to the next line. So on a GPU, wait with torch.cuda.synchronize() until the work is done, then read the time.</p>
   <div class="tbl"><table>
     <thead><tr><th>Common reasons for test &gt; train</th><th>Explanation</th></tr></thead>
     <tbody>
@@ -122,6 +235,43 @@ print(f"one epoch: {time.perf_counter() - t0:.2f} s")</code></pre></div>
       <tr><td>small test set</td><td>With little test data, easy examples can cluster by chance (the wobble of chapter 1, section 10).</td></tr>
     </tbody>
   </table></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ</p>
+      <ul>
+        <li>Two half-moons (moons) data, 200 training points, 1000 test points. Network 2-16-16-1 (ReLU), 60 epochs. Vertical axis = loss (BCE, lower is better).</li>
+        <li>Blue dashes = the epoch mean of the loss measured on each batch during training (train mode: dropout, if any, is on). This is the number a training loop usually prints.</li>
+        <li>Solid blue = the same model measured again on the training data in eval mode after the epoch. Orange = test loss (eval mode).</li>
+      </ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Train</b> with dropout 0.5: the blue dashes lie above the orange line. Judging by the training record alone, test looks better.</li>
+        <li>Switch to dropout 0 and <b>Train</b>: the blue dashes and the solid blue line nearly coincide, and both lie below the orange line.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g4p"><span>dropout p</span><button type="button" data-v="0" aria-pressed="false">0</button><button type="button" data-v="0.5" aria-pressed="true">0.5</button></div>
+      <button type="button" id="b4run">Train</button>
+      <button type="button" id="b4reset">Reset</button>
+    </div>
+    <canvas id="cv4" aria-label="Training loss recorded during training, training loss measured again in eval mode, and test loss"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">RESULTS: loss after 60 epochs (the figure above run to the end)</p>
+    <div class="tbl"><table>
+      <thead><tr><th>dropout p</th><th class="num">recorded in training (train mode)</th><th class="num">train, measured in eval</th><th class="num">test</th></tr></thead>
+      <tbody>
+        <tr><td>0.5</td><td class="num">0.270</td><td class="num">0.206</td><td class="num">0.218</td></tr>
+        <tr><td>0</td><td class="num">0.112</td><td class="num">0.101</td><td class="num">0.175</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>p = 0.5: judged by the training record (0.270), test (0.218) looks better. Measured in eval mode, the same model does better on train (0.206) than on test.</li>
+      <li>p = 0: the three numbers come in the usual order (train better than test).</li>
+      <li>Compare only numbers measured the same way (same model, eval mode).</li>
+    </ul></div>
+  </div>
   <p class="key"><b>One line to remember.</b> Time each epoch with perf_counter. Test &gt; train usually comes from the mode or the data size, not a bug.</p>
 </section>
 
@@ -129,18 +279,33 @@ print(f"one epoch: {time.perf_counter() - t0:.2f} s")</code></pre></div>
 <section id="s5">
   <h2 data-short="Reading weight shapes"><span class="no">5</span>Reading the size of a weight matrix</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Is the weight of nn.Linear(196, 64) shaped (196, 64) or (64, 196)?</p></div>
-  <div class="stage"><canvas id="cv5" aria-label="The weight matrix of nn.Linear(4, 3) and what it means"></canvas></div>
-  <div class="row2">
-    <div class="codebox"><pre><code>import torch.nn as nn
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>nn.Linear(in, out) computes z = W x + b. x holds the in inputs, z the out outputs.</li>
+    <li>The shape of W = (out, in): one row = one neuron, one column = one input.</li>
+    <li>Output of neuron j = (row j of W) · x + (entry j of b).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press neuron 1, 2, 3 in turn: the dot product of the chosen row with x becomes the same entry of z (an example with b = 0).</li></ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g5n"><span>neuron</span><button type="button" data-v="0" aria-pressed="false">1</button><button type="button" data-v="1" aria-pressed="true">2</button><button type="button" data-v="2" aria-pressed="false">3</button></div></div>
+    <canvas id="cv5" aria-label="The weight matrix of nn.Linear(4, 3) and what it means"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="codebox"><pre><code>import torch.nn as nn
 net = nn.Sequential(nn.Linear(196, 64), nn.ReLU(), nn.Linear(64, 10))
 for name, p in net.named_parameters():
     print(name, tuple(p.shape))</code></pre></div>
-    <div class="codebox"><pre><code>0.weight (64, 196)
+  <div class="codebox"><pre><code>0.weight (64, 196)
 0.bias (64,)
 2.weight (10, 64)
 2.bias (10,)</code></pre></div>
-  </div>
-  <p class="say">The 0 and 2 before each name are positions inside the Sequential. Position 1, the ReLU, has no parameters, so it is not printed.</p>
+  <div class="say"><p class="tag">READING THE OUTPUT</p><ul class="plain">
+    <li>The 0 and 2 before each name are positions inside the Sequential.</li>
+    <li>0.weight (64, 196) = 64 neurons × 196 inputs. 2.weight (10, 64) = 10 neurons × 64 inputs.</li>
+    <li>Position 1, the ReLU, has no parameters, so it is not printed.</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> nn.Linear(in, out).weight has shape (out, in). One row = one neuron.</p>
 </section>
 
@@ -148,31 +313,62 @@ for name, p in net.named_parameters():
 <section id="s6">
   <h2 data-short="Why init matters"><span class="no">6</span>Why weight initialization matters</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if every weight starts at 0, or at the same value? What if they start too big or too small?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>If every weight has the same value, the hidden neurons do the same calculation on the same input → the same output, the same gradient.</li>
+    <li>Moving together with the same gradient, they stay identical to the end (symmetry). Four neurons do the work of one.</li>
+    <li>A random start breaks the symmetry, so each neuron learns something different.</li>
+    <li>Size matters too: too small and the signal fades; too large and the tanh outputs stick to ±1 (worked example 2 below).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE 1: XOR, 4 hidden neurons, 1000 epochs</p>
     <div class="eq" data-tex="\text{all } 0.5: 77.5\% \qquad \text{random}: 100\%"></div>
-    <div class="mean"><b>→ Meaning.</b> Start them all equal and the hidden neurons receive equal gradients and stay identical forever (symmetry). Four neurons do the work of one: one neuron means one boundary line, which can sort only three of XOR's four clusters, so accuracy stays near 75%. That is why weights start random.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Four neurons that start equal move like one boundary line.</li>
+      <li>One boundary line can sort only three of XOR's four clusters correctly, so accuracy stays near 75%.</li>
+      <li>That is why weights start random.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ</p>
+      <ul><li>Top: the boundaries of the two networks (dashes = one hidden neuron's boundary line). Bottom: the path of the first weight (the number multiplying x₁) of each of the 4 hidden neurons during training.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Train both</b>: on the left the 4 dashed lines lie on top of each other, and the 4 lines at bottom left merge into one. On the right the 4 take different paths and get XOR fully right.</li></ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b6run">Train both</button>
       <button type="button" id="b6reset">Reset</button>
     </div>
     <canvas id="cv6a" aria-label="Boundaries of a network initialised with equal values and one initialised at random"></canvas>
+    <canvas id="cv6c" aria-label="Paths of the first weight of the 4 hidden neurons during training, for both networks"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="say">Setup: the input is 64 numbers with standard deviation 1. Each weight is drawn from a normal distribution with mean 0 and the chosen standard deviation (SD). Activation values = the numbers each layer sends out after tanh.</p>
+  <div class="say"><p class="tag">SETUP OF WORKED EXAMPLE 2</p><ul class="plain">
+    <li>Input: 64 numbers with standard deviation 1 (200 samples).</li>
+    <li>10 tanh layers, width 64.</li>
+    <li>Weights: drawn from a normal distribution with mean 0 and the chosen standard deviation (SD).</li>
+    <li>Activation values = the numbers each layer sends out after tanh.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE 2: 10 tanh layers (width 64); SD of the activation values at layer 10 for each weight SD</p>
-    <div class="eq" data-tex="\begin{gathered} 0.05 \to \Cr{0.000} \qquad 0.125\ (\text{Xavier value, section 7}) \to \Cg{0.22} \\ 0.5 \to \Cr{0.89}\ (\text{saturated}) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Too small and the signal fades to 0 layer after layer. Too large and the tanh outputs stick to −1 and 1, where the slope of tanh is almost 0 (saturation): with weight SD 0.5, 68% of the layer-10 values lie outside ±0.9. Either way, training stalls.</div>
+    <p class="h">WORKED EXAMPLE 2: SD of the activation values at layer 10 for each weight SD</p>
+    <div class="eq" data-tex="\begin{gathered} 0.05 \to \Cr{0.000} \qquad 0.125 \to \Cg{0.22} \\ 0.5 \to \Cr{0.89}\ (\text{saturated}) \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Too small (0.05) and the signal fades to 0 layer after layer.</li>
+      <li>Too large (0.5) and the tanh outputs stick to −1 and 1: 68% of the layer-10 values lie outside ±0.9. There the gradient of tanh is almost 0 (saturation).</li>
+      <li>Either way, training stalls. 0.125 is a right size in between.</li>
+      <li><span class="advref">The standard way to set the right size from a layer's number of inputs is in section 7 (Advanced).</span></li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Move the slider from 0.02 → 1: the layer-10 histogram changes from one bar piled at 0 → a bell spread around 0 → two bars at the ends −1 and 1.</li></ol>
+    </div>
     <div class="ctl"><label>weight SD <input type="range" id="i6s" min="0.02" max="1" step="0.005" value="0.125"><output id="o6s"></output></label></div>
     <canvas id="cv6b" aria-label="Histograms of activations at several layers"></canvas>
     <div class="read" id="r6b" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Initialise at random and at the right size: too small fades away, too large saturates.</p>
+  <p class="key"><b>One line to remember.</b> Initialise at random and at the right size: too small fades away, too large sticks to −1 and 1 (saturation).</p>
 </section>
 
 <!-- 7 -->
@@ -186,7 +382,11 @@ for name, p in net.named_parameters():
     <dt><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></dt><dd>The number of inputs and outputs of a layer (fan-in, fan-out).</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Xavier}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}} + \Co{n_{\text{out}}}}, \qquad \text{Kaiming}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}}}"></div>
-  <p class="say">In words: more inputs means more terms in the sum and a bigger total, so start the weights that much smaller. The aim is for the variance to stay the same from layer to layer.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>More inputs means more terms in the sum and a bigger total, so start the weights that much smaller.</li>
+    <li>The aim: the variance stays the same from layer to layer.</li>
+    <li>ReLU zeroes half its inputs, so the weight variance is doubled (Kaiming).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">DERIVATION (Var = variance = SD², inputs and weights independent with mean 0)</p>
     <ol class="plain">
@@ -195,13 +395,18 @@ for name, p in net.named_parameters():
       <li>For Var(z) to match Var(x): <span class="mi" data-tex="\operatorname{Var}(w) = 1/n_{\mathrm{in}}">Var(w) = 1/n_in</span>.</li>
       <li>Kaiming: ReLU zeroes half the inputs and halves the variance, so double it: <span class="mi" data-tex="\operatorname{Var}(w) = 2/n_{\mathrm{in}}">Var(w) = 2/n_in</span>.</li>
       <li>Xavier: in backpropagation the gradient adds <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span> terms, which would call for <span class="mi" data-tex="1/n_{\mathrm{out}}">1/n_out</span>. Xavier uses the average of the two counts: <span class="mi" data-tex="\operatorname{Var}(w) = 1/\big((n_{\mathrm{in}} + n_{\mathrm{out}})/2\big) = 2/(n_{\mathrm{in}} + n_{\mathrm{out}})">Var(w) = 2/(n_in + n_out)</span>.</li>
-      <li>Width 64 (<span class="mi" data-tex="n_{\mathrm{in}} = n_{\mathrm{out}} = 64">n_in = n_out = 64</span>): Xavier SD <span class="mi" data-tex="\sqrt{2/128} = 0.125">√(2/128) = 0.125</span>, Kaiming <span class="mi" data-tex="\sqrt{2/64} \approx 0.177">√(2/64) ≈ 0.177</span>.</li>
+      <li>Width 64 (<span class="mi" data-tex="n_{\mathrm{in}} = n_{\mathrm{out}} = 64">n_in = n_out = 64</span>): Xavier SD <span class="mi" data-tex="\sqrt{2/128} = 0.125">√(2/128) = 0.125</span> (the value that worked in worked example 2 of section 6), Kaiming <span class="mi" data-tex="\sqrt{2/64} \approx 0.177">√(2/64) ≈ 0.177</span>.</li>
     </ol>
   </div>
   <div class="calc">
     <p class="h">RESULTS: activation SD after 20 layers (width 64, the same calculation as the figure below)</p>
     <div class="eq" data-tex="\begin{gathered} \text{ReLU + Kaiming}: \Cg{0.84} \qquad \text{ReLU + Xavier}: \Cr{0.0008} \\ \tanh + \text{Xavier}: 0.16 \qquad \tanh + \text{SD } 1: 0.95\ (\text{saturated}) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Match the initialization to the activation function. Xavier with ReLU halves the variance at every layer, so after 20 layers it is gone. An unchanged SD is no help if most values stick to ±1 (saturation, tanh + SD 1): the gradient is almost 0. Xavier treats tanh as a straight line near 0, so with tanh the SD shrinks slowly (0.62 at layer 1 → 0.16 at layer 20). PyTorch's default for nn.Linear draws from a uniform distribution (evenly within an interval) with <span class="mi" data-tex="\operatorname{Var}(w) = 1/(3\,n_{\mathrm{in}})">Var(w) = 1/(3 n_in)</span>, smaller than this section's Kaiming; for deep ReLU networks call kaiming_normal_ yourself.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Match the initialization to the activation function. Xavier with ReLU halves the variance at every layer, so after 20 layers it is gone.</li>
+      <li>An unchanged SD is no help if most values stick to ±1 (saturation, tanh + SD 1): the gradient is almost 0.</li>
+      <li>Xavier treats tanh as a straight line near 0, so with tanh the SD shrinks slowly (0.62 at layer 1 → 0.16 at layer 20).</li>
+      <li>PyTorch's default for nn.Linear draws from a uniform distribution (evenly within an interval) with <span class="mi" data-tex="\operatorname{Var}(w) = 1/(3\,n_{\mathrm{in}})">Var(w) = 1/(3 n_in)</span>, smaller than this section's Kaiming. For deep ReLU networks, call kaiming_normal_ yourself.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <canvas id="cv7" aria-label="Activation SD layer by layer for four initializations"></canvas>
@@ -215,16 +420,31 @@ torch.nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")   # ReLU</code>
 <section id="s8">
   <h2 data-short="Freezing, weight change"><span class="no">8</span>Freezing weights, and how weights change in training</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much do each layer's weights change? Can some layers be held fixed? (the basis of transfer learning in chapter 12)</p></div>
-  <div class="row2">
-    <div class="codebox"><pre><code>for p in net[0].parameters():
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Set requires_grad = False on every parameter of the layer to freeze. No gradient is computed for those parameters.</li>
+    <li>Give the optimizer only the parameters whose requires_grad is True.</li>
+    <li>Training then leaves every number of the frozen layer unchanged. The other layers learn on top of it.</li>
+  </ol></div>
+  <div class="codebox"><pre><code>for p in net[0].parameters():
     p.requires_grad = False        # freeze layer 1: no gradients for it
 opt = torch.optim.Adam(
     [p for p in net.parameters() if p.requires_grad], lr=1e-3)
 print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre></div>
-    <div class="codebox"><pre><code>650        # section 5's network: only layer 2 (64×10 + 10) of 196-64-10 trains</code></pre></div>
-  </div>
-  <p class="say">The vertical axis of the left figure below is <span class="mi" data-tex="\|W - W_0\| / \|W_0\|">‖W − W₀‖ / ‖W₀‖</span>. W₀ is the weights before training; ‖A‖ squares every number in A, adds them up and takes √. A ratio of 1 means a change as large as the starting weights. The network is a 2-16-16-1 tanh network that separates the moons data of chapter 7.</p>
+  <div class="codebox"><pre><code>650        # section 5's network: only layer 2 (64×10 + 10) of 196-64-10 trains</code></pre></div>
+  <div class="say"><p class="tag">MEASURING THE CHANGE</p><ul class="plain">
+    <li>Vertical axis of the left figure below = <span class="mi" data-tex="\|W - W_0\| / \|W_0\|">‖W − W₀‖ / ‖W₀‖</span>. W₀ = the weights before training.</li>
+    <li>‖A‖ = square every number in A, add them up and take √.</li>
+    <li>A ratio of 1 = a change as large as the starting weights.</li>
+    <li>Network: a 2-16-16-1 (tanh) network that separates two half-moons (moons) data.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Train</b>: the change ratio of all three layers goes past 1.</li>
+        <li>Switch layer 1 to <b>Freeze</b> and <b>Train</b>: the layer-1 line stays at 0, and the loss falls less.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g8f"><span>layer 1</span><button type="button" data-v="off" aria-pressed="true">Train</button><button type="button" data-v="on" aria-pressed="false">Freeze</button></div>
       <button type="button" id="b8run">Train</button>
@@ -236,7 +456,11 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
   <div class="calc">
     <p class="h">RESULTS: change ratio of layers 1, 2, 3 after 100 epochs (the figure above run to the end)</p>
     <div class="eq" data-tex="\begin{gathered} \text{all trainable}: 1.79,\ 1.63,\ 2.70 \quad (\text{loss } 0.099,\ \text{accuracy } 97\%) \\ \text{layer 1 frozen}: 0,\ 0.93,\ 1.21 \quad (\text{loss } 0.367,\ \text{accuracy } 84.5\%) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> During training each layer's weights change by 1.6 to 2.7 times their starting size. Here freezing layer 1, which is still random, made the result worse. In transfer learning (chapter 12) the frozen layers are ones that were already trained.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>During training each layer's weights change by 1.6 to 2.7 times their starting size.</li>
+      <li>Here freezing layer 1, which is still random, made the result worse.</li>
+      <li>In transfer learning (chapter 12) the frozen layers are ones that were already trained.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Freeze a layer with requires_grad = False. A frozen layer stays as it is; the other layers learn on top of it.</p>
 </section>
@@ -253,9 +477,20 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
       <tr><td>3 Filling in missing values</td><td>10 wine features → the missing residual sugar</td><td>MSE</td><td>r ≈ 0.66, error ≈ 0.94 g/L (filling with the mean: ≈ 1.22 g/L)</td></tr>
     </tbody>
   </table></div>
-  <p class="say">Project 2: the 297 patients were split at random into 237 for training and 60 for testing, 10 times over, and the accuracies averaged. Positives are 46%, close to half, so accuracy is a fair measure here. Project 3: r is the correlation of chapter 4. The error is the square root of the mean squared difference between prediction and truth; the baseline fills every blank with one mean value.</p>
-  <p class="say">Data: Cleveland heart disease (Janosi, Steinbrunn, Pfisterer, Detrano; UCI, CC BY 4.0) and wine quality (chapter 6). Projects 2 and 3 were computed with PyTorch.</p>
+  <div class="say"><p class="tag">READING THE TABLE</p><ul class="plain">
+    <li>Project 2: the 297 patients were split at random into 237 for training and 60 for testing, 10 times over, and the accuracies averaged.</li>
+    <li>Project 2 has 46% positives, close to half, so accuracy is a fair measure here (unlike the rare positives of section 3).</li>
+    <li>Project 3: r = the correlation of chapter 4. Error = the square root of the mean squared difference between prediction and truth. Baseline = filling every blank with one mean value.</li>
+    <li>Data: Cleveland heart disease (Janosi, Steinbrunn, Pfisterer, Detrano; UCI, CC BY 4.0) and wine quality (chapter 6). Projects 2 and 3 were computed with PyTorch.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Change a and b within −10 to 10: the dot (the network's answer) sits on the dashed line (the truth). Orange line = the network's answer when b = a.</li>
+        <li>Go outside the training range, for example a = 30, b = 30: the error in the readout below stays small (still nearly right).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>a <input type="range" id="i9a" min="-30" max="30" step="1" value="3"><output id="o9a"></output></label>
       <label>b <input type="range" id="i9b" min="-30" max="30" step="1" value="4"><output id="o9b"></output></label>
@@ -268,37 +503,74 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
 
 <!-- 10 -->
 <section id="s10">
-  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">10</span>Colab lab: metrics, initialization, freezing</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can the three ideas of sections 2–3, 6 and 8 be checked directly in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>On a problem with 5% positives, count the four cells, precision, recall and F1 by hand and match them with sklearn.metrics. Move the threshold from 0.1 → 0.9 (metrics).</li>
+    <li>Train on XOR one network whose weights all start at 0.5 and one that starts at random (the symmetry of initialization).</li>
+    <li>Freeze layer 1 with requires_grad = False, train, then measure how much each layer changed (freezing).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch09-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch09-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>pred = (score &gt; 0.5).astype(int)            # threshold 0.5
+TP = np.sum((pred == 1) &amp; (y_te == 1)); FN = np.sum((pred == 0) &amp; (y_te == 1))
+FP = np.sum((pred == 1) &amp; (y_te == 0)); TN = np.sum((pred == 0) &amp; (y_te == 0))
+P, R = TP / (TP + FP), TP / (TP + FN)
+print(f"TP {TP}  FN {FN}  FP {FP}  TN {TN}")
+print(f"accuracy {(TP + TN) / len(y_te):.3f}  precision {P:.3f}"
+      f"  recall {R:.3f}  F1 {2 * P * R / (P + R):.3f}")</code></pre></div>
+    <div class="codebox"><pre><code>TP 53  FN 47  FP 21  TN 1879
+accuracy 0.966  precision 0.716  recall 0.530  F1 0.609</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>sklearn.metrics gives precision 0.716, recall 0.530, F1 0.609, the same as the hand counts. Its confusion_matrix is [[1879, 21], [47, 53]]: rows = truth, columns = the model's answer, so the cell order differs from this page.</li>
+    <li>Accuracy 0.966 looks high, but "all negative" already scores 0.950. Recall 0.530 = 47 of the 100 positives were missed.</li>
+    <li>Threshold 0.1 → 0.5 → 0.9: precision 0.392 → 0.716 → 0.875, recall 0.870 → 0.530 → 0.140.</li>
+    <li>Initialization: started all at 0.5, the four rows of the hidden weights stay identical to the end (all 3.31, 3.06) and accuracy is 74.0%. Started at random, the four rows differ and accuracy is 100.0%.</li>
+    <li>Freezing: 9 of the 33 parameters are trainable. After training the change is 0.000 for layer 1 and 24.076 for layer 2. On this XOR data, layer 2 still learned to 99.5% accuracy on top of the frozen random layer 1.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> When positives are rare, look at precision and recall, not accuracy. Weights start random, and a frozen layer stays as it is during training.</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2 data-short="Summary, dictionary"><span class="no">11</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
       <tr><td>1 Confusion matrix</td><td>TP, TN, FP (false alarm), FN (miss)</td><td>422 / 420 / 80 / 78</td></tr>
-      <tr><td>2 Metrics</td><td>precision vs recall, F1</td><td>threshold 0: 0.84, 0.84</td></tr>
-      <tr><td>3 Rare positives</td><td>precision collapses</td><td>1% positive: P ≈ 0.05</td></tr>
-      <tr><td>4 Timing, test &gt; train</td><td>perf_counter; mode differences</td><td>–</td></tr>
+      <tr><td>2 Metrics</td><td>precision from a column, recall from a row, F1 combines them</td><td>threshold 0: 0.84, 0.84</td></tr>
+      <tr><td>3 Rare positives</td><td>precision collapses; the threshold chooses</td><td>1% positive: P ≈ 0.05</td></tr>
+      <tr><td>4 Timing, test &gt; train</td><td>perf_counter; compare in the same mode</td><td>dropout 0.5: in training 0.270, test 0.218</td></tr>
       <tr><td>5 Weight shapes</td><td>Linear(in, out).weight = (out, in)</td><td>(64, 196)</td></tr>
       <tr><td>6 Initialization</td><td>random, at the right size</td><td>all 0.5: 77.5% vs 100%</td></tr>
       <tr><td>7 Xavier, Kaiming</td><td>match the activation function</td><td>ReLU, 20 layers: 0.84 vs 0.0008</td></tr>
       <tr><td>8 Freezing</td><td>requires_grad = False</td><td>650 trainable parameters</td></tr>
       <tr><td>9 Projects</td><td>recast as input, output, loss</td><td>heart disease 82%</td></tr>
+      <tr><td>10 Colab</td><td>three ideas in code</td><td>accuracy 0.966 but recall 0.530</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 10, Autoencoder) looks at networks that compress and rebuild, and at latent space.</p>
-  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s11b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
+      <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>The loss for two-class classification.</td><td class="num">4, 9</td></tr>
       <tr><td><b>F1</b></td><td>F1 score</td><td>The harmonic mean of precision and recall.</td><td class="num">2</td></tr>
       <tr><td><b>FN</b></td><td>false negative</td><td>A missed positive.</td><td class="num">1</td></tr>
       <tr><td><b>FP</b></td><td>false positive</td><td>A false alarm.</td><td class="num">1</td></tr>
       <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>Initialization for ReLU, Var = 2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>.</td><td class="num">7</td></tr>
+      <tr><td><b>MSE</b></td><td>mean squared error</td><td>The loss for regression.</td><td class="num">9</td></tr>
       <tr><td><b><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></b></td><td>fan-in, fan-out</td><td>Connections coming into and going out of a layer.</td><td class="num">7</td></tr>
       <tr><td><b>precision</b></td><td>positive predictive value</td><td>Share of "positive" calls that are right.</td><td class="num">2</td></tr>
       <tr><td><b>recall</b></td><td>sensitivity, true positive rate</td><td>Share of real positives found.</td><td class="num">2</td></tr>
-      <tr><td><b>requires_grad</b></td><td>–</td><td>If False, that weight is not trained.</td><td class="num">8</td></tr>
+      <tr><td><b>requires_grad</b></td><td>–</td><td>If False, that weight is not trained.</td><td class="num">8, 10</td></tr>
+      <tr><td><b>SD</b></td><td>standard deviation</td><td>How widely values spread around their mean.</td><td class="num">6, 7</td></tr>
+      <tr><td><b>sklearn</b></td><td>scikit-learn</td><td>A machine-learning toolkit. sklearn.metrics holds the metric functions.</td><td class="num">10</td></tr>
       <tr><td><b>TN, TP</b></td><td>true negative / positive</td><td>Correct calls.</td><td class="num">1</td></tr>
-      <tr><td><b>threshold</b></td><td>decision threshold</td><td>Scores above it count as positive.</td><td class="num">1, 2</td></tr>
+      <tr><td><b>threshold</b></td><td>decision threshold</td><td>Above this score, positive.</td><td class="num">1–3</td></tr>
       <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>Initialization for tanh, Var = 2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>).</td><td class="num">7</td></tr>
     </tbody>
   </table></div>

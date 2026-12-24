@@ -16,10 +16,16 @@
   <p class="kicker">DL-EDU · 10장</p>
   <h1>Autoencoder</h1>
   <p class="topic">autoencoder와 latent 공간</p>
-  <p class="lead">그림을 숫자 몇 개로 줄였다가(encoder) 다시 그림으로 푸는(decoder) network. 정답 label이 필요 없다: 입력이 즉 정답이다. noise 지우기, 가린 곳 채우기, 그리고 15장 생성 model로 가는 latent 공간까지.</p>
+  <p class="lead">그림을 숫자 몇 개(code)로 줄였다가 다시 그리는 network, autoencoder를 다룬다.</p>
+  <ol class="plain leadlist">
+    <li><b>줄이고 풀기</b>: encoder → code → decoder. 정답 = 입력이라 label이 필요 없다 (1절)</li>
+    <li><b>쓰기</b>: noise 지우기, bottleneck 크기 고르기, 가린 곳 채우기 (2–4절)</li>
+    <li><b>latent 공간</b>: code가 사는 평면, tied weights, 그리고 새 그림을 뽑는 생성 model로 가는 다리 (5–7절)</li>
+    <li><b>해 보기</b>: Colab에서 세 가지를 code로 확인한다 (8절)</li>
+  </ol>
   <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(6절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 압축과 복원, denoising, bottleneck 크기, 가린 곳 복원, latent 공간" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 압축과 복원, denoising, bottleneck 크기, 가린 곳 복원, latent 공간, tied weights, latent에서 새 그림, Colab 실습" style="font-family: var(--sans);">
       <defs><marker id="m10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M30 48L62 60V78L30 90Z" fill="var(--surface)" stroke="var(--sig)"/><rect x="63" y="60" width="10" height="18" fill="var(--vio)" opacity="0.8"/><path d="M106 48L74 60V78L106 90Z" fill="var(--surface)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① 압축하고 풀기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1절</text></g></a>
@@ -28,8 +34,9 @@
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="56" height="44" fill="none" stroke="var(--line)"/><path d="M58 50Q72 46 76 58T58 86" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="60" width="56" height="12" fill="var(--surface)" stroke="var(--fa)" stroke-dasharray="4 3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 가린 곳 채우기</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">4절</text></g></a>
       <a href="#s5"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g opacity="0.8"><circle cx="38" cy="56" r="3" fill="var(--sig)"/><circle cx="44" cy="62" r="3" fill="var(--sig)"/><circle cx="36" cy="66" r="3" fill="var(--sig)"/><circle cx="84" cy="54" r="3" fill="var(--miss)"/><circle cx="92" cy="60" r="3" fill="var(--miss)"/><circle cx="88" cy="50" r="3" fill="var(--miss)"/><circle cx="62" cy="84" r="3" fill="var(--ok)"/><circle cx="70" cy="86" r="3" fill="var(--ok)"/><circle cx="66" cy="78" r="3" fill="var(--ok)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ latent 공간</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">5절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m10-arrow)"/><path d="M304 85H318" marker-end="url(#m10-arrow)"/><path d="M456 85H470" marker-end="url(#m10-arrow)"/><path d="M608 85H622" marker-end="url(#m10-arrow)"/></g>
-      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">tied weights: decoder = encoder의 Wᵀ</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">6절</text></a>
-      <a href="#s7"><rect x="320" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="540" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">latent에서 새 그림: 15장 생성 model로 가는 다리</text><text x="540" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">7절</text></a>
+      <a href="#s6"><rect x="16" y="150" width="232" height="52" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><text x="132" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ tied weights: decoder = Wᵀ</text><text x="132" y="190" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · 6절</text></a>
+      <a href="#s7"><rect x="264" y="150" width="296" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="412" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ latent에서 새 그림</text><text x="412" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">15장 생성 model로 가는 다리 · 7절</text></a>
+      <a href="#s8"><rect x="576" y="150" width="184" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="668" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab 실습</text><text x="668" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">code로 확인 · 8절</text></a>
     </svg>
   </div>
 </header>
@@ -43,17 +50,51 @@
     <dt>decoder</dt><dd>code z를 다시 그림 x̂으로 푸는 뒤쪽 network.</dd>
     <dt>bottleneck, latent code</dt><dd>가운데 가장 좁은 layer와 그 값 z (병목, 숨은 code).</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li><b>encoder</b>: 그림 x (pixel 196개) → code z (숫자 16개).</li>
+    <li><b>decoder</b>: code z → 그림 x̂ (pixel 196개).</li>
+    <li><b>loss</b>: pixel마다 (x̂ − x)²의 평균 (MSE). 정답 칸에 입력 x를 그대로 넣는다 → 정답 label이 필요 없다.</li>
+    <li>가운데가 좁아서 (196 → 16) 그림을 그대로 베낄 수 없다 → 숫자 그림에서 중요한 것만 16개 숫자에 담는 법을 배운다.</li>
+  </ol></div>
   <div class="eq" data-tex="\Cv{z} = \text{enc}(\Cb{x}), \qquad \Co{\hat{x}} = \text{dec}(\Cv{z}), \qquad L = \frac{1}{196}\sum_{i} (\Co{\hat{x}_i} - \Cb{x_i})^2"></div>
-  <ul class="legend"><li class="c-sig"><b>x</b> 입력 그림 (196 pixel)</li><li class="c-vio"><b>z</b> latent code (16개)</li><li class="c-miss"><b>x̂</b> 복원한 그림</li></ul>
-  <p class="say">쉽게 말하면: 정답 칸에 입력을 그대로 넣는다. 좁은 가운데를 지나야 하니 network는 "숫자 그림에서 중요한 것"만 16개 숫자에 담는 법을 배운다.</p>
+  <ul class="legend"><li class="c-sig"><b>x</b> 입력 그림 (196 pixel)</li><li class="c-vio"><b>z</b> latent code (16개)</li><li class="c-miss"><b>x̂</b> 복원한 그림</li><li><b>i</b> pixel 번호 (1~196)</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>칸 하나 = 값 하나, 진할수록 큰 값. 숨은 layer를 8×8, 4×4로 놓은 것은 보기 좋게 늘어놓은 것일 뿐 뜻은 없다.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>▶ 한 layer씩</b>: 그림 하나가 ①에서 ⑥까지 차례로 지나간다. 칸 수가 196 → 64 → 16으로 줄었다가 다시 196으로 는다.</li>
+        <li>③ code z = 이 그림 전체를 담은 숫자 16개. ⑥ 오차 지도에서 빨간 pixel이 많이 틀린 곳이고, 196칸의 평균이 MSE다.</li>
+        <li><b>다른 숫자</b>로 바꿔 code와 오차가 어떻게 달라지는지 본다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b1bplay">▶ 한 layer씩</button>
+      <button type="button" id="b1bnext">다른 숫자</button>
+    </div>
+    <canvas id="cv1b" aria-label="그림 하나가 196, 64, 16, 64, 196칸을 차례로 지나가고, pixel마다 오차를 보여 주는 그림"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">예제: pixel 4개짜리 그림으로 loss 한 번</p>
     <p>196칸은 손으로 계산하기 길어서 4칸으로 줄였다. 입력 x와 복원 x̂의 칸마다 차이를 제곱해 평균 낸다.</p>
     <div class="eq" data-tex="\Cb{x} = (0,\ 1,\ 1,\ 0), \qquad \Co{\hat x} = (0.1,\ 0.8,\ 0.9,\ 0.0)"></div>
     <div class="eq" data-tex="\begin{aligned} L &= \frac{(0.1 - 0)^2 + (0.8 - 1)^2 + (0.9 - 1)^2 + (0 - 0)^2}{4} \\[4pt] &= \frac{0.01 + 0.04 + 0.01 + 0}{4} = 0.015 \end{aligned}"></div>
-    <div class="mean"><b>→ 뜻.</b> 차이의 그냥 평균은 (0.1 + 0.2 + 0.1 + 0)/4 = 0.10이고, √0.015 ≈ 0.12 (root mean square)는 큰 차이에 무게를 더 둔 '전형적인 차이'다. 아래 그림의 MSE 0.0147도 같은 식을 196칸, 시험 그림 10,000장에 대해 평균 낸 값이다. 절마다 network를 따로 학습했다: 1·2·4절은 196-64-16-64-196, 3절은 196-128-k-128-196, 5·7절은 196-128-2-128-196.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>차이의 그냥 평균은 (0.1 + 0.2 + 0.1 + 0)/4 = 0.10이다.</li>
+      <li>√0.015 ≈ 0.12 (root mean square)는 큰 차이에 무게를 더 둔 '전형적인 차이'다.</li>
+      <li>아래 그림의 MSE 0.0147은 같은 식을 196칸, 시험 그림 10,000장에 대해 평균 낸 값이다.</li>
+      <li>절마다 network를 따로 학습했다: 1·2·4절은 196-64-16-64-196, 3절은 196-128-k-128-196, 5·7절은 196-128-2-128-196.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>위 = 원래 그림, 가운데 보라 막대 16개 = code (막대 높이 = 값), 아래 = 복원한 그림과 그 MSE.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li><b>다른 숫자</b>: 6장씩 바뀐다. 같은 숫자끼리 code 막대 모양이 비슷한지 본다.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b1next">다른 숫자</button></div>
     <canvas id="cv1" aria-label="원래 숫자, 16개 code 막대, 복원한 숫자"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
@@ -67,13 +108,42 @@
   <div class="ask"><p class="tag">알고 싶은 것</p><p>입력에 noise를 넣고 정답은 깨끗한 그림으로 두면?</p></div>
   <div class="eq" data-tex="L = \frac{1}{196}\sum_{i} \big(\text{dec}(\text{enc}(\Cr{\tilde{x}}))_i - \Cb{x_i}\big)^2, \qquad \Cr{\tilde{x}} = \text{clip}(\Cb{x} + s\,\Cr{\varepsilon},\ 0,\ 1)"></div>
   <ul class="legend"><li class="c-fa"><b>x̃</b> noise 넣은 입력</li><li class="c-sig"><b>x</b> 깨끗한 정답</li><li><b>ε</b> pixel마다 뽑은 무작위 수 (평균 0, standard deviation 1)</li><li><b>s</b> noise 크기 (ε에 곱하는 수)</li><li><b>clip</b> 0~1 밖의 값을 0이나 1로 자른다</li></ul>
-  <p class="say">학습 때는 그림마다 s를 0~0.6에서 무작위로 고르고, 그림의 절반은 2~5줄을 지웠다 (4절). 정답은 늘 깨끗한 원래 그림이다. 아래 그림의 slider는 학습 때 안 본 0.8까지 간다.</p>
+  <div class="say"><p class="tag">학습 쌍 만드는 법 (학습 그림마다 새로)</p><ol class="plain">
+    <li>학습 그림 x를 하나 꺼낸다. 이것이 정답이다.</li>
+    <li>noise 크기 s를 0~0.6에서 무작위로 고른다. pixel마다 ε를 뽑아 x + sε를 만들고, 0~1 밖은 자른다 (clip).</li>
+    <li>그림의 절반은 2~5줄을 더 지운다 (pixel 값 0, 4절에서 쓴다).</li>
+    <li>입력 = 이렇게 망가진 x̃, 정답 = 깨끗한 x. loss는 network 출력과 x의 MSE다.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>▶ 새 학습 쌍</b>: ①에서 ⑤까지 차례로 만든다. 누를 때마다 숫자, s, 지우는 줄이 바뀐다.</li>
+        <li>② noise sε: 파랑은 pixel을 밝게(+), 빨강은 어둡게(−) 바꾼다. ④가 network에 들어가는 입력이다.</li>
+        <li>⑤ network 출력이 맨 오른쪽 정답 x에 가까울수록 오차가 작다. 학습은 이 오차를 줄인다.</li>
+      </ol>
+    </div>
+    <div class="ctl"><button type="button" id="b2bplay">▶ 새 학습 쌍</button></div>
+    <canvas id="cv2b" aria-label="학습 쌍 하나를 만드는 단계: 원래 그림, noise, clip, 줄 지우기, network 출력, 정답"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">결과: 시험 10,000장, 원래 그림과의 MSE (noise 넣은 입력 → autoencoder 출력)</p>
     <div class="eq" data-tex="\text{noise } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
-    <div class="mean"><b>→ 뜻.</b> noise가 클수록 효과가 크다 (0.6이면 오차가 약 1/5로: 0.150 → 0.029). noise는 "숫자다운 모양"에 들어맞지 않으니 좁은 code를 통과하지 못한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>noise가 클수록 효과가 크다: 0.6이면 오차가 약 1/5로 준다 (0.150 → 0.029).</li>
+      <li>network는 "숫자다운 모양"만 좁은 code에 담고 noise는 버리도록 배웠다.</li>
+      <li>이 효과는 noise 넣은 학습에서 나온다. 깨끗한 그림으로만 학습한 보통 autoencoder는 noise를 거의 못 지운다 (8절 실습).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>noise 크기를 0에서 0.8까지 끈다: 입력은 점점 망가지는데 출력은 숫자 모양을 지킨다. 아래 줄의 두 MSE를 비교한다.</li>
+        <li>0.6보다 크면 학습 때 본 적 없는 크기다. 그래도 출력이 숫자 모양을 지키는지 본다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>noise 크기 <input type="range" id="i2s" min="0" max="0.8" step="0.02" value="0.4"><output id="o2s"></output></label>
       <button type="button" id="b2next">다른 숫자</button>
@@ -88,12 +158,34 @@
 <section id="s3">
   <h2 data-short="bottleneck 크기"><span class="no">3</span>bottleneck에 unit 몇 개가 필요한가</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>가운데를 1개, 2개, …, 64개로 바꾸면 복원이 얼마나 좋아지나?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>k = bottleneck의 unit 수 = code의 길이. 그림 196 pixel을 숫자 k개로 줄인다.</li>
+    <li>k가 작을수록 압축은 세지만, 담을 수 있는 것이 적어 복원이 흐려진다.</li>
+    <li>k를 키우면 오차는 줄지만, 어느 크기부터는 조금밖에 안 준다.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">결과: network 196-128-k-128-196 (k = 가운데 unit 수), 6 epoch, 시험 MSE</p>
     <div class="eq" data-tex="k = 1: \Cr{0.041} \quad 2: 0.032 \quad 4: 0.021 \quad 8: 0.013 \quad 16: 0.0075 \quad 32: 0.0038 \quad 64: \Cg{0.0027}"></div>
-    <div class="mean"><b>→ 뜻.</b> k를 두 배로 늘릴 때마다 오차가 줄지만, 줄어드는 양은 점점 작아진다 (1 → 2: 0.009 줄고, 32 → 64: 0.0011 줄어든다). 너무 좁으면 흐릿한 "평균 숫자"가 되고, 넓을수록 또렷하지만 압축은 덜 된다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>k를 두 배로 늘릴 때마다 오차가 준다. 줄어드는 양은 1 → 2에서 0.009, 2 → 4에서 0.011로 가장 크고, 그 뒤로 점점 작아져 32 → 64에서는 0.0011이다.</li>
+      <li>너무 좁으면 흐릿한 "평균 숫자"가 되고, 넓을수록 또렷하지만 압축은 덜 된다.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv3" aria-label="bottleneck 크기에 따른 복원 오차 곡선과 복원 모습"></canvas></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>k 버튼을 하나씩 누른다: 곡선의 주황 점과 오른쪽 격자의 주황 테두리 열이 함께 움직인다.</li>
+        <li><b>▶ k 키우기</b>: k = 1부터 64까지 차례로. 작은 k에서는 숫자가 흐릿하고, k가 클수록 원래 그림에 가까워진다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g3"><span>k</span><button type="button" data-v="0" aria-pressed="false">1</button><button type="button" data-v="1" aria-pressed="false">2</button><button type="button" data-v="2" aria-pressed="false">4</button><button type="button" data-v="3" aria-pressed="false">8</button><button type="button" data-v="4" aria-pressed="true">16</button><button type="button" data-v="5" aria-pressed="false">32</button><button type="button" data-v="6" aria-pressed="false">64</button></div>
+      <button type="button" id="b3play">▶ k 키우기</button>
+    </div>
+    <canvas id="cv3" aria-label="bottleneck 크기에 따른 복원 오차 곡선과 복원 모습"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
   <p class="key"><b>기억할 한 줄.</b> bottleneck이 좁을수록 압축은 세고 그림은 흐려진다. 더 늘려도 오차가 조금밖에 안 줄어드는 곳(여기서는 16~32)이 알맞은 크기.</p>
 </section>
 
@@ -101,12 +193,26 @@
 <section id="s4">
   <h2 data-short="가린 곳 복원"><span class="no">4</span>가려진 부분 복원 (occlusion)</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>그림 일부를 지우고(pixel 값 0, 배경과 같은 색) 넣어도 원래 모양을 되살릴까?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>가린다 = 몇 줄의 pixel을 0 (배경색)으로 바꾼다.</li>
+    <li>2절의 network는 학습 때 그림의 절반에서 2~5줄을 지워 보았다. 그래서 남은 획을 보고 "이 숫자라면 이랬겠다"를 채운다.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">결과: 6~9째 줄(4줄)을 가린 시험 10,000장</p>
     <div class="eq" data-tex="\text{가린 입력}: 0.043 \;\to\; \text{복원}: \Cg{0.023}"></div>
-    <div class="mean"><b>→ 뜻.</b> 2절의 network를 학습할 때 noise와 함께 무작위로 2~5줄씩 지웠다. 그래서 남은 획을 보고 "이 숫자라면 가운데는 이랬겠다"를 채운다. 가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>원래 그림과의 MSE가 가린 입력 0.043에서 복원 0.023으로 준다.</li>
+      <li>가린 부분이 숫자를 정하는 곳이면 다른 숫자로 채우기도 한다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>'가리기 시작 줄'과 '몇 줄'을 바꾼다: 빨간 점선 칸이 가린 곳이다.</li>
+        <li>많이 (6~8줄) 가리고 <b>다른 숫자</b>를 눌러 본다: 남은 획이 적을수록 채운 모양이 원래와 달라지기 쉽다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>가리기 시작 줄 <input type="range" id="i4r" min="0" max="13" step="1" value="5"><output id="o4r"></output></label>
       <label>몇 줄 <input type="range" id="i4h" min="1" max="8" step="1" value="4"><output id="o4h"></output></label>
@@ -123,8 +229,22 @@
   <h2 data-short="latent 공간"><span class="no">5</span>latent code와 latent 공간</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>code를 2개로 줄이면 숫자들이 평면 위 어디에 놓일까?</p></div>
   <div class="eq" data-tex="\Cb{x} \in \mathbb{R}^{196} \;\xrightarrow{\text{enc}}\; \Cv{z} = (z_1, z_2) \in \mathbb{R}^{2} \;\xrightarrow{\text{dec}}\; \Co{\hat{x}} \in \mathbb{R}^{196}"></div>
-  <p class="say">쉽게 말하면: 그림마다 평면 위의 점 하나. 아래 평면을 누르거나 끌면 decoder가 그 자리의 그림을 그린다. 시험 MSE 0.030 (2개뿐이라 16개일 때보다 흐리다). ℝ¹⁹⁶ = 숫자 196개짜리 vector, ℝ² = 숫자 2개.</p>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>ℝ¹⁹⁶ = 숫자 196개짜리 vector, ℝ² = 숫자 2개.</li>
+    <li>code를 2개로 줄이면 (196-128-2-128-196) 그림 하나 = 평면 위의 점 하나 (z₁, z₂). 이 평면이 latent 공간이다.</li>
+    <li>시험 MSE 0.030: 숫자 2개뿐이라 16개일 때 (0.0147)보다 흐리다.</li>
+    <li>decoder는 평면의 어느 점이든 받아 그림을 그린다. 학습한 그림의 code가 아닌 점도 된다.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>점 하나 = 시험 그림 하나의 code, 색 = 그 그림의 숫자, 큰 글자 = 그 숫자 code들의 평균 자리.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>평면을 누르거나 끈다: 오른쪽이 + 자리를 decoder가 그린 그림이다.</li>
+        <li>같은 색 무리 위에서는 그 숫자가 나온다. 두 무리 사이로 끌면 그림이 한 숫자에서 다른 숫자로 서서히 바뀐다.</li>
+      </ol>
+    </div>
     <canvas id="cv5" aria-label="2D latent 공간과 그 자리를 decoder가 그린 그림"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
@@ -161,7 +281,10 @@
   <div class="calc">
     <p class="h">결과: 196-32-196, 같은 학습 조건</p>
     <div class="eq" data-tex="\text{tied}: 6{,}500 \text{ 개}, \ \text{MSE } \Cg{0.0053} \qquad \text{따로}: 12{,}772 \text{ 개}, \ \text{MSE } 0.0058"></div>
-    <div class="mean"><b>→ 뜻.</b> parameter가 약 절반(6,500/12,772 ≈ 0.51)인데 오차는 오히려 조금 작았다 (이 실험에서). 자유롭게 바꿀 숫자가 줄어서 regularization(5장)처럼 작동한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>parameter가 약 절반 (6,500/12,772 ≈ 0.51)인데 오차는 오히려 조금 작았다 (이 실험에서).</li>
+      <li>자유롭게 바꿀 숫자가 줄어서 regularization (5장)처럼 작동한다.</li>
+    </ul></div>
   </div>
   <div class="codebox"><pre><code>z    = torch.relu(x @ W.T + b1)          # encoder: W (32×196)
 xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바꿔 곱한다</code></pre></div>
@@ -178,9 +301,19 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바�
     <p class="h">예제: 5절처럼 code가 2개일 때, t = 1/4</p>
     <p>A의 code가 (−1, 2), B의 code가 (3, 0)이라 하자. t = 1/4이면 A의 code 3/4과 B의 code 1/4을 섞는다 (A에서 B로 1/4 간 점). 칸마다 따로 계산한다.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
-    <div class="mean"><b>→ 뜻.</b> t = 0이면 <span class="mi" data-tex="z_A">z_A</span>, t = 1이면 <span class="mi" data-tex="z_B">z_B</span>, 그 사이는 두 점을 잇는 선분 위의 점이다. 이 점을 decoder에 넣으면 A에서 B로 바뀌어 가는 중간 그림이 나온다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>t = 0이면 <span class="mi" data-tex="z_A">z_A</span>, t = 1이면 <span class="mi" data-tex="z_B">z_B</span>, 그 사이는 두 점을 잇는 선분 위의 점이다.</li>
+      <li>이 점을 decoder에 넣으면 A에서 B로 바뀌어 가는 중간 그림이 나온다 (interpolation).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>A 바꾸기</b>, <b>B 바꾸기</b>: 검은 선이 바뀌고, 오른쪽 9장이 A에서 B로 서서히 바뀐다.</li>
+        <li><b>무작위 점 6개</b>: 빨간 × 자리를 decoder가 그린다. 무리 위, 무리 사이, 무리 바깥에 떨어진 점의 그림을 비교한다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b7a">A 바꾸기</button>
       <button type="button" id="b7b">B 바꾸기</button>
@@ -189,6 +322,30 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바�
     <canvas id="cv7" aria-label="latent 공간의 직선과 decoder가 그린 그림들"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
+  <div class="say"><p class="tag">새 그림을 뽑으려면</p><ol class="plain">
+    <li>새 그림 = latent 공간의 점 하나를 골라 decoder에 넣은 것. 문제는 어느 점을 고르느냐다.</li>
+    <li>보통 autoencoder는 code가 어떤 모양으로 놓일지 정해 두지 않는다 → 어디서 골라야 할지 모른다.</li>
+    <li>아래 그림에서 두 규칙을 비교한다: ① 네모 안 아무 곳, ② code 무리 근처.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>검은 ○ = 무리 위에 떨어진 점, 빨간 × = 빈 곳에 떨어진 점. 빈 곳 = 둘레 (반지름 = 네모 폭의 5%) 안에 시험 code가 3개 미만인 자리.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>규칙 ①에서 <b>12개 뽑기</b>를 몇 번: 빈 곳 (빨간 테두리)에서도 그림은 나오지만, 획이 지나치게 굵은 것이 많다. decoder가 학습 때 받아 본 적 없는 code이기 때문이다.</li>
+        <li>무리 위의 그림이 흐린 까닭: code가 2개뿐이라 (5절, MSE 0.030) 비슷한 숫자의 무리가 겹쳐 있다.</li>
+        <li><b>1000개로 세기</b>를 규칙 ①과 ②에서 한 번씩: 빈 곳에 떨어지는 비율을 비교한다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7b"><span>규칙</span><button type="button" data-v="box" aria-pressed="true">① 네모 안 아무 곳</button><button type="button" data-v="near" aria-pressed="false">② code 무리 근처</button></div>
+      <button type="button" id="b7bdraw">12개 뽑기</button>
+      <button type="button" id="b7bcount">1000개로 세기</button>
+    </div>
+    <canvas id="cv7b" aria-label="latent 공간에서 두 규칙으로 뽑은 점과 decoder가 그린 그림"></canvas>
+    <div class="read" id="r7b" aria-live="polite"></div>
+  </div>
   <div class="tbl"><table>
     <thead><tr><th>이 장의 autoencoder</th><th>15장의 생성 model</th></tr></thead>
     <tbody>
@@ -196,12 +353,63 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바�
       <tr><td>noise를 한 번에 지운다 (2절)</td><td>diffusion: noise를 아주 조금씩 여러 번 지운다 → 순수한 noise에서 새 그림</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>기억할 한 줄.</b> 답: data 무리 위의 점은 숫자처럼 나오지만, 무리 사이 빈 곳이나 가장자리의 점은 흐리거나 두 숫자가 섞인다. 어디서 뽑을지 정하는 것이 생성 model의 일.</p>
+  <p class="key"><b>기억할 한 줄.</b> 답: 어느 점에서든 그림은 나온다. 하지만 학습 때 code가 없던 빈 곳의 그림은 학습 data를 닮는다는 보장이 없고, 네모 안 아무 곳에서 1000개를 뽑으면 490개 (49.0%)가 빈 곳에 떨어진다. 어디서 뽑을지 정하는 것이 생성 model의 일.</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="정리, 약자 사전"><span class="no">8</span>정리와 약자 사전</h2>
+  <h2 data-short="Colab 실습"><span class="no">8</span>Colab 실습: bottleneck 크기, denoising, latent 사이 걷기</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>3절, 2절, 7절의 세 생각을 code 몇 줄로 직접 확인하려면?</p></div>
+  <div class="say"><p class="tag">notebook에서 할 일 (CPU로 1분 안쪽)</p><ol class="plain">
+    <li>64-k-64 autoencoder를 k = 2, 4, 8, 16, 32로 학습 → 시험 MSE를 비교한다 (3절).</li>
+    <li>noise 넣은 시험 그림에서 보통 autoencoder와 denoising autoencoder를 비교한다 (2절).</li>
+    <li>숫자 0 그림과 숫자 1 그림의 code 사이를 직선으로 걸으며 decoder로 그린다 (7절).</li>
+  </ol><ul class="plain">
+    <li>data: page의 그림은 MNIST (14×14 = 196 pixel)를 쓴다. MNIST는 내려받아야 해서, notebook은 scikit-learn에 처음부터 들어 있는 <code>load_digits</code> (8×8 = 64 pixel 숫자 1797장)를 작은 대신으로 쓴다. 그래서 network가 64-k-64다.</li>
+  </ul></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch10-lab-KR.ipynb" target="_blank" rel="noopener">▶ Colab에서 열기</a> <a class="nbdl" href="colab/ch10-lab-KR.ipynb" download>notebook 내려받기 (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code># noise &gt; 0이면 입력에만 noise를 넣는다 (2번 칸). 정답은 늘 깨끗한 xb
+def train_ae(k, noise=0.0, epochs=100):
+    torch.manual_seed(0)
+    enc, dec = nn.Linear(64, k), nn.Sequential(nn.Linear(k, 64), nn.Sigmoid())
+    opt = torch.optim.Adam([*enc.parameters(), *dec.parameters()], lr=0.01)
+    for epoch in range(epochs):
+        for i in range(0, len(X_tr), 64):
+            xb = X_tr[i:i + 64]
+            x_in = (xb + noise * torch.randn_like(xb)).clamp(0, 1)
+            loss = ((dec(enc(x_in)) - xb) ** 2).mean()
+            opt.zero_grad(); loss.backward(); opt.step()
+    return enc, dec
+
+mse = lambda a, b: ((a - b) ** 2).mean().item()
+ae, err = {}, {}
+for k in [2, 4, 8, 16, 32]:
+    ae[k] = train_ae(k)
+    with torch.no_grad():
+        err[k] = mse(ae[k][1](ae[k][0](X_te)), X_te)
+    print(f"64-{k}-64: test MSE {err[k]:.4f}")</code></pre></div>
+    <div class="codebox"><pre><code>64-2-64: test MSE 0.0538
+64-4-64: test MSE 0.0366
+64-8-64: test MSE 0.0215
+64-16-64: test MSE 0.0088
+64-32-64: test MSE 0.0025</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">notebook의 다른 결과 (실제로 돌린 값)</p><ul class="plain">
+    <li>bottleneck: k = 2 → 32에서 시험 MSE 0.0538 → 0.0025 (약 21배 작다). k가 커질 때마다 줄어든다.</li>
+    <li>denoising (noise 0.4, 시험 450장, 깨끗한 원래와의 MSE): noise 넣은 입력 0.0855, 보통 autoencoder 0.0821, denoising autoencoder 0.0323.</li>
+    <li>→ 깨끗한 그림으로만 학습한 보통 autoencoder는 noise를 거의 못 지운다. noise 넣은 입력으로 학습해야 오차가 절반 아래로 준다.</li>
+    <li>interpolation (k = 16, 숫자 0 → 1): t = 0에서 A와의 MSE 0.0057, B와의 MSE 0.2058 → t = 0.5에서 0.0594, 0.0542 → t = 1에서 0.1848, 0.0082. t가 커질수록 A에서 멀어지고 B에 가까워진다.</li>
+    <li>notebook의 그림 비교: 아랫줄 (pixel끼리 섞기)은 두 그림을 겹친 모양이고, 윗줄 (code 사이를 걸어 decoder로 그리기)이 한 모양에서 다른 모양으로 바뀌어 간다.</li>
+    <li>data와 network가 page와 달라서 숫자는 다르다. 모양 (k가 클수록 오차 감소, denoising의 효과, 서서히 바뀌는 중간 그림)은 같다.</li>
+  </ul></div>
+  <p class="note">Colab에서 고친 것은 File → Save a copy in Drive로 내 Google Drive에 저장된다. 원본은 바뀌지 않는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 같은 64-k-64 network에서 k와 학습 입력만 바꿔도 압축, noise 지우기, 중간 그림이 숫자로 보인다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="정리, 약자 사전"><span class="no">9</span>정리와 약자 사전</h2>
   <div class="tbl"><table>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
@@ -212,11 +420,12 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바�
       <tr><td>4 occlusion</td><td>가린 곳을 그럴듯하게 채운다</td><td>0.043 → 0.023</td></tr>
       <tr><td>5 latent 공간</td><td>비슷한 그림이 모인다</td><td>code 2개, MSE 0.030</td></tr>
       <tr><td>6 tied weights</td><td>decoder = Wᵀ</td><td>6,500개 vs 12,772개</td></tr>
-      <tr><td>7 생성으로 가는 다리</td><td>사이는 매끄럽다, 뽑는 규칙은 없다</td><td>15장 VAE, diffusion</td></tr>
+      <tr><td>7 생성으로 가는 다리</td><td>사이는 매끄럽다, 어디서 뽑을지는 정해져 있지 않다</td><td>아무 곳에서 1000개: 490개가 빈 곳 (15장 VAE, diffusion)</td></tr>
+      <tr><td>8 Colab</td><td>세 가지를 code로</td><td>load_digits: k 2 → 32에서 0.0538 → 0.0025, denoising 0.0855 → 0.0323</td></tr>
     </tbody>
   </table></div>
-  <p class="note">다음 장(11장 CNN - I)에서는 그림을 한 줄로 펴지 않고 2D 그대로 보는 convolution을 다룬다. 숫자는 PyTorch로 MNIST를 14×14로 줄여 계산했고, page의 그림은 같은 weight로 browser에서 다시 계산한다.</p>
-  <h3 id="s8b" data-short="약자 사전">약자 사전</h3>
+  <p class="note">다음 장(11장 CNN - I)에서는 그림을 한 줄로 펴지 않고 2D 그대로 보는 convolution을 다룬다. 1~7절의 숫자는 PyTorch로 MNIST를 14×14로 줄여 계산했고, page의 그림은 같은 weight로 browser에서 다시 계산한다. 8절의 숫자는 notebook (load_digits, 8×8)을 실제로 돌린 값이다.</p>
+  <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
@@ -225,6 +434,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: 같은 W, 행과 열을 바�
       <tr><td><b>DAE</b></td><td>denoising autoencoder</td><td>denoising autoencoder</td><td>망가진 입력에서 깨끗한 그림을 복원.</td><td class="num">2</td></tr>
       <tr><td><b>decoder</b></td><td>decoder</td><td>복호기</td><td>code → 그림.</td><td class="num">1</td></tr>
       <tr><td><b>encoder</b></td><td>encoder</td><td>부호기</td><td>그림 → code.</td><td class="num">1</td></tr>
+      <tr><td><b>interpolation</b></td><td>interpolation</td><td>–</td><td>두 값 사이를 채우는 것. 여기서는 두 code를 잇는 직선 위의 점.</td><td class="num">7, 8</td></tr>
       <tr><td><b>latent</b></td><td>latent code / space</td><td>숨은 code / 공간</td><td>가운데 layer의 값과 그 값들이 사는 공간.</td><td class="num">5</td></tr>
       <tr><td><b>occlusion</b></td><td>occlusion</td><td>가림</td><td>그림 일부가 가려진 것.</td><td class="num">4</td></tr>
       <tr><td><b>tied</b></td><td>tied weights</td><td>묶은 weight</td><td>decoder가 encoder weight의 transpose를 쓴다.</td><td class="num">6</td></tr>

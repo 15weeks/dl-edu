@@ -16,9 +16,16 @@
   <p class="kicker">DL-EDU · 3장</p>
   <h1>ANN - I</h1>
   <p class="topic">perceptron에서 backprop까지</p>
-  <p class="lead">neuron 하나 → layer → neural network. 작은 network(2-2-1) 하나를 숫자로 끝까지 따라간다: forward로 예측하고, loss를 재고, backprop으로 거꾸로 gradient를 구하고, 고친다.</p>
+  <p class="lead">작은 network(2-2-1) 하나를 숫자로 끝까지 따라간다: 예측하고, 틀린 정도를 재고, 거꾸로 gradient를 구해 고친다.</p>
+  <ol class="plain leadlist">
+    <li><b>neuron 하나</b>: 곱하고 더하고 activation. 그림으로는 직선 하나 (1–3절)</li>
+    <li><b>예측과 loss</b>: 2-2-1 network의 forward로 ŷ를 내고, 얼마나 틀렸나 잰다 (4–5절)</li>
+    <li><b>backprop과 학습</b>: 출력에서 거꾸로 gradient를 구하고, 고치기를 반복한다 (6–7절)</li>
+    <li><b>code</b>: 같은 계산을 PyTorch로 하고, Colab에서 직접 돌려 본다 (8–9절)</li>
+  </ol>
+  <p class="fast"><b>빨리 읽기.</b> 기초 절 안의 점선 상자 (<span class="adv">Advanced</span>)는 건너뛰어도 된다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: neuron 하나, 경계선, forward, loss, backprop, 그리고 학습 반복과 PyTorch" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: neuron 하나, 경계선, forward, loss, backprop, 그리고 학습 반복, PyTorch, Colab 실습" style="font-family: var(--sans);">
       <defs><marker id="m3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="m3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fa)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s2"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g stroke="var(--sig)" stroke-width="1.6"><path d="M30 52L66 70M30 70L66 70M30 88L66 70"/></g><circle cx="78" cy="70" r="12" fill="var(--wash)" stroke="var(--ink)"/><path d="M90 70H108" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#m3-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① neuron 하나</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1~2절</text></g></a>
@@ -27,8 +34,9 @@
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M32 46C40 84 60 90 106 92" fill="none" stroke="var(--fa)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ loss</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">얼마나 틀렸나 · 5절</text></g></a>
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g stroke="var(--line)" stroke-width="1.3"><path d="M34 62L68 62M34 62L68 86M34 86L68 62M34 86L68 86M68 62L100 74M68 86L100 74"/></g><g fill="var(--surface)" stroke="var(--ink)"><circle cx="34" cy="62" r="6"/><circle cx="34" cy="86" r="6"/><circle cx="68" cy="62" r="6"/><circle cx="68" cy="86" r="6"/><circle cx="100" cy="74" r="6"/></g><path d="M98 48H40" stroke="var(--fa)" stroke-width="1.8" marker-end="url(#m3-red)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ← backprop</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">gradient · 6절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m3-arrow)"/><path d="M304 85H318" marker-end="url(#m3-arrow)"/><path d="M456 85H470" marker-end="url(#m3-arrow)"/><path d="M608 85H622" marker-end="url(#m3-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="236" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">③ → ④ → ⑤ → W ← W − <tspan fill="var(--miss)">η</tspan> ∂L/∂W, 반복</text><text x="236" y="192" font-size="10.5" text-anchor="middle" fill="var(--muted)">= 학습 (7절: browser 안에서 직접 학습시켜 본다)</text></a>
-      <a href="#s8"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">PyTorch로 같은 계산</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">손 계산과 숫자가 같다 · 8절</text></a>
+      <a href="#s7"><rect x="16" y="150" width="330" height="52" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="181" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">③ → ④ → ⑤ → W ← W − <tspan fill="var(--miss)">η</tspan> ∂L/∂W, 반복</text><text x="181" y="192" font-size="10.5" text-anchor="middle" fill="var(--muted)">= 학습 (7절, browser에서 직접 해 본다)</text></a>
+      <a href="#s8"><rect x="362" y="150" width="190" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="457" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">PyTorch로 같은 계산</text><text x="457" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">손 계산과 같은 숫자 · 8절</text></a>
+      <a href="#s9"><rect x="568" y="150" width="192" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="664" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Colab 실습</text><text x="664" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">code로 확인 · 9절</text></a>
     </svg>
   </div>
 </header>
@@ -43,6 +51,12 @@
     <dt>synapse</dt><dd>한 neuron의 terminal이 다음 neuron의 dendrite에 닿는 곳. 그 세기가 인공 neuron의 weight에 해당한다.</dd>
     <dt>activation</dt><dd><b>activation function</b>. 합을 받아 출력으로 바꾸는 함수 (2절의 σ, step). 그래프가 직선이 아니라서 layer를 쌓으면 굽은 경계가 생긴다 (7절).</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>생물 neuron: dendrite로 신호를 받아 cell body에 모으고, 모인 양이 threshold를 넘으면 axon으로 spike를 보낸다.</li>
+    <li>인공 neuron: 입력마다 weight를 곱해 더하고 (+ bias), activation을 지나 실수 하나를 낸다.</li>
+    <li>같은 점: 여러 입력을 모아 출력 하나를 낸다. 연결의 세기 (synapse ↔ weight)를 바꿔서 배운다.</li>
+    <li>다른 점은 아래 표: 인공 neuron은 이름과 모양만 빌린 계산이다.</li>
+  </ul></div>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 236" role="img" aria-label="생물 neuron과 인공 neuron의 대응: dendrite는 입력, cell body는 더하기, axon은 activation, terminal은 출력" style="font-family: var(--sans);">
       <defs><marker id="m3n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -96,12 +110,20 @@
     <dt>step</dt><dd>step(z) = 1 (z &gt; 0일 때), 0 (그 밖).</dd>
     <dt>perceptron</dt><dd>neuron 하나짜리 classifier. 원래는 activation으로 step을 쓴다. step 대신 σ를 쓰면 sigmoid neuron (4절부터 쓰는 neuron).</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>곱해서 더한다: z = w₁x₁ + w₂x₂ + b.</li>
+    <li>activation을 지난다: ŷ = σ(z) (sigmoid neuron) 또는 ŷ = step(z) (perceptron).</li>
+    <li>step의 출력은 0 또는 1 ("아니오" / "예"), sigmoid의 출력은 0~1 사이의 값 ("예"일 확률).</li>
+  </ol></div>
   <div class="eq" data-tex="\Cr{z} = \Cb{w_1}x_1 + \Cb{w_2}x_2 + \Cv{b}, \qquad \Co{\hat y} = \Cg{\sigma}(\Cr{z})"></div>
   <ul class="legend"><li><b class="c-sig">w</b> 입력마다의 중요도</li><li><b class="c-vio">b</b> 기준을 옮기는 수</li><li><b class="c-fa">z</b> 합</li><li><b class="c-ok">σ</b> activation</li><li><b class="c-miss">ŷ</b> 출력</li></ul>
   <div class="calc">
     <p class="h">예제: x = (1, 2), w = (0.5, −0.25), b = 0.5</p>
     <div class="eq" data-tex="\Cr{z} = 0.5 \cdot 1 + (-0.25) \cdot 2 + 0.5 = 0.5, \qquad \Co{\hat y} = \Cg{\sigma}(0.5) = \frac{1}{1 + e^{-0.5}} \approx 0.622"></div>
-    <div class="mean"><b>→ 뜻.</b> step이면 z &gt; 0이라 1 ("예"). sigmoid면 "예일 확률 62%".</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>step이면 z = 0.5 &gt; 0이라 출력 1 ("예").</li>
+      <li>sigmoid면 출력 0.622 = "예일 확률 62%".</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -129,18 +151,63 @@
 <section id="s3">
   <h2 data-short="경계선 긋기"><span class="no">3</span>기하로 보면: 경계선 긋기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>neuron 하나가 점들을 두 무리로 나눌 때, 그림으로는 무엇을 하나?</p></div>
-  <div class="eq" data-tex="\Cv{w_1}x_1 + \Cv{w_2}x_2 + b = 0 \quad (\text{경계선}), \qquad \Cv{\mathbf{w}} \leftarrow \Cv{\mathbf{w}} + \Co{\eta}\,(y - \hat y)\,\mathbf{x}, \quad b \leftarrow b + \Co{\eta}\,(y - \hat y)"></div>
-  <ul class="legend"><li><b class="c-vio">w</b> 그림의 보라 화살표. 선에 수직이고, 가리키는 쪽이 z &gt; 0 (ŷ = 1)</li><li><b>b</b> 선을 평행하게 민다</li><li><b>ŷ</b> 여기서는 step 출력: z &gt; 0이면 1, 아니면 0 (2절의 σ가 아니다)</li><li>오른쪽 두 식 = perceptron 학습 규칙: 틀린 점 쪽으로 선을 돌린다</li></ul>
-  <p class="say">왜 수직인가: 선 위의 두 점 p, q는 w·p + b = 0, w·q + b = 0이다. 빼면 w·(p − q) = 0. p − q는 선을 따라가는 방향이고, 두 vector의 dot product가 0이면 서로 수직이다. 또 선 위의 점 p에서 t·w (t &gt; 0)만큼 가면 z = w·(p + t·w) + b = t‖w‖² &gt; 0이라, w가 가리키는 쪽이 ŷ = 1이다.</p>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>입력이 두 개면 점 x = (x₁, x₂)는 평면 위의 점이고, 평면의 모든 점에 z = w·x + b 값이 하나씩 있다.</li>
+    <li>경계선 = z = 0인 점들: w₁x₁ + w₂x₂ + b = 0. 한쪽은 z &gt; 0 (ŷ = 1), 다른 쪽은 z &lt; 0 (ŷ = 0).</li>
+    <li>w는 선에 수직이고 z &gt; 0 쪽을 가리킨다. b는 선을 평행하게 민다.</li>
+    <li>틀린 점이 있으면 perceptron 학습 규칙이 선을 그 점 쪽으로 돌린다.</li>
+  </ul></div>
+  <div class="eq" data-tex="\begin{gathered} \Cv{w_1}x_1 + \Cv{w_2}x_2 + b = 0 \quad (\text{경계선}) \\ \Cv{\mathbf{w}} \leftarrow \Cv{\mathbf{w}} + \Co{\eta}\,(y - \hat y)\,\mathbf{x}, \quad b \leftarrow b + \Co{\eta}\,(y - \hat y) \end{gathered}"></div>
+  <ul class="legend"><li><b class="c-vio">w</b> 그림의 보라 화살표. 선에 수직이고, 가리키는 쪽이 z &gt; 0 (ŷ = 1)</li><li><b>b</b> 선을 평행하게 민다</li><li><b>ŷ</b> 여기서는 step 출력: z &gt; 0이면 1, 아니면 0 (2절의 σ가 아니다)</li><li><b class="c-miss">η</b> learning rate: 한 번에 고치는 양 (2장)</li><li>둘째 줄의 두 식 = perceptron 학습 규칙: 틀린 점 쪽으로 선을 돌린다</li></ul>
+  <div class="say"><p class="tag">왜 w는 선에 수직인가</p><ol class="plain">
+    <li>선 위의 두 점 p, q: w·p + b = 0, w·q + b = 0.</li>
+    <li>두 식을 빼면 w·(p − q) = 0. p − q는 선을 따라가는 방향이다.</li>
+    <li>dot product가 0인 두 vector는 서로 수직이다 → w는 선에 수직.</li>
+    <li>선 위의 p에서 t·w (t &gt; 0)만큼 가면 z = w·(p + t·w) + b = t‖w‖² &gt; 0 → w가 가리키는 쪽이 ŷ = 1.</li>
+  </ol></div>
   <div class="calc">
-    <p class="h">예제: 그림의 시작 선 w = (0.4, −1), b = 0.2에서 틀린 점 하나 고치기 (η = 0.3)</p>
+    <p class="h">예제: w = (0.4, −1), b = 0.2 (아래 두 그림의 시작 선)</p>
+    <p>선 위의 두 점 p = (0, 0.2), q = (1, 0.6):</p>
+    <div class="eq" data-tex="\begin{gathered} z(p) = 0.4 \cdot 0 + (-1) \cdot 0.2 + 0.2 = 0 \\ z(q) = 0.4 \cdot 1 + (-1) \cdot 0.6 + 0.2 = 0 \end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered} p - q = (-1,\ -0.4) \\ \Cv{\mathbf w} \cdot (p - q) = 0.4 \cdot (-1) + (-1) \cdot (-0.4) = 0 \end{gathered}"></div>
+    <p>p에서 w 방향으로 t = 0.5만큼 가면 (‖w‖² = 0.4² + (−1)² = 1.16):</p>
+    <div class="eq" data-tex="\begin{gathered} p + 0.5\,\Cv{\mathbf w} = (0.2,\ -0.3) \\ z = 0.4 \cdot 0.2 + (-1) \cdot (-0.3) + 0.2 = 0.58 = 0.5 \times 1.16 \end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>선을 따라 움직이면 z는 그대로 0이다.</li>
+      <li>w 방향으로 움직이면 z가 고르게 커진다 (t만큼 가면 1.16t).</li>
+      <li>그래서 z가 같은 점들은 경계선과 평행한 선 위에 있다 (아래 그림의 점선).</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>선을 따라 걷기</b>: q가 경계선 위를 가는 동안 z는 계속 0이다.</li>
+        <li><b>w 방향으로 걷기</b>: q = p + t·w, t = −1 → 1. z = 1.16t가 −1.16에서 1.16까지 고르게 커지며 점선 (z = −1, −0.5, 0.5, 1)을 차례로 지난다.</li>
+        <li>q를 끌어 아무 데나 놓는다: 오른쪽 계산의 z 부호가 바탕색과 맞는다 (파랑 = ŷ = 0 쪽, 주황 = ŷ = 1 쪽).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b3bline">선을 따라 걷기</button>
+      <button type="button" id="b3bw">w 방향으로 걷기</button>
+      <button type="button" id="b3breset">처음으로</button>
+    </div>
+    <canvas id="cv3b" aria-label="평면의 점마다 z 값: 경계선과 평행한 같은 z의 선, w 화살표, 끌 수 있는 점"></canvas>
+    <div class="read" id="r3b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">예제: 같은 시작 선에서 틀린 점 하나 고치기 (η = 0.3)</p>
     <p>점 x = (1, 1)의 정답은 y = 1이다. 지금 선으로 계산하면 z가 음수라 ŷ = 0: 틀렸다.</p>
-    <div class="eq" data-tex="z = 0.4 \cdot 1 + (-1) \cdot 1 + 0.2 = -0.4 \lt 0 \;\Rightarrow\; \hat y = 0, \qquad y - \hat y = 1 - 0 = 1"></div>
+    <div class="eq" data-tex="\begin{gathered} z = 0.4 \cdot 1 + (-1) \cdot 1 + 0.2 = -0.4 \lt 0 \;\Rightarrow\; \hat y = 0 \\ y - \hat y = 1 - 0 = 1 \end{gathered}"></div>
     <p>규칙대로 w와 b를 고친다.</p>
-    <div class="eq" data-tex="\Cv{\mathbf{w}} \leftarrow (0.4,\ -1) + 0.3 \cdot 1 \cdot (1,\ 1) = (\Cv{0.7},\ \Cv{-0.7}), \qquad b \leftarrow 0.2 + 0.3 \cdot 1 = 0.5"></div>
+    <div class="eq" data-tex="\begin{gathered} \Cv{\mathbf{w}} \leftarrow (0.4,\ -1) + 0.3 \cdot 1 \cdot (1,\ 1) = (\Cv{0.7},\ \Cv{-0.7}) \\ b \leftarrow 0.2 + 0.3 \cdot 1 = 0.5 \end{gathered}"></div>
     <p>같은 점을 다시 계산하면 이제 맞는다.</p>
     <div class="eq" data-tex="z = 0.7 \cdot 1 + (-0.7) \cdot 1 + 0.5 = 0.5 \gt 0 \;\Rightarrow\; \hat y = 1 = y"></div>
-    <div class="mean"><b>→ 뜻.</b> 정답 1인 점이 0으로 나오면 그 점 x의 η배(여기서 0.3·x)를 w에 더해 선을 그 점 쪽으로 돌리고, b도 η만큼 키워 선을 밀어 낸다. 정답 0인 점이 1로 나오면 반대로 뺀다. 맞힌 점에서는 y − ŷ = 0이라 아무것도 바뀌지 않는다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>정답 1인 점이 0으로 나오면: w에 η·x (여기서 0.3·x)를 더해 선을 그 점 쪽으로 돌리고, b도 η만큼 키워 선을 밀어 낸다.</li>
+      <li>정답 0인 점이 1로 나오면: 같은 양을 뺀다.</li>
+      <li>맞힌 점에서는 y − ŷ = 0이라 아무것도 바뀌지 않는다.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
@@ -173,16 +240,31 @@
     <dt>W₁, b₁</dt><dd>첫 layer(layer 1)의 weight matrix와 bias. W의 행 하나 = neuron 하나.</dd>
     <dt>z₁, z₂</dt><dd>layer 1, 2에서 σ에 넣기 전의 합 (2절의 z).</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>layer 1: z₁ = W₁x + b₁. matrix 곱 한 번이 hidden neuron 2개의 합을 한꺼번에 구한다.</li>
+    <li>h = σ(z₁): 칸마다 σ를 지난다.</li>
+    <li>layer 2: z₂ = W₂h + b₂, 그리고 ŷ = σ(z₂).</li>
+    <li>shape: W는 (출력 수 × 입력 수). (2×2)·(2×1) = (2×1), (1×2)·(2×1) = (1×1).</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered} \underbrace{\Cr{\mathbf z_1}}_{2\times1} = \underbrace{\Cb{W_1}}_{2\times2}\,\underbrace{\mathbf x}_{2\times1} + \Cv{\mathbf b_1}, \qquad \Cg{\mathbf h} = \sigma(\Cr{\mathbf z_1}) \\ \underbrace{\Cr{z_2}}_{1\times1} = \underbrace{\Cb{W_2}}_{1\times2}\,\underbrace{\Cg{\mathbf h}}_{2\times1} + \Cv{b_2}, \qquad \Co{\hat y} = \sigma(\Cr{z_2}) \end{gathered}"></div>
-  <p class="say">쉽게 말하면: layer마다 "곱해서 더하고 σ"를 한 번씩. matrix 곱 한 번이 neuron 여러 개의 계산을 한꺼번에 한다.</p>
   <div class="calc">
     <p class="h">예제의 숫자 (그림과 같다)</p>
     <div class="eq" data-tex="\begin{gathered} \mathbf x = \begin{bmatrix}1\\0.5\end{bmatrix},\; \Cb{W_1} = \begin{bmatrix}0.4 & -0.6\\0.7 & 0.2\end{bmatrix},\; \Cv{\mathbf b_1} = \begin{bmatrix}0.1\\-0.3\end{bmatrix} \\ \Cb{W_2} = \begin{bmatrix}0.9 & -0.5\end{bmatrix},\; \Cv{b_2} = 0.2,\; y = 1 \end{gathered}"></div>
     <p>위 식을 한 줄씩 계산한다.</p>
     <div class="eq" data-tex="\begin{gathered} \Cr{\mathbf z_1} = (0.4 - 0.3 + 0.1,\ 0.7 + 0.1 - 0.3) = (0.2,\ 0.5) \\ \Cg{\mathbf h} = \big(\sigma(0.2),\ \sigma(0.5)\big) \approx (0.5498,\ 0.6225) \\ \Cr{z_2} \approx 0.9 \times 0.5498 - 0.5 \times 0.6225 + 0.2 \approx 0.3836 \\ \Co{\hat y} = \sigma(\Cr{z_2}) \approx 0.5947 \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> 결과 ŷ ≈ 0.595: 정답 1에 약 59%만 확신한다. 아래 버튼으로 한 단계씩 본다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>결과 ŷ ≈ 0.595: 정답 1에 약 59%만 확신한다.</li>
+      <li>아래 그림에서 한 단계씩 본다. 6–7절에서 이 숫자를 거꾸로 따라가 고친다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>다음 단계</b>를 네 번: 값이 왼쪽에서 오른쪽으로 채워진다 (z₁ → h → z₂ → ŷ). 오른쪽 matrix 계산이 위 예제의 한 줄씩이다.</li>
+        <li>선 굵기 = weight 크기, 파랑 = 양수, 빨강 = 음수.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b4next">다음 단계</button>
       <button type="button" id="b4play">처음부터 재생</button>
@@ -202,14 +284,29 @@
     <dt>BCE</dt><dd><b>binary cross-entropy</b>. 0/1 분류의 loss. class가 둘(1, 0)이면 정답 (y, 1 − y)와 예측 (ŷ, 1 − ŷ)을 1장 7절의 cross-entropy <span class="mi" data-tex="-\sum_c y_c \ln \hat y_c">−Σ y_c ln ŷ_c</span>에 넣은 것이 아래 L이다.</dd>
     <dt>J</dt><dd>cost. 모든 sample의 loss 평균. N = sample 수, Lᵢ = i번째 sample의 loss.</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>error = ŷ − y: 부호가 있는 차이.</li>
+    <li>loss L = sample 하나의 벌. BCE: 정답이 1이면 −ln ŷ, 정답이 0이면 −ln(1 − ŷ).</li>
+    <li>cost J = 모든 sample의 loss 평균. 학습은 J를 줄인다.</li>
+    <li>정답에 준 확률이 작을수록 벌이 급하게 커진다.</li>
+  </ul></div>
   <div class="eq" data-tex="\underbrace{\Cr{\hat y - y}}_{\text{error}}, \qquad \underbrace{L = -\big[\,y \ln \hat y + (1-y)\ln(1-\hat y)\,\big]}_{\text{loss: sample 하나}}, \qquad \underbrace{\Cg{J} = \frac1N\sum_{i=1}^{N} L_i}_{\text{cost: 전체 평균}}"></div>
-  <p class="say">쉽게 말하면: 정답이 1이면 −ln ŷ, 0이면 −ln(1 − ŷ). 정답에 준 확률이 작을수록 벌이 급하게 커진다.</p>
   <div class="calc">
     <p class="h">예제: 4절의 ŷ ≈ 0.5947, y = 1</p>
     <div class="eq" data-tex="\text{error} = 0.5947 - 1 \approx -0.405, \qquad L = -\ln 0.5947 \approx 0.520"></div>
-    <div class="mean"><b>→ 뜻.</b> 학습은 cost J를 줄인다. gradient descent(2장)는 J의 gradient를 따라 내려간다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>정답 1에 59%를 주었으니 벌은 0.520. ŷ = 0.5였다면 −ln 0.5 ≈ 0.693, ŷ = 0.01이었다면 −ln 0.01 ≈ 4.605.</li>
+      <li>학습은 cost J를 줄인다. gradient descent(2장)는 J의 gradient를 따라 내려간다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>ŷ를 0.99에서 0.01로 천천히: 정답 1의 loss (파랑)가 처음엔 천천히, 0 가까이에서 급하게 커진다.</li>
+        <li>정답 y를 0으로: 주황 곡선 −ln(1 − ŷ)가 쓰인다. 오른쪽 막대 4개의 평균이 cost (초록 점선)다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>ŷ <input type="range" id="i5p" min="0.01" max="0.99" step="0.005" value="0.5947"><output id="o5p"></output></label>
       <div class="seg" id="g5y"><span>정답 y</span><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="0" aria-pressed="false">0</button></div>
@@ -225,39 +322,67 @@
   <h2 data-short="backpropagation"><span class="no">6</span>backpropagation: 거꾸로 gradient 구하기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>weight 6개와 bias 3개 각각을 어느 쪽으로 얼마나 고쳐야 loss가 줄까? chain rule(2장 4절)을 출력에서 입력 쪽으로 layer마다 쓴다.</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
-    <dt>δ</dt><dd>delta. ∂L/∂z: 그 neuron의 합 z를 조금 바꾸면 loss가 얼마나 바뀌나.</dd>
+    <dt>chain rule</dt><dd>값이 여러 단계를 거쳐 이어지면, derivative = 단계마다의 derivative의 곱 (2장 4절). 예: w₂₁ → z₂ → L이면 ∂L/∂w₂₁ = ∂L/∂z₂ · ∂z₂/∂w₂₁.</dd>
+    <dt>δ</dt><dd>delta. ∂L/∂z: 그 neuron의 합 z를 조금 바꾸면 loss가 얼마나 바뀌나. δ₂ = 출력 neuron의 것 (1칸), δ₁ = hidden neuron 2개의 것 (2칸).</dd>
+    <dt>σ′</dt><dd>sigmoid의 derivative. σ′(z) = σ(z)(1 − σ(z)), 가장 큰 값은 0.25. hidden layer에서는 σ(z₁) = h라서 σ′(z₁) = h(1 − h).</dd>
     <dt>⊙</dt><dd>같은 자리끼리 곱하기 (element-wise).</dd>
-    <dt>σ′</dt><dd>sigmoid의 derivative. σ′(z) = σ(z)(1 − σ(z)) (아래 ①). hidden layer에서는 σ(z₁) = h라서 σ′(z₁) = h(1 − h).</dd>
   </dl></div>
-  <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} = \hat y - y, \qquad \frac{\partial L}{\partial W_2} = \Cr{\delta_2}\,\mathbf h^{\!\top} \\ \Cr{\boldsymbol\delta_1} = \big(W_2^{\!\top}\Cr{\delta_2}\big) \odot \Cg{\sigma'(\mathbf z_1)}, \qquad \frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} \end{gathered}"></div>
-  <ul class="legend"><li><b class="c-fa">δ</b> 거꾸로 흐르는 신호</li><li><b>W₂ᵀδ₂</b> 같은 weight를 거꾸로 지난다</li><li><b class="c-ok">σ′</b> activation의 derivative를 곱한다 (chain rule)</li><li><b>δ · 입력ᵀ</b> = 그 weight의 gradient</li></ul>
-  <div class="calc">
-    <p class="h">δ₂ = ŷ − y와 σ′ = σ(1 − σ)는 어디서 나오나</p>
-    <p>① σ(z) = 1/(1 + e⁻ᶻ)를 z로 미분하고, 1 − σ(z) = e⁻ᶻ/(1 + e⁻ᶻ)임을 쓴다.</p>
-    <div class="eq" data-tex="\Cg{\sigma'(z)} = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}} = \sigma(z)\,\big(1-\sigma(z)\big)"></div>
-    <p>② 5절의 L을 ŷ로 미분한다.</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial \hat y} = -\frac{y}{\hat y} + \frac{1-y}{1-\hat y}"></div>
-    <p>③ chain rule: ŷ = σ(z₂)이므로 ∂ŷ/∂z₂ = ŷ(1 − ŷ) (①). ②와 곱하면 ŷ(1 − ŷ)가 지워진다.</p>
-    <div class="eq" data-tex="\Cr{\delta_2} = \frac{\partial L}{\partial \hat y} \cdot \hat y\,(1-\hat y) = -y\,(1-\hat y) + (1-y)\,\hat y = \hat y - y"></div>
-    <p>④ 숫자로 (y = 1, ŷ ≈ 0.5947):</p>
-    <div class="eq" data-tex="\Cr{\delta_2} \approx -\frac{1}{0.5947} \times 0.5947 \times 0.4053 = -0.4053"></div>
-    <p>⑤ hidden layer에서는 σ(z₁) = h이므로 σ′(z₁) = h ⊙ (1 − h):</p>
-    <div class="eq" data-tex="\begin{gathered} \Cg{\sigma'(\mathbf z_1)} \approx (0.5498 \times 0.4502,\ 0.6225 \times 0.3775) \\ \approx (0.2475,\ 0.2350) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> sigmoid 출력과 BCE loss를 함께 쓰면 σ′가 지워져, 출력의 δ₂가 error ŷ − y 그대로다.</div>
-  </div>
-  <div class="calc">
-    <p class="h">예제의 결과</p>
-    <p>한 칸씩 보면: W₂ = [w₂₁ w₂₂] = [0.9 −0.5]이고 z₂ = w₂₁h₁ + w₂₂h₂ + b₂이므로 ∂z₂/∂w₂₁ = h₁. 그래서 weight의 gradient = δ × 그 weight에 들어온 입력:</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial w_{21}} = \Cr{\delta_2}\,h_1 \approx -0.4053 \times 0.5498 \approx -0.2228"></div>
-    <p>h₁은 w₂₁을 거쳐 z₂에 들어가므로, δ₁의 첫 칸 δ₁,₁ (z₁의 첫 칸 = 0.2)은 chain rule로 셋을 곱한다:</p>
-    <div class="eq" data-tex="\begin{gathered} \Cr{\delta_{1,1}} = \Cr{\delta_2} \cdot w_{21} \cdot \sigma'(0.2) \\ \approx -0.4053 \times 0.9 \times 0.2475 \approx -0.0903 \end{gathered}"></div>
-    <p>모든 칸을 matrix로 한꺼번에:</p>
-    <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} \approx -0.405, \qquad \frac{\partial L}{\partial W_2} \approx (-0.223,\ -0.252) \\ \Cr{\boldsymbol\delta_1} \approx (-0.090,\ 0.048), \qquad \frac{\partial L}{\partial W_1} \approx \begin{bmatrix}-0.090 & -0.045\\0.048 & 0.024\end{bmatrix} \end{gathered}"></div>
-    <p>bias는 z에 그냥 더해지므로 (∂z/∂b = 1) bias의 gradient = δ:</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial b_2} = \Cr{\delta_2} \approx -0.405, \qquad \frac{\partial L}{\partial \mathbf b_1} = \Cr{\boldsymbol\delta_1} \approx (-0.090,\ 0.048)"></div>
-    <div class="mean"><b>→ 뜻.</b> gradient가 음수인 weight는 키우고, 양수인 weight는 줄이면 loss가 준다. 입력에 가까운 layer의 gradient가 더 작다 (σ′ ≤ 0.25를 한 번 더 곱했다: 2장 9절).</div>
-  </div>
+  <div class="say"><p class="tag">핵심: backprop의 순서</p><ol class="plain">
+    <li>forward로 ŷ와 L을 구하고, 중간 값 (z₁, h, z₂)을 저장해 둔다 (4–5절).</li>
+    <li>출력에서 시작한다: δ₂ = ŷ − y. sigmoid 출력과 BCE loss를 함께 쓰면 이렇게 간단해진다 (까닭은 이 절 끝의 점선 상자).</li>
+    <li>weight 하나의 gradient = (그 weight가 들어가는 neuron의 δ) × (그 weight에 들어온 입력).</li>
+    <li>한 layer 뒤로 간다: δ를 같은 weight로 거꾸로 보내고 (weight를 곱함), 그 neuron의 σ′ = h(1 − h)를 곱하면 δ₁.</li>
+    <li>3을 다시 쓰면 앞 layer의 gradient가 나온다. layer가 더 있으면 4 → 3을 되풀이한다.</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>빨간 길 = L에서 고른 weight까지 거꾸로 지나는 길. 번호 = 표에서 곱하는 것. 표의 마지막 열 = 지금까지의 곱 (누적 곱).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>h₁ → ŷ weight</b>를 고르고 <b>한 칸 거꾸로</b>를 두 번: δ₂ × h₁ ≈ −0.2228.</li>
+        <li><b>x₂ → h₁ weight</b>: 네 칸 = δ₂ × w₂₁ × σ′(z₁,₁) × x₂ ≈ −0.0451. 입력 쪽 weight일수록 곱하는 것이 많다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6bt"><button type="button" data-v="w21" aria-pressed="true">h₁ → ŷ weight (w₂₁)</button><button type="button" data-v="w112" aria-pressed="false">x₂ → h₁ weight ((W₁)₁₂)</button></div>
+      <button type="button" id="b6bnext">한 칸 거꾸로</button>
+      <button type="button" id="b6bplay">처음부터 재생</button>
+      <button type="button" id="b6breset">처음으로</button>
+    </div>
+    <canvas id="cv6b" aria-label="L에서 weight 하나까지 거꾸로 가는 길과, 길에서 만나는 변화율의 곱"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">예제: 4절의 숫자로 (y = 1, ŷ ≈ 0.5947)</p>
+    <p>① 출력의 δ₂:</p>
+    <div class="eq" data-tex="\Cr{\delta_2} = \hat y - y \approx 0.5947 - 1 = -0.4053"></div>
+    <p>② W₂의 gradient = δ₂ × 들어온 입력 h (z₂ = w₂₁h₁ + w₂₂h₂ + b₂이므로 ∂z₂/∂w₂₁ = h₁):</p>
+    <div class="eq" data-tex="\begin{aligned} \frac{\partial L}{\partial w_{21}} &= \Cr{\delta_2}\,h_1 \approx -0.4053 \times 0.5498 \approx -0.2228 \\[6pt] \frac{\partial L}{\partial w_{22}} &= \Cr{\delta_2}\,h_2 \approx -0.4053 \times 0.6225 \approx -0.2523 \end{aligned}"></div>
+    <p>③ hidden neuron의 σ′ = h(1 − h):</p>
+    <div class="eq" data-tex="\begin{gathered} \Cg{\sigma'(\mathbf z_1)} = \mathbf h \odot (1 - \mathbf h) \approx (0.5498 \times 0.4502,\ 0.6225 \times 0.3775) \\ \approx (0.2475,\ 0.2350) \end{gathered}"></div>
+    <p>④ δ₁: δ₂를 weight로 거꾸로 보내고 (w₂₁, w₂₂를 곱함) σ′를 곱한다. 칸마다:</p>
+    <div class="eq" data-tex="\begin{aligned} \Cr{\delta_{1,1}} &= \Cr{\delta_2} \cdot w_{21} \cdot \sigma'(z_{1,1}) \\ &\approx -0.4053 \times 0.9 \times 0.2475 \approx -0.0903 \\[6pt] \Cr{\delta_{1,2}} &= \Cr{\delta_2} \cdot w_{22} \cdot \sigma'(z_{1,2}) \\ &\approx -0.4053 \times (-0.5) \times 0.2350 \approx 0.0476 \end{aligned}"></div>
+    <p>⑤ W₁의 gradient = δ₁ × 들어온 입력 x = (1, 0.5):</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} = \begin{bmatrix}\delta_{1,1}x_1 & \delta_{1,1}x_2\\ \delta_{1,2}x_1 & \delta_{1,2}x_2\end{bmatrix} \approx \begin{bmatrix}-0.0903 & -0.0451\\0.0476 & 0.0238\end{bmatrix}"></div>
+    <p>⑥ bias는 z에 그냥 더해지므로 (∂z/∂b = 1) bias의 gradient = δ:</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial b_2} = \Cr{\delta_2} \approx -0.4053, \qquad \frac{\partial L}{\partial \mathbf b_1} = \Cr{\boldsymbol\delta_1} \approx (-0.0903,\ 0.0476)"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>gradient가 음수인 parameter는 키우고, 양수인 parameter는 줄이면 loss가 준다 (7절).</li>
+      <li>입력에 가까운 layer의 gradient가 더 작다: σ′ ≤ 0.25를 한 번 더 곱했다 (2장 9절).</li>
+    </ul></div>
+  </div>
+  <p>모든 칸을 한꺼번에 matrix로 쓰면:</p>
+  <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} = \hat y - y, \qquad \frac{\partial L}{\partial W_2} = \Cr{\delta_2}\,\mathbf h^{\!\top} \\[8pt] \Cr{\boldsymbol\delta_1} = \big(W_2^{\!\top}\Cr{\delta_2}\big) \odot \Cg{\sigma'(\mathbf z_1)}, \qquad \frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} \end{gathered}"></div>
+  <ul class="legend"><li><b class="c-fa">δ</b> 거꾸로 흐르는 신호</li><li><b>W₂ᵀδ₂</b> 같은 weight를 거꾸로 지난다</li><li><b class="c-ok">σ′</b> activation의 derivative를 곱한다 (chain rule)</li><li><b>δ · 입력ᵀ</b> = 그 weight의 gradient</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>다음 단계</b>를 네 번: 위 예제의 ①, ②, ③–④, ⑤가 matrix 계산으로 한꺼번에 나온다.</li>
+        <li>초록으로 칠한 neuron = δ를 구한 곳. 출력 → hidden 순서로 (오른쪽 → 왼쪽) 채워진다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b6next">다음 단계</button>
       <button type="button" id="b6play">처음부터 재생</button>
@@ -266,6 +391,43 @@
     <canvas id="cv6" aria-label="2-2-1 network의 backprop 계산을 한 단계씩"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
+  <div class="say"><p class="tag">gradient가 맞나 확인하기</p><ul class="plain">
+    <li>gradient = parameter를 조금 바꿀 때 L이 바뀌는 비율 (slope).</li>
+    <li>확인 방법: parameter 하나에 작은 Δ를 더하고 forward를 다시 해서 L의 실제 변화를 잰다.</li>
+    <li>예: w₂₁ = 0.9 + 0.1 = 1이면 L ≈ 0.5196 → 0.4977 (변화 −0.0219). gradient로 계산한 estimate: −0.2228 × 0.1 ≈ −0.0223. 거의 같다.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>파란 곡선 = parameter 하나만 Δ만큼 바꾸고 forward를 다시 해서 잰 실제 L. 빨간 점선 = backprop의 gradient로 그은 직선 L₀ + gradient × Δ (L₀ = 지금의 L).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>Δ = 0.1: 두 점이 거의 겹친다.</li>
+        <li>Δ를 2까지: 곡선이 직선에서 멀어진다. gradient는 지금 자리의 slope다.</li>
+        <li><b>b₂</b>: slope = δ₂ ≈ −0.4053으로 가장 가파르다. <b>x₂ → h₁</b>: −0.0451로 거의 평평하다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6cp"><span>바꿀 것</span><button type="button" data-v="w21" aria-pressed="true">h₁ → ŷ (w₂₁)</button><button type="button" data-v="w112" aria-pressed="false">x₂ → h₁ ((W₁)₁₂)</button><button type="button" data-v="b2" aria-pressed="false">b₂</button></div>
+      <label>Δ <input type="range" id="i6cd" min="-2" max="2" step="0.05" value="0.1"><output id="o6cd"></output></label>
+    </div>
+    <canvas id="cv6c" aria-label="parameter 하나를 Δ만큼 바꿀 때의 실제 loss 곡선과, gradient로 그은 직선"></canvas>
+    <div class="read" id="r6c" aria-live="polite"></div>
+  </div>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> δ₂ = ŷ − y와 σ′ = σ(1 − σ)는 어디서 나오나</p>
+    <p>① σ′(z): 한 줄에 한 단계 (오른쪽 = 그 줄의 까닭).</p>
+    <div class="eq" data-tex="\begin{aligned} \sigma(z) &= (1+e^{-z})^{-1} && \text{2절의 정의} \\ \Cg{\sigma'(z)} &= \frac{e^{-z}}{(1+e^{-z})^{2}} && \text{chain rule, } u = 1+e^{-z} \\ &= \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}} && \text{분수를 둘로 나눔} \\ &= \sigma(z)\,\big(1-\sigma(z)\big) && 1-\sigma(z) = \tfrac{e^{-z}}{1+e^{-z}} \end{aligned}"></div>
+    <p>② 5절의 L을 ŷ로 미분한다 ((ln u)′ = u′/u):</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial \hat y} = -\frac{y}{\hat y} + \frac{1-y}{1-\hat y}"></div>
+    <p>③ δ₂ = ∂L/∂z₂: 한 줄에 한 단계.</p>
+    <div class="eq" data-tex="\begin{aligned} \Cr{\delta_2} &= \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial z_2} && \text{chain rule} \\ &= \Big(-\frac{y}{\hat y} + \frac{1-y}{1-\hat y}\Big)\,\hat y\,(1-\hat y) && \partial L/\partial \hat y\text{ 식 넣기, } \sigma' = \sigma(1-\sigma) \\ &= -y\,(1-\hat y) + (1-y)\,\hat y && \text{곱을 풀어 약분} \\ &= \hat y - y && -y + y\hat y + \hat y - y\hat y \end{aligned}"></div>
+    <p>④ 숫자로 (y = 1, ŷ ≈ 0.5947): ③의 둘째 줄에 넣으면</p>
+    <div class="eq" data-tex="\Cr{\delta_2} \approx -\frac{1}{0.5947} \times 0.5947 \times 0.4053 = -0.4053 = 0.5947 - 1"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>sigmoid 출력과 BCE loss를 함께 쓰면 ŷ(1 − ŷ)가 지워져, 출력의 δ₂가 error ŷ − y 그대로다.</li>
+      <li>σ′ = σ(1 − σ)는 σ = 0.5 (z = 0)에서 가장 크고, 그 값은 0.5 × 0.5 = 0.25다.</li>
+    </ul></div>
+  </div>
   <p class="key"><b>기억할 한 줄.</b> backprop = 출력의 δ를 weight를 거꾸로 지나 보내며 σ′를 곱한다. weight의 gradient = δ × 그 weight에 들어온 입력.</p>
 </section>
 
@@ -273,8 +435,23 @@
 <section id="s7">
   <h2 data-short="학습: 한 번, 그리고 반복"><span class="no">7</span>학습: 고치고, 반복하기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>gradient로 한 번 고치면 정말 나아지나? 수천 번 반복하면?</p></div>
+  <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>η</dt><dd>eta, <b>learning rate</b>. 한 번 고칠 때 gradient에 곱하는 수: 한 걸음의 크기 (2장).</dd>
+    <dt>epoch</dt><dd>data 전체를 한 번씩 다 쓰는 것.</dd>
+    <dt>accuracy</dt><dd>맞힌 점의 비율.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">핵심: 학습 한 바퀴</p><ol class="plain">
+    <li>forward: 예측 ŷ (4절).</li>
+    <li>loss: 틀린 정도 L (5절).</li>
+    <li>backprop: 모든 parameter의 gradient (6절).</li>
+    <li>고치기: W ← W − η ∂L/∂W. gradient의 반대 방향으로 한 걸음 (2장).</li>
+    <li>1–4를 되풀이한다. data 전체로 고칠 때는 L 대신 cost J를 줄인다 (sample이 하나면 J = L).</li>
+  </ol></div>
   <div class="eq" data-tex="W \leftarrow W - \Co{\eta}\,\Cr{\frac{\partial L}{\partial W}}"></div>
-  <p class="say">출력 layer에서는 ∂L/∂W₂ = δ₂hᵀ, δ₂ = ŷ − y이므로 W₂ ← W₂ − η·δ₂hᵀ = W₂ + η(y − ŷ)hᵀ: 3절 perceptron 규칙과 같은 꼴이다 (x 자리에 h). 아래 그림처럼 data 전체로 고칠 때는 L 대신 cost J를 쓴다 (sample이 하나면 J = L).</p>
+  <div class="say"><p class="tag">3절 perceptron 규칙과 같은 꼴</p><ul class="plain">
+    <li>출력 layer: ∂L/∂W₂ = δ₂hᵀ이고 δ₂ = ŷ − y (6절).</li>
+    <li>그래서 W₂ ← W₂ − η·δ₂hᵀ = W₂ + η(y − ŷ)hᵀ: 3절 규칙에서 x 자리에 h가 들어간 꼴이다.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">예제: η = 0.5로 한 걸음 (parameter 9개 모두)</p>
     <div class="eq" data-tex="\begin{gathered} \Cb{W_2} \leftarrow (0.9,\ -0.5) - \Co{0.5}\,(\Cr{-0.2228},\ \Cr{-0.2523}) \\ \approx (1.011,\ -0.374) \end{gathered}"></div>
@@ -282,14 +459,35 @@
     <div class="eq" data-tex="\begin{gathered} \Cv{b_2} \approx 0.403, \qquad \Cv{\mathbf b_1} \approx (0.145,\ -0.324) \\ \Cb{W_1} \approx \begin{bmatrix}0.445 & -0.577\\0.676 & 0.188\end{bmatrix} \end{gathered}"></div>
     <p>고친 9개로 다시 forward:</p>
     <div class="eq" data-tex="\hat y:\ 0.5947 \to 0.6805, \qquad L:\ 0.5196 \to 0.3849"></div>
-    <div class="mean"><b>→ 뜻.</b> 한 번 고쳤더니 정답 쪽 확률이 59% → 68% (W₂만 고치면 약 63%). 이것을 data 전체에 수천 번 하면 경계가 data 모양에 맞게 휘어진다 (아래 그림).</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>한 번 고쳤더니 정답 쪽 확률이 59% → 68% (W₂만 고치면 약 63%).</li>
+      <li>이것을 되풀이하면 ŷ가 1 쪽으로 계속 간다 (아래 첫 그림). data 전체에 수천 번 하면 경계가 data 모양에 맞게 휘어진다 (아래 둘째 그림).</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>한 바퀴</b>: 네 상자가 차례로 켜지고, 오른쪽에 점이 하나씩 붙는다. 바퀴 1 = 위 예제 (ŷ 0.5947 → 0.6805).</li>
+        <li><b>10바퀴</b>: 9개 모두 고치면 ŷ ≈ 0.9097, L ≈ 0.0946.</li>
+        <li><b>W₂만 고치기</b>: 바퀴 1 뒤 ŷ ≈ 0.6279, 10바퀴 뒤 0.8012. 점선 (9개 모두)보다 느리다: 앞 layer도 함께 고쳐야 빨리 배운다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7bm"><button type="button" data-v="all" aria-pressed="true">9개 모두 고치기</button><button type="button" data-v="w2" aria-pressed="false">W₂만 고치기</button></div>
+      <button type="button" id="b7bone">한 바퀴</button>
+      <button type="button" id="b7bten">10바퀴</button>
+      <button type="button" id="b7breset">처음으로</button>
+    </div>
+    <canvas id="cv7b" aria-label="forward, loss, backprop, 고치기의 한 바퀴와, 바퀴마다 ŷ와 loss"></canvas>
+    <div class="read" id="r7b" aria-live="polite"></div>
   </div>
   <div class="stage">
     <div class="guide">
       <p class="tag">해 볼 것</p>
       <ol class="try">
         <li><b>학습</b>: XOR을 직선 몇 개(점선 = hidden neuron 하나하나의 경계)를 합쳐 나눈다. 1 epoch = 점 120개를 모두 한 번 써서 (그 gradient의 평균으로) 한 번 고치기.</li>
-        <li>data = 원 (안쪽 작은 원 = class 0, 바깥 고리 = class 1), hidden neuron 2개: 다 못 나눈다 (3000 epoch 뒤에도 accuracy, 즉 맞힌 점의 비율이 88%). 3개 이상이면 100%.</li>
+        <li>data = 원 (안쪽 작은 원 = class 0, 바깥 고리 = class 1), hidden neuron 2개: 다 못 나눈다 (3000 epoch 뒤에도 accuracy 88%). 3개 이상이면 100%.</li>
         <li>η = 0.1: 아주 느리다. η = 10: 처음 몇 epoch에 cost가 크게 튀어 오른다 (한 걸음이 너무 크다).</li>
       </ol>
     </div>
@@ -317,6 +515,11 @@
     <dt>autograd</dt><dd><b>automatic differentiation</b>. loss.backward() 한 줄이 6절의 backprop을 전부 한다.</dd>
     <dt>SGD</dt><dd><b>stochastic gradient descent</b>. W ← W − η·gradient를 해 주는 optimizer (parameter를 고치는 규칙을 맡은 도구). code의 lr = learning rate = η. stochastic = 무작위로 고른 data 일부로 gradient를 구한다는 뜻 (여기서는 sample 하나뿐).</dd>
   </dl></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>net(x) = forward (4절), loss.backward() = backprop (6절), opt.step() = 고치기 (7절).</li>
+    <li>출력이 손 계산과 같다: ŷ ≈ 0.5947, L ≈ 0.5196, 6절의 gradient, 한 걸음 뒤 ŷ ≈ 0.6805.</li>
+    <li>opt.step()은 bias까지 parameter 9개를 모두 고친다.</li>
+  </ul></div>
   <div class="codebox"><pre><code>import torch
 net = torch.nn.Sequential(
     torch.nn.Linear(2, 2), torch.nn.Sigmoid(),   # W₁, b₁ → h
@@ -341,49 +544,86 @@ tensor([[-0.2228, -0.2523]])
 tensor([[-0.0903, -0.0451],
         [ 0.0476,  0.0238]])
 0.6805</code></pre></div>
-  <p class="say">출력이 손 계산과 같다: ŷ ≈ 0.5947, L ≈ 0.5196, 6절의 gradient, 한 걸음 뒤 ŷ ≈ 0.6805 (opt.step()은 bias까지 parameter 9개를 모두 고친다).</p>
   <p class="key"><b>기억할 한 줄.</b> PyTorch: net(x) = forward, loss.backward() = backprop, opt.step() = 고치기.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="정리, 약자 사전"><span class="no">9</span>정리와 약자 사전</h2>
+  <h2 data-short="Colab 실습"><span class="no">9</span>Colab 실습: neuron 하나에서 XOR까지</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>2, 6, 7절의 세 생각을 code 몇 줄로 직접 확인하려면?</p></div>
+  <div class="say"><p class="tag">notebook에서 할 일 (CPU로 1분 안쪽)</p><ol class="plain">
+    <li>neuron 하나의 forward: z = w·x + b, ŷ = σ(z)를 숫자로 계산한다 (2절).</li>
+    <li>2-2-1 network의 gradient를 손으로 (NumPy) 구하고 PyTorch autograd와 비교한다 (6절).</li>
+    <li>neuron 하나와 2-4-1 network에게 XOR을 학습시켜 비교한다 (3절, 7절).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch03-lab-KR.ipynb" target="_blank" rel="noopener">▶ Colab에서 열기</a> <a class="nbdl" href="colab/ch03-lab-KR.ipynb" download>notebook 내려받기 (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>h = sigmoid(W1 @ x + b1)                  # forward
+yhat = sigmoid(W2 @ h + b2)
+loss = -(y * np.log(yhat) + (1 - y) * np.log(1 - yhat))   # BCE
+d2 = yhat - y                             # δ₂ = ŷ − y
+gW2 = d2 * h                              # δ₂ · hᵀ
+d1 = W2 * d2 * h * (1 - h)                # δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h)
+gW1 = np.outer(d1, x)                     # δ₁ · xᵀ
+print(f"yhat = {yhat:.4f},  loss = {loss:.4f},  delta2 = {d2:.4f}")
+print("by hand   dL/dW2 =", gW2.round(4), "  dL/dW1 =", gW1.round(4).tolist())</code></pre></div>
+    <div class="codebox"><pre><code>yhat = 0.5947,  loss = 0.5196,  delta2 = -0.4053
+by hand   dL/dW2 = [-0.2228 -0.2523]   dL/dW1 = [[-0.0903, -0.0451], [0.0476, 0.0238]]</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">notebook의 다른 결과 (실제로 돌린 값)</p><ul class="plain">
+    <li>neuron 하나: z = 0.500, ŷ = σ(z) = 0.6225.</li>
+    <li>autograd의 gradient도 dL/dW2 = [−0.2228 −0.2523], dL/dW1 = [[−0.0903, −0.0451], [0.0476, 0.0238]]: 손 계산과 같다.</li>
+    <li>η = 0.5로 한 걸음 뒤: ŷ 0.5947 → 0.6805, loss 0.5196 → 0.3849 (7절 예제와 같다).</li>
+    <li>XOR (점 4개, 3000 epoch): neuron 하나는 loss 0.693, 네 점 모두 출력 0.5, accuracy 50%. 2-4-1 network는 loss 0.001, 출력 (소수 둘째 자리) 0, 1, 1, 0, accuracy 100%.</li>
+  </ul></div>
+  <p class="note">Colab에서 고친 것은 File → Save a copy in Drive로 내 Google Drive에 저장된다. 원본은 바뀌지 않는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 손으로 한 backprop과 autograd는 같은 숫자를 내고, hidden layer가 있어야 XOR을 나눈다.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="정리, 약자 사전"><span class="no">10</span>정리와 약자 사전</h2>
   <div class="tbl"><table>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
       <tr><td>1 neuron</td><td>곱하고 더하고 activation</td><td>–</td></tr>
       <tr><td>2 perceptron</td><td>z = w·x + b, ŷ = σ(z) (perceptron은 step(z))</td><td>z = 0.5, σ(0.5) ≈ 0.622</td></tr>
-      <tr><td>3 경계선</td><td>neuron 하나 = 직선 하나, XOR은 못 나눈다</td><td>두 무리: 19번 고쳐 끝</td></tr>
+      <tr><td>3 경계선</td><td>neuron 하나 = 직선 하나, w ⊥ 선, XOR은 못 나눈다</td><td>p + 0.5w: z = 0.58, 두 무리: 19번 고쳐 끝</td></tr>
       <tr><td>4 forward</td><td>layer마다 σ(Wa + b), a = 들어오는 값</td><td>ŷ ≈ 0.5947</td></tr>
       <tr><td>5 loss</td><td>error, loss(BCE), cost(평균)</td><td>−ln 0.5947 ≈ 0.520</td></tr>
-      <tr><td>6 backprop</td><td>δ를 거꾸로, σ′를 곱해</td><td>∂L/∂W₂ ≈ (−0.223, −0.252)</td></tr>
-      <tr><td>7 학습</td><td>W ← W − η∂L/∂W 반복</td><td>ŷ 0.5947 → 0.6805</td></tr>
+      <tr><td>6 backprop</td><td>δ를 거꾸로 보내며 weight와 σ′를 곱한다</td><td>∂L/∂w₂₁ ≈ −0.2228, ∂L/∂(W₁)₁₂ ≈ −0.0451</td></tr>
+      <tr><td>7 학습</td><td>W ← W − η∂L/∂W 반복</td><td>ŷ 0.5947 → 0.6805 → … (10바퀴 0.9097)</td></tr>
       <tr><td>8 PyTorch</td><td>forward, backward(), step()</td><td>같은 숫자</td></tr>
+      <tr><td>9 Colab</td><td>손 계산 = autograd, XOR 학습</td><td>neuron 하나 50%, 2-4-1 100%</td></tr>
     </tbody>
   </table></div>
   <p class="note">다음 장(4장 ANN - II)에서는 regression과 여러 class 분류를 학습시키고, layer 수와 neuron 수를 바꿔 본다. 예제 숫자는 NumPy와 PyTorch로 다시 계산해 확인했다.</p>
-  <h3 id="s9b" data-short="약자 사전">약자 사전</h3>
+  <h3 id="s10b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
       <tr><td><b>ANN</b></td><td>artificial neural network</td><td>인공 신경망</td><td>neuron을 layer로 이은 계산.</td><td class="num">1</td></tr>
+      <tr><td><b>accuracy</b></td><td>–</td><td>–</td><td>맞힌 점의 비율.</td><td class="num">7, 9</td></tr>
       <tr><td><b>activation</b></td><td>activation function</td><td>활성화 함수</td><td>합을 출력으로 바꾸는 함수 (σ, step).</td><td class="num">1, 2</td></tr>
-      <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>자동 미분</td><td>backward() 한 줄로 gradient를 구한다.</td><td class="num">8</td></tr>
+      <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>자동 미분</td><td>backward() 한 줄로 gradient를 구한다.</td><td class="num">8, 9</td></tr>
       <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>–</td><td>0/1 분류의 loss.</td><td class="num">5</td></tr>
+      <tr><td><b>chain rule</b></td><td>–</td><td>–</td><td>이어진 단계의 derivative를 곱한다.</td><td class="num">6</td></tr>
       <tr><td><b>cost, J</b></td><td>cost function</td><td>비용 함수</td><td>loss의 전체 평균.</td><td class="num">5</td></tr>
       <tr><td><b>δ</b></td><td>delta (error signal)</td><td>–</td><td>∂L/∂z, 거꾸로 흐르는 신호.</td><td class="num">6</td></tr>
       <tr><td><b>epoch</b></td><td>–</td><td>epoch</td><td>data 전체를 한 번 다 쓰는 것.</td><td class="num">7</td></tr>
+      <tr><td><b>η</b></td><td>eta, learning rate</td><td>–</td><td>한 번에 고치는 양.</td><td class="num">3, 7</td></tr>
       <tr><td><b>h</b></td><td>hidden layer output</td><td>–</td><td>가운데 layer의 값.</td><td class="num">4</td></tr>
       <tr><td><b>perceptron</b></td><td>–</td><td>–</td><td>neuron 하나짜리 classifier.</td><td class="num">2, 3</td></tr>
       <tr><td><b>SGD</b></td><td>stochastic gradient descent</td><td>확률적 경사 하강법</td><td>gradient로 한 걸음 고치는 optimizer.</td><td class="num">8</td></tr>
       <tr><td><b>σ</b></td><td>sigmoid</td><td>–</td><td>z를 0~1로 누르는 함수.</td><td class="num">2</td></tr>
       <tr><td><b>w, b</b></td><td>weight, bias</td><td>가중치, 편향</td><td>곱하는 수, 더하는 수.</td><td class="num">2</td></tr>
-      <tr><td><b>XOR</b></td><td>exclusive or</td><td>배타적 논리합</td><td>직선 하나로 못 나누는 대표 data.</td><td class="num">3, 7</td></tr>
+      <tr><td><b>XOR</b></td><td>exclusive or</td><td>배타적 논리합</td><td>직선 하나로 못 나누는 대표 data.</td><td class="num">3, 7, 9</td></tr>
       <tr><td><b>⊙</b></td><td>element-wise product</td><td>같은 자리끼리 곱</td><td>shape가 같은 두 묶음을 칸마다 곱한다.</td><td class="num">6</td></tr>
     </tbody>
   </table></div>
 </section>
+
 </main>
 </div>
 <script src="assets/katex/katex.min.js"></script>

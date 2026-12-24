@@ -231,3 +231,6 @@ a.colab { display: inline-flex; align-items: center; gap: 6px; background: var(-
 a.colab:hover { filter: brightness(1.1); }
 a.nbdl { font-size: 13.5px; color: var(--sig); }
 .labcode { display: grid; gap: 6px; min-width: 0; }
+/* 좁은 화면: 긴 code 줄이 복사 button 밑으로 지나가지 않게 첫 줄 위에 자리를 둔다 (2026-12-24)
+   Narrow screens: leave room above the first line so long code lines do not run under the Copy button (2026-12-24) */
+@media (max-width: 700px) { .codebox pre { padding-top: 32px; } }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DL-Edu Ch. 8 · FFN</title>
+<title>DL-Edu Chapter 8 · FFN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · CHAPTER 8</p>
   <h1>FFN</h1>
   <p class="topic">MNIST, handling data, GPUs</p>
-  <p class="lead">We build one FFN end to end on handwritten digits (MNIST). A network actually trained on MNIST lives inside this page, so it answers as soon as you draw a digit. Then we look at what FFNs cannot do, practical data problems (size, imbalance, augmentation), saving models and GPUs.</p>
-  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (5) can be skipped; the other sections carry the chapter's core.</p>
+  <p class="lead">We build one FFN end to end on handwritten digits (MNIST) and run the actually trained network inside this page.</p>
+  <ol class="plain leadlist">
+    <li><b>Build</b>: unroll a picture into a line, read digits, and see what the weights learned (sections 1–3)</li>
+    <li><b>Limits</b>: scrambled pixels are learned just as well, shifted digits break it (section 4); what one hidden layer can imitate (Advanced, section 5)</li>
+    <li><b>Handle data</b>: Dataset and DataLoader, amount of data vs network size, imbalance and augmentation (sections 6–7)</li>
+    <li><b>Keep</b>: save the best model, move to a GPU (section 8)</li>
+    <li><b>Try</b>: check all three in code in Colab (section 9)</li>
+  </ol>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (5) can be skipped; the other sections carry the chapter's core. Dashed boxes marked <span class="adv">Advanced</span> inside basic sections can be skipped too.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: unrolling a picture, digit classification, scrambling and shifting, universal approximation, handling data" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: unrolling a picture, digit classification, scrambling and shifting, universal approximation, handling data, saving and GPUs, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m8-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="24" y="48" width="36" height="36" fill="var(--wash)" stroke="var(--ink)"/><path d="M34 54V78M48 54C40 54 40 66 48 66S56 78 46 78" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M64 66H74" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#m8-arrow)"/><rect x="78" y="62" width="36" height="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Unrolling</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">28×28 → 784 · section 1</text></g></a>
-      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M30 80C32 50 56 50 52 64S30 82 56 82" fill="none" stroke="var(--ink)" stroke-width="2.4"/><g fill="var(--sig)" opacity="0.6"><rect x="70" y="76" width="5" height="8"/><rect x="77" y="80" width="5" height="4"/><rect x="84" y="50" width="5" height="34"/><rect x="91" y="78" width="5" height="6"/><rect x="98" y="80" width="5" height="4"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Draw a digit</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">MNIST · sections 2–3</text></g></a>
+      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M30 80C32 50 56 50 52 64S30 82 56 82" fill="none" stroke="var(--ink)" stroke-width="2.4"/><g fill="var(--sig)" opacity="0.6"><rect x="70" y="76" width="5" height="8"/><rect x="77" y="80" width="5" height="4"/><rect x="84" y="50" width="5" height="34"/><rect x="91" y="78" width="5" height="6"/><rect x="98" y="80" width="5" height="4"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Read a digit</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">MNIST · sections 2–3</text></g></a>
       <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--ink)"><rect x="26" y="50" width="6" height="6"/><rect x="40" y="64" width="6" height="6"/><rect x="30" y="76" width="6" height="6"/><rect x="48" y="52" width="6" height="6"/><rect x="44" y="80" width="6" height="6"/></g><path d="M74 48V88" stroke="var(--line)"/><path d="M86 52V84M98 52C88 52 88 66 98 66S106 84 92 84" fill="none" stroke="var(--fa)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Scramble, shift</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">FFN limits · section 4</text></g></a>
-      <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M26 80C40 80 42 56 56 56S70 86 84 86S100 52 110 52" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M26 80H40V58H56V70H70V86H86V60H110" fill="none" stroke="var(--miss)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Imitate anything</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">universal approx. · 5</text></g></a>
-      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><circle cx="50" cy="68" r="20" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M50 68L50 48A20 20 0 0 1 58 50Z" fill="var(--miss)"/><g fill="var(--ink)" opacity="0.7"><rect x="80" y="50" width="12" height="12"/><rect x="96" y="56" width="12" height="12" transform="rotate(12 102 62)"/><rect x="84" y="70" width="12" height="12" transform="rotate(-10 90 76)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Handling data</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">size, imbalance · 6–7</text></g></a>
+      <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M26 80C40 80 42 56 56 56S70 86 84 86S100 52 110 52" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M26 80H40V58H56V70H70V86H86V60H110" fill="none" stroke="var(--miss)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Imitate anything</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 5</text></g></a>
+      <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><circle cx="50" cy="68" r="20" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M50 68L50 48A20 20 0 0 1 58 50Z" fill="var(--miss)"/><g fill="var(--ink)" opacity="0.7"><rect x="80" y="50" width="12" height="12"/><rect x="96" y="56" width="12" height="12" transform="rotate(12 102 62)"/><rect x="84" y="70" width="12" height="12" transform="rotate(-10 90 76)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Handling data</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">size, imbalance · 6–7</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m8-arrow)"/><path d="M304 85H318" marker-end="url(#m8-arrow)"/><path d="M456 85H470" marker-end="url(#m8-arrow)"/><path d="M608 85H622" marker-end="url(#m8-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Saving the best model, loading it, moving to a GPU</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 8</text></a>
+      <a href="#s8"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="260" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Save the best model, move to a GPU</text><text x="260" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 8</text></a>
+      <a href="#s9"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab lab</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 9</text></a>
     </svg>
   </div>
 </header>
@@ -42,14 +50,22 @@
     <dt>fully-connected</dt><dd>Every value in one layer connects to every neuron in the next. PyTorch's nn.Linear.</dd>
     <dt>MNIST</dt><dd><b>Modified National Institute of Standards and Technology</b> handwritten digits: 60,000 training and 10,000 test images, 28 × 28.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>A 28 × 28 picture = 784 pixels. Join the 28 rows one after another into a single vector <b>x</b> (unrolling, flatten).</li>
+    <li>One neuron of the first layer multiplies every one of the 784 values by its own weight and adds them up. Every neuron does this (fully-connected).</li>
+    <li>So the first layer has 784 × n₁ weights + n₁ biases.</li>
+    <li>This chapter's network is kept small so that it runs inside the page: each 2×2 block of 4 cells is averaged into one, 28 × 28 → 14 × 14 = 196 inputs.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered}\underbrace{28 \times 28}_{\text{picture}} \;\to\; \underbrace{\mathbf x \in \mathbb R^{784}}_{\text{one line}} \\ \text{layer-1 parameters} = 784 \times n_1 + n_1\end{gathered}"></div>
-  <ul class="legend"><li><b>x</b> ∈ ℝ⁷⁸⁴: a vector of 784 real numbers (the 784 pixel values)</li><li><b>n₁</b> number of neurons in layer 1: 784 × n₁ weights, plus n₁ biases (one per neuron)</li><li>This chapter's network is kept small so that it runs inside the page: each 2×2 block of 4 cells is averaged into one, 28 × 28 → 14 × 14 = 196 inputs</li></ul>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: this chapter's network (196 inputs)</p>
-    <div class="eq" data-tex="196\text{-}64\text{-}10:\quad (196 \times 64 + 64) + (64 \times 10 + 10) = 12{,}608 + 650 = 13{,}258"></div>
-    <div class="mean"><b>→ Meaning.</b> Once unrolled, the network is no longer told which cell sits next to which. Section 4 shows what that means.</div>
-  </div>
+  <ul class="legend"><li><b>x</b> ∈ ℝ⁷⁸⁴: a vector of 784 real numbers (the 784 pixel values)</li><li><b>n₁</b> number of neurons in layer 1: 784 × n₁ weights, plus n₁ biases (one per neuron)</li></ul>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Unroll / fold</b>: the 28 rows join one after another into a line of 784 cells (drawn folded into a few lines to fit the screen).</li>
+        <li><b>Another digit</b>: the digit changes, the unrolling does not. Row 2 follows row 1.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b1play">Unroll / fold</button>
       <button type="button" id="b1next">Another digit</button>
@@ -57,23 +73,60 @@
     <canvas id="cv1" aria-label="Animation unrolling a 28 × 28 digit picture into a line of 784 cells"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: this chapter's network (196 inputs)</p>
+    <div class="eq" data-tex="196\text{-}64\text{-}10:\quad (196 \times 64 + 64) + (64 \times 10 + 10) = 12{,}608 + 650 = 13{,}258"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>196-64-10 = 196 inputs, 64 hidden neurons, 10 outputs (digits 0–9).</li>
+      <li>12,608 in the first layer (196 × 64 weights + 64 biases), 650 in the output layer (64 × 10 weights + 10 biases).</li>
+      <li>Once unrolled, the network is no longer told which cell sits next to which. Section 4 shows what that means.</li>
+    </ul></div>
+  </div>
   <p class="key"><b>One line to remember.</b> To feed a picture to an FFN, unroll its pixels into one line. Every input connects to every neuron.</p>
 </section>
 
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="MNIST classification"><span class="no">2</span>Classifying MNIST digits</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Will the trained network read a digit I draw myself?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How does the trained network read a digit? Will it read one I draw myself?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Scale the 196 inputs to 0–1 (pixel value ÷ 255).</li>
+    <li>Hidden layer: each of the 64 neurons computes z = (the sum of its 196 weights times the 196 inputs) + bias, then h = ReLU(z) (0 when z is negative).</li>
+    <li>Output layer: 10 digit scores = W₂h + b₂, turned into probabilities p by softmax.</li>
+    <li>Answer = the digit with the largest p.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered}\mathbf x' = \frac{\mathbf x}{255}\;(0 \text{ to } 1), \qquad \mathbf h = \text{ReLU}(W_1 \mathbf x' + \mathbf b_1) \\ \Co{\mathbf p} = \text{softmax}(W_2 \mathbf h + \mathbf b_2)\end{gathered}"></div>
   <ul class="legend"><li><b>x</b> the 196 inputs (14 × 14 pixel values, 0–255)</li><li><b>x′</b> the inputs scaled to 0–1 (data normalization, chapter 6)</li><li><b>W₁</b> 64×196, <b>b₁</b> 64: weights and biases of the 64 hidden neurons</li><li><b>h</b> values of the 64 hidden neurons</li><li><b>W₂</b> 10×64, <b>b₂</b> 10: weights and biases of the 10 outputs</li><li><b class="c-miss">p</b> probabilities of the 10 digits</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Top: input x × one neuron's weights (blue +, red −) = the product in each cell. Add the 196 products and the bias to get z.</li><li>Bottom: h of the 64 hidden neurons (in order of output weight) and the output probabilities p.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>All 64 in turn</b>: one neuron after another adds up the same input with its own weights. Once all 64 are filled in, the output probabilities appear.</li>
+        <li>Change the neuron with the slider: much ink on blue weights gives a large z; much ink on red weights makes z negative, so h = 0 (off).</li>
+        <li><b>Another digit</b>: the same neuron gives a different h for a different digit.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>hidden neuron (by output weight) <input type="range" id="i2bk" min="1" max="64" step="1" value="1"><output id="o2bk"></output></label>
+      <button type="button" id="b2bplay">All 64 in turn ▶</button>
+      <button type="button" id="b2bnext">Another digit</button>
+    </div>
+    <canvas id="cv2b" aria-label="An input picture multiplied by one hidden neuron's weights and summed, the 64 hidden values, and the output probabilities"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">RESULT (PyTorch, Adam, 5 epochs)</p>
     <div class="eq" data-tex="\text{accuracy on 10,000 test images} \approx \Cg{95.8\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> Even a small network (13 thousand parameters) reads handwriting quite well. A drawn digit is resized as in MNIST and moved so that the average position of its ink (darker cells count more) is in the centre, because an FFN reads poorly once positions change (section 4).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Even a small network (13,258 parameters) gets 95.8% of the 10,000 unseen test images right.</li>
+      <li>It is the very network in the figures above and below (its weights are stored in the page).</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li><b>Clear</b>, then draw a digit in the left grid: the middle picture is what the network actually sees, the right is its answer.</li>
         <li>Draw something halfway between 4 and 9, or 3 and 8: two bars come out similar.</li>
@@ -86,19 +139,42 @@
     <canvas id="cv2" aria-label="A grid to draw a digit in, the network input, and probability bars"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> MNIST FFN: pixels to 0–1, unroll, 196-64-10, softmax. Accuracy about 96%.</p>
+  <div class="say"><p class="tag">BEFORE A DRAWN DIGIT GOES IN</p><ul class="plain">
+    <li>Resize it as in MNIST (long side 20 cells).</li>
+    <li>Move it so the average position of its ink (darker cells count more) is in the centre.</li>
+    <li>Why: an FFN reads poorly once a digit's position changes (section 4).</li>
+  </ul></div>
+  <p class="key"><b>One line to remember.</b> MNIST FFN: pixels to 0–1, unroll, 196-64-10, softmax. One hidden neuron = the 196 inputs added up with its own weights. Accuracy about 96%.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="Weights before, after"><span class="no">3</span>Weights before and after training</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do the weights change with training? What do the hidden neurons look at?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Before training: PyTorch draws the starting weights evenly between −1/14 and +1/14 (1/14 = 1/√196, with 196 inputs; initialization: chapter 9).</li>
+    <li>After training: the weights spread out.</li>
+    <li>Fold one neuron's 196 weights back into 14 × 14 and a pattern appears.</li>
+    <li>Ink on a blue (+) spot raises z; ink on a red (−) spot lowers it.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">STANDARD DEVIATION OF THE LAYER-1 WEIGHTS</p>
     <div class="eq" data-tex="\text{before training}: 0.041 \;\Rightarrow\; \text{after training}: 0.20"></div>
-    <div class="mean"><b>→ Meaning.</b> They start as small, even random values: PyTorch draws the starting weights evenly between −1/14 and +1/14 (1/√196, with 196 inputs), and their standard deviation is (1/14)/√3 ≈ 0.041 (initialization: chapter 9). They spread out as training goes on. Fold one neuron's 196 weights back into 14 × 14 and a pattern appears: "+ where ink should be, − where it should not". The 8 shown are the hidden neurons with the largest weights to the output layer.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Before training: values drawn evenly between −a and a have standard deviation a/√3. With a = 1/14 that is (1/14)/√3 ≈ 0.041.</li>
+      <li>Training makes the standard deviation about 5 times larger: the weights that help tell digits apart grow.</li>
+    </ul></div>
+  </div>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> Where a/√3 comes from</p>
+    <div class="eq" data-tex="\sigma^2 = \frac{1}{2a}\int_{-a}^{a} w^2\,dw = \frac{1}{2a}\cdot\frac{2a^3}{3} = \frac{a^2}{3}"></div>
+    <div class="eq" data-tex="\sigma = \frac{a}{\sqrt 3} = \frac{1/14}{\sqrt 3} \approx 0.041"></div>
+    <ul class="legend"><li>Drawn evenly between −a and a, the probability density is a constant 1/(2a) and the mean is 0</li><li>σ² = the mean of w² (the variance)</li></ul>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left: grey = before training, blue = after training, weight distributions.</li><li>Right: the weights of the 8 hidden neurons with the largest weights to the output layer (neurons 1–8 in the second figure of section 2), folded into 14 × 14.</li></ul>
+    </div>
     <canvas id="cv3" aria-label="Weight distributions before and after training, and hidden neurons' weight patterns"></canvas>
   </div>
   <p class="key"><b>One line to remember.</b> Training turns small random weights into +/− patterns on the spots that help tell digits apart (parts of strokes), not whole digit shapes.</p>
@@ -108,16 +184,57 @@
 <section id="s4">
   <h2 data-short="Scrambled, shifted"><span class="no">4</span>Scrambled and shifted MNIST: what an FFN cannot see</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does an FFN know the "shape" of a digit, or only "which cell"?</p></div>
-  <div class="calc">
-    <p class="h">RESULTS (PyTorch, same network)</p>
-    <div class="eq" data-tex="\begin{gathered}\text{trained on scrambled pixels}: 95.7\% \;(\text{original } 95.8\%) \\ \text{test images only, shifted right} \\ 1\text{ px}: 92.2\%,\ \ 2\text{ px}: 73.8\%,\ \ 3\text{ px}: 49.05\%\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Scrambling: every image (training and test) has its 196 cells shuffled in the same fixed order, and the network is trained anew. People cannot read the scrambled picture, but an FFN learns it just as well, because it never uses which cells are neighbours. Shifting: the network trained on centred digits gets only the test images shifted right within the 28 × 28 picture. Each hidden neuron has its own weight for every position (the patterns of section 3) and saw only centred digits, so a shift of 2–3 pixels moves the ink onto other weights and the answer goes wrong. CNNs (chapter 11) look at neighbouring cells together and search for the same pattern at every position, so a shift hurts them less (on scrambled pictures this advantage is gone).</div>
-  </div>
+  <div class="say"><p class="tag">TWO EXPERIMENTS</p><ol class="plain">
+    <li><b>Scramble</b>: fix one order of the 196 cells, apply it to every image (training and test), and train a network anew on those images.</li>
+    <li><b>Shift</b>: feed section 2's network, trained on centred digits, only the test images shifted right within the 28 × 28 picture.</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Another digit</b>: the shuffled order is always the same. People cannot read the right-hand picture.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b4next">Another digit</button></div>
     <canvas id="cv4a" aria-label="An original digit and the same digit with its pixels scrambled"></canvas>
   </div>
+  <div class="calc">
+    <p class="h">RESULTS (PyTorch, same network)</p>
+    <div class="eq" data-tex="\begin{gathered}\text{trained on scrambled pixels}: 95.7\% \;(\text{original } 95.8\%) \\ \text{test images only, shifted right} \\ 1\text{ px}: 92.2\%,\ \ 2\text{ px}: 73.8\%,\ \ 3\text{ px}: 49.05\%\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Scrambling: people cannot read it, but an FFN learns it almost exactly as well (the gap between 95.7% and 95.8% is training randomness).</li>
+      <li>Shifting: a shift of only 3 pixels gets nearly half wrong.</li>
+      <li>The figure below shows why, through the calculation of one neuron.</li>
+    </ul></div>
+  </div>
+  <div class="say"><p class="tag">WHY: A NEURON ONLY ADDS UP</p><ol class="plain">
+    <li>One neuron: z = w₁x₁ + w₂x₂ + … + w₁₉₆x₁₉₆ + b. The value xᵢ of cell i is always multiplied by the same weight wᵢ.</li>
+    <li>Scramble: shuffle the weights in the same order and the 196 products only change places, with the same values → the same z. Weights that suit the scrambled pictures exist, so training can find them.</li>
+    <li>Shift: only the picture moves, the weights stay → the ink lands on other weights and z changes.</li>
+    <li>The network learned only from centred digits, so it never learned weights that suit shifted ones.</li>
+  </ol></div>
+  <div class="eq" data-tex="z = \sum_{i=1}^{196} \Cb{w_i}\,\Co{x_i} + b"></div>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="w_i">w_i</span></b> the neuron's i-th weight</li><li><b class="c-miss"><span class="mi" data-tex="x_i">x_i</span></b> the value of the i-th cell (14 × 14 in unrolled order)</li><li><b>b</b> bias</li></ul>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Scrambled</b>: the cells of the picture and of the weights fly to the same new places. The product picture only rearranges, and the table's z equals the original.</li>
+        <li><b>Shifted 2 px</b>, <b>shifted 4 px</b>: only the picture moves right. z changes. The first digit, a 4, is still read correctly at 2 px but as a 5 at 4 px (red digit). Of this page's 30 digits, 20 are misread at 4 px.</li>
+        <li>Try <b>Another neuron</b> and <b>Another digit</b>: the scrambled z always equals the original.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g4c"><span>picture</span><button type="button" data-v="orig" aria-pressed="true">original</button><button type="button" data-v="scr" aria-pressed="false">scrambled</button><button type="button" data-v="s2" aria-pressed="false">shifted 2 px</button><button type="button" data-v="s4" aria-pressed="false">shifted 4 px</button></div>
+      <button type="button" id="b4cn">Another neuron</button>
+      <button type="button" id="b4ci">Another digit</button>
+    </div>
+    <canvas id="cv4c" aria-label="Products and z of one neuron when the picture and weights are scrambled together and when only the picture is shifted"></canvas>
+    <div class="read" id="r4c" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Slider 0 → 6: the right-hand graph = accuracy when all 10,000 test images are shifted that far. Middle bars = the answer for the one digit shown.</li></ol>
+    </div>
     <div class="ctl">
       <label>shift right by <input type="range" id="i4s" min="0" max="6" step="1" value="0"><output id="o4s"></output></label>
       <button type="button" id="b4bnext">Another digit</button>
@@ -125,7 +242,11 @@
     <canvas id="cv4b" aria-label="A shifted digit, the network's answer, and accuracy against shift"></canvas>
     <div class="read" id="r4b" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> An FFN reads "which cell has ink". It knows nothing of neighbours, nor that a shifted shape is the same shape.</p>
+  <div class="say"><p class="tag">SO WHAT IS DIFFERENT ELSEWHERE</p><ul class="plain">
+    <li>CNNs (chapter 11) look at neighbouring cells together and search for the same pattern at every position → a shift hurts them less.</li>
+    <li>On scrambled pictures, though, the neighbours are gone and so is this advantage.</li>
+  </ul></div>
+  <p class="key"><b>One line to remember.</b> An FFN reads "which cell has ink". Scrambling the cell order the same way does not matter, but it does not know that a shifted shape is the same shape.</p>
 </section>
 
 <!-- 5 -->
@@ -133,17 +254,31 @@
   <h2 data-short="Universal approximation"><span class="no">5</span>The universal approximation theorem <span class="adv">Advanced</span></h2>
   <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Which functions can an FFN with a single hidden layer imitate?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>With a large weight, one sigmoid neuron looks like a single step.</li>
+    <li>Add N steps at different positions and heights and the sum can follow a curve.</li>
+    <li>The universal approximation theorem (UAT): with enough neurons, any continuous function on a bounded input range can be imitated as closely as you like.</li>
+    <li>It only guarantees that such weights exist, not that training finds them easily.</li>
+  </ul></div>
   <div class="eq" data-tex="f(x) \;\approx\; b + \sum_{i=1}^{\Co{N}} \Cb{v_i}\,\sigma\big(w_i x + c_i\big) \qquad (\text{as close as you like if } \Co{N} \text{ is large enough})"></div>
   <ul class="legend"><li><b>f(x)</b> the target curve, <b>x</b> one input (here 0 ≤ x ≤ 1)</li><li><b>σ</b> sigmoid (chapter 6): with a large <span class="mi" data-tex="w_i">w_i</span> it looks like one step</li><li><span class="mi" data-tex="w_i, c_i">w_i, c_i</span> steepness and position of a step (it rises at <span class="mi" data-tex="x = -c_i / w_i">x = −c_i/w_i</span>)</li><li><b class="c-sig">v</b> step height, <b>b</b> a constant that moves the whole curve up or down</li><li><b class="c-miss">N</b> number of steps = hidden neurons</li></ul>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: a target curve (a sine curve plus a narrow peak near x = 0.7) with N steps, largest error</p>
-    <div class="eq" data-tex="\Co{N} = 2: 0.49 \qquad \Co{N} = 6: 0.12 \qquad \Co{N} = 12: 0.072 \qquad \Co{N} = 25: 0.010"></div>
-    <div class="mean"><b>→ Meaning.</b> The step positions (evenly spaced) and steepness are fixed; only the heights v and b are computed, to make the sum of squared errors smallest (no training). As N grows the error falls overall, but not steadily (N = 8: 0.134, N = 10: 0.025): it depends on whether a step lands near the narrow peak. "Can imitate" only guarantees that such weights exist, not that training will find them or that they generalise from little data. To do the same job with fewer neurons and less data, real networks stack several layers (chapter 4) or use structures that exploit neighbouring pixels (CNNs, chapter 11).</div>
-  </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Raise N from 1: the more grey steps, the closer the orange curve gets to the dashed target. The narrow peak near x = 0.7 is the last part to fit.</li></ol>
+    </div>
     <div class="ctl"><label>hidden neurons N <input type="range" id="i5n" min="1" max="30" step="1" value="6"><output id="o5n"></output></label></div>
     <canvas id="cv5" aria-label="Imitating a curve with a sum of N sigmoid steps"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: a target curve (a sine curve plus a narrow peak near x = 0.7) with N steps, largest error</p>
+    <div class="eq" data-tex="\Co{N} = 2: 0.49 \qquad \Co{N} = 6: 0.12 \qquad \Co{N} = 12: 0.072 \qquad \Co{N} = 25: 0.010"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The step positions (evenly spaced) and steepness are fixed; only the heights v and b are computed, to make the sum of squared errors smallest (no training).</li>
+      <li>As N grows the error falls overall, but not steadily (N = 8: 0.134, N = 10: 0.025): it depends on whether a step lands near the narrow peak.</li>
+      <li>To do the same job with fewer neurons and less data, real networks stack several layers (chapter 4) or use structures that exploit neighbouring pixels (CNNs, chapter 11).</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> The universal approximation theorem (UAT): one hidden layer can imitate any continuous function on a bounded input range (with enough neurons). That does not make the weights easy to find.</p>
 </section>
@@ -152,10 +287,35 @@
 <section id="s6">
   <h2 data-short="Dataset, data size"><span class="no">6</span>Dataset and DataLoader; data size and network size</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What frame puts my own data into PyTorch? Do we need more data or a bigger network?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>Dataset</dt><dd>PyTorch's frame for data. It only says "how many" and "item number i".</dd>
+    <dt>DataLoader</dt><dd>A PyTorch tool that takes a batch of items from a Dataset and stacks them into one tensor (chapter 5).</dd>
+    <dt>step</dt><dd>One update of the weights with one batch. An epoch = one pass through all the training data.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>A Dataset needs just two functions: <code>__len__</code> (how many?) and <code>__getitem__</code> (item number i).</li>
+    <li>Writing <code>len(ds)</code> makes Python call <code>__len__</code>, and <code>ds[i]</code> calls <code>__getitem__</code>.</li>
+    <li>The DataLoader draws the indices i in shuffled order, calls <code>ds[i]</code> once per item of a batch, and stacks the results into one tensor.</li>
+    <li>The last batch holds only what is left over.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Top: the Dataset = this page's 30 test digits (numbers 0–29). Bottom: the current batch. One row = a digit fetched with <code>ds[i]</code> and unrolled into 196 cells; far right = its label (yb).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Next batch</b>: the digits with the shuffled indices (orange frame) are fetched one by one and stacked as rows.</li>
+        <li>The fourth batch has 6 rows (30 = 8 × 3 + 6). Press once more for a new epoch: the indices are shuffled again.</li>
+      </ol>
+    </div>
+    <div class="ctl"><button type="button" id="b6bnext">Next batch ▶</button></div>
+    <canvas id="cv6b" aria-label="A DataLoader taking 8 of a Dataset's 30 digits at a time and stacking them as rows of 196 cells"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
   <div class="row2">
     <div class="codebox"><pre><code>import torch
 from torch.utils.data import Dataset, DataLoader
-class Digits(Dataset):                       # a frame for my data: only three functions
+class Digits(Dataset):                       # a frame for my data
     def __init__(self, X, y): self.X, self.y = X, y
     def __len__(self): return len(self.X)    # how many?
     def __getitem__(self, i): return self.X[i], self.y[i]   # item number i
@@ -165,16 +325,31 @@ xb, yb = next(iter(dl))
 print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <div class="codebox"><pre><code>1000 16 torch.Size([64, 196]) torch.Size([64])</code></pre></div>
   </div>
-  <p class="say">Writing len(ds) makes Python call __len__, and ds[i] calls __getitem__. The DataLoader uses these two to draw the indices i in shuffled order and bundle them 64 at a time: 1000 ÷ 64 ≈ 15.6, so there are 16 batches (the last one has 1000 − 15 × 64 = 40). TensorDataset (chapter 5) is for data that already sit in tensors; to read files one at a time or change items on the fly (augmentation, section 7), write your own like this.</p>
+  <div class="say"><p class="tag">READING THE CODE</p><ul class="plain">
+    <li>1000 ÷ 64 ≈ 15.6 → 16 batches. The last one holds 1000 − 15 × 64 = 40.</li>
+    <li><code>xb.shape = [64, 196]</code>: one row is one unrolled digit (like the rows in the figure above).</li>
+    <li>TensorDataset (chapter 5) is for data that already sit in tensors. To read files one at a time or change items on the fly (augmentation, section 7), write your own like this.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">RESULTS: training images × hidden neurons (PyTorch, 3000 steps each)</p>
     <div class="eq" data-tex="\text{8 hidden}: 78.8\% \to 90.8\% \qquad \text{256 hidden}: 81.6\% \to 96.7\% \qquad (300 \to 60{,}000\text{ images})"></div>
-    <div class="mean"><b>→ Meaning.</b> 3000 steps means the weights are updated 3000 times, once per batch of 64. With 300 images one epoch is 5 steps (64 × 4 + 44), so 3000 steps are 600 epochs: each picture is seen 600 times. The network just fits those 300 (overfitting, chapter 5) and learns nothing more about new handwriting. So with little data a bigger network helps little (81.6% vs 78.8%). With lots of data the bigger network makes use of it (96.7% vs 90.8%). Grow them together.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>3000 steps = the weights are updated once per batch (64 images), 3000 times in all.</li>
+      <li>With 300 images one epoch is 5 steps (64 × 4 + 44), so 3000 steps = 600 epochs: each picture is seen 600 times.</li>
+      <li>The network then just fits those 300 (overfitting, chapter 5) and learns nothing more about new handwriting.</li>
+      <li>With little data a bigger network helps little (300 images: 78.8% → 81.6%, 2.8 points). With lots of data the bigger network makes use of it (60,000 images: 90.8% → 96.7%, 5.9 points).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Move the slider from 300 to 60,000 images: the vertical arrow (256 hidden vs 8 hidden) grows.</li></ol>
+    </div>
+    <div class="ctl"><label>training images <input type="range" id="i6n" min="0" max="4" step="1" value="0"><output id="o6n"></output></label></div>
     <canvas id="cv6" aria-label="Test accuracy by number of training images and network width"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> A Dataset needs only __len__ (how many) and __getitem__ (item i). Performance is set by the amount of data and the size of the network together.</p>
+  <p class="key"><b>One line to remember.</b> A Dataset needs only __len__ (how many) and __getitem__ (item i); the DataLoader stacks items into batches. Performance is set by the amount of data and the size of the network together.</p>
 </section>
 
 <!-- 7 -->
@@ -186,22 +361,68 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
     <dt>oversampling</dt><dd>Repeat the rare class to even out the numbers.</dd>
     <dt>augmentation</dt><dd>Make new training examples by small shifts, rotations, rescaling and noise.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS: IMBALANCE</p><ol class="plain">
+    <li>If the rare class is 5%, answering "common" every time already gives 95% accuracy.</li>
+    <li>So do not look at accuracy alone; look at recall (the share of the rare class that is found) too.</li>
+    <li>Oversampling: feed the rare class repeatedly so that both classes have the same count in training.</li>
+    <li>The cost: more false alarms (common items called rare). Choose by which costs more, a missed fault or a false alarm.</li>
+  </ol></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: 400 points, 5% (20) in the rare class</p>
     <div class="eq" data-tex="\begin{gathered}\text{as is}: \text{accuracy } 94.75\%,\ \text{recall } \Cr{0\%} \\ \text{oversampled}: \text{accuracy } 80.25\%,\ \text{recall } \Cg{95\%}\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Trained as is, it answers "common" almost every time: it finds none of the 20 rare points and gets 379 of the 380 common ones right, so accuracy is 379/400 = 94.75%. With oversampling it finds 19 of the rare points, but now calls 78 common points rare. Choose by which costs more, a missed fault or a false alarm, and look at recall rather than accuracy.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>As is: none of the 20 rare points is found, and 379 of the 380 common ones are right → accuracy 379/400 = 94.75%.</li>
+      <li>Oversampled: 19 rare points are found, but 78 common points are called rare → accuracy (19 + 302)/400 = 80.25%.</li>
+      <li>Accuracy went down, but recall rose from 0% to 95%.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left: blue circles = common class, orange squares = rare class, background colour = the class the network picks. Right: the answers for all 400 points, counted in four tiles.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>At 5%, switch <b>oversampling On</b>: "found" goes 0 → 19, "false alarm" 1 → 78.</li>
+        <li>Set the rare share to 50%: with equal counts, switching oversampling on changes almost nothing.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>rare-class share <input type="range" id="i7m" min="5" max="50" step="5" value="5"><output id="o7m"></output></label>
       <div class="seg" id="g7o"><span>oversampling</span><button type="button" data-v="off" aria-pressed="true">Off</button><button type="button" data-v="on" aria-pressed="false">On</button></div>
     </div>
-    <canvas id="cv7a" aria-label="Unbalanced data and the learned boundary"></canvas>
+    <canvas id="cv7a" aria-label="Unbalanced data, the learned boundary, and counts of the four kinds of answer"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
+  <div class="say"><p class="tag">KEY POINTS: AUGMENTATION</p><ul class="plain">
+    <li>Short of data, make new training examples by altering existing pictures slightly: a small shift, rotation, rescaling, noise.</li>
+    <li>Condition: the answer (label) must not change.</li>
+    <li>It also eases the weakness of section 4: put slightly shifted pictures into training and the FFN learns weights that suit shifted digits too (Things to change in the section 9 lab).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Make new ones</b>: from the framed original come new pictures, each shifted, rotated, rescaled or noised a little. All are still the same digit.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b7aug">Make new ones</button></div>
     <canvas id="cv7b" aria-label="New training pictures made by altering one digit slightly"></canvas>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>The rotated digit is centred as in section 2 and fed to the network. The network's answer stands in for "does it still look like that digit?".</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Rotate the 6 between −30° and 30°: the answer stays 6 → fine for augmentation.</li>
+        <li>Rotate the 6 by 180°: it reads as 9 → the label changes, so it must not be used. A 9 turned 180° becomes a 6.</li>
+        <li>A 1 turned 180° is still a 1: which transformations are safe depends on the digit.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7c"><span>digit</span><button type="button" data-v="19" aria-pressed="true">6</button><button type="button" data-v="29" aria-pressed="false">9</button><button type="button" data-v="4" aria-pressed="false">1</button></div>
+      <label>rotation (+ = counterclockwise) <input type="range" id="i7r" min="-180" max="180" step="15" value="0"><output id="o7r"></output></label>
+    </div>
+    <canvas id="cv7c" aria-label="A digit rotated, and whether the network's answer keeps the original label"></canvas>
+    <div class="read" id="r7c" aria-live="polite"></div>
   </div>
   <p class="key"><b>One line to remember.</b> With unbalanced data accuracy fools you: even out the numbers and watch recall. Short of data, add variations that keep the label (a small shift or rotation is fine; turning a 6 by 180° makes a 9, so that is not).</p>
 </section>
@@ -210,17 +431,38 @@ print(len(ds), len(dl), xb.shape, yb.shape)</code></pre></div>
 <section id="s8">
   <h2 data-short="Saving, GPU"><span class="no">8</span>Saving models, keeping the best one, GPUs</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What do we keep when training ends, and from which epoch? How do we move to a GPU?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>state_dict</dt><dd><b>state dictionary</b>. A model's weights and biases collected by name. The unit you save.</dd>
+    <dt>GPU</dt><dd><b>graphics processing unit</b>. The computing chip of a graphics card.</dd>
+    <dt>device</dt><dd>Where computing happens: "cpu", or "cuda" (an NVIDIA GPU).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS: KEEP THE BEST MODEL</p><ol class="plain">
+    <li>Measure the dev accuracy every epoch (dev = data not used for training but for choosing, chapter 5).</li>
+    <li>When it is the best so far, copy the state_dict of that moment.</li>
+    <li>When training ends, save the copy to a file (<code>torch.save</code>) and load it when needed (<code>load_state_dict</code>).</li>
+    <li>The last epoch is not the best one: once overfitting sets in, the dev score stops first.</li>
+  </ol></div>
   <div class="stage">
-    <canvas id="cv8" aria-label="Training and dev accuracy per epoch and the best epoch"></canvas>
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Epoch by epoch</b>: each time the dev score is the best so far, a ▲ appears and best_state moves on. After epoch 25 no more ▲ appear.</li></ol>
+    </div>
+    <div class="ctl"><button type="button" id="b8play">Epoch by epoch ▶</button></div>
+    <canvas id="cv8" aria-label="Training and dev accuracy per epoch and the epochs where the state_dict was copied"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
   </div>
   <div class="calc">
     <p class="h">RESULT (1000 training images, deliberately overfitting)</p>
     <div class="eq" data-tex="\text{epoch 25}: \text{dev } \Cg{88.3\%} \;(\text{best}) \qquad \text{epoch 40}: \text{train } 99.3\%,\ \text{dev } 88.1\%"></div>
-    <div class="mean"><b>→ Meaning.</b> After epoch 25 the dev score rises no further (87.7–88.3%) while training accuracy climbs from 97.5% to 99.3% (overfitting). So rather than using the last epoch, save the weights from the moment the dev score peaked (epochs 29 and 37 tie at 88.34%; the first one is kept). Early stopping means stopping training once the dev score stops improving; here training runs on and only the best weights are kept.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>After epoch 25 the dev score rises no further (87.7–88.3%) while training accuracy climbs from 97.5% to 99.3% (overfitting).</li>
+      <li>So rather than using the last epoch, keep the weights from the moment the dev score peaked (epochs 29 and 37 tie at 88.34%; the first one is kept).</li>
+      <li>Early stopping = stopping training once the dev score stops improving. Here training runs on and only the best weights are kept.</li>
+    </ul></div>
   </div>
   <div class="codebox"><pre><code>import copy, torch
-device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-net = net.to(device)                                # model onto the GPU, before making the optimizer
+device = "cuda" if torch.cuda.is_available() else "cpu"
+net = net.to(device)                                # model onto the device, before making the optimizer
 opt = torch.optim.Adam(net.parameters())
 def train_one_epoch(net, opt):                      # our own function: one pass of training (section 6's DataLoader)
     net.train()
@@ -236,34 +478,89 @@ for epoch in range(40):
         best_acc, best_state = dev_acc, copy.deepcopy(net.state_dict())
 torch.save(best_state, "best.pt")                   # save: the weights only (state_dict)
 net.load_state_dict(torch.load("best.pt"))          # load</code></pre></div>
-  <p class="say">A GPU (graphics processing unit, the computing chip of a graphics card) runs thousands of the same calculation (matrix products) at once. The device is where computing happens: "cuda" is an NVIDIA GPU, "mps" the GPU of an Apple chip, and "cpu" when neither is there. The model and the data must sit on the same device, and the only change is two .to(device) lines: the model once before training, the data for every batch.</p>
-  <p class="key"><b>One line to remember.</b> Save the state_dict, keep the one with the best dev score, and put the model and data on the same device.</p>
+  <div class="say"><p class="tag">KEY POINTS: GPU AND DEVICE</p><ul class="plain">
+    <li>A GPU runs thousands of the same calculation (matrix products) at once.</li>
+    <li>Example: a batch of 64 images through the 196-64-10 network needs 64 × (196 × 64 + 64 × 10) = 64 × 13,184 = 843,776 multiplications. None has to wait for another, so they can be shared out all at once.</li>
+    <li>One device line: "cuda" if there is a GPU, otherwise "cpu" (the GPU of an Apple-chip Mac is "mps").</li>
+    <li>The model and the data must sit on the same device. Only two places change, the .to(device) calls: the model once before training, the data for every batch.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move only net to cuda and press <b>Compute net(xb)</b>: an error (net and xb are in different places).</li>
+        <li>Move xb to cuda as well and compute again: now it works.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g8n"><span>net</span><button type="button" data-v="cpu" aria-pressed="true">cpu</button><button type="button" data-v="cuda" aria-pressed="false">cuda</button></div>
+      <div class="seg" id="g8x"><span>xb</span><button type="button" data-v="cpu" aria-pressed="true">cpu</button><button type="button" data-v="cuda" aria-pressed="false">cuda</button></div>
+      <button type="button" id="b8run">Compute net(xb)</button>
+    </div>
+    <canvas id="cv8b" aria-label="Moving the model and the data between CPU and GPU, and whether the computation runs"></canvas>
+    <div class="read" id="r8b" aria-live="polite"></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> Copy and save the state_dict from the moment the dev score was best, and put the model and data on the same device.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">9</span>Colab lab: read digits with an FFN, scramble vs shift, keep the best model</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 1–2, 4 and 8 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Unroll 8 × 8 digits into 64 cells and train a 64-32-10 FFN → measure the test accuracy (FFN classification).</li>
+    <li>Scramble every picture's pixels in the same order and train anew; feed shifted pictures to the original network → compare the accuracies (what an FFN cannot see).</li>
+    <li>Measure the dev accuracy every epoch, copy the best state_dict, then load it (keep the best model, device).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch08-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch08-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>perm = np.random.default_rng(1).permutation(64)    # one order for every picture
+scramble = lambda imgs: imgs.reshape(len(imgs), 64)[:, perm].reshape(-1, 8, 8)
+net_s = train_ffn(scramble(X_tr), y_tr)             # train anew on scrambled pictures
+acc_s = accuracy(net_s, scramble(X_te), y_te)
+acc_1, acc_2 = accuracy(net, shift(X_te, 1), y_te), accuracy(net, shift(X_te, 2), y_te)
+print(f"original {acc:.1%}   scrambled {acc_s:.1%}")
+print(f"shifted 1 px {acc_1:.1%}   shifted 2 px {acc_2:.1%}")</code></pre></div>
+    <div class="codebox"><pre><code>original 97.2%   scrambled 97.6%
+shifted 1 px 43.1%   shifted 2 px 13.0%</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Data: MNIST would have to be downloaded, so the notebook uses scikit-learn's bundled <code>load_digits</code> (1797 handwritten 8 × 8 digits): 1257 for training, 540 for testing.</li>
+    <li>Test accuracy of the 64-32-10 FFN: 97.2%.</li>
+    <li>Trained from scratch on scrambled pictures: 97.6%, almost the same as the original 97.2%. The 0.4-point difference is a small chance effect of training, not caused by the scrambling.</li>
+    <li>In 8 × 8 one pixel is 1/8 of the width, so it breaks far more than MNIST does (1 pixel: 97.2% → 43.1%).</li>
+    <li>Best model: 100 training and 400 dev pictures, 64-128-10. Dev peaks at 93.0% in epoch 11; at epoch 100 it is train 100.0%, dev 91.5%. Loading the copied state_dict brings dev back to 93.0%.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> Scrambling the cell order the same way leaves an FFN's accuracy almost unchanged; shifting by a single pixel drops it sharply. Copy the best state_dict to keep it.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
       <tr><td>1 FFN</td><td>pixels in one line, all connected</td><td>196-64-10: 13,258 parameters</td></tr>
-      <tr><td>2 MNIST</td><td>0–1 inputs, 10 softmax outputs</td><td>95.8%</td></tr>
+      <tr><td>2 MNIST</td><td>0–1 inputs, a sum of products per neuron, 10 softmax outputs</td><td>95.8%</td></tr>
       <tr><td>3 Weights</td><td>random → +/− patterns on parts of strokes</td><td>SD 0.041 → 0.20</td></tr>
-      <tr><td>4 Scramble, shift</td><td>an FFN knows neither neighbours nor shifts</td><td>scrambled 95.7%, 3 px shift 49.05%</td></tr>
+      <tr><td>4 Scramble, shift</td><td>scrambling does not matter, shifting breaks it</td><td>scrambled 95.7%, 3 px shift 49.05%</td></tr>
       <tr><td>5 UAT</td><td>one hidden layer imitates any continuous function</td><td>N = 25: error 0.010</td></tr>
-      <tr><td>6 Data size</td><td>grow data and network together</td><td>256 hidden: 81.6% → 96.7% (300 → 60,000 images)</td></tr>
-      <tr><td>7 Imbalance</td><td>do not trust accuracy; check recall</td><td>5%: recall 0% → 95%</td></tr>
+      <tr><td>6 Data size</td><td>Dataset → DataLoader; grow data and network together</td><td>256 hidden: 81.6% → 96.7% (300 → 60,000 images)</td></tr>
+      <tr><td>7 Imbalance</td><td>do not trust accuracy, check recall; keep the label when augmenting</td><td>5%: recall 0% → 95%</td></tr>
       <tr><td>8 Saving, GPU</td><td>state_dict of the best dev epoch, .to(device)</td><td>epoch 25: 88.3%</td></tr>
+      <tr><td>9 Colab</td><td>all three in code</td><td>scrambled 97.6%, 1 px shift 43.1%</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 9, Metrics & Init) covers what to measure besides accuracy and how to set the starting weights. The MNIST network and experiments were trained with PyTorch. Data: MNIST (LeCun, Cortes, Burges).</p>
-  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">The next chapter (chapter 9, Metrics &amp; Init) covers what to measure besides accuracy and how to set the starting weights. The MNIST network and experiments were trained with PyTorch. Data: MNIST (LeCun, Cortes, Burges).</p>
+  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b>augmentation</b></td><td>data augmentation</td><td>Make more training examples by altering them.</td><td class="num">7</td></tr>
+      <tr><td><b>augmentation</b></td><td>data augmentation</td><td>Make more training examples by alterations that keep the label.</td><td class="num">7</td></tr>
       <tr><td><b>Dataset</b></td><td>torch.utils.data.Dataset</td><td>A frame for data with __len__ and __getitem__.</td><td class="num">6</td></tr>
+      <tr><td><b>DataLoader</b></td><td>torch.utils.data.DataLoader</td><td>Takes a batch from a Dataset and stacks it into tensors.</td><td class="num">6</td></tr>
       <tr><td><b>device</b></td><td>–</td><td>Where computing happens: cpu, cuda (NVIDIA GPU), mps (Apple).</td><td class="num">8</td></tr>
       <tr><td><b>early stopping</b></td><td>–</td><td>Stop training early once the dev score stops improving.</td><td class="num">8</td></tr>
       <tr><td><b>FFN</b></td><td>feedforward network</td><td>A network of fully-connected layers only, flowing forwards (a CNN is not called an FFN).</td><td class="num">1</td></tr>
@@ -271,7 +568,7 @@ net.load_state_dict(torch.load("best.pt"))          # load</code></pre></div>
       <tr><td><b>MNIST</b></td><td>Modified National Institute of Standards and Technology</td><td>Handwritten digit data, 28 × 28.</td><td class="num">1, 2</td></tr>
       <tr><td><b>oversampling</b></td><td>–</td><td>Repeat the rare class.</td><td class="num">7</td></tr>
       <tr><td><b>recall</b></td><td>–</td><td>The share of the rare class that is found.</td><td class="num">7</td></tr>
-      <tr><td><b>state_dict</b></td><td>state dictionary</td><td>A model's set of weights; the unit you save.</td><td class="num">8</td></tr>
+      <tr><td><b>state_dict</b></td><td>state dictionary</td><td>A model's set of weights; the unit you save.</td><td class="num">8, 9</td></tr>
       <tr><td><b>UAT</b></td><td>universal approximation theorem</td><td>One hidden layer can imitate any continuous function on a bounded range.</td><td class="num">5</td></tr>
     </tbody>
   </table></div>

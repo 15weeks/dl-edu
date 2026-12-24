@@ -16,10 +16,17 @@
   <p class="kicker">DL-EDU · CHAPTER 15</p>
   <h1>GAN &amp; Diffusion</h1>
   <p class="topic">Generative models</p>
-  <p class="lead">Two ways to learn a data distribution and draw new samples from it: GANs, where a forger (generator) and an inspector (discriminator) compete, and diffusion, which adds noise to pictures a little at a time and learns to remove it in reverse. Then AI ethics and how to keep learning after this.</p>
+  <p class="lead">Two ways to learn a data distribution and draw new samples from it: GANs and diffusion.</p>
+  <ol class="plain leadlist">
+    <li><b>Generative models</b>: learn a distribution and draw new things from it (section 1)</li>
+    <li><b>GAN</b>: a forger (the generator) and an inspector (the discriminator) learn by competing (sections 2–3)</li>
+    <li><b>Diffusion</b>: add noise to a picture a little at a time, and learn to remove it in reverse (sections 4–7)</li>
+    <li><b>Drawing what we ask for, and ethics</b>: conditions and guidance, what to watch, how to keep learning (sections 8–9)</li>
+    <li><b>Try it</b>: check a small GAN and a small diffusion in code on Colab (section 10)</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (5) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: sampling from a distribution, the GAN game, image GANs, diffusion, sampling and guidance" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: sampling from a distribution, the GAN game, adding noise, guessing ε and stepping back, conditions and guidance, ethics and learning, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m15-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M22 90Q50 40 68 40T114 90" fill="var(--sigwash)" stroke="var(--sig)" stroke-width="2"/><g fill="var(--miss)"><circle cx="52" cy="86" r="3.5"/><circle cx="66" cy="80" r="3.5"/><circle cx="78" cy="86" r="3.5"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Sample a distribution</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 1</text></g></a>
@@ -28,7 +35,8 @@
       <a href="#s6"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M30 50L48 64V76L30 90ZM106 50L88 64V76L106 90Z" fill="var(--surface)" stroke="var(--ok)"/><rect x="50" y="64" width="36" height="12" fill="var(--surface)" stroke="var(--ok)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Guess ε, step back</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 6–7</text></g></a>
       <a href="#s8"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="68" y="62" font-size="12" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)">"7" →</text><path d="M58 72Q68 66 74 72L64 88" fill="none" stroke="var(--ink)" stroke-width="2.4"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Conditions, guidance</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 8</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m15-arrow)"/><path d="M304 85H318" marker-end="url(#m15-arrow)"/><path d="M456 85H470" marker-end="url(#m15-arrow)"/><path d="M608 85H622" marker-end="url(#m15-arrow)"/></g>
-      <a href="#s9"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">AI ethics and how to keep learning (reading papers)</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 9</text></a>
+      <a href="#s9"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="260" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ AI ethics and how to keep learning (reading papers)</text><text x="260" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 9</text></a>
+      <a href="#s10"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab lab</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 10</text></a>
     </svg>
   </div>
 </header>
@@ -39,7 +47,16 @@
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>A classifier answers "what is this?". What does it take to answer "make me a plausible new one"?</p></div>
   <div class="eq" data-tex="\text{learn}: \; \Cb{p_\theta(x)} \approx p_{\text{data}}(x) \qquad \text{generate}: \; \Co{x_{\text{new}}} \sim \Cb{p_\theta}"></div>
   <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="p_{\theta}">p_θ</span></b> the distribution the model learned</li><li><b>θ</b> all the model's parameters (weights, biases); not the angle θ of chapter 1</li><li><b><span class="mi" data-tex="p_{\text{data}}">p_data</span></b> the distribution of the real data</li><li class="c-miss"><b><span class="mi" data-tex="x_{\mathrm{new}}">x_new</span></b> a new sample drawn from it</li><li><b>∼</b> "is drawn from": <span class="mi" data-tex="x_{\mathrm{new}} \sim p_\theta">x_new ∼ p_θ</span> means <span class="mi" data-tex="x_{\mathrm{new}}">x_new</span> is drawn from <span class="mi" data-tex="p_\theta">p_θ</span></li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Generative model = a model that learns the distribution the data came from and draws new samples from it.</li>
+    <li>Example (figure below): once we have learned that heights follow a normal distribution with mean 170 cm and standard deviation 7 cm, we can draw the heights of 20 new people from it.</li>
+    <li>Pictures have many numbers (one MNIST image = 28 × 28 = 784 cells). A distribution over 784 cells cannot be written as a formula, so a network learns how to draw from it (table below).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press <b>Draw 20 again</b> a few times: each press gives 20 different people (orange dots), but all are plausible heights inside the blue curve.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b1draw">Draw 20 again</button></div>
     <canvas id="cv1" aria-label="A height distribution and 20 people drawn from it"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
@@ -67,8 +84,41 @@
   </dl></div>
   <div class="eq" data-tex="\min_{\Co{G}} \max_{\Cb{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}\big[\log \Cb{D}(x)\big] + \mathbb{E}_{z}\big[\log\big(1 - \Cb{D}(\Co{G}(z))\big)\big]"></div>
   <ul class="legend"><li><b><span class="mi" data-tex="\mathbb{E}_{x \sim p}[f(x)]">𝔼_{x∼p}[f(x)]</span></b> draw many x from p and average f(x) (the expected value); <span class="mi" data-tex="\mathbb{E}_{z}">𝔼_z</span> averages over many drawn z</li><li><b><span class="mi" data-tex="\mathcal{N}(\mu, \sigma^2)">𝒩(μ, σ²)</span></b> the normal distribution with mean μ and variance σ²; <span class="mi" data-tex="\mathcal{N}(2, 0.5^2)">𝒩(2, 0.5²)</span> in the results below has mean 2 and standard deviation 0.5</li></ul>
-  <p class="say">In words: <span class="mi" data-tex="\log D(x)">log D(x)</span> is largest when D(x) = 1, and <span class="mi" data-tex="\log\big(1 - D(G(z))\big)">log(1 − D(G(z)))</span> is largest when D(G(z)) = 0. So D, which takes the max, learns to output 1 for real and 0 for fake (chapter 6's BCE with a minus sign: real label 1, fake label 0). G, which takes the min, learns to make D output 1 for its fakes too. One step each, in turns. Ideally, at the very end, G's distribution = the data distribution and D(x) = 0.5 (it cannot tell).</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li><span class="mi" data-tex="\log D(x)">log D(x)</span> is largest when D(x) = 1, and <span class="mi" data-tex="\log\big(1 - D(G(z))\big)">log(1 − D(G(z)))</span> is largest when D(G(z)) = 0.</li>
+    <li>So D, which takes the max, learns to output 1 for real and 0 for fake (chapter 6's BCE with a minus sign: real label 1, fake label 0). D loss = that BCE = the mean of −[log D(real) + log(1 − D(fake))].</li>
+    <li>G, which takes the min, learns to make D output 1 for its fakes too. D and G are updated in turns, one step each.</li>
+    <li>In real code (the two figures below and the lab in section 10) G lowers G loss = the mean of −log D(G(z)). Early on, when D(G(z)) ≈ 0, log(1 − D(G(z))) gives only a small gradient and G learns poorly. The push goes the same way (towards D outputting 1 for fakes).</li>
+    <li>Ideally, at the very end, G's distribution = the data distribution and D(x) = 0.5 (it cannot tell). Then D loss = −(log 0.5 + log 0.5) = 2 log 2 ≈ 1.386 and G loss = −log 0.5 = log 2 ≈ 0.693.</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Dark dots = 200 real data points (a tilted ellipse). Orange dots = 200 made by G. This G is the smallest possible one: it moves 2-D noise z to G(z) = A z + b (A and b are learned). The 200 z are fixed.</li><li>Background colour = D(x): blue = D says 'real' (towards 1), orange = 'fake' (towards 0), white = 0.5. This D is a small logistic regression whose boundary can be an ellipse.</li><li>Arrows = the direction G pushes a point (where D(x) rises). Right = mean D(real) and mean D(fake).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>D: 5 steps</b>: train D alone 5 times. The background turns blue on the real side and orange on the fake side (mean D(real) 0.83, mean D(fake) 0.10).</li>
+        <li><b>G: 1 step</b>: train G alone once. The orange points move along the arrows towards the real side.</li>
+        <li><b>▶ Play 150 rounds</b>: 5 D steps + 1 G step, 150 times. Midway (rounds 20–40) the orange cloud sits on the real centre but is too narrow. At the end the clouds overlap and the background is white (D ≈ 0.5).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2gd">D: 5 steps</button>
+      <button type="button" id="b2gg">G: 1 step</button>
+      <button type="button" id="b2gplay">▶ Play 150 rounds</button>
+      <button type="button" id="b2greset">Start over</button>
+    </div>
+    <canvas id="cv2g" aria-label="The 2-D GAN game: D(x) as background colour, real points and G's points, and a plot of mean D(real) and D(fake)"></canvas>
+    <div class="read" id="r2g" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Play</b> (one peak): a 1-D GAN trained in PyTorch. The orange histogram moves onto the grey real distribution, and the blue D(x) flattens near 0.5.</li>
+        <li>Switch to <b>two peaks</b> and set the training step to 100: almost everything G makes sits in the −2 peak. By step 3000 both peaks are covered.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g2d"><span>real data</span><button type="button" data-v="one" aria-pressed="true">one peak</button><button type="button" data-v="two" aria-pressed="false">two peaks</button></div>
       <label>training step <input type="range" id="i2s" min="0" max="30" step="1" value="0"><output id="o2s"></output></label>
@@ -81,16 +131,54 @@
     <p class="h">RESULTS: 1-D GAN, G (1-16-16-1), D (1-32-32-1), 3000 steps (PyTorch)</p>
     <p>The real two-peak data: half in a peak at −2 and half at 2, each with standard deviation 0.4. Total variance = 2² + 0.4² = 4.16 (the peak centres sit 2 away from the mean 0, plus the spread inside each peak), so the standard deviation = √4.16 ≈ 2.04.</p>
     <div class="eq" data-tex="\begin{aligned} \text{one peak } \mathcal{N}(2, 0.5^2)&: \; G \text{ mean } \Cg{1.89}, \ \text{SD } \Cg{0.43}, \ D \approx 0.50 \text{ to } 0.56 \\ \text{two peaks } (\pm 2)&: \; \text{both peaks covered (mean } 0.07, \text{ SD } 1.92 \text{; real } 0, 2.04) \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> With one peak, after 3000 steps D is almost flat at 0.50–0.56 where the data is: it can no longer tell. Two peaks are harder: at step 100, 97% of what G made sat on the −2 side (left of 0). A G that makes only part of the data (one peak) like this is called mode collapse. Here it was brief: from about step 300 the samples spread over both peaks, and by step 3000 both peaks were covered (with lumpy shapes). If G stays stuck on one peak, training has failed.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One peak: after 3000 steps D is almost flat at 0.50–0.56 where the data is. It can no longer tell.</li>
+      <li>Two peaks are harder: at step 100, 97% of what G made sat on the −2 side (left of 0).</li>
+      <li>A G that makes only part of the data (one peak) like this is called mode collapse. Here it was brief: from about step 300 the samples spread over both peaks, and by step 3000 both peaks were covered (with lumpy shapes).</li>
+      <li>If G stays stuck on one peak, training has failed.</li>
+    </ul></div>
   </div>
-  <p class="key"><b>One line to remember.</b> GAN = G tries to fool, D tries to catch. Through the contest G's distribution comes to resemble the data's.</p>
+  <p class="key"><b>One line to remember.</b> GAN = G tries to fool, D tries to catch. Through the contest G's distribution comes to resemble the data's, and D(x) goes to 0.5.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="Image GANs"><span class="no">3</span>Linear and CNN GANs (MNIST, FMNIST, CIFAR)</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does it work for pictures? What changes when G and D are FFNs versus CNNs?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>The G of a CNN GAN makes the picture larger: z (64 numbers) → a small 7×7 feature map → 14×14 → a 28×28 picture.</li>
+    <li>The layer that enlarges = transpose conv: the reverse of a stride-2 conv, it doubles the width and height (14×14 → 28×28).</li>
+    <li>D is an ordinary CNN: convs shrink 28 → 14 → 7, and at the end one "probability of real".</li>
+  </ul></div>
   <div class="stage">
+    <svg viewBox="0 0 480 272" role="img" aria-label="Structure of a CNN GAN: G grows 64 numbers z to 7×7, 14×14 and 28×28; D shrinks a 28×28 picture to 14×14 and 7×7 and outputs one probability" style="font-family: var(--sans); display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto;">
+      <defs><marker id="m15-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="12" y="16" font-size="12" font-weight="700" fill="var(--miss)">G: makes the picture larger</text>
+      <text x="12" y="146" font-size="12" font-weight="700" fill="var(--sig)">D: makes the picture smaller</text>
+      <g font-size="10.5" text-anchor="middle" fill="var(--ink)">
+        <rect x="16" y="30" width="12" height="56" fill="var(--surface)" stroke="var(--miss)"/><text x="22" y="106">z 64</text>
+        <rect x="68" y="44" width="28" height="28" fill="var(--surface)" stroke="var(--miss)"/><text x="82" y="106">128×7²</text>
+        <rect x="164" y="36" width="44" height="44" fill="var(--surface)" stroke="var(--miss)"/><text x="186" y="106">64×14²</text>
+        <rect x="276" y="26" width="64" height="64" fill="var(--sigwash)" stroke="var(--miss)"/><text x="308" y="106">1×28² picture</text>
+        <rect x="16" y="156" width="64" height="64" fill="var(--sigwash)" stroke="var(--sig)"/><text x="48" y="238">1×28² picture</text>
+        <rect x="132" y="166" width="44" height="44" fill="var(--surface)" stroke="var(--sig)"/><text x="154" y="238">14×14</text>
+        <rect x="232" y="174" width="28" height="28" fill="var(--surface)" stroke="var(--sig)"/><text x="246" y="238">7×7</text>
+        <circle cx="322" cy="188" r="13" fill="var(--surface)" stroke="var(--sig)"/><text x="322" y="192" font-weight="700" fill="var(--sig)">1</text><text x="322" y="238">probability</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="1.4" fill="none"><path d="M32 58H64" marker-end="url(#m15-a3)"/><path d="M100 58H160" marker-end="url(#m15-a3)"/><path d="M212 58H272" marker-end="url(#m15-a3)"/><path d="M344 58H380" marker-end="url(#m15-a3)"/><path d="M84 188H128" marker-end="url(#m15-a3)"/><path d="M180 188H228" marker-end="url(#m15-a3)"/><path d="M264 188H305" marker-end="url(#m15-a3)"/></g>
+      <g font-size="9.5" text-anchor="middle" fill="var(--muted)"><text x="48" y="52">FFN</text><text x="130" y="34">transpose</text><text x="130" y="46">conv ×2</text><text x="242" y="34">transpose</text><text x="242" y="46">conv ×2</text><text x="106" y="180">conv ÷2</text><text x="204" y="180">conv ÷2</text></g>
+      <text x="386" y="62" font-size="10.5" fill="var(--muted)">goes into D</text>
+      <text x="240" y="264" font-size="10.5" text-anchor="middle" fill="var(--muted)">MNIST/FMNIST CNN GAN. ×2 = width and height doubled, ÷2 = halved (stride 2)</text>
+    </svg>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Switch between <b>MNIST linear</b> and <b>MNIST CNN</b>: the same digits, but the linear one keeps speckle noise in the background.</li>
+        <li><b>epoch 1</b> → the last epoch: the same 64 z are used, so the picture in each spot gets clearer.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g3m"><span>model</span><button type="button" data-v="mnist_lin" aria-pressed="false">MNIST linear</button><button type="button" data-v="mnist_cnn" aria-pressed="true">MNIST CNN</button><button type="button" data-v="fmnist_cnn" aria-pressed="false">FMNIST CNN</button><button type="button" data-v="cifar_cnn" aria-pressed="false">CIFAR10 CNN</button></div>
       <div class="seg" id="g3e"><span>when</span><button type="button" data-v="0" aria-pressed="false">epoch 1</button><button type="button" data-v="1" aria-pressed="false">epoch 3</button><button type="button" data-v="2" aria-pressed="true">epoch 10</button></div>
@@ -108,9 +196,14 @@
   </table></div>
   <div class="calc">
     <p class="h">OBSERVATIONS</p>
-    <div class="mean"><b>→ Meaning.</b> The linear GAN (an FFN: nn.Linear layers with activations between them) still has speckle noise in the background after 20 epochs: an FFN generator does not know that neighbouring pixels should be alike. At epoch 5 many look-alike digits (9s and 3s) appear: a little mode collapse. The CNN GAN draws smooth strokes and a good mix of digits by epoch 10. FMNIST shirts, shoes, trousers and bags are recognisable. CIFAR10 after 15 epochs has photo-like colours and blobs, but the objects are hard to make out: the limit of a small GAN and short training.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The linear GAN (an FFN: nn.Linear layers with activations between them) still has speckle noise in the background after 20 epochs: an FFN generator does not know that neighbouring pixels should be alike.</li>
+      <li>At epoch 5 the linear GAN makes many look-alike digits (9s and 3s): a little mode collapse.</li>
+      <li>The CNN GAN draws smooth strokes and a good mix of digits by epoch 10. FMNIST shirts, shoes, trousers and bags are recognisable.</li>
+      <li>CIFAR10 after 15 epochs has photo-like colours and blobs, but the objects are hard to make out: the limit of a small GAN and short training.</li>
+    </ul></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Image GANs use transpose convs in G (chapter 11, section 4) and convs in D. G and D keep changing in response to each other, so training wobbles easily (it is unstable).</p>
+  <p class="key"><b>One line to remember.</b> Image GANs use transpose convs (layers that enlarge the picture) in G and convs in D. G and D keep changing in response to each other, so training wobbles easily (it is unstable). <span class="advref">The detailed arithmetic of transpose conv is in chapter 11, section 4 (Advanced).</span></p>
 </section>
 
 <!-- 4 -->
@@ -118,15 +211,49 @@
   <h2 data-short="Diffusion idea"><span class="no">4</span>The idea of diffusion: add noise, then undo it</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Turning a picture into noise is easy. What if a network could learn the reverse, turning noise into a picture?</p></div>
   <div class="eq" data-tex="\Co{x_t} = \Cb{\sqrt{\bar\alpha_t}} \, x_0 + \Cr{\sqrt{1 - \bar\alpha_t}} \, \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I)"></div>
-  <ul class="legend"><li><b>x₀</b> the original picture. In this chapter pixel values are rescaled to −1 (black) to 1 (white), to match the range of zero-mean noise</li><li><b>t, T</b> t = the number of noise steps taken (0 to T), T = 1000 in total</li><li class="c-miss"><b><span class="mi" data-tex="x_t">x_t</span></b> the picture after t steps</li><li class="c-sig"><b><span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span></b> the picture's share (1 → 0)</li><li class="c-fa"><b><span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span></b> the noise's share (0 → 1)</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> a number computed from <span class="mi" data-tex="\beta_t">β_t</span> in section 5; here we borrow section 5's values</li><li><b><span class="mi" data-tex="\varepsilon \sim \mathcal{N}(0, I)">ε ∼ 𝒩(0, I)</span></b> noise the same size as the picture, drawn separately for each pixel (that is what I means) with mean 0 and standard deviation 1</li></ul>
+  <ul class="legend"><li><b>x₀</b> the original picture. In this chapter pixel values are rescaled to −1 (black) to 1 (white), to match the range of zero-mean noise</li><li><b>t, T</b> t = the number of noise steps taken (0 to T), T = 1000 in total</li><li class="c-miss"><b><span class="mi" data-tex="x_t">x_t</span></b> the picture after t steps</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> (alpha bar) the share of the original picture left after t steps. It is 1 at t = 0 and falls as t grows, to almost 0 at t = 1000. <span class="advref">The rule that computes this share from the noise added at each step is in section 5 (Advanced).</span></li><li class="c-sig"><b><span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span></b> the factor on the original picture (1 → 0)</li><li class="c-fa"><b><span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span></b> the factor on the noise (0 → 1)</li><li><b><span class="mi" data-tex="\varepsilon \sim \mathcal{N}(0, I)">ε ∼ 𝒩(0, I)</span></b> noise the same size as the picture, drawn separately for each pixel (that is what I means) with mean 0 and standard deviation 1</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li><span class="mi" data-tex="x_t">x_t</span> = a mix of the original picture x₀ and the noise ε. Only the mixing ratio changes with t.</li>
+    <li>This chapter's values: <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> ≈ 0.897, <span class="mi" data-tex="\bar\alpha_{250}">ᾱ₂₅₀</span> ≈ 0.524, <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786, <span class="mi" data-tex="\bar\alpha_{1000}">ᾱ₁₀₀₀</span> ≈ 0.00004.</li>
+    <li>Picture → noise (forward) is computed directly with this one formula. There is no learning.</li>
+    <li>Noise → picture (reverse) is what a network learns (sections 6–7).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one white pixel x₀ = 1, drawn noise ε = −0.5</p>
-    <p>Borrow section 5's values <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> ≈ 0.897 and <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786 and compute at t = 100 and t = 500.</p>
+    <p>Put in this chapter's values <span class="mi" data-tex="\bar\alpha_{100}">ᾱ₁₀₀</span> ≈ 0.897 and <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786 and compute at t = 100 and t = 500.</p>
     <div class="eq" data-tex="\begin{aligned} t = 100: \; x_{100} &\approx \sqrt{0.897} \times 1 + \sqrt{1 - 0.897} \times (-0.5) \\ &\approx 0.947 - 0.321 \times 0.5 \approx \Co{0.787} \end{aligned}"></div>
     <div class="eq" data-tex="\begin{aligned} t = 500: \; x_{500} &\approx \sqrt{0.0786} \times 1 + \sqrt{1 - 0.0786} \times (-0.5) \\ &\approx 0.280 - 0.960 \times 0.5 \approx \Co{-0.200} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> At t = 100 the original value 1 still shows as 0.79, but at t = 500 the result is −0.20 and the noise dominates. The two shares squared always add to 1 (<span class="mi" data-tex="\bar\alpha_t + (1 - \bar\alpha_t) = 1">ᾱ_t + (1 − ᾱ_t) = 1</span>; e.g. 0.947² + 0.321² ≈ 1): only the mixing ratio changes. So at t = 1000, <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}} \approx 0">√ᾱ₁₀₀₀ ≈ 0</span> and <span class="mi" data-tex="\sqrt{1 - \bar\alpha_{1000}} \approx 1">√(1 − ᾱ₁₀₀₀) ≈ 1</span>, giving x₁₀₀₀ ≈ ε, almost pure 𝒩(0, I) noise. This is why section 7 starts from 𝒩(0, I).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>At t = 100 the original value 1 still shows as 0.79. At t = 500 the result is −0.20 and the noise dominates.</li>
+      <li>The two shares squared always add to 1 (<span class="mi" data-tex="\bar\alpha_t + (1 - \bar\alpha_t) = 1">ᾱ_t + (1 − ᾱ_t) = 1</span>; e.g. 0.947² + 0.321² ≈ 1): only the mixing ratio changes.</li>
+      <li>At t = 1000, <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}} \approx 0">√ᾱ₁₀₀₀ ≈ 0</span> and <span class="mi" data-tex="\sqrt{1 - \bar\alpha_{1000}} \approx 1">√(1 − ᾱ₁₀₀₀) ≈ 1</span>, so x₁₀₀₀ ≈ ε, almost pure 𝒩(0, I) noise. This is why section 7 starts from 𝒩(0, I).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move the <b>t</b> slider from 0 to 1000: the orange dot <span class="mi" data-tex="x_t">x_t</span> moves from x₀ = 1 (blue dashes) to ε (red dashes).</li>
+        <li>t = 100 and t = 500: the 0.787 and −0.200 of the example above. The bar below shows the share of the picture left, <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>, and the noise share, <span class="mi" data-tex="1-\bar\alpha_t">1 − ᾱ_t</span> (sum = 1).</li>
+        <li><b>Draw another ε</b>: whatever the noise, x_t is 1 at t = 0 and almost ε at t = 1000.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>t <input type="range" id="i4p" min="0" max="1000" step="10" value="100"><output id="o4p"></output></label>
+      <button type="button" id="b4pnew">Draw another ε</button>
+      <button type="button" id="b4preset">Back to the example (ε = −0.5)</button>
+    </div>
+    <canvas id="cv4p" aria-label="Mixing noise into one pixel: x_t against t, the two parts on a number line, and the share bar"></canvas>
+    <div class="read" id="r4p" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>The <b>t</b> slider: the same formula on all 784 cells of a real digit. At t = 250 the digit still shows; at t = 750 it is almost noise.</li>
+        <li><b>Other digit</b>: whatever the picture, at t = 1000 they all become the same kind of noise.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>t <input type="range" id="i4t" min="0" max="1000" step="10" value="250"><output id="o4t"></output></label>
       <button type="button" id="b4next">Other digit</button>
@@ -136,6 +263,10 @@
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Play</b>: 800 points in a spiral spread into one blob of noise (blue), then the trained network brings fresh noise back into the spiral shape (orange). <b>One step</b> shows them one at a time.</li></ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b4bplay">Play (spread out → come back)</button>
       <button type="button" id="b4bstep">One step</button>
@@ -153,21 +284,36 @@
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much noise is added per step? How much is left after 1000 steps?</p></div>
   <div class="eq" data-tex="q(x_t \mid x_{t-1}) = \mathcal{N}\!\big(\sqrt{1 - \Cr{\beta_t}}\, x_{t-1},\; \Cr{\beta_t} I\big), \qquad \Cb{\bar\alpha_t} = \prod_{s=1}^{t} (1 - \Cr{\beta_s})"></div>
   <ul class="legend"><li><b><span class="mi" data-tex="q(x_t \mid x_{t-1})">q(x_t | x_{t−1})</span></b> the distribution of <span class="mi" data-tex="x_t">x_t</span> given <span class="mi" data-tex="x_{t-1}">x_{t−1}</span>; q is the fixed noise-adding process (not a network)</li><li class="c-fa"><b><span class="mi" data-tex="\beta_t">β_t</span></b> the variance of the noise added at step t (<span class="mi" data-tex="\beta_t I">β_t I</span>: variance <span class="mi" data-tex="\beta_t">β_t</span> for each pixel separately)</li><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span></li><li class="c-sig"><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> the product of <span class="mi" data-tex="\alpha_s">α_s</span> from 1 to t</li></ul>
-  <p class="say">In words: one step is <span class="mi" data-tex="x_t = \sqrt{\alpha_t}\, x_{t-1} + \sqrt{\beta_t}\, \varepsilon">x_t = √α_t·x_{t−1} + √β_t·ε</span>. Shrink a little, add a little noise.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>One step: <span class="mi" data-tex="x_t = \sqrt{\alpha_t}\, x_{t-1} + \sqrt{\beta_t}\, \varepsilon">x_t = √α_t·x_{t−1} + √β_t·ε</span>. Shrink a little, add a little noise.</li>
+    <li>The per-step factors multiply into the single number <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> (checked below). So the formula of section 4 jumps from x₀ to <span class="mi" data-tex="x_t">x_t</span> in one go.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: T = 1000, β rising linearly from 0.0001 to 0.02 (the DDPM setting)</p>
     <p>DDPM (denoising diffusion probabilistic model, Ho et al. 2020): diffusion that guesses the noise and steps back one step at a time, as in sections 6–7.</p>
     <div class="eq" data-tex="\begin{gathered} \bar\alpha_{100} \approx 0.897, \quad \bar\alpha_{250} \approx 0.524, \quad \bar\alpha_{500} \approx \Co{0.0786} \\ \bar\alpha_{750} \approx 0.0034, \quad \bar\alpha_{1000} \approx \Cr{4.0 \times 10^{-5}} \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> At t = 500 the picture's share is only √0.0786 ≈ 0.28; at 1000 it is <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}}">√ᾱ₁₀₀₀</span> ≈ 0.006, practically pure noise. Because the per-step factors multiply into the single number <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>, one can jump from x₀ straight to <span class="mi" data-tex="x_t">x_t</span> (the formula of section 4, checked below): training never has to walk all 1000 steps.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>At t = 500 the picture's share is only √0.0786 ≈ 0.28; at 1000 it is <span class="mi" data-tex="\sqrt{\bar\alpha_{1000}}">√ᾱ₁₀₀₀</span> ≈ 0.006, practically pure noise.</li>
+      <li>Because <span class="mi" data-tex="x_t">x_t</span> can be made from x₀ in one jump, training never has to walk all 1000 steps.</li>
+    </ul></div>
   </div>
   <div class="calc">
     <p class="h">CHECK: why two steps become one jump</p>
     <div class="eq" data-tex="\begin{aligned} x_1 &= \sqrt{\alpha_1}\, x_0 + \sqrt{\beta_1}\, \varepsilon_1 && \text{one step } (t = 1) \\ x_2 &= \sqrt{\alpha_2}\, x_1 + \sqrt{\beta_2}\, \varepsilon_2 && \text{one step } (t = 2) \\ &= \sqrt{\alpha_2 \alpha_1}\, x_0 + \big( \sqrt{\alpha_2 \beta_1}\, \varepsilon_1 + \sqrt{\beta_2}\, \varepsilon_2 \big) && \text{put in } x_1 \end{aligned}"></div>
     <p>ε₁ and ε₂ are separately drawn noises (variance 1). Adding separately drawn normal noises adds their variances. The variance inside the brackets, with β = 1 − α:</p>
     <div class="eq" data-tex="\alpha_2 \beta_1 + \beta_2 = \alpha_2 (1 - \alpha_1) + (1 - \alpha_2) = 1 - \alpha_1 \alpha_2"></div>
-    <div class="mean"><b>→ Meaning.</b> The brackets have the same distribution as a single noise <span class="mi" data-tex="\sqrt{1 - \alpha_1 \alpha_2}\, \varepsilon">√(1 − α₁α₂)·ε</span>. So <span class="mi" data-tex="x_2 = \sqrt{\bar\alpha_2}\, x_0 + \sqrt{1 - \bar\alpha_2}\, \varepsilon">x₂ = √ᾱ₂·x₀ + √(1 − ᾱ₂)·ε</span> (<span class="mi" data-tex="\bar\alpha_2 = \alpha_1 \alpha_2">ᾱ₂ = α₁α₂</span>): the formula of section 4. More steps continue the same way.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The brackets have the same distribution as a single noise <span class="mi" data-tex="\sqrt{1 - \alpha_1 \alpha_2}\, \varepsilon">√(1 − α₁α₂)·ε</span>.</li>
+      <li>So <span class="mi" data-tex="x_2 = \sqrt{\bar\alpha_2}\, x_0 + \sqrt{1 - \bar\alpha_2}\, \varepsilon">x₂ = √ᾱ₂·x₀ + √(1 − ᾱ₂)·ε</span> (<span class="mi" data-tex="\bar\alpha_2 = \alpha_1 \alpha_2">ᾱ₂ = α₁α₂</span>): the formula of section 4. More steps continue the same way.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv5" aria-label="Noise-schedule plots: β_t, ᾱ_t, √ᾱ_t, √(1−ᾱ_t)"></canvas></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Grey dots = <span class="mi" data-tex="\beta_t">β_t</span> divided by 0.02: it rises in a straight line. Green dashes = <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>, blue = <span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span>, red = <span class="mi" data-tex="\sqrt{1-\bar\alpha_t}">√(1−ᾱ_t)</span>.</li><li>Vertical dashes = the value of the t slider of section 4's digit figure; it follows the slider.</li></ul>
+    </div>
+    <canvas id="cv5" aria-label="Noise-schedule plots: β_t, ᾱ_t, √ᾱ_t, √(1−ᾱ_t)"></canvas>
+  </div>
   <p class="key"><b>One line to remember.</b> The per-step noise <span class="mi" data-tex="\beta_t">β_t</span> is small; the accumulated <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> goes from 1 to 0. <span class="mi" data-tex="x_t">x_t</span> can be made from x₀ in one jump.</p>
 </section>
 
@@ -176,14 +322,41 @@
   <h2 data-short="DDPM loss"><span class="no">6</span>The denoising network and its training (DDPM loss)</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What does the network learn to predict?</p></div>
   <div class="eq" data-tex="L = \mathbb{E}_{x_0,\, t,\, \varepsilon} \Big\| \, \Cr{\varepsilon} - \Cb{\varepsilon_\theta}\big( \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \Cr{\varepsilon},\; t \big) \Big\|^2"></div>
-  <p class="say">In words: pick any picture x₀ and any time t, mix in noise ε to make <span class="mi" data-tex="x_t">x_t</span>. The network <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> looks at <span class="mi" data-tex="x_t">x_t</span> and t and guesses "what noise was mixed in". The same idea as chapter 10's denoising autoencoder, done for every noise level.</p>
+  <ul class="legend"><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> the noise the network (parameters θ) guesses from <span class="mi" data-tex="x_t">x_t</span> and t</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> section 4's 'share of the original picture left' (0.0786 at t = 500)</li><li><b>‖·‖²</b> the squared differences added over all cells</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Pick any picture x₀ and any time t, and mix in noise ε to make <span class="mi" data-tex="x_t">x_t</span> (the formula of section 4).</li>
+    <li>The network <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> looks at <span class="mi" data-tex="x_t">x_t</span> and t and guesses "what noise was mixed in".</li>
+    <li>Loss = the squared difference between the guessed and the real noise (MSE). So it is a regression.</li>
+    <li>The same idea as chapter 10's denoising autoencoder, done for every noise level (t = 1 to 1000).</li>
+  </ol></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: a 2-pixel picture x₀ = (1, −1), t = 500 (<span class="mi" data-tex="\sqrt{\bar\alpha_{500}}">√ᾱ₅₀₀</span> ≈ 0.280, <span class="mi" data-tex="\sqrt{1-\bar\alpha_{500}}">√(1−ᾱ₅₀₀)</span> ≈ 0.960)</p>
-    <p>Draw noise ε = (0.3, −1.2) and mix it in.</p>
+    <p class="h">WORKED EXAMPLE: a 2-pixel picture x₀ = (1, −1), t = 500</p>
+    <p>At t = 500 the share of the original picture left is <span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786 (section 4), so <span class="mi" data-tex="\sqrt{\bar\alpha_{500}}">√ᾱ₅₀₀</span> ≈ 0.280 and <span class="mi" data-tex="\sqrt{1-\bar\alpha_{500}}">√(1−ᾱ₅₀₀)</span> ≈ 0.960. Draw noise ε = (0.3, −1.2) and mix it in.</p>
     <div class="eq" data-tex="\begin{aligned} x_{500} &\approx 0.280 \times (1,\ -1) + 0.960 \times (\Cr{0.3},\ \Cr{-1.2}) \\ &= (0.280 + 0.288,\ -0.280 - 1.152) = (0.568,\ -1.432) \end{aligned}"></div>
     <p>Say the network looks at x₅₀₀ and t = 500 and guesses the noise as <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> = (0.5, −1.0). Square the difference in each pixel.</p>
     <div class="eq" data-tex="\begin{aligned} \big\| \Cr{\varepsilon} - \Cb{\varepsilon_\theta} \big\|^2 &= (0.3 - 0.5)^2 + \big(-1.2 - (-1.0)\big)^2 = 0.04 + 0.04 = 0.08 \\ \text{mse\_loss} &= 0.08 \div 2 = 0.04 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The network predicts the mixed-in noise, not x₀. That gives the same thing: knowing ε, one gets back <span class="mi" data-tex="x_0 = \big(x_t - \sqrt{1-\bar\alpha_t}\,\varepsilon\big) / \sqrt{\bar\alpha_t}">x₀ = (x_t − √(1−ᾱ_t)·ε)/√ᾱ_t</span> (e.g. (0.568 − 0.960 × 0.3)/0.280 = 1.0). The formula's ‖·‖² is a sum over pixels, while F.mse_loss in the code below is the mean, so with 2 pixels it is half: a different size, the same thing being minimised.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The network predicts the mixed-in noise, not x₀. That gives the same thing: knowing ε, one gets back <span class="mi" data-tex="x_0 = \big(x_t - \sqrt{1-\bar\alpha_t}\,\varepsilon\big) / \sqrt{\bar\alpha_t}">x₀ = (x_t − √(1−ᾱ_t)·ε)/√ᾱ_t</span> (e.g. (0.568 − 0.960 × 0.3)/0.280 = 1.0).</li>
+      <li>The formula's ‖·‖² is a sum over pixels, while F.mse_loss in the code below is the mean, so with 2 pixels it is half: a different size, the same thing being minimised.</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>One-pixel pictures: x₀ = +1 (white, blue dots) or −1 (black, red dots), half each. 300 training examples (x₀, ε) stay fixed; only t changes.</li><li>Left: across = <span class="mi" data-tex="x_t">x_t</span>, what the network sees; up = ε, what it must guess. Green curve = the mean of ε at that <span class="mi" data-tex="x_t">x_t</span> = the guess with the smallest MSE (a network trained to the end becomes this curve).</li><li>Right: the MSE of the green curve at each t. Dashes = always guessing ε̂ = 0 (≈ 1).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>t = 10</b>: the points split into two lines. <span class="mi" data-tex="x_t">x_t</span> alone tells x₀, so ε is guessed almost exactly (MSE ≈ 0).</li>
+        <li><b>t = 1000</b>: the points form one line, ε ≈ <span class="mi" data-tex="x_t">x_t</span>. Almost nothing of the picture is left, so this is easy too.</li>
+        <li><b>t near 250</b>: the two lines overlap and for many points x₀ cannot be known. The MSE is largest (on these 300, t ≈ 220, MSE 0.40).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>t <input type="range" id="i6r" min="10" max="1000" step="10" value="250"><output id="o6r"></output></label>
+      <button type="button" id="b6rnew">Another 300</button>
+    </div>
+    <canvas id="cv6r" aria-label="Guessing ε from x_t as a regression: 300 training examples, the best-guess curve, and the MSE against t"></canvas>
+    <div class="read" id="r6r" aria-live="polite"></div>
   </div>
   <div class="stage">
     <svg viewBox="0 0 700 200" role="img" aria-label="This chapter's U-Net: down from 28 to 14 and 7, back up to 28, joining equal sizes" style="font-family: var(--sans); width: 100%; height: auto;">
@@ -211,7 +384,11 @@ a = abar[t].view(-1, 1, 1, 1)                 # one ᾱ per picture: (B,) → (B
 xt = a.sqrt() * x0 + (1 - a).sqrt() * eps
 loss = F.mse_loss(unet(xt, t, c), eps)        # guess the noise
 opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
-  <p class="say">This chapter's U-Net: 575,169 parameters, 60,000 MNIST images, 12 epochs. t goes in as a sine vector, the same as chapter 14's positional encoding. c is the digit class (used in section 8; without a condition it is an 'empty class').</p>
+  <div class="say"><p class="tag">THIS CHAPTER'S U-NET</p><ul class="plain">
+    <li>575,169 parameters, trained for 12 epochs on 60,000 MNIST images.</li>
+    <li>t goes in as a sine vector, the same as chapter 14's positional encoding.</li>
+    <li>c is the digit class (used in section 8; without a condition it is an 'empty class').</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> DDPM training = regression (MSE) on the mixed-in noise ε. The structure is a U-Net that shrinks and grows.</p>
 </section>
 
@@ -220,8 +397,12 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
   <h2 data-short="Sampling"><span class="no">7</span>Sampling: from noise to an image</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With a trained <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>, how is a new picture made?</p></div>
   <div class="eq" data-tex="\begin{gathered} x_T \sim \mathcal{N}(0, I), \qquad t = T, \dots, 1 \\ \Co{x_{t-1}} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar\alpha_t}} \, \Cb{\varepsilon_\theta(x_t, t)} \right) + \sqrt{\beta_t}\, z \end{gathered}"></div>
-  <ul class="legend"><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span> (section 5; α without the bar; <span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span> is α multiplied from 1 to t)</li><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> the noise the network guesses</li><li><b>z</b> fresh noise drawn at each step, 𝒩(0, I) (not the GAN's z of section 2)</li></ul>
-  <p class="say">In words: start from pure noise; 1000 times, subtract a little of the noise the network guesses and add a little fresh noise (z). The last step adds no z. The three parts of the formula:</p>
+  <ul class="legend"><li><b><span class="mi" data-tex="\beta_t">β_t</span></b> the size (variance) of the noise added at step t. In this chapter it rises in a straight line from 0.0001 (t = 1) to 0.02 (t = 1000). E.g. β₅₀₀ ≈ 0.01004</li><li><b><span class="mi" data-tex="\alpha_t">α_t</span></b> = 1 − <span class="mi" data-tex="\beta_t">β_t</span> (α without the bar)</li><li><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b> section 4's 'share of the original picture left' (0.0786 at t = 500). <span class="advref">The rule linking each step's noise to this share is in section 5 (Advanced).</span></li><li class="c-sig"><b><span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span>(<span class="mi" data-tex="x_t">x_t</span>, t)</b> the noise the network guesses</li><li><b>z</b> fresh noise drawn at each step, 𝒩(0, I) (not the GAN's z of section 2)</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Start from pure noise <span class="mi" data-tex="x_T">x_T</span> (T = 1000).</li>
+    <li>At each step subtract a little of the noise the network guesses and add a little fresh noise (z). The last step (t = 1) adds no z.</li>
+    <li>Repeat this 1000 times, from t = 1000 down to 1, and a picture comes out.</li>
+  </ol></div>
   <ul class="legend"><li><b><span class="mi" data-tex="1/\sqrt{\alpha_t}">1/√α_t</span></b> undoes the shrinking by <span class="mi" data-tex="\sqrt{\alpha_t}">√α_t</span> in one forward step</li><li class="c-sig"><b><span class="mi" data-tex="\tfrac{\beta_t}{\sqrt{1-\bar\alpha_t}}\, \varepsilon_\theta">β_t/√(1−ᾱ_t)·ε_θ</span></b> the whole noise mixed into <span class="mi" data-tex="x_t">x_t</span>, <span class="mi" data-tex="\sqrt{1-\bar\alpha_t}\, \varepsilon_\theta">√(1−ᾱ_t)·ε_θ</span>, times <span class="mi" data-tex="\beta_t/(1-\bar\alpha_t)">β_t/(1−ᾱ_t)</span>: of the accumulated noise variance <span class="mi" data-tex="1 - \bar\alpha_t">1 − ᾱ_t</span>, only the fraction <span class="mi" data-tex="\beta_t">β_t</span> that this step added is removed (the exact derivation is in the DDPM paper)</li><li><b><span class="mi" data-tex="\sqrt{\beta_t}\, z">√β_t·z</span></b> shakes the value a little again, so the samples do not all collapse to one point and stay varied</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: take section 4's pixel one step back from t = 500</p>
@@ -229,9 +410,35 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
     <div class="eq" data-tex="\frac{\beta_{500}}{\sqrt{1 - \bar\alpha_{500}}} \approx \frac{0.01004}{0.9599} \approx 0.01046"></div>
     <p>Put everything into the formula.</p>
     <div class="eq" data-tex="\begin{aligned} x_{499} &\approx \frac{-0.1996 - 0.01046 \times (\Cb{-0.5})}{\sqrt{0.98996}} + \sqrt{0.01004} \times 0.1 \\[4pt] &\approx \frac{-0.1996 + 0.0052}{0.9950} + 0.1002 \times 0.1 \\[4pt] &\approx -0.1954 + 0.0100 = \Co{-0.1854} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> One step changes the value by only about 0.01. Repeating such small steps from t = 500 down to 1 removes the noise bit by bit and brings the value back towards a picture. If the network's guesses are off, those errors also build up a little at every step.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One step changes the value by only about 0.01.</li>
+      <li>Repeating such small steps from t = 500 down to 1 removes the noise bit by bit and brings the value back towards a picture.</li>
+      <li>If the network's guesses are off, those errors also build up a little at every step.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Section 6's one-pixel pictures (x₀ = +1 white or −1 black). The guess = section 6's green curve (taken as a network trained to the end).</li><li>400 samples step back 1000 times from noise (t = 1000, left) with the formula above. 30 of their paths are drawn: blue if the path ends at +1, red if at −1.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>▶ Play from the start</b>: at large t the paths wander; as t gets small each one settles on +1 or −1. All 400 end within 0.01 of ±1.</li>
+        <li><b>white 50%</b> → <b>white 80%</b>: when 80% of the data's pixels are white, the finished samples are mostly white too (with this seed 213 → 315 white out of 400).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7p"><span>data</span><button type="button" data-v="0.5" aria-pressed="true">white 50%</button><button type="button" data-v="0.8" aria-pressed="false">white 80%</button></div>
+      <button type="button" id="b7pplay">▶ Play from the start</button>
+      <button type="button" id="b7pnew">Draw again</button>
+    </div>
+    <canvas id="cv7p" aria-label="Sampling one-pixel pictures: 30 paths from noise to +1 or −1, and the share among the 400 finished samples"></canvas>
+    <div class="read" id="r7p" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Play from start</b>: snapshots of 16 MNIST digits stepped back 1000 times with the same formula by the trained U-Net. t = 1000 is noise, t = 0 is digits.</li></ol>
+    </div>
     <div class="ctl">
       <label>stage <input type="range" id="i7k" min="0" max="8" step="1" value="8"><output id="o7k"></output></label>
       <button type="button" id="b7play">Play from start</button>
@@ -248,12 +455,41 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we get it to draw what we ask for, like "a 7" or "a photo of a cat"?</p></div>
   <div class="eq" data-tex="\tilde\varepsilon = (1 + \Co{w})\, \varepsilon_\theta(x_t, t, \Cb{c}) - \Co{w}\, \varepsilon_\theta(x_t, t, \varnothing)"></div>
   <ul class="legend"><li><b><span class="mi" data-tex="\tilde\varepsilon">ε̃</span></b> the noise guess with guidance; it takes the place of <span class="mi" data-tex="\varepsilon_{\theta}">ε_θ</span> in section 7's formula</li><li class="c-sig"><b>c</b> condition (a digit, text)</li><li class="c-miss"><b>w</b> guidance scale: push the difference between with and without the condition w times further</li><li><b>∅</b> no condition (an 'empty class'). The class was dropped 10% of the time in training, so one network also learns the unconditioned guess. No separate classifier is needed, hence the name classifier-free guidance (CFG)</li></ul>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Train the network with a condition c (e.g. the digit "7") fed in as well, and it guesses the noise that fits that condition.</li>
+    <li>w = 0 uses the conditioned guess as it is. A larger w exaggerates the difference "with condition − without condition".</li>
+    <li>Gain: what was asked for is drawn more accurately. Cost: the pictures become more alike (less variety).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one pixel; the network's noise guess is 0.6 with condition c = "7" and 0.2 without</p>
     <div class="eq" data-tex="\begin{aligned} w = 0&: \; \tilde\varepsilon = 0.6 \\ w = 1&: \; \tilde\varepsilon = 2 \times 0.6 - 1 \times 0.2 = 1.0 \\ w = 3&: \; \tilde\varepsilon = 4 \times 0.6 - 3 \times 0.2 = \Co{1.8} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The change the condition makes (0.6 − 0.2 = 0.4) is added w more times: 0.6 + w × 0.4. The larger w, the more "seven-ness" is exaggerated. As the results below show, the samples become more accurate but more alike.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The change the condition makes (0.6 − 0.2 = 0.4) is added w more times: ε̃ = 0.6 + w × 0.4.</li>
+      <li>The larger w, the more "seven-ness" is exaggerated. As the results below show, the samples become more accurate but more alike.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Two classes of one-pixel pictures: A = 𝒩(−1, 0.5²) (red dashes) and B = 𝒩(+1, 0.5²) (blue dashes). No condition = data with A and B mixed half and half.</li><li>Class B is requested and 1000 samples step back as in section 7 (the guesses are taken as a network trained to the end). Orange histogram = the 1000 finished samples. Right of 0 (blue background) looks like B.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>w = 0</b>: the histogram almost matches B's dashes. Still, some land left of 0 (looking like A) (with this seed 97.4% look like B).</li>
+        <li><b>w = 1</b> → <b>w = 3</b>: from the same starting noise the histogram is pushed right and gets narrower (99.9% → 100.0%, standard deviation 0.51 → 0.44 → 0.43).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g8t"><span>guidance w</span><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">3</button></div>
+      <button type="button" id="b8tnew">Draw again</button>
+    </div>
+    <canvas id="cv8t" aria-label="Sample histograms for each guidance scale w in the one-pixel example"></canvas>
+    <div class="read" id="r8t" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Set <b>w</b> to 0 → 1 → 3: digits 0 to 9 drawn by the trained U-Net (one digit per row). The larger w, the thicker the strokes and the more alike the samples.</li></ol>
+    </div>
     <div class="ctl"><div class="seg" id="g8w"><span>guidance w</span><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">3</button></div></div>
     <canvas id="cv8" aria-label="Digits 0 to 9 generated at each guidance scale"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
@@ -261,7 +497,11 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
   <div class="calc">
     <p class="h">RESULTS: 50 samples per digit, share read as the requested digit (judged by a small CNN)</p>
     <div class="eq" data-tex="w = 0: 90.2\% \qquad w = 1: 99.4\% \qquad w = 3: \Cg{100\%}"></div>
-    <div class="mean"><b>→ Meaning.</b> With the condition but no guidance (w = 0), 90% are right, but mistakes such as a 5 drawn like a 6 or a 9 slip in. Raising w makes almost all of them right, while the strokes get thicker and the samples more alike: variety is traded for accuracy. The judging CNN itself has 98.0% test accuracy, so these shares carry 1–2% of error.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With the condition but no guidance (w = 0), 90% are right, but mistakes such as a 5 drawn like a 6 or a 9 slip in.</li>
+      <li>Raising w makes almost all of them right, while the strokes get thicker and the samples more alike: variety is traded for accuracy.</li>
+      <li>The judging CNN itself has 98.0% test accuracy, so these shares carry 1–2% of error.</li>
+    </ul></div>
   </div>
   <div class="tbl"><table>
     <caption>Latent diffusion (Stable Diffusion v1): diffusion in the latent space of an autoencoder (chapter 10) instead of on the picture; at the end the decoder turns the latent back into a picture</caption>
@@ -269,7 +509,7 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
     <tbody>
       <tr><td>picture</td><td>512 × 512 × 3</td><td class="num">786,432</td></tr>
       <tr><td>latent</td><td>64 × 64 × 4</td><td class="num">16,384 (48× fewer)</td></tr>
-      <tr><td>condition c</td><td>text → a text encoder (a Transformer, as in chapter 14) → token vectors, read by the U-Net through cross-attention (chapter 14, section 6)</td><td class="num">–</td></tr>
+      <tr><td>condition c</td><td>text → a text encoder (a Transformer, as in chapter 14) → token vectors. The U-Net reads them through cross-attention: attention whose queries come from the picture and whose keys and values come from the text tokens (chapter 14)</td><td class="num">–</td></tr>
     </tbody>
   </table></div>
   <p class="key"><b>One line to remember.</b> Feed a condition c along, and use guidance w to follow it more strongly. For large pictures, diffuse in a latent space to save compute.</p>
@@ -279,40 +519,71 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
 <section id="s9">
   <h2 data-short="AI ethics, learning"><span class="no">9</span>AI ethics and how to keep learning (reading papers)</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What should we be careful about with what we can now build? After these 15 chapters, what to study next, and how?</p></div>
-  <div class="tbl"><table>
-    <caption>Things to watch</caption>
-    <thead><tr><th>Issue</th><th>Example</th><th>What can be done</th></tr></thead>
-    <tbody>
-      <tr><td>Bias (unfair skew; not a neuron's bias b)</td><td>lower accuracy for groups that appear rarely in the data (the rare class of chapter 9, section 3)</td><td>measure metrics separately per group</td></tr>
-      <tr><td>Fakes (deepfakes)</td><td>fakes made with a real person's face or voice</td><td>label the source; do not make real people without consent</td></tr>
-      <tr><td>Privacy</td><td>a model memorises and repeats sentences or faces from its training data (the memorising of chapter 13)</td><td>remove or mask sensitive data</td></tr>
-      <tr><td>Copyright</td><td>training on others' pictures and text and producing look-alikes</td><td>check data licences (this page's pictures are self-drawn, images from public datasets (MNIST, FMNIST, CIFAR10), or outputs of models trained on them)</td></tr>
-      <tr><td>Overconfidence</td><td>a model's answers and probabilities cannot be taken at face value (chapter 14: GPT-2 gave the right answer, Paris, only 3.2%, 5th place)</td><td>leave room for a human check</td></tr>
-      <tr><td>Energy</td><td>the electricity used to train large models</td><td>try small models and transfer (chapter 12) first</td></tr>
-    </tbody>
-  </table></div>
-  <div class="tbl"><table>
-    <caption>Reading a paper in three passes (S. Keshav, "How to Read a Paper", 2007)</caption>
-    <thead><tr><th>Pass</th><th>Time</th><th>What to read</th><th>What you get</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>5–10 min</td><td>title, abstract, introduction, section headings, conclusions, figures</td><td>what was done and whether I need it</td></tr>
-      <tr><td>2</td><td>1 hour</td><td>figures and tables in detail, skipping proofs</td><td>the gist of the method and results</td></tr>
-      <tr><td>3</td><td>several hours</td><td>everything, as if re-creating the work</td><td>hidden assumptions, weaknesses, uses for my own research</td></tr>
-    </tbody>
-  </table></div>
-  <p class="say">How to keep going: like these pages, <b>build things small yourself and check the numbers</b>. Find papers on arXiv (a site where papers are posted free, often before journals), and implementations in the authors' code and the PyTorch documentation. Re-creating one figure exactly is the fastest way to understand.</p>
+  <div class="say"><p class="tag">THINGS TO WATCH (ISSUE → WHAT CAN BE DONE)</p><ul class="plain">
+    <li><b>Bias</b> (unfair skew; not a neuron's bias b): lower accuracy for groups that appear rarely in the data (the rare class of chapter 9, section 3) → measure metrics separately per group.</li>
+    <li><b>Fakes (deepfakes)</b>: fakes made with a real person's face or voice → label the source, and do not make real people without consent.</li>
+    <li><b>Privacy</b>: a model memorises and repeats sentences or faces from its training data (the memorising of chapter 13) → remove or mask sensitive data.</li>
+    <li><b>Copyright</b>: training on others' pictures and text and producing look-alikes → check data licences. This page's pictures are self-drawn, images from public datasets (MNIST, FMNIST, CIFAR10), or outputs of models trained on them.</li>
+    <li><b>Overconfidence</b>: a model's answers and probabilities cannot be taken at face value (chapter 14: GPT-2 gave the right answer, Paris, only 3.2%, 5th place) → leave room for a human check.</li>
+    <li><b>Energy</b>: training large models uses a lot of electricity → try small models and transfer (chapter 12) first.</li>
+  </ul></div>
+  <div class="say"><p class="tag">READING A PAPER IN THREE PASSES (S. KESHAV, "HOW TO READ A PAPER", 2007)</p><ol class="plain">
+    <li>5–10 min: title, abstract, introduction, section headings, conclusions, figures → what was done and whether I need it.</li>
+    <li>1 hour: figures and tables in detail, skipping proofs → the gist of the method and results.</li>
+    <li>Several hours: everything, as if re-creating the work → hidden assumptions, weaknesses, uses for my own research.</li>
+  </ol></div>
+  <div class="say"><p class="tag">HOW TO KEEP GOING</p><ul class="plain">
+    <li>Like these pages, <b>build things small yourself and check the numbers</b>. Re-creating one figure exactly is the fastest way to understand.</li>
+    <li>Find papers on arXiv (a site where papers are posted free, often before journals), and implementations in the authors' code and the PyTorch documentation.</li>
+  </ul></div>
   <p class="key"><b>One line to remember.</b> The more we can build, the more we check data sources, per-group performance and human review. Keep learning by rebuilding things small.</p>
 </section>
 
 <!-- 10 -->
 <section id="s10">
-  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">10</span>Colab lab: a small GAN and a small diffusion</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the GAN game (section 2) and diffusion's mixing in and stepping back (sections 4, 6, 7) ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>A one-number GAN: train G for 3000 steps to imitate real data 𝒩(2, 0.5²) → watch D loss, G loss, and the mean and standard deviation of G's numbers (section 2).</li>
+    <li>Forward: mix noise into 8×8 digit pictures (scikit-learn's bundled load_digits) with <span class="mi" data-tex="x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1-\bar\alpha_t}\, \varepsilon">x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε</span> and see how much of the picture is left (section 4).</li>
+    <li>A small denoiser: train a small network to guess the ε mixed into 2-D points on a circle (section 6), then step back from noise to draw points (section 7).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch15-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch15-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>for step in range(1, 3001):
+    # One D update: real → 1, fake → 0 (detach: G is not changed here)
+    x, z = real(128), torch.randn(128, 1)
+    lossD = bce(D(x), ones) + bce(D(G(z).detach()), zeros)
+    oD.zero_grad(); lossD.backward(); oD.step()
+    # One G update: make D output 1 for fakes too
+    lossG = bce(D(G(torch.randn(128, 1))), ones)
+    oG.zero_grad(); lossG.backward(); oG.step()</code></pre></div>
+    <div class="codebox"><pre><code>step 500: D loss 1.386  G loss 0.702  G mean 2.04  G std 0.22
+step 1000: D loss 1.381  G loss 0.694  G mean 1.98  G std 0.44
+step 1500: D loss 1.386  G loss 0.695  G mean 2.01  G std 0.39
+step 2000: D loss 1.394  G loss 0.662  G mean 1.78  G std 0.82
+step 2500: D loss 1.381  G loss 0.660  G mean 1.80  G std 0.35
+step 3000: D loss 1.384  G loss 0.691  G mean 2.07  G std 0.42</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>GAN: D loss stays near 2 log 2 ≈ 1.386 and G loss near log 2 ≈ 0.693. After 3000 steps D(x) at x = 1, 1.5, 2, 2.5, 3 is 0.50, 0.50, 0.50, 0.51, 0.53: D cannot tell where the data is.</li>
+    <li>The GAN's mean is near 2 from step 500 on (1.78–2.07), but its standard deviation wobbles 0.22 → 0.82 → 0.42 (real 0.5): the instability of G and D chasing each other. These numbers can differ with the seed and the PyTorch version.</li>
+    <li>Forward: one pixel with x₀ = 1 and ε = −0.5 gives x₁₀₀ = 0.787 and x₅₀₀ = −0.2 (as in section 4's example). The correlation between the original picture and <span class="mi" data-tex="x_t">x_t</span> is 0.912 at t = 100, 0.619 at 250, 0.213 at 500 and 0.003 at 1000.</li>
+    <li>Denoiser: a short schedule (T = 100, share left at t = 100 is 0.0056), a small network (3 → 64 → 64 → 2) for 4000 steps, loss 0.25–0.31. The 1000 drawn points have mean radius 0.999 (the circle's radius is 1), and 98.5% lie within 0.2 of the circle (pure noise: 23.2%).</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> The GAN settles at D loss ≈ 1.386 and D(x) ≈ 0.5; diffusion brings data back from noise with a network that guesses the mixed-in noise.</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2 data-short="Summary, dictionary"><span class="no">11</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
       <tr><td>1 Generative models</td><td>learn a distribution, draw new ones</td><td>height <span class="mi" data-tex="\mathcal{N}(170, 7^2)">𝒩(170, 7²)</span></td></tr>
-      <tr><td>2 GAN</td><td>G fools, D catches</td><td>D(x) → 0.5</td></tr>
+      <tr><td>2 GAN</td><td>G fools, D catches</td><td>D(x) → 0.5, D loss → 1.386</td></tr>
       <tr><td>3 Image GANs</td><td>transpose-conv G, conv D</td><td>MNIST, FMNIST, CIFAR10</td></tr>
       <tr><td>4 Diffusion</td><td>reverse the noising</td><td>x₀ = 1 → x₅₀₀ ≈ −0.200</td></tr>
       <tr><td>5 Schedule</td><td><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span>: 1 → 0</td><td><span class="mi" data-tex="\bar\alpha_{500}">ᾱ₅₀₀</span> ≈ 0.0786</td></tr>
@@ -320,20 +591,24 @@ opt.zero_grad(); loss.backward(); opt.step()</code></pre></div>
       <tr><td>7 Sampling</td><td>step back 1000 times</td><td>x₅₀₀ −0.200 → x₄₉₉ −0.185</td></tr>
       <tr><td>8 Guidance</td><td>follow the condition w times harder</td><td>w 0 → 3: 90% → 100%</td></tr>
       <tr><td>9 Ethics, learning</td><td>sources, per-group performance, rebuild</td><td>three passes</td></tr>
+      <tr><td>10 Colab</td><td>a small GAN, noise mixing, a small denoiser</td><td>D loss 1.384, 98.5% near the circle</td></tr>
     </tbody>
   </table></div>
-  <p class="note">DL-Edu ends with chapter 15. The numbers were computed with PyTorch. Every generated picture was made by the models trained for this chapter.</p>
-  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">DL-Edu ends with chapter 15. The numbers were recomputed with PyTorch and Python. Every generated picture was made by the models trained for this chapter; the one-pixel examples and the 2-D GAN figure are computed in the browser with fixed seeds.</p>
+  <h3 id="s11b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b></td><td>alpha bar (cumulative product)</td><td>The product of (1 − β) up to t; <span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span> is the picture's share.</td><td class="num">4, 5</td></tr>
-      <tr><td><b><span class="mi" data-tex="\beta_t">β_t</span></b></td><td>noise schedule</td><td>The variance of the noise added at step t.</td><td class="num">5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\bar\alpha_t">ᾱ_t</span></b></td><td>alpha bar (cumulative product)</td><td>The share of the original picture left after t steps; the product of (1 − β) up to t. <span class="mi" data-tex="\sqrt{\bar\alpha_t}">√ᾱ_t</span> is the factor on the original picture.</td><td class="num">4, 5</td></tr>
+      <tr><td><b><span class="mi" data-tex="\beta_t">β_t</span></b></td><td>noise schedule</td><td>The variance of the noise added at step t.</td><td class="num">5, 7</td></tr>
       <tr><td><b>CFG</b></td><td>classifier-free guidance</td><td>Pushing the with/without-condition difference w times further.</td><td class="num">8</td></tr>
+      <tr><td><b>cross-attention</b></td><td>–</td><td>Attention whose queries come from one side (the picture) and keys and values from the other (the text).</td><td class="num">8</td></tr>
       <tr><td><b>D</b></td><td>discriminator</td><td>The network that tells real from fake.</td><td class="num">2</td></tr>
       <tr><td><b>DDPM</b></td><td>denoising diffusion probabilistic model</td><td>Diffusion that steps back by guessing the noise (Ho et al. 2020).</td><td class="num">6</td></tr>
       <tr><td><b>G</b></td><td>generator</td><td>The network that makes fakes from noise.</td><td class="num">2</td></tr>
       <tr><td><b>GAN</b></td><td>generative adversarial network</td><td>G and D learn by competing.</td><td class="num">2</td></tr>
+      <tr><td><b>mode collapse</b></td><td>–</td><td>A failure where G makes only part of the data (one peak, look-alike digits).</td><td class="num">2, 3</td></tr>
+      <tr><td><b>transpose conv</b></td><td>transposed convolution</td><td>A layer that enlarges the width and height of a picture (the reverse of a stride-2 conv).</td><td class="num">3</td></tr>
       <tr><td><b>U-Net</b></td><td>U-shaped network</td><td>A CNN that shrinks, grows and joins equal sizes.</td><td class="num">6</td></tr>
     </tbody>
   </table></div>

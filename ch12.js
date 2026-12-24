@@ -236,7 +236,207 @@ function upd7() {
 bindSeg("g7s", v => { S7.s = +v; upd7(); });
 bindRange("i7b", "o7b", v => "10" + SUP(Math.log10(ST.beta[v])), v => { S7.b = v; upd7(); });
 
+/* ================= 공통: 세 network의 layer 목록과 parameter 수 (2026-12-24) =================
+   Shared: layer lists and parameter counts of the three networks (2026-12-24)
+   parameter 수는 구조에서 직접 센다 (학습된 weight를 내려받지 않는다). conv = k·k·(입력 channel)·(출력 channel) + bias,
+   fc = (입력 수)·(출력 수) + bias. ResNet-18의 conv는 bias가 없고, 뒤에 channel마다 숫자 2개인 batch norm이 붙는다.
+   합계가 assets/data/ch12_data.js의 famous (torchvision으로 센 값)와 같은지 tools/upgrade_checks/ch12.py가 확인한다
+   Parameter counts come straight from the structure (no trained weights are downloaded). conv = k·k·(in channels)·(out channels) + bias,
+   fc = (inputs)·(outputs) + bias. ResNet-18's convs have no bias and are followed by a batch norm with 2 numbers per channel.
+   tools/upgrade_checks/ch12.py checks that the totals equal "famous" in assets/data/ch12_data.js (counted with torchvision) */
+const fcP = (i, o) => i * o + o;
+const RES18 = (() => {
+  const L = [{ n: "conv1", g: 0, kind: "conv", ci: 3, co: 64, k: 7 }];
+  [[64, 64], [64, 128], [128, 256], [256, 512]].forEach(([ci, co], s) => {
+    for (let b = 0; b < 2; b++) {
+      L.push({ n: `layer${s + 1}.${b} conv1`, g: s + 1, kind: "conv", ci: b ? co : ci, co, k: 3 });
+      L.push({ n: `layer${s + 1}.${b} conv2`, g: s + 1, kind: "conv", ci: co, co, k: 3 });
+      if (!b && ci !== co) L.push({ n: `layer${s + 1}.0 shortcut`, g: s + 1, kind: "short", ci, co, k: 1 });
+    }
+  });
+  L.forEach(l => { l.bn = true; l.p = l.k * l.k * l.ci * l.co + 2 * l.co; });
+  return L;
+})();
+const ARCH = (() => {
+  const cv = (n, ci, co, k) => ({ n, kind: "conv", ci, co, k, p: k * k * ci * co + co });
+  const fc = (n, ci, co, inNote) => ({ n, kind: "fc", ci, co, inNote, p: fcP(ci, co) });
+  const ch = [64, 64, 128, 128, 256, 256, 256, 512, 512, 512, 512, 512, 512], vn = ["1_1", "1_2", "2_1", "2_2", "3_1", "3_2", "3_3", "4_1", "4_2", "4_3", "5_1", "5_2", "5_3"];
+  return {
+    AlexNet: [cv("conv1", 3, 64, 11), cv("conv2", 64, 192, 5), cv("conv3", 192, 384, 3), cv("conv4", 384, 256, 3), cv("conv5", 256, 256, 3),
+      fc("fc6", 9216, 4096, "256 × 6 × 6"), fc("fc7", 4096, 4096), fc("fc8", 4096, 1000)],
+    "VGG-16": ch.map((co, i) => cv("conv" + vn[i], i ? ch[i - 1] : 3, co, 3)).concat([fc("fc6", 25088, 4096, "512 × 7 × 7"), fc("fc7", 4096, 4096), fc("fc8", 4096, 1000)]),
+    "ResNet-18": RES18.concat([fc("fc", 512, 1000, "512")])
+  };
+})();
+const sumP = L => L.reduce((s, l) => s + l.p, 0);
+// 백분율: 0.1% 미만은 두 자리, 아니면 한 자리 / percent: two decimals below 0.1%, else one
+const share = (a, b) => { const v = 100 * a / b; return (v < 0.1 ? v.toFixed(2) : v.toFixed(1)) + "%"; };
+
+/* ================= 1절: 얼마나 빌리나, ResNet-18 묶음 다섯 개 (2026-12-24) =================
+   Section 1: how much to borrow, ResNet-18 in five groups (2026-12-24)
+   네 경우 (내 data가 적은가/많은가 × 처음 data와 비슷한가/다른가)마다 묶음을 얼리거나 (f) 학습하거나 (t) 빼낸다 (x). head는 늘 새로 (class 10개)
+   For each of the four cases (little/much data × similar/different from the first data) each group is frozen (f), trained (t) or removed (x). The head is always new (10 classes) */
+const GRP1 = [0, 1, 2, 3, 4].map(g => ({ n: g ? `layer${g}` : "stem", p: sumP(RES18.filter(l => l.g === g)), ch: [64, 64, 128, 256, 512][g] }));
+const BODY18 = sumP(GRP1), HEAD10 = fcP(512, 10), HEADCUT = fcP(128, 10), ALL10 = BODY18 + HEAD10;
+const CASE1 = { fs: { st: "fffff", head: HEAD10 }, fd: { st: "fffxx", head: HEADCUT }, ms: { st: "ttttt", head: HEAD10 }, md: { st: "ttttt", head: HEAD10 } };
+const S1 = { c: "fs" };
+const trained1 = C => GRP1.reduce((s, b, g) => s + (C.st[g] === "t" ? b.p : 0), 0) + C.head;
+const F1 = fig("cv1", w => (w >= 600 ? 204 : 324), (ctx, w, h, c) => {
+  const wide = w >= 600, C = CASE1[S1.c];
+  panelTitle(ctx, c, tr("ResNet-18 (ImageNet으로 학습한 weight) → 내 문제 (class 10개)", "ResNet-18 (weights trained on ImageNet) → my problem (10 classes)"), 12, 18);
+  const sees = [tr("경계, 색", "edges, colour"), tr("경계의 조합", "edge combos"), "texture", tr("물체의 부분", "object parts"), tr("물체 모양", "object shapes")];
+  const items = GRP1.map((b, g) => ({ name: b.n, sub: sees[g], p: b.p, st: C.st[g] })).concat([{ name: "head", sub: C.st[3] === "x" ? "Linear 128→10" : "Linear 512→10", p: C.head, st: "n" }]);
+  const per = wide ? 6 : 3, gap = wide ? 10 : 8, bw = (w - 24 - (per - 1) * gap) / per, bh = 92, rowH = bh + 26;
+  items.forEach((it, k) => {
+    const x = 12 + (k % per) * (bw + gap), y = 32 + Math.floor(k / per) * rowH;
+    const col = { f: c.sig, t: c.ok, x: c.muted, n: c.miss }[it.st], fill = { f: c.sigwash, t: c.okwash, x: c.bg, n: c.wash }[it.st];
+    ctx.save(); if (it.st === "x") ctx.setLineDash([4, 3]); rrect(ctx, x, y, bw, bh, 8, fill, col, 1.6); ctx.restore();
+    const cx = x + bw / 2, dim = it.st === "x" ? c.muted : c.ink;
+    txt(ctx, it.name, cx, y + 20, { color: dim, size: 12.5, w: "700", align: "center" });
+    txt(ctx, it.sub, cx, y + 37, { color: c.muted, size: 10.5, align: "center" });
+    txt(ctx, { f: tr("🔒 freeze", "🔒 frozen"), t: tr("학습", "trained"), x: tr("빼냄", "removed"), n: tr("새로, 학습", "new, trained") }[it.st], cx, y + 58, { color: col, size: 12, w: "700", align: "center" });
+    txt(ctx, commas(it.p), cx, y + 78, { color: it.st === "x" ? c.muted : c.vio, size: 10.5, mono: true, align: "center" });
+    if (k < items.length - 1 && (k % per) < per - 1) arrowS(ctx, x + bw + 1, y + bh / 2, x + bw + gap - 1, y + bh / 2, c.muted, 1.2, 4);
+  });
+  // 아래 막대: network 전체를 묶음마다 parameter 수에 비례한 길이로. 학습하는 몫만 진하게
+  // Bottom bar: the whole network, each group as long as its parameter count; only the trained share is solid
+  const rows = Math.ceil(items.length / per), by = 32 + (rows - 1) * rowH + bh + 14, bx = 12, bW = w - 24, bH = 16;
+  let x = bx;
+  items.forEach(it => {
+    const wd = bW * it.p / ALL10;
+    if (it.st === "x") { ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = c.muted; ctx.strokeRect(x + 0.5, by + 0.5, Math.max(1, wd - 1), bH - 1); ctx.restore(); }
+    else { ctx.fillStyle = { f: c.sigwash, t: c.ok, n: c.miss }[it.st]; ctx.globalAlpha = it.st === "f" ? 1 : 0.85; ctx.fillRect(x, by, wd, bH); ctx.globalAlpha = 1; }
+    x += wd;
+    // 묶음 사이 경계선 / boundary line between groups
+    if (wd > 3) { ctx.fillStyle = it.st === "t" ? c.bg : c.sig; ctx.fillRect(x - 1, by, 1.5, bH); }
+  });
+  ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bW - 1, bH - 1);
+  const x4 = bx + bW * (ALL10 - GRP1[4].p - C.head) / ALL10;
+  if (C.st[4] !== "x") txt(ctx, `layer4 ${share(GRP1[4].p, ALL10)}`, x4 + 6, by + 12, { color: C.st[4] === "t" ? c.bg : c.sig, size: 10.5, w: "600" });
+  const T = trained1(C);
+  txt(ctx, tr(`막대 = 전체 ${commas(ALL10)}개 (ResNet-18 body + head 10 class), 길이 ∝ parameter 수`, `bar = all ${commas(ALL10)} (ResNet-18 body + 10-class head), length ∝ parameters`), bx, by + bH + 16, { color: c.muted, size: 10.5 });
+  txt(ctx, tr(`학습하는 parameter ${commas(T)}개 = 전체의 ${share(T, ALL10)}`, `trained parameters ${commas(T)} = ${share(T, ALL10)} of all`), bx, by + bH + 34, { color: c.ink, size: 11.5, w: "600" });
+});
+function upd1() {
+  paint(F1);
+  const C = CASE1[S1.c], T = trained1(C);
+  const msg = {
+    fs: tr(`data 적고 비슷함 → body 전체 (다섯 묶음)를 얼리고 새 head만 학습한다.\n학습하는 parameter = head 512 × 10 + 10 = ${commas(T)}개, 전체 ${commas(ALL10)}개의 ${share(T, ALL10)}. label이 몇백 장이어도 된다.`,
+      `Little data, similar → freeze the whole body (all five groups) and train only the new head.\nTrained parameters = head 512 × 10 + 10 = ${commas(T)}, ${share(T, ALL10)} of all ${commas(ALL10)}. A few hundred labels are enough.`),
+    fd: tr(`data 적고 다름 → 앞쪽 묶음 (stem, layer1, layer2)만 빌려 얼린다. 뒤쪽 layer3, layer4는 처음 data (ImageNet 사진)의 물체에 맞춰져 있어서 빼낸다.\nlayer2의 출력 128 channel을 channel마다 평균 → 숫자 128개 → 새 head 128 × 10 + 10 = ${commas(T)}개만 학습.`,
+      `Little data, different → borrow and freeze only the early groups (stem, layer1, layer2). The late layer3 and layer4 are tuned to the objects of the first data (ImageNet photos), so they are removed.\nLayer2's 128 output channels are averaged per channel → 128 numbers → only the new head, 128 × 10 + 10 = ${commas(T)} parameters, is trained.`),
+    ms: tr(`data 많고 비슷함 → 빌린 weight에서 시작해 전체를 fine-tune (작은 learning rate). 학습하는 parameter ${commas(T)}개 모두.\nlabel이 많으니 parameter를 다 학습해도 overfitting 걱정이 적다 (5장).`,
+      `Much data, similar → start from the borrowed weights and fine-tune everything (small learning rate). All ${commas(T)} parameters are trained.\nWith many labels, training every parameter carries little risk of overfitting (chapter 5).`),
+    md: tr(`data 많고 다름 → 처음부터 (무작위 weight에서) 학습해도 된다. 그래도 빌린 weight에서 시작하면 대개 더 빨리 좋아진다. 학습하는 parameter ${commas(T)}개 모두.`,
+      `Much data, different → training from scratch (random weights) is possible. Starting from the borrowed weights still usually gets good faster. All ${commas(T)} parameters are trained.`)
+  }[S1.c];
+  $("r1").textContent = msg;
+}
+bindSeg("g1c", v => { S1.c = v; upd1(); });
+
+/* ================= 3절 둘째 그림: parameter는 어디에 있나 (2026-12-24) =================
+   Section 3, second figure: where the parameters are (2026-12-24)
+   막대 하나 = weight가 있는 layer 하나 (높이 = parameter 수). 고른 layer의 계산식을 읽기 칸에 쓴다
+   One bar = one layer with weights (height = parameter count). The readout gives the formula of the chosen layer */
+const S3b = { net: "VGG-16", i: 13, lay: null };
+const big3 = L => L.reduce((b, l, i) => (l.p > L[b].p ? i : b), 0);
+const F3b = fig("cv3b", w => (w >= 600 ? 300 : 330), (ctx, w, h, c) => {
+  const L = ARCH[S3b.net], tot = sumP(L), conv = sumP(L.filter(l => l.kind !== "fc")), mx = Math.max(...L.map(l => l.p));
+  panelTitle(ctx, c, tr(`${S3b.net}: parameter ${commas(tot)}개`, `${S3b.net}: ${commas(tot)} parameters`), 12, 18);
+  // 위 띠: conv 몫과 fc 몫 / top strip: conv share and fc share
+  const sx = 12, sw = w - 24, sy = 30, fw = sw * conv / tot;
+  ctx.fillStyle = c.sig; ctx.globalAlpha = 0.8; ctx.fillRect(sx, sy, fw, 14); ctx.fillStyle = c.miss; ctx.fillRect(sx + fw, sy, sw - fw, 14); ctx.globalAlpha = 1;
+  const lc = `conv ${share(conv, tot)}`, lf = `fc ${share(tot - conv, tot)}`;
+  txt(ctx, lc, sx, sy + 28, { color: c.sig, size: 11, w: "700" });
+  txt(ctx, lf, sx + sw, sy + 28, { color: c.miss, size: 11, w: "700", align: "right" });
+  // y축 끝과 눈금 간격: VGG-16 110M (25M), AlexNet 40M (10M), ResNet-18 2.5M (0.5M)
+  // y-axis top and tick step: VGG-16 110M (25M), AlexNet 40M (10M), ResNet-18 2.5M (0.5M)
+  const u = mx > 2e7 ? 1e7 : 5e5, top = Math.ceil(mx / u) * u, ystep = (top > 6e7 ? 2.5e7 : top > 2e7 ? 1e7 : top > 4e6 ? 1e6 : 5e5) / 1e6;
+  const B = { l: 52, t: 84, w: w - 66, h: h - 126 };
+  const yt = []; for (let k = 0; k * ystep <= top / 1e6 + 1e-9; k++) yt.push([k * ystep * 1e6, +(k * ystep).toFixed(1) + "M"]);
+  const A = axes(ctx, c, B, [0, L.length], [0, top], { yt, xt: [] });
+  const bw = B.w / L.length;
+  S3b.lay = { B, bw, n: L.length };
+  L.forEach((l, i) => {
+    const x = B.l + i * bw + bw * 0.15, wd = Math.max(2, bw * 0.7), y = A.Y(l.p), col = l.kind === "fc" ? c.miss : l.kind === "short" ? c.muted : c.sig;
+    ctx.fillStyle = col; ctx.globalAlpha = i === S3b.i ? 0.95 : 0.6; ctx.fillRect(x, y, wd, Math.max(1, B.t + B.h - y)); ctx.globalAlpha = 1;
+    if (i === S3b.i) { ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.strokeRect(x - 1.5, Math.min(y, B.t + B.h - 3) - 1.5, wd + 3, Math.max(4, B.t + B.h - y) + 3); }
+    if (l.kind === "fc" || bw >= 34) txt(ctx, l.kind === "fc" ? l.n : String(i + 1), x + wd / 2, B.t + B.h + 14, { color: l.kind === "fc" ? c.miss : c.muted, size: 10, mono: true, align: "center" });
+  });
+  const sel = L[S3b.i], xs = B.l + S3b.i * bw + bw / 2, ys = A.Y(sel.p) - 8, lab = `${sel.n}: ${commas(sel.p)}`;
+  const lw = textW(ctx, lab, 11, "700") + 8;
+  txtBg(ctx, c, lab, clamp(xs - lw / 2, B.l + 2, B.l + B.w - lw), Math.max(B.t + 10, ys), { color: c.ink, size: 11, w: "700" });
+  txt(ctx, tr("가로: layer 순서 (입력 → 출력)", "across: layer order (input → output)"), B.l + B.w, B.t + B.h + 30, { color: c.muted, size: 10.5, align: "right" });
+});
+function formula3(l) {
+  if (l.kind === "fc") return tr(`fc, 입력 ${commas(l.ci)}${l.inNote && l.inNote !== String(l.ci) ? ` (= ${l.inNote})` : ""} → 출력 ${commas(l.co)}: ${commas(l.ci)} × ${commas(l.co)} + ${commas(l.co)} = ${commas(l.p)}`,
+    `fc, ${commas(l.ci)} inputs${l.inNote && l.inNote !== String(l.ci) ? ` (= ${l.inNote})` : ""} → ${commas(l.co)} outputs: ${commas(l.ci)} × ${commas(l.co)} + ${commas(l.co)} = ${commas(l.p)}`);
+  const kk = `${l.k} × ${l.k} × ${l.ci} × ${l.co}`;
+  if (l.bn) return tr(`${l.kind === "short" ? "shortcut " : ""}${l.k}×${l.k} conv, ${l.ci} → ${l.co} channel, bias 없음: ${kk} = ${commas(l.k * l.k * l.ci * l.co)}\n+ 뒤의 batch norm (channel마다 크기를 맞추는 숫자 2개) 2 × ${l.co} = ${commas(2 * l.co)} → 합 ${commas(l.p)}`,
+    `${l.kind === "short" ? "shortcut " : ""}${l.k}×${l.k} conv, ${l.ci} → ${l.co} channels, no bias: ${kk} = ${commas(l.k * l.k * l.ci * l.co)}\n+ the batch norm after it (2 numbers per channel that rescale it) 2 × ${l.co} = ${commas(2 * l.co)} → total ${commas(l.p)}`);
+  return tr(`${l.k}×${l.k} conv, ${l.ci} → ${l.co} channel: ${kk} + ${l.co} (bias) = ${commas(l.p)}`, `${l.k}×${l.k} conv, ${l.ci} → ${l.co} channels: ${kk} + ${l.co} (bias) = ${commas(l.p)}`);
+}
+function upd3b() {
+  const L = ARCH[S3b.net], el = $("i3l");
+  el.max = L.length; el.value = S3b.i + 1; $("o3l").textContent = L[S3b.i].n;
+  paint(F3b);
+  const l = L[S3b.i], tot = sumP(L);
+  $("r3b").textContent = tr(`layer ${S3b.i + 1} / ${L.length} = ${l.n}. ${formula3(l)}개 (전체의 ${share(l.p, tot)})`,
+    `layer ${S3b.i + 1} of ${L.length} = ${l.n}. ${formula3(l)} parameters (${share(l.p, tot)} of all)`);
+}
+bindSeg("g3n", v => { S3b.net = v; S3b.i = big3(ARCH[v]); upd3b(); });
+bindRange("i3l", "o3l", v => ARCH[S3b.net][Math.min(v, ARCH[S3b.net].length) - 1].n, v => { S3b.i = Math.min(v, ARCH[S3b.net].length) - 1; upd3b(); });
+F3b.cv.addEventListener("click", ev => {
+  const Q = S3b.lay; if (!Q) return; const r = F3b.cv.getBoundingClientRect(), i = Math.floor((ev.clientX - r.left - Q.B.l) / Q.bw);
+  if (i >= 0 && i < Q.n) { S3b.i = i; upd3b(); }
+});
+
+/* ================= 4절 둘째 그림: 입력 크기에 따라 feature map이 얼마나 작아지나 (2026-12-24) =================
+   Section 4, second figure: how small the feature maps get for each input size (2026-12-24)
+   11장 3절의 출력 크기 공식 O = ⌊(N + 2P − K)/S⌋ + 1을 ResNet-18의 stride 2 다섯 곳에 차례로 쓴다
+   Apply chapter 11's output-size formula O = ⌊(N + 2P − K)/S⌋ + 1 at ResNet-18's five stride-2 places in turn */
+const S4b = { n: 224 };
+const out4 = (n, k, s, p) => Math.floor((n + 2 * p - k) / s) + 1;
+function sizes4(n) {
+  const a = out4(n, 7, 2, 3), b = out4(a, 3, 2, 1), l2 = out4(b, 3, 2, 1), l3 = out4(l2, 3, 2, 1), l4 = out4(l3, 3, 2, 1);
+  return [n, a, b, b, l2, l3, l4];
+}
+const ST4 = [["입력", "input", 3], ["conv1", "conv1", 64], ["max pool", "max pool", 64], ["layer1", "layer1", 64], ["layer2", "layer2", 128], ["layer3", "layer3", 256], ["layer4", "layer4", 512]];
+const F4b = fig("cv4b", w => (w >= 640 ? 206 : 484), (ctx, w, h, c) => {
+  const wide = w >= 640, S = sizes4(S4b.n);
+  panelTitle(ctx, c, tr(`ResNet-18에 ${S4b.n}×${S4b.n} 사진을 넣으면`, `A ${S4b.n}×${S4b.n} picture into ResNet-18`), 12, 18);
+  const n = ST4.length, per = wide ? n : 4, cw = wide ? (w - 24 - 150) / n : (w - 24) / per, maxS = Math.min(wide ? 86 : 74, cw - 14), rowH = maxS + 62;
+  S.forEach((s, i) => {
+    const col = i % per, row = Math.floor(i / per), cx = 12 + col * cw + cw / 2, y0 = 34 + row * rowH, side = Math.max(2, maxS * s / 224);
+    const x = cx - side / 2, y = y0 + (maxS - side) / 2;
+    ctx.fillStyle = i ? c.sigwash : c.okwash; ctx.fillRect(x, y, side, side);
+    ctx.strokeStyle = i ? c.sig : c.ok; ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1);
+    txt(ctx, `${s}×${s}`, cx, y0 + maxS + 16, { color: c.ink, size: 11.5, mono: true, w: "600", align: "center" });
+    txt(ctx, tr(ST4[i][0], ST4[i][1]), cx, y0 + maxS + 31, { color: c.muted, size: 10.5, align: "center" });
+    txt(ctx, i ? tr(`${ST4[i][2]} channel`, `${ST4[i][2]} channels`) : tr("RGB 3 channel", "RGB, 3 channels"), cx, y0 + maxS + 45, { color: c.muted, size: 10, align: "center" });
+    if (i < n - 1 && col < per - 1) arrowS(ctx, cx + maxS / 2 + 2, y0 + maxS / 2, cx + cw - maxS / 2 - 2, y0 + maxS / 2, c.muted, 1.2, 4);
+  });
+  // 마지막 feature map을 크게: 칸 하나 = "자리" 하나 / the last feature map enlarged: its cells are the "positions"
+  const m = S[S.length - 1], zs = wide ? 112 : 96, zx = wide ? w - 12 - 140 : 12, zy = wide ? 34 : 34 + 2 * rowH + 14;
+  const zt = tr(`layer4 출력 ${m}×${m} = ${m * m}칸`, `layer4 output ${m}×${m} = ${m * m} cell${m > 1 ? "s" : ""}`);
+  txt(ctx, zt, Math.min(zx, w - 6 - textW(ctx, zt, 11.5, "700")), zy - 4, { color: c.vio, size: 11.5, w: "700" });
+  const cell = zs / m;
+  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    ctx.fillStyle = c.vio; ctx.globalAlpha = 0.12 + 0.5 * ((i + j) % 2); ctx.fillRect(zx + j * cell, zy + 6 + i * cell, cell, cell); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = c.vio; ctx.lineWidth = 1.2; ctx.strokeRect(zx + 0.5, zy + 6.5, zs - 1, zs - 1);
+  txt(ctx, tr("칸마다 channel 512개", "512 channels per cell"), zx, zy + zs + 22, { color: c.muted, size: 10.5 });
+  txt(ctx, tr("→ 칸 평균 → 숫자 512개 → fc", "→ mean over cells → 512 → fc"), zx, zy + zs + 36, { color: c.muted, size: 10.5 });
+});
+function upd4b() {
+  paint(F4b);
+  const S = sizes4(S4b.n), n = S4b.n, a = S[1];
+  $("r4b").textContent = tr(`${n} → conv1 (K 7, S 2, P 3): ⌊(${n} + 6 − 7)/2⌋ + 1 = ${a} → max pool → ${S[2]} → layer1 ${S[3]} → layer2 ${S[4]} → layer3 ${S[5]} → layer4 ${S[6]}\nstride 2가 다섯 번이라 가로·세로가 약 2⁵ = 32분의 1이 된다. ${n === 32 ? "32×32 그대로면 마지막이 1×1, 한 칸뿐이다. 사진 속 물체도 network가 ImageNet (224×224 사진)에서 본 물체보다 pixel 수로 훨씬 작다. 그래서 키워서 넣는다." : n === 112 ? "112×112는 fine-tune의 계산을 줄이려고 쓴 크기: 마지막이 4×4." : "ImageNet 학습 때와 같은 224×224: 마지막이 7×7, network가 배울 때 본 크기다."}`,
+    `${n} → conv1 (K 7, S 2, P 3): ⌊(${n} + 6 − 7)/2⌋ + 1 = ${a} → max pool → ${S[2]} → layer1 ${S[3]} → layer2 ${S[4]} → layer3 ${S[5]} → layer4 ${S[6]}\nFive stride-2 steps shrink width and height by about 2⁵ = 32. ${n === 32 ? "At 32×32 as it is, the end is 1×1, a single cell. The objects in the picture are also far smaller, in pixels, than the objects the network saw on ImageNet (224×224 pictures). So the pictures are enlarged first." : n === 112 ? "112×112 is the size used for fine-tuning to save compute: the end is 4×4." : "224×224, the size used for ImageNet training: the end is 7×7, the scale the network learned at."}`);
+}
+bindSeg("g4s", v => { S4b.n = +v; upd4b(); });
+
 // 처음 그리기
 // First paint
-upd2(); upd3(); paint(F4); paint(F5); upd6(); upd7();
+upd1(); upd2(); upd3(); upd3b(); paint(F4); upd4b(); paint(F5); upd6(); upd7();
 repaintAll();

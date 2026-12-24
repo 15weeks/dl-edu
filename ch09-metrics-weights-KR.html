@@ -16,20 +16,28 @@
   <p class="kicker">DL-EDU · 9장</p>
   <h1>Metrics·Init</h1>
   <p class="topic">성능 측정과 weight 초기화</p>
-  <p class="lead">앞부분: accuracy 하나로는 안 보이는 것을 재는 법 (confusion matrix, precision, recall, F1). 사이에 계산 시간 재기와 test가 train보다 좋은 까닭 (4절), weight matrix 크기 읽기 (5절). 뒷부분: 학습을 시작하는 weight를 어떻게 놓아야 깊은 network에서도 신호가 살아 있는지 (Xavier, Kaiming). 마지막에 FFN 프로젝트 셋.</p>
+  <p class="lead">model의 성적을 제대로 재는 법과, 학습을 시작하는 weight를 정하는 법을 다룬다.</p>
+  <ol class="plain leadlist">
+    <li><b>재기</b>: confusion matrix, precision·recall·F1, positive가 드물 때 (1–3절)</li>
+    <li><b>점검</b>: 계산 시간 재기, test가 train보다 좋을 때, weight matrix의 shape 읽기 (4–5절)</li>
+    <li><b>초기화</b>: 같은 값이나 너무 크거나 작은 값으로 시작하면 생기는 일, Xavier·Kaiming (6–7절)</li>
+    <li><b>weight 다루기</b>: freeze와 학습 중 weight 변화, FFN 프로젝트 셋 (8–9절)</li>
+    <li><b>해 보기</b>: Colab에서 세 가지를 code로 확인한다 (10절)</li>
+  </ol>
   <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(7절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: confusion matrix, 네 가지 metric, 드문 positive, 초기화, Xavier와 Kaiming" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: confusion matrix, 네 가지 metric, 드문 positive, 초기화, Xavier와 Kaiming, freeze, FFN 프로젝트, Colab 실습" style="font-family: var(--sans);">
       <defs><marker id="m9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">이 장의 지도 (상자를 누르면 그 절로)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="26" height="22" fill="var(--okwash)" stroke="var(--ok)"/><rect x="68" y="46" width="26" height="22" fill="var(--wash)" stroke="var(--fa)"/><rect x="40" y="70" width="26" height="22" fill="var(--wash)" stroke="var(--miss)"/><rect x="68" y="70" width="26" height="22" fill="var(--sigwash)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① confusion matrix</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">1절</text></g></a>
-      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M26 54C60 54 80 70 110 92" fill="none" stroke="var(--sig)" stroke-width="2"/><path d="M26 92C50 70 80 54 110 50" fill="none" stroke="var(--miss)" stroke-width="2"/><path d="M26 86Q68 50 110 86" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② precision, recall</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">F1 · 2절</text></g></a>
+      <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M26 54C60 54 80 70 110 92" fill="none" stroke="var(--sig)" stroke-width="2"/><path d="M26 92C50 70 80 54 110 50" fill="none" stroke="var(--vio)" stroke-width="2"/><path d="M26 86Q68 50 110 86" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② precision, recall</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">F1 · 2절</text></g></a>
       <a href="#s3"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sig)" opacity="0.7"><circle cx="34" cy="56" r="3"/><circle cx="46" cy="60" r="3"/><circle cx="58" cy="54" r="3"/><circle cx="40" cy="72" r="3"/><circle cx="54" cy="76" r="3"/><circle cx="66" cy="68" r="3"/><circle cx="34" cy="86" r="3"/><circle cx="50" cy="88" r="3"/><circle cx="80" cy="60" r="3"/><circle cx="92" cy="78" r="3"/><circle cx="76" cy="88" r="3"/></g><rect x="96" y="52" width="7" height="7" fill="var(--miss)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">③ 드문 positive</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">3절</text></g></a>
       <a href="#s6"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sig)" opacity="0.75"><rect x="28" y="86" width="6" height="4"/><rect x="36" y="78" width="6" height="12"/><rect x="44" y="60" width="6" height="30"/><rect x="52" y="78" width="6" height="12"/><rect x="60" y="86" width="6" height="4"/></g><g fill="var(--fa)" opacity="0.75"><rect x="76" y="56" width="6" height="34"/><rect x="84" y="86" width="6" height="4"/><rect x="92" y="86" width="6" height="4"/><rect x="100" y="56" width="6" height="34"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 초기화가 중요한 이유</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">6절</text></g></a>
-      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><path d="M26 60H110" stroke="var(--ok)" stroke-width="2.2"/><path d="M26 60C60 64 80 80 110 92" fill="none" stroke="var(--fa)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Xavier, Kaiming</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">7절</text></g></a>
+      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M26 60H110" stroke="var(--ok)" stroke-width="2.2"/><path d="M26 60C60 64 80 80 110 92" fill="none" stroke="var(--fa)" stroke-width="2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Xavier, Kaiming</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · 7절</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m9-arrow)"/><path d="M304 85H318" marker-end="url(#m9-arrow)"/><path d="M456 85H470" marker-end="url(#m9-arrow)"/><path d="M608 85H622" marker-end="url(#m9-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="236" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">weight freeze와 학습에 따른 weight 변화</text><text x="236" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">8절</text></a>
-      <a href="#s9"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">FFN 프로젝트 셋</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">덧셈기, 심장병, 빠진 값 · 9절</text></a>
+      <a href="#s8"><rect x="16" y="150" width="280" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="156" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ freeze, 학습 중 weight 변화</text><text x="156" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">requires_grad · 8절</text></a>
+      <a href="#s9"><rect x="312" y="150" width="248" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="436" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ FFN 프로젝트 셋</text><text x="436" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">덧셈기, 심장병, 빠진 값 · 9절</text></a>
+      <a href="#s10"><rect x="576" y="150" width="184" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="668" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab 실습</text><text x="668" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">code로 확인 · 10절</text></a>
     </svg>
   </div>
 </header>
@@ -39,17 +47,54 @@
   <h2 data-short="confusion matrix"><span class="no">1</span>틀림 두 가지: confusion matrix</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>"positive/negative"를 맞히는 model이 틀리는 방법은 두 가지다. 따로 세면?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
+    <dt>threshold</dt><dd>점수가 이 값보다 크면 "positive"라고 답하는 기준값.</dd>
     <dt>TP, TN</dt><dd><b>true positive / negative</b>. positive를 positive로, negative를 negative로 맞힘.</dd>
     <dt>FP</dt><dd><b>false positive</b>. negative인데 positive라고 함 (false alarm).</dd>
     <dt>FN</dt><dd><b>false negative</b>. positive인데 negative라고 함 (놓침).</dd>
   </dl></div>
-  <p class="say">model은 sample마다 점수 하나를 낸다. 점수가 threshold보다 크면 positive라고 답한다. 아래 예제의 점수는 normal distribution에서 뽑았다: negative는 평균 −1, positive는 평균 +1, standard deviation은 둘 다 1.</p>
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>model은 sample마다 점수 하나를 낸다. 점수가 클수록 positive 같다는 뜻이다.</li>
+    <li>점수 &gt; threshold이면 "positive", 아니면 "negative"라고 답한다.</li>
+    <li>정답 2가지 × model의 답 2가지 = 칸 4개. 이 2 × 2 표가 confusion matrix다.</li>
+    <li>맞힘 두 칸: TP, TN. 틀림 두 칸: FP (false alarm), FN (놓침).</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>하나씩 넣기</b>: sample이 하나씩 정답 (행)과 model의 답 (열)이 만나는 칸으로 간다. threshold 0이면 끝에 TP 8, FN 2, FP 2, TN 8.</li>
+        <li>threshold를 −1로 내리고 <b>모두 넣기</b>: 놓침은 1개로 줄고 false alarm은 5개로 는다 (TP 9, FN 1, FP 5, TN 5).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>threshold <input type="range" id="i1s" min="-2" max="2" step="0.1" value="0"><output id="o1s"></output></label>
+      <button type="button" id="b1s">하나씩 넣기</button>
+      <button type="button" id="b1sall">모두 넣기</button>
+      <button type="button" id="b1sreset">처음으로</button>
+    </div>
+    <canvas id="cv1s" aria-label="sample 20개를 점수와 threshold에 따라 confusion matrix의 네 칸에 하나씩 넣는 그림"></canvas>
+    <div class="read" id="r1s" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">예제 data</p><ul class="plain">
+    <li>점수는 normal distribution에서 뽑았다: negative는 평균 −1, positive는 평균 +1, standard deviation은 둘 다 1.</li>
+    <li>위 그림의 20개와 같은 방법으로 negative 500개, positive 500개를 뽑았다 (아래 예제와 그림).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">예제: negative 500, positive 500, threshold 0</p>
     <div class="eq" data-tex="\Cg{\text{TP}} = 422,\quad \Cr{\text{FN}} = 78,\quad \Co{\text{FP}} = 80,\quad \Cb{\text{TN}} = 420"></div>
-    <div class="mean"><b>→ 뜻.</b> threshold를 내리면 놓침(FN)은 줄고 false alarm(FP)은 늘어난다. 둘 중 무엇이 더 나쁜지는 문제가 정한다 (암 검사: 놓침이 더 나쁘다).</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>threshold를 내리면 놓침 (FN)은 줄고 false alarm (FP)은 는다.</li>
+      <li>어느 쪽이 더 나쁜지는 문제가 정한다 (암 검사: 놓침이 더 나쁘다).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>threshold를 움직인다: 위 그림의 세로선 오른쪽이 "positive"다. 오른쪽 confusion matrix의 네 숫자가 바뀐다.</li>
+        <li>아래 그림: threshold를 올리면 precision (보라)은 오르고 recall (파랑)은 내려간다 (2절).</li>
+      </ol>
+    </div>
     <div class="ctl"><label>threshold <input type="range" id="i1t" min="-3" max="3" step="0.05" value="0"><output id="o1t"></output></label></div>
     <canvas id="cv1" aria-label="두 점수 distribution, threshold, confusion matrix"></canvas>
     <canvas id="cv2" aria-label="threshold에 따른 accuracy, precision, recall, F1"></canvas>
@@ -62,10 +107,30 @@
 <section id="s2">
   <h2 data-short="precision, recall, F1"><span class="no">2</span>accuracy, precision, recall, F1</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>네 칸을 숫자 하나로 요약하는 방법은?</p></div>
-  <div class="eq" data-tex="\begin{gathered} \text{accuracy} = \frac{\Cg{TP} + \Cb{TN}}{\text{전체}}, \quad \text{precision} = \frac{\Cg{TP}}{\Cg{TP} + \Co{FP}} \\ \text{recall} = \frac{\Cg{TP}}{\Cg{TP} + \Cr{FN}}, \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} \end{gathered}"></div>
-  <ul class="legend"><li><b>P, R</b> precision, recall</li><li><b>precision</b> "positive"라고 한 것 중 진짜 비율 (false alarm이 적을수록 높다)</li><li><b>recall</b> 진짜 positive 중 찾아낸 비율 (놓침이 적을수록 높다)</li><li><b>F1</b> 둘의 harmonic mean: <span class="mi" data-tex="\tfrac{1}{F_1} = \tfrac{1}{2}\big(\tfrac{1}{P} + \tfrac{1}{R}\big)">1/F1 = (1/P + 1/R)/2</span>. 작은 쪽에 끌려가므로 둘 다 높아야 높다</li></ul>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li><b>accuracy</b> = 맞힌 수 (TP + TN) ÷ 전체.</li>
+    <li><b>precision</b> = model이 "positive"라고 한 것 (confusion matrix의 왼쪽 열: TP + FP) 중 진짜 positive (TP)의 비율. false alarm이 적을수록 높다.</li>
+    <li><b>recall</b> = 진짜 positive (위 행: TP + FN) 중 model이 찾은 것 (TP)의 비율. 놓침이 적을수록 높다.</li>
+    <li><b>F1</b> = precision과 recall을 숫자 하나로 묶은 것 (harmonic mean). 둘 다 높아야 높다.</li>
+  </ul></div>
+  <div class="eq" data-tex="\begin{gathered} \text{accuracy} = \frac{\Cg{TP} + \Cb{TN}}{\text{전체}}, \quad \Cv{\text{precision}} = \frac{\Cg{TP}}{\Cg{TP} + \Co{FP}} \\ \Cb{\text{recall}} = \frac{\Cg{TP}}{\Cg{TP} + \Cr{FN}}, \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} \end{gathered}"></div>
+  <ul class="legend"><li><b>P, R</b> precision, recall</li><li><b>F1</b> harmonic mean: <span class="mi" data-tex="\tfrac{1}{F_1} = \tfrac{1}{2}\big(\tfrac{1}{P} + \tfrac{1}{R}\big)">1/F1 = (1/P + 1/R)/2</span>. 작은 쪽에 끌려간다</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>왼쪽: 1절 아래 그림의 1000개로 만든 confusion matrix. 보라 테두리 = "positive"라고 한 열 (precision을 세는 곳), 파랑 점선 = 진짜 positive 행 (recall을 세는 곳).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>threshold −1, 0, 1을 차례로 누른다: 아래 표의 세 줄과 같은 숫자가 나온다.</li>
+        <li>threshold 1: precision 0.94, recall 0.50. F1 막대 (0.65)는 그냥 평균 (0.72)보다 작은 쪽 (점선)에 가깝다.</li>
+      </ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g2t"><span>threshold</span><button type="button" data-v="-1" aria-pressed="false">−1</button><button type="button" data-v="0" aria-pressed="true">0</button><button type="button" data-v="1" aria-pressed="false">1</button></div></div>
+    <canvas id="cv2b" aria-label="confusion matrix에서 precision을 세는 열과 recall을 세는 행, 그리고 precision, recall, 평균, F1 막대"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
-    <p class="h">예제: threshold −1, 0, 1 (위 그림의 data)</p>
+    <p class="h">예제: threshold −1, 0, 1 (1절 아래 그림의 data)</p>
     <div class="tbl"><table>
       <thead><tr><th>threshold</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th><th>F1</th></tr></thead>
       <tbody>
@@ -75,7 +140,11 @@
       </tbody>
     </table></div>
     <div class="eq" data-tex="\begin{gathered} \text{threshold } 1:\ \frac{1}{F_1} \approx \frac{1}{2}\Big(\frac{1}{0.94} + \frac{1}{0.50}\Big) \approx \frac{1.06 + 2}{2} \approx 1.53 \\ F_1 \approx \frac{1}{1.53} \approx 0.65 \qquad \text{그냥 평균이면 } \frac{0.94 + 0.50}{2} = 0.72 \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> F1은 작은 쪽(R ≈ 0.50)에 끌려가 그냥 평균 0.72보다 낮다. precision과 recall은 줄다리기를 한다. threshold를 정할 때 무엇을 지킬지 먼저 정한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>F1은 작은 쪽 (R ≈ 0.50)에 끌려가 그냥 평균 0.72보다 낮다.</li>
+      <li>precision과 recall은 trade-off 관계다: threshold로 하나를 올리면 다른 하나가 내려간다.</li>
+      <li>threshold를 정하기 전에 무엇을 지킬지 (false alarm이 적게, 또는 놓침이 적게) 먼저 정한다.</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> precision = false alarm을 싫어하는 숫자, recall = 놓침을 싫어하는 숫자, F1 = 둘 다.</p>
 </section>
@@ -84,8 +153,14 @@
 <section id="s3">
   <h2 data-short="드문 positive"><span class="no">3</span>group 크기가 다를 때의 metric</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>같은 model인데 positive가 1%뿐인 곳에 쓰면? (8장 7절의 불균형)</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>같은 model (같은 점수 distribution)을 positive 비율만 바꿔 쓴다.</li>
+    <li>negative의 약 16%는 점수가 0을 넘는다. negative가 많을수록 false alarm (FP)이 많다.</li>
+    <li>그래서 positive가 드물면 precision이 무너진다. accuracy는 거의 그대로다.</li>
+    <li>recall은 positive 안에서만 세므로 비율과 상관없다.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">예제: 같은 점수 distribution에서 1000개를 새로 뽑아 positive 비율만 바꾸기, threshold 0 (새로 뽑아서 50%일 때도 2절과 조금 다르다)</p>
+    <p class="h">예제 1: 같은 점수 distribution에서 1000개를 새로 뽑아 positive 비율만 바꾸기, threshold 0 (새로 뽑아서 50%일 때도 2절과 조금 다르다)</p>
     <div class="tbl"><table>
       <thead><tr><th>positive 비율</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th></tr></thead>
       <tbody>
@@ -94,26 +169,64 @@
         <tr><td>1% (10개)</td><td class="num">8</td><td class="num">150</td><td class="num">2</td><td><b>8/158 ≈ 0.05</b></td><td>8/10 = 0.80</td></tr>
       </tbody>
     </table></div>
-    <div class="mean"><b>→ 뜻.</b> negative의 약 16%는 점수가 0을 넘어 늘 경보를 울린다. negative가 990개면 그것만 약 150개라, positive가 1%면 경보 158개 중 150개(20개 중 19개 꼴)가 false alarm이다. accuracy는 계속 85% 근처이고, "모두 negative"라고만 해도 accuracy 99%. recall은 positive 안에서만 세므로 원래는 비율과 상관없이 약 0.84다 (0.90, 0.80은 positive가 50개, 10개뿐이라 흔들린 값). 드문 class에는 precision·recall·F1을 본다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>positive 1%: negative가 990개라 경보를 울리는 negative만 약 150개다. 경보 158개 중 150개 (20개 중 19개 꼴)가 false alarm.</li>
+      <li>accuracy는 계속 85% 근처이고, "모두 negative"라고만 해도 accuracy 99%.</li>
+      <li>recall은 원래 비율과 상관없이 약 0.84다 (0.90, 0.80은 positive가 50개, 10개뿐이라 흔들린 값).</li>
+      <li>드문 class에는 precision·recall·F1을 본다.</li>
+    </ul></div>
   </div>
   <div class="stage">
-    <div class="ctl"><label>positive 비율 <input type="range" id="i3p" min="1" max="50" step="1" value="5"><output id="o3p"></output></label></div>
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>위: 네 숫자의 막대. 아래: 1000개를 한 칸씩. 굵은 테두리 안 = model이 "positive"라고 한 것 (경보) = 초록 (TP) + 주황 (FP).</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>positive 비율을 50% → 1%: 경보 칸이 거의 주황이 된다 (precision ↓). accuracy 막대는 그대로다.</li>
+        <li>positive 5%에서 threshold를 0 → 1: 경보가 190개 → 52개로 준다. precision은 오르고 recall은 내려간다 (아래 예제 2).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>positive 비율 <input type="range" id="i3p" min="1" max="50" step="1" value="5"><output id="o3p"></output></label>
+      <label>threshold <input type="range" id="i3t" min="-2" max="2" step="0.1" value="0"><output id="o3t"></output></label>
+    </div>
     <canvas id="cv3" aria-label="positive 비율에 따른 네 가지 metric"></canvas>
+    <canvas id="cv3b" aria-label="1000개 sample을 한 칸씩 TP, FP, FN, TN 색으로 칠한 그림"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>기억할 한 줄.</b> positive가 드물면 accuracy는 거의 아무것도 말해 주지 않는다. precision이 먼저 무너진다.</p>
+  <div class="calc">
+    <p class="h">예제 2: positive 5% (위 표의 둘째 줄)에서 threshold 올리기</p>
+    <div class="tbl"><table>
+      <thead><tr><th>threshold</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>P</th><th>R</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td class="num">45</td><td class="num">145</td><td class="num">5</td><td>45/190 ≈ 0.24</td><td>45/50 = 0.90</td></tr>
+        <tr><td>1</td><td class="num">28</td><td class="num">24</td><td class="num">22</td><td>28/52 ≈ 0.54</td><td>28/50 = 0.56</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>threshold를 올리면 false alarm이 크게 준다 (145 → 24): precision 0.24 → 0.54.</li>
+      <li>그 대신 놓침이 는다 (5 → 22): recall 0.90 → 0.56.</li>
+      <li>놓침이 비싼 문제 (병 검사)는 threshold를 낮게, false alarm이 비싼 문제는 높게 둔다.</li>
+    </ul></div>
+  </div>
+  <p class="key"><b>기억할 한 줄.</b> positive가 드물면 accuracy는 거의 아무것도 말해 주지 않는다. precision이 먼저 무너지고, threshold로 precision과 recall 사이를 고른다.</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="계산 시간, test > train"><span class="no">4</span>계산 시간 재기, test가 train보다 좋을 때</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>학습이 얼마나 걸리나? 시험 성적이 학습 성적보다 높으면 버그인가?</p></div>
+  <div class="say"><p class="tag">시간 재기</p><ol class="plain">
+    <li>time.perf_counter()로 시작 시각 t0을 읽는다.</li>
+    <li>한 epoch를 학습한다.</li>
+    <li>끝 시각에서 t0을 뺀다.</li>
+    <li>GPU는 계산을 맡겨 두고 바로 다음 줄로 넘어간다. 그래서 GPU에서는 3 전에 torch.cuda.synchronize()로 계산이 끝날 때까지 기다린다.</li>
+  </ol></div>
   <div class="codebox"><pre><code>import time
 t0 = time.perf_counter()
 train_one_epoch(net, opt)      # 직접 만든 한 epoch 학습 함수 (이름은 예)
-torch.cuda.synchronize()       # GPU일 때만 (아래 글)
+torch.cuda.synchronize()       # GPU일 때만
 print(f"epoch 하나: {time.perf_counter() - t0:.2f} s")</code></pre></div>
-  <p class="say">GPU는 계산을 맡겨 두고 바로 다음 줄로 넘어간다. 그래서 GPU에서는 torch.cuda.synchronize()로 계산이 끝날 때까지 기다린 뒤 시간을 읽는다.</p>
   <div class="tbl"><table>
     <thead><tr><th>test &gt; train인 흔한 이유</th><th>설명</th></tr></thead>
     <tbody>
@@ -122,6 +235,43 @@ print(f"epoch 하나: {time.perf_counter() - t0:.2f} s")</code></pre></div>
       <tr><td>test가 작다</td><td>시험 data가 적으면 우연히 쉬운 것이 몰릴 수 있다 (1장 10절의 흔들림).</td></tr>
     </tbody>
   </table></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul>
+        <li>반달 두 개 (moons) data, 학습 200개, test 1000개. network 2-16-16-1 (ReLU), 60 epoch. 세로축 = loss (BCE, 낮을수록 좋다).</li>
+        <li>파랑 점선 = 학습하는 동안 batch마다 잰 loss의 epoch 평균 (train mode: dropout이 있으면 켜진 상태). 학습 loop가 보통 print하는 숫자.</li>
+        <li>파랑 실선 = epoch가 끝난 뒤 같은 model을 eval mode로 학습 data에서 다시 잰 loss. 주황 = test loss (eval mode).</li>
+      </ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>dropout 0.5로 <b>학습</b>: 파랑 점선이 주황보다 위에 있다. 학습 중 기록만 보면 test가 더 좋다.</li>
+        <li>dropout 0으로 바꿔 <b>학습</b>: 파랑 점선과 실선이 거의 겹치고, 둘 다 주황보다 아래다.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g4p"><span>dropout p</span><button type="button" data-v="0" aria-pressed="false">0</button><button type="button" data-v="0.5" aria-pressed="true">0.5</button></div>
+      <button type="button" id="b4run">학습</button>
+      <button type="button" id="b4reset">처음으로</button>
+    </div>
+    <canvas id="cv4" aria-label="학습 중에 기록한 train loss, eval mode로 다시 잰 train loss, test loss"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">결과: 60 epoch 뒤의 loss (위 그림을 끝까지 돌린 값)</p>
+    <div class="tbl"><table>
+      <thead><tr><th>dropout p</th><th class="num">학습 중 기록 (train mode)</th><th class="num">eval로 잰 train</th><th class="num">test</th></tr></thead>
+      <tbody>
+        <tr><td>0.5</td><td class="num">0.270</td><td class="num">0.206</td><td class="num">0.218</td></tr>
+        <tr><td>0</td><td class="num">0.112</td><td class="num">0.101</td><td class="num">0.175</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>p = 0.5: 학습 중 기록 (0.270)만 보면 test (0.218)가 더 좋다. 같은 model을 eval mode로 재면 train (0.206)이 test보다 좋다.</li>
+      <li>p = 0: 세 숫자의 순서가 보통대로다 (train이 test보다 좋다).</li>
+      <li>비교는 같은 조건 (같은 model, eval mode)으로 잰 숫자끼리 한다.</li>
+    </ul></div>
+  </div>
   <p class="key"><b>기억할 한 줄.</b> 시간은 perf_counter로 epoch마다. test &gt; train은 대개 mode나 data 크기 때문이지 버그가 아니다.</p>
 </section>
 
@@ -129,18 +279,33 @@ print(f"epoch 하나: {time.perf_counter() - t0:.2f} s")</code></pre></div>
 <section id="s5">
   <h2 data-short="weight 크기 읽기"><span class="no">5</span>weight matrix 크기 읽기</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>nn.Linear(196, 64)의 weight는 (196, 64)인가, (64, 196)인가?</p></div>
-  <div class="stage"><canvas id="cv5" aria-label="nn.Linear(4, 3)의 weight matrix와 그 뜻"></canvas></div>
-  <div class="row2">
-    <div class="codebox"><pre><code>import torch.nn as nn
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>nn.Linear(in, out)은 z = W x + b를 계산한다. x는 입력 in개, z는 출력 out개.</li>
+    <li>W의 shape = (out, in): 행 하나 = neuron 하나, 열 하나 = 입력 하나.</li>
+    <li>neuron j의 출력 = (W의 j번째 행) · x + (b의 j번째 칸).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li>neuron 1, 2, 3을 차례로 누른다: 고른 행과 x의 dot product가 z의 같은 칸이 된다 (b = 0으로 둔 예).</li></ol>
+    </div>
+    <div class="ctl"><div class="seg" id="g5n"><span>neuron</span><button type="button" data-v="0" aria-pressed="false">1</button><button type="button" data-v="1" aria-pressed="true">2</button><button type="button" data-v="2" aria-pressed="false">3</button></div></div>
+    <canvas id="cv5" aria-label="nn.Linear(4, 3)의 weight matrix와 그 뜻"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="codebox"><pre><code>import torch.nn as nn
 net = nn.Sequential(nn.Linear(196, 64), nn.ReLU(), nn.Linear(64, 10))
 for name, p in net.named_parameters():
     print(name, tuple(p.shape))</code></pre></div>
-    <div class="codebox"><pre><code>0.weight (64, 196)
+  <div class="codebox"><pre><code>0.weight (64, 196)
 0.bias (64,)
 2.weight (10, 64)
 2.bias (10,)</code></pre></div>
-  </div>
-  <p class="say">이름 앞의 0, 2는 Sequential 안의 순서다. 1번 ReLU는 parameter가 없어서 나오지 않는다.</p>
+  <div class="say"><p class="tag">출력 읽기</p><ul class="plain">
+    <li>이름 앞의 0, 2는 Sequential 안의 순서다.</li>
+    <li>0.weight (64, 196) = neuron 64개 × 입력 196개. 2.weight (10, 64) = neuron 10개 × 입력 64개.</li>
+    <li>1번 ReLU는 parameter가 없어서 나오지 않는다.</li>
+  </ul></div>
   <p class="key"><b>기억할 한 줄.</b> nn.Linear(in, out).weight의 shape = (out, in). 행 하나 = neuron 하나.</p>
 </section>
 
@@ -148,26 +313,57 @@ for name, p in net.named_parameters():
 <section id="s6">
   <h2 data-short="초기화가 중요한 이유"><span class="no">6</span>weight 초기화가 중요한 이유</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>weight를 모두 0이나 같은 값으로 시작하면? 너무 크거나 작게 시작하면?</p></div>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>모든 weight가 같은 값이면, hidden neuron들이 같은 입력에 같은 계산을 한다 → 같은 출력, 같은 gradient.</li>
+    <li>같은 gradient로 함께 움직이니 끝까지 똑같다 (대칭). neuron 4개가 1개 몫만 한다.</li>
+    <li>무작위로 시작하면 대칭이 깨져 neuron마다 다른 것을 배운다.</li>
+    <li>크기도 중요하다: 너무 작으면 신호가 사라지고, 너무 크면 tanh 출력이 ±1에 붙는다 (아래 예제 2).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">예제 1: XOR, hidden neuron 4개, 1000 epoch</p>
     <div class="eq" data-tex="\text{모두 } 0.5: 77.5\% \qquad \text{무작위}: 100\%"></div>
-    <div class="mean"><b>→ 뜻.</b> 같은 값으로 시작하면 hidden neuron들이 같은 gradient를 받아 끝까지 똑같다 (대칭). 4개가 1개 몫밖에 못 한다: neuron 1개 = 경계선 1개라 XOR의 네 무리 중 셋만 맞게 가를 수 있어 75% 근처에 머문다. 그래서 weight는 무작위로 시작한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>같은 값으로 시작한 neuron 4개는 경계선 1개처럼 움직인다.</li>
+      <li>경계선 1개로는 XOR의 네 무리 중 셋만 맞게 가를 수 있어 75% 근처에 머문다.</li>
+      <li>그래서 weight는 무작위로 시작한다.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">그림 읽는 법</p>
+      <ul><li>위: 두 network의 경계 (점선 = hidden neuron 하나의 경계선). 아래: hidden neuron 4개의 첫 weight (x₁에 곱하는 수)가 학습하며 가는 길.</li></ul>
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li><b>둘 다 학습</b>: 왼쪽은 점선 4개가 한 줄로 겹치고, 아래 왼쪽의 선 4개도 한 선으로 겹친다. 오른쪽은 4개가 다른 길로 가서 XOR을 모두 맞힌다.</li></ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b6run">둘 다 학습</button>
       <button type="button" id="b6reset">처음으로</button>
     </div>
     <canvas id="cv6a" aria-label="같은 값으로 초기화한 network와 무작위로 초기화한 network의 경계"></canvas>
+    <canvas id="cv6c" aria-label="두 network에서 hidden neuron 4개의 첫 weight가 학습하며 바뀌는 길"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="say">설정: 입력은 standard deviation 1인 숫자 64개. weight는 평균 0, 고른 standard deviation의 normal distribution에서 뽑는다. activation 값 = 각 layer가 tanh를 지나 내보내는 숫자.</p>
+  <div class="say"><p class="tag">예제 2의 설정</p><ul class="plain">
+    <li>입력: standard deviation 1인 숫자 64개 (sample 200개).</li>
+    <li>tanh layer 10개, 너비 64.</li>
+    <li>weight: 평균 0, 고른 standard deviation의 normal distribution에서 뽑는다.</li>
+    <li>activation 값 = 각 layer가 tanh를 지나 내보내는 숫자.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">예제 2: tanh layer 10개 (너비 64), weight standard deviation에 따른 layer 10 activation 값의 standard deviation</p>
-    <div class="eq" data-tex="\begin{gathered} 0.05 \to \Cr{0.000} \qquad 0.125\ (\text{7절의 Xavier 값}) \to \Cg{0.22} \\ 0.5 \to \Cr{0.89}\ (\text{saturation}) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> 너무 작으면 layer를 지날수록 신호가 0으로 사라진다. 너무 크면 tanh 출력이 −1, 1에 붙어 tanh의 gradient가 거의 0이 된다 (saturation): weight standard deviation 0.5이면 layer 10 값의 68%가 ±0.9 바깥이다. 둘 다 학습이 멈춘다.</div>
+    <p class="h">예제 2: weight standard deviation에 따른 layer 10 activation 값의 standard deviation</p>
+    <div class="eq" data-tex="\begin{gathered} 0.05 \to \Cr{0.000} \qquad 0.125 \to \Cg{0.22} \\ 0.5 \to \Cr{0.89}\ (\text{saturation}) \end{gathered}"></div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>너무 작으면 (0.05) layer를 지날수록 신호가 0으로 사라진다.</li>
+      <li>너무 크면 (0.5) tanh 출력이 −1, 1에 붙는다: layer 10 값의 68%가 ±0.9 바깥이다. 거기서는 tanh의 gradient가 거의 0이다 (saturation).</li>
+      <li>둘 다 학습이 멈춘다. 0.125는 그 사이의 알맞은 크기다.</li>
+      <li><span class="advref">알맞은 크기를 layer의 입력 수로 정하는 표준 방법은 7절 (Advanced)에서 본다.</span></li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try"><li>slider를 0.02 → 1로: layer 10의 histogram이 0에 몰린 막대 하나 → 0 둘레로 퍼진 종 모양 → −1, 1 양 끝의 막대 둘로 바뀐다.</li></ol>
+    </div>
     <div class="ctl"><label>weight standard deviation <input type="range" id="i6s" min="0.02" max="1" step="0.005" value="0.125"><output id="o6s"></output></label></div>
     <canvas id="cv6b" aria-label="layer마다 activation distribution histogram"></canvas>
     <div class="read" id="r6b" aria-live="polite"></div>
@@ -186,7 +382,11 @@ for name, p in net.named_parameters():
     <dt><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></dt><dd>layer의 입력 수, 출력 수 (fan-in, fan-out).</dd>
   </dl></div>
   <div class="eq" data-tex="\text{Xavier}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}} + \Co{n_{\text{out}}}}, \qquad \text{Kaiming}: \operatorname{Var}(w) = \frac{2}{\Cb{n_{\text{in}}}}"></div>
-  <p class="say">쉽게 말하면: 입력이 많을수록 더하는 항이 많아 합이 커지니, weight를 그만큼 작게 시작한다. 목표는 layer를 지나도 variance가 그대로인 것.</p>
+  <div class="say"><p class="tag">핵심</p><ul class="plain">
+    <li>입력이 많을수록 더하는 항이 많아 합이 커진다. 그래서 weight를 그만큼 작게 시작한다.</li>
+    <li>목표: layer를 지나도 variance가 그대로인 것.</li>
+    <li>ReLU는 입력의 절반을 0으로 만드니 weight variance를 2배로 잡는다 (Kaiming).</li>
+  </ul></div>
   <div class="calc">
     <p class="h">유도 (Var = variance = standard deviation², 입력과 weight는 서로 독립이고 평균 0)</p>
     <ol class="plain">
@@ -195,13 +395,18 @@ for name, p in net.named_parameters():
       <li>Var(z)가 Var(x)와 같으려면 <span class="mi" data-tex="\operatorname{Var}(w) = 1/n_{\mathrm{in}}">Var(w) = 1/n_in</span>.</li>
       <li>Kaiming: ReLU가 입력의 절반을 0으로 만들어 variance가 반으로 줄어드니 2배로, <span class="mi" data-tex="\operatorname{Var}(w) = 2/n_{\mathrm{in}}">Var(w) = 2/n_in</span>.</li>
       <li>Xavier: backpropagation 때는 gradient가 항 <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>개를 더하므로 <span class="mi" data-tex="1/n_{\mathrm{out}}">1/n_out</span>이 맞다. 두 수의 평균을 써서 <span class="mi" data-tex="\operatorname{Var}(w) = 1/\big((n_{\mathrm{in}} + n_{\mathrm{out}})/2\big) = 2/(n_{\mathrm{in}} + n_{\mathrm{out}})">Var(w) = 2/(n_in + n_out)</span>.</li>
-      <li>너비 64 (<span class="mi" data-tex="n_{\mathrm{in}} = n_{\mathrm{out}} = 64">n_in = n_out = 64</span>): Xavier standard deviation <span class="mi" data-tex="\sqrt{2/128} = 0.125">√(2/128) = 0.125</span>, Kaiming <span class="mi" data-tex="\sqrt{2/64} \approx 0.177">√(2/64) ≈ 0.177</span>.</li>
+      <li>너비 64 (<span class="mi" data-tex="n_{\mathrm{in}} = n_{\mathrm{out}} = 64">n_in = n_out = 64</span>): Xavier standard deviation <span class="mi" data-tex="\sqrt{2/128} = 0.125">√(2/128) = 0.125</span> (6절 예제 2에서 알맞았던 값), Kaiming <span class="mi" data-tex="\sqrt{2/64} \approx 0.177">√(2/64) ≈ 0.177</span>.</li>
     </ol>
   </div>
   <div class="calc">
     <p class="h">결과: layer 20개 뒤 activation 값의 standard deviation (너비 64, 아래 그림과 같은 계산)</p>
     <div class="eq" data-tex="\begin{gathered} \text{ReLU + Kaiming}: \Cg{0.84} \qquad \text{ReLU + Xavier}: \Cr{0.0008} \\ \tanh + \text{Xavier}: 0.16 \qquad \tanh + \text{SD } 1: 0.95\ (\text{saturation}) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> activation 함수에 맞는 초기화를 써야 한다. ReLU에 Xavier를 쓰면 layer마다 variance가 반씩 줄어 layer 20개를 지나면 사라진다. standard deviation이 그대로여도 대부분이 ±1에 붙어 있으면(saturation, tanh + SD 1) gradient가 거의 0이라 소용없다. Xavier는 tanh를 0 근처에서 직선으로 보고 만든 값이라 tanh에서는 천천히 줄어든다 (layer 1의 0.62 → layer 20의 0.16). PyTorch의 nn.Linear 기본값은 uniform distribution(구간 안에서 고르게 뽑기)이고 <span class="mi" data-tex="\operatorname{Var}(w) = 1/(3\,n_{\mathrm{in}})">Var(w) = 1/(3 n_in)</span>이라 이 절의 Kaiming보다 작다. 깊은 ReLU network에서는 kaiming_normal_을 직접 쓴다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>activation 함수에 맞는 초기화를 써야 한다. ReLU에 Xavier를 쓰면 layer마다 variance가 반씩 줄어 layer 20개를 지나면 사라진다.</li>
+      <li>standard deviation이 그대로여도 대부분이 ±1에 붙어 있으면 (saturation, tanh + SD 1) gradient가 거의 0이라 소용없다.</li>
+      <li>Xavier는 tanh를 0 근처에서 직선으로 보고 만든 값이라 tanh에서는 천천히 줄어든다 (layer 1의 0.62 → layer 20의 0.16).</li>
+      <li>PyTorch의 nn.Linear 기본값은 uniform distribution (구간 안에서 고르게 뽑기)이고 <span class="mi" data-tex="\operatorname{Var}(w) = 1/(3\,n_{\mathrm{in}})">Var(w) = 1/(3 n_in)</span>이라 이 절의 Kaiming보다 작다. 깊은 ReLU network에서는 kaiming_normal_을 직접 쓴다.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <canvas id="cv7" aria-label="layer를 지나는 동안 activation standard deviation, 초기화 네 가지"></canvas>
@@ -215,16 +420,31 @@ torch.nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")   # ReLU</code>
 <section id="s8">
   <h2 data-short="freeze, weight 변화"><span class="no">8</span>weight freeze와 학습에 따른 weight 변화</h2>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>layer마다 weight는 얼마나 바뀌나? 일부 layer는 고정할 수 있나? (12장 transfer learning의 바탕)</p></div>
-  <div class="row2">
-    <div class="codebox"><pre><code>for p in net[0].parameters():
+  <div class="say"><p class="tag">핵심</p><ol class="plain">
+    <li>freeze할 layer의 parameter마다 requires_grad = False로 둔다. 그 parameter는 gradient를 구하지 않는다.</li>
+    <li>optimizer에는 requires_grad가 True인 parameter만 넘긴다.</li>
+    <li>학습해도 freeze한 layer의 weight는 한 숫자도 바뀌지 않는다. 나머지 layer가 그 위에서 배운다.</li>
+  </ol></div>
+  <div class="codebox"><pre><code>for p in net[0].parameters():
     p.requires_grad = False        # layer 1 freeze: gradient를 구하지 않는다
 opt = torch.optim.Adam(
     [p for p in net.parameters() if p.requires_grad], lr=1e-3)
 print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre></div>
-    <div class="codebox"><pre><code>650        # 5절 network: 196-64-10에서 layer 2(64×10 + 10)만 학습</code></pre></div>
-  </div>
-  <p class="say">아래 왼쪽 그림의 세로축은 <span class="mi" data-tex="\|W - W_0\| / \|W_0\|">‖W − W₀‖ / ‖W₀‖</span>이다. W₀은 학습 전 weight, ‖A‖는 A의 모든 숫자를 제곱해 더한 뒤 √한 값이다. 비율 1이면 처음 크기만큼 바뀐 것. network는 7장의 moons data를 가르는 2-16-16-1 (tanh)이다.</p>
+  <div class="codebox"><pre><code>650        # 5절 network: 196-64-10에서 layer 2(64×10 + 10)만 학습</code></pre></div>
+  <div class="say"><p class="tag">바뀐 양 재기</p><ul class="plain">
+    <li>아래 왼쪽 그림의 세로축 = <span class="mi" data-tex="\|W - W_0\| / \|W_0\|">‖W − W₀‖ / ‖W₀‖</span>. W₀ = 학습 전 weight.</li>
+    <li>‖A‖ = A의 모든 숫자를 제곱해 더한 뒤 √한 값.</li>
+    <li>비율 1 = 처음 크기만큼 바뀌었다.</li>
+    <li>network: 반달 두 개 (moons) data를 가르는 2-16-16-1 (tanh).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li><b>학습</b>: 세 layer 모두 바뀐 비율이 1을 넘는다.</li>
+        <li>layer 1을 <b>freeze</b>로 바꾸고 <b>학습</b>: layer 1 선은 0에 머물고, loss가 덜 내려간다.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g8f"><span>layer 1</span><button type="button" data-v="off" aria-pressed="true">학습</button><button type="button" data-v="on" aria-pressed="false">freeze</button></div>
       <button type="button" id="b8run">학습</button>
@@ -236,7 +456,11 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
   <div class="calc">
     <p class="h">결과: 100 epoch 뒤 layer 1, 2, 3의 바뀐 비율 (위 그림을 끝까지 돌린 값)</p>
     <div class="eq" data-tex="\begin{gathered} \text{모두 학습}: 1.79,\ 1.63,\ 2.70 \quad (\text{loss } 0.099,\ \text{accuracy } 97\%) \\ \text{layer 1 freeze}: 0,\ 0.93,\ 1.21 \quad (\text{loss } 0.367,\ \text{accuracy } 84.5\%) \end{gathered}"></div>
-    <div class="mean"><b>→ 뜻.</b> 학습하는 동안 layer마다 weight가 처음 크기의 1.6~2.7배만큼 바뀐다. 여기서는 아직 무작위인 layer 1을 freeze해 성능이 떨어졌다. transfer learning(12장)에서는 이미 학습된 layer를 freeze한다.</div>
+    <div class="mean"><b>→ 뜻.</b><ul class="plain">
+      <li>학습하는 동안 layer마다 weight가 처음 크기의 1.6~2.7배만큼 바뀐다.</li>
+      <li>여기서는 아직 무작위인 layer 1을 freeze해 성능이 떨어졌다.</li>
+      <li>transfer learning (12장)에서는 이미 학습된 layer를 freeze한다.</li>
+    </ul></div>
   </div>
   <p class="key"><b>기억할 한 줄.</b> requires_grad = False로 layer를 freeze한다. freeze한 layer는 그대로 있고, 나머지 layer가 그 위에서 배운다.</p>
 </section>
@@ -253,9 +477,20 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
       <tr><td>3 빠진 값 채우기</td><td>포도주 feature 10개 → 빠진 residual sugar</td><td>MSE</td><td>r ≈ 0.66, 오차 ≈ 0.94 g/L (평균으로 채우면 ≈ 1.22 g/L)</td></tr>
     </tbody>
   </table></div>
-  <p class="say">2번: 297명을 train 237명, 시험 60명으로 무작위로 10번 다시 나눠 학습하고 accuracy를 평균 냈다. positive가 46%로 거의 반반이라 accuracy로 봐도 된다. 3번: r은 4장의 correlation이다. 오차는 예측과 정답 차이를 제곱해 평균 낸 뒤 √한 값이고, 비교 기준은 모든 빈칸을 평균값 하나로 채운 경우다.</p>
-  <p class="say">data: Cleveland heart disease (Janosi, Steinbrunn, Pfisterer, Detrano; UCI, CC BY 4.0), wine quality (6장). 2·3번은 PyTorch로 계산했다.</p>
+  <div class="say"><p class="tag">표 읽기</p><ul class="plain">
+    <li>2번: 297명을 train 237명, 시험 60명으로 무작위로 10번 다시 나눠 학습하고 accuracy를 평균 냈다.</li>
+    <li>2번은 positive가 46%로 거의 반반이라 accuracy로 봐도 된다 (3절의 드문 positive와 다르다).</li>
+    <li>3번: r = 4장의 correlation. 오차 = 예측과 정답 차이를 제곱해 평균 낸 뒤 √한 값. 비교 기준 = 모든 빈칸을 평균값 하나로 채운 경우.</li>
+    <li>data: Cleveland heart disease (Janosi, Steinbrunn, Pfisterer, Detrano; UCI, CC BY 4.0), wine quality (6장). 2·3번은 PyTorch로 계산했다.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">해 볼 것</p>
+      <ol class="try">
+        <li>a, b를 −10~10 안에서 바꾼다: 점 (network의 답)이 점선 (정답) 위에 있다. 주황 선 = b = a일 때 network의 답.</li>
+        <li>a = 30, b = 30처럼 학습 범위 밖으로: 그림 아래 글의 오차가 여전히 작다 (거의 맞는다).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>a <input type="range" id="i9a" min="-30" max="30" step="1" value="3"><output id="o9a"></output></label>
       <label>b <input type="range" id="i9b" min="-30" max="30" step="1" value="4"><output id="o9b"></output></label>
@@ -268,37 +503,74 @@ print(sum(p.numel() for p in net.parameters() if p.requires_grad))</code></pre><
 
 <!-- 10 -->
 <section id="s10">
-  <h2 data-short="정리, 약자 사전"><span class="no">10</span>정리와 약자 사전</h2>
+  <h2 data-short="Colab 실습"><span class="no">10</span>Colab 실습: metric, 초기화, freeze</h2>
+  <div class="ask"><p class="tag">알고 싶은 것</p><p>2–3절, 6절, 8절의 세 생각을 code 몇 줄로 직접 확인하려면?</p></div>
+  <div class="say"><p class="tag">notebook에서 할 일 (CPU로 1분 안쪽)</p><ol class="plain">
+    <li>positive가 5%인 문제에서 네 칸과 precision, recall, F1을 손으로 세고 sklearn.metrics와 맞춘다. threshold를 0.1 → 0.9로 움직인다 (metric).</li>
+    <li>weight를 모두 0.5로 시작한 network와 무작위로 시작한 network를 XOR에 학습한다 (초기화의 대칭).</li>
+    <li>layer 1을 requires_grad = False로 freeze하고 학습한 뒤, layer마다 바뀐 양을 잰다 (freeze).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch09-lab-KR.ipynb" target="_blank" rel="noopener">▶ Colab에서 열기</a> <a class="nbdl" href="colab/ch09-lab-KR.ipynb" download>notebook 내려받기 (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>pred = (score &gt; 0.5).astype(int)            # threshold 0.5
+TP = np.sum((pred == 1) &amp; (y_te == 1)); FN = np.sum((pred == 0) &amp; (y_te == 1))
+FP = np.sum((pred == 1) &amp; (y_te == 0)); TN = np.sum((pred == 0) &amp; (y_te == 0))
+P, R = TP / (TP + FP), TP / (TP + FN)
+print(f"TP {TP}  FN {FN}  FP {FP}  TN {TN}")
+print(f"accuracy {(TP + TN) / len(y_te):.3f}  precision {P:.3f}"
+      f"  recall {R:.3f}  F1 {2 * P * R / (P + R):.3f}")</code></pre></div>
+    <div class="codebox"><pre><code>TP 53  FN 47  FP 21  TN 1879
+accuracy 0.966  precision 0.716  recall 0.530  F1 0.609</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">notebook의 다른 결과 (실제로 돌린 값)</p><ul class="plain">
+    <li>sklearn.metrics의 precision 0.716, recall 0.530, F1 0.609는 손으로 센 값과 같다. confusion_matrix는 [[1879, 21], [47, 53]]: 행 = 정답, 열 = model의 답이라 page와 칸 순서가 다르다.</li>
+    <li>accuracy 0.966은 높아 보이지만 "모두 negative"도 0.950이다. recall 0.530 = positive 100개 중 47개를 놓쳤다.</li>
+    <li>threshold 0.1 → 0.5 → 0.9: precision 0.392 → 0.716 → 0.875, recall 0.870 → 0.530 → 0.140.</li>
+    <li>초기화: 모두 0.5로 시작하면 hidden weight의 네 행이 끝까지 똑같고 (모두 3.31, 3.06) accuracy 74.0%. 무작위로 시작하면 네 행이 다르고 100.0%.</li>
+    <li>freeze: 학습할 parameter는 33개 중 9개. 학습 뒤 바뀐 양은 layer 1 0.000, layer 2 24.076. 이 XOR data에서는 freeze한 무작위 layer 1 위에서도 layer 2가 accuracy 99.5%까지 배웠다.</li>
+  </ul></div>
+  <p class="note">Colab에서 고친 것은 File → Save a copy in Drive로 내 Google Drive에 저장된다. 원본은 바뀌지 않는다.</p>
+  <p class="key"><b>기억할 한 줄.</b> positive가 드물면 accuracy 대신 precision·recall을 본다. weight는 무작위로 시작하고, freeze한 layer는 학습해도 그대로다.</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2 data-short="정리, 약자 사전"><span class="no">11</span>정리와 약자 사전</h2>
   <div class="tbl"><table>
     <caption>이 장의 한 줄들</caption>
     <thead><tr><th>절</th><th>한 줄</th><th>예제 숫자</th></tr></thead>
     <tbody>
       <tr><td>1 confusion matrix</td><td>TP, TN, FP(false alarm), FN(놓침)</td><td>422 / 420 / 80 / 78</td></tr>
-      <tr><td>2 metric</td><td>precision vs recall, F1</td><td>threshold 0: 0.84, 0.84</td></tr>
-      <tr><td>3 드문 positive</td><td>precision이 무너진다</td><td>positive 1%: P ≈ 0.05</td></tr>
-      <tr><td>4 시간, test &gt; train</td><td>perf_counter, mode 차이</td><td>–</td></tr>
+      <tr><td>2 metric</td><td>precision은 열, recall은 행에서, F1은 둘을 묶음</td><td>threshold 0: 0.84, 0.84</td></tr>
+      <tr><td>3 드문 positive</td><td>precision이 무너진다, threshold로 고른다</td><td>positive 1%: P ≈ 0.05</td></tr>
+      <tr><td>4 시간, test &gt; train</td><td>perf_counter, 같은 mode끼리 비교</td><td>dropout 0.5: 학습 중 0.270, test 0.218</td></tr>
       <tr><td>5 weight 크기</td><td>Linear(in, out).weight = (out, in)</td><td>(64, 196)</td></tr>
       <tr><td>6 초기화</td><td>무작위로, 알맞은 크기로</td><td>모두 0.5: 77.5% vs 100%</td></tr>
       <tr><td>7 Xavier, Kaiming</td><td>activation 함수에 맞춰</td><td>ReLU, layer 20개: 0.84 vs 0.0008</td></tr>
       <tr><td>8 freeze</td><td>requires_grad = False</td><td>학습 parameter 650개</td></tr>
       <tr><td>9 프로젝트</td><td>입력·출력·loss로 바꿔 쓰기</td><td>심장병 82%</td></tr>
+      <tr><td>10 Colab</td><td>세 가지를 code로</td><td>accuracy 0.966인데 recall 0.530</td></tr>
     </tbody>
   </table></div>
   <p class="note">다음 장(10장 Autoencoder)에서는 압축했다가 다시 푸는 network와 latent 공간을 본다.</p>
-  <h3 id="s10b" data-short="약자 사전">약자 사전</h3>
+  <h3 id="s11b" data-short="약자 사전">약자 사전</h3>
   <div class="tbl"><table>
     <thead><tr><th>약자</th><th>영어 전체 이름</th><th>한글</th><th>쉬운 뜻</th><th class="num">절</th></tr></thead>
     <tbody>
+      <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>–</td><td>두 class 분류의 loss.</td><td class="num">4, 9</td></tr>
       <tr><td><b>F1</b></td><td>F1 score</td><td>F1 점수</td><td>precision과 recall의 harmonic mean.</td><td class="num">2</td></tr>
       <tr><td><b>FN</b></td><td>false negative</td><td>거짓 음성</td><td>positive를 놓침.</td><td class="num">1</td></tr>
       <tr><td><b>FP</b></td><td>false positive</td><td>거짓 양성</td><td>false alarm.</td><td class="num">1</td></tr>
       <tr><td><b>Kaiming, He</b></td><td>Kaiming He initialization</td><td>–</td><td>ReLU용 초기화, Var = 2/<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>.</td><td class="num">7</td></tr>
+      <tr><td><b>MSE</b></td><td>mean squared error</td><td>평균 제곱 오차</td><td>regression의 loss.</td><td class="num">9</td></tr>
       <tr><td><b><span class="mi" data-tex="n_{\mathrm{in}}">n_in</span>, <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span></b></td><td>fan-in, fan-out</td><td>입력 수, 출력 수</td><td>한 layer에 들어오고 나가는 연결 수.</td><td class="num">7</td></tr>
       <tr><td><b>precision</b></td><td>positive predictive value</td><td>정밀도</td><td>"positive"라고 한 것 중 진짜 비율.</td><td class="num">2</td></tr>
       <tr><td><b>recall</b></td><td>sensitivity, true positive rate</td><td>재현율</td><td>진짜 positive 중 찾아낸 비율.</td><td class="num">2</td></tr>
-      <tr><td><b>requires_grad</b></td><td>–</td><td>–</td><td>False면 그 weight는 학습하지 않는다.</td><td class="num">8</td></tr>
+      <tr><td><b>requires_grad</b></td><td>–</td><td>–</td><td>False면 그 weight는 학습하지 않는다.</td><td class="num">8, 10</td></tr>
+      <tr><td><b>SD</b></td><td>standard deviation</td><td>–</td><td>값이 평균에서 퍼진 정도.</td><td class="num">7</td></tr>
+      <tr><td><b>sklearn</b></td><td>scikit-learn</td><td>–</td><td>machine learning 도구 모음. sklearn.metrics에 metric 함수가 있다.</td><td class="num">10</td></tr>
       <tr><td><b>TN, TP</b></td><td>true negative / positive</td><td>참 음성 / 양성</td><td>맞힌 것.</td><td class="num">1</td></tr>
-      <tr><td><b>threshold</b></td><td>decision threshold</td><td>문턱</td><td>이 점수보다 크면 positive.</td><td class="num">1, 2</td></tr>
+      <tr><td><b>threshold</b></td><td>decision threshold</td><td>문턱</td><td>이 점수보다 크면 positive.</td><td class="num">1–3</td></tr>
       <tr><td><b>Xavier, Glorot</b></td><td>Xavier Glorot initialization</td><td>–</td><td>tanh용 초기화, Var = 2/(<span class="mi" data-tex="n_{\mathrm{in}}">n_in</span> + <span class="mi" data-tex="n_{\mathrm{out}}">n_out</span>).</td><td class="num">7</td></tr>
     </tbody>
   </table></div>

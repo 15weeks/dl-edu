@@ -434,7 +434,245 @@ F9.cv.addEventListener("click", ev => {
   if (i >= 0 && i < 10 && j >= 0 && j < 10) { S9.sel = [i, j]; upd9(); }
 });
 
+/* ================= 1절 둘째 그림: conv layer vs Linear layer, 출력 한 칸이 쓰는 입력과 weight (2026-12-24) =================
+   Section 1, second figure: conv layer vs Linear layer, the inputs and weights one output cell uses (2026-12-24)
+   conv = 창 9칸만, 모든 출력 칸이 같은 kernel w₁…w₉ (색 = 값). Linear = 입력 49칸 모두, 출력 칸마다 다른 weight 49개 (seed 있는 무작위 값)
+   conv = only the 9 window cells, every output cell uses the same kernel w₁…w₉ (colour = value). Linear = all 49 inputs, 49 different weights per output cell (seeded random values) */
+const K1c = (() => { const r = makeRng(31); return Array.from({ length: 9 }, () => r.u() * 2 - 1); })();
+const W1c = (() => { const r = makeRng(37); return Array.from({ length: 25 }, () => Array.from({ length: 49 }, () => r.u() * 2 - 1)); })();
+const S1c = { mode: "conv", p: 7, timer: 0, lay: null };
+// weight 수: conv 3×3 = 9 + 1, Linear 49 → 25 = 49·25 + 25, 28×28 → 28×28 Linear = 784·784 + 784
+// Weight counts: conv 3×3 = 9 + 1, Linear 49 → 25 = 49·25 + 25, a 28×28 → 28×28 Linear = 784·784 + 784
+const NP1c = { conv: 3 * 3 + 1, fc: 49 * 25 + 25, fc28: 784 * 784 + 784 };
+const F1c = fig("cv1c", w => (w >= 640 ? 300 : Math.round(34 + 12 * Math.min(30, (w - 40) / 7) + 86)), (ctx, w, h, c) => {
+  const wide = w >= 640, cell = wide ? Math.min(32, (w - 200) / 12) : Math.min(30, (w - 40) / 7);
+  const ix = 16, iy = 34, ox = wide ? ix + 7 * cell + 120 : ix + cell, oy = wide ? iy + cell : iy + 7 * cell + 52;
+  const pi = Math.floor(S1c.p / 5), pj = S1c.p % 5, conv = S1c.mode === "conv", bg = rgb(c.bg);
+  const inWin = (r, q) => r >= pi && r < pi + 3 && q >= pj && q < pj + 3;
+  const wOf = (r, q) => (conv ? (inWin(r, q) ? K1c[(r - pi) * 3 + q - pj] : null) : W1c[S1c.p][r * 7 + q]);
+  S1c.lay = { ox, oy, oc: cell };
+  // 선을 먼저 그리고 칸으로 덮는다: 선은 두 판 사이에서만 보인다
+  // Lines first, then the cells on top: the lines show only between the two grids
+  const cx = ox + pj * cell + cell / 2, cy = oy + pi * cell + cell / 2;
+  ctx.save();
+  for (let r = 0; r < 7; r++) for (let q = 0; q < 7; q++) {
+    const wv = wOf(r, q); if (wv === null) continue;
+    ctx.globalAlpha = conv ? 0.85 : 0.2 + 0.5 * Math.abs(wv);
+    line(ctx, [[ix + q * cell + cell / 2, iy + r * cell + cell / 2], [cx, cy]], conv ? c.vio : (wv >= 0 ? c.sig : c.fa), conv ? 1.6 : 1);
+  }
+  ctx.restore();
+  panelTitle(ctx, c, tr("입력 7×7 (49칸)", "input 7×7 (49 cells)"), ix, iy - 12);
+  for (let r = 0; r < 7; r++) for (let q = 0; q < 7; q++) {
+    const wv = wOf(r, q), X = ix + q * cell, Y = iy + r * cell;
+    ctx.fillStyle = wv === null ? c.bg : cssRGB(mixRGB(bg, rgb(wv >= 0 ? c.sig : c.fa), 0.15 + 0.55 * Math.abs(wv))); ctx.fillRect(X, Y, cell, cell);
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cell - 1, cell - 1);
+    if (conv && wv !== null && cell >= 20) txt(ctx, "w" + SUB((r - pi) * 3 + q - pj + 1), X + cell / 2, Y + cell / 2 + 4, { color: c.ink, size: Math.min(12, cell * 0.42), mono: true, align: "center", w: "600" });
+  }
+  if (conv) { ctx.strokeStyle = c.miss; ctx.lineWidth = 3; ctx.strokeRect(ix + pj * cell, iy + pi * cell, 3 * cell, 3 * cell); }
+  // 좁은 화면: 선이 제목을 지나지 않게 제목을 출력 판 아래에 / narrow screens: title below the output grid so the lines do not cross it
+  panelTitle(ctx, c, tr("출력 5×5 (25칸): 칸을 누른다", "output 5×5 (25 cells): click a cell"), ox, wide ? oy - 12 : oy + 5 * cell + 20);
+  for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) {
+    const X = ox + q * cell, Y = oy + r * cell, on = r === pi && q === pj;
+    ctx.fillStyle = on ? c.wash : c.bg; ctx.fillRect(X, Y, cell, cell);
+    ctx.strokeStyle = on ? c.miss : c.line; ctx.lineWidth = on ? 2.4 : 1; ctx.strokeRect(X + 1, Y + 1, cell - 2, cell - 2);
+  }
+  // 오른쪽 설명 (자리가 있을 때만) / notes on the right (only when there is room)
+  const tx = ox + 5 * cell + 28;
+  if (wide) {
+    const L = conv
+      ? [[tr("conv 3×3", "conv 3×3"), c.vio], [tr("출력 한 칸이 보는 입력 = 창 9칸", "one output cell sees 9 inputs"), c.ink], [tr("모든 칸이 같은 w₁…w₉ + b", "every cell uses the same w₁…w₉ + b"), c.ink], [tr(`weight 수 = 9 + 1 = ${NP1c.conv}`, `weights = 9 + 1 = ${NP1c.conv}`), c.miss]]
+      : [[tr("Linear (8장 FFN)", "Linear (chapter 8's FFN)"), c.sig], [tr("출력 한 칸이 보는 입력 = 49칸 모두", "one output cell sees all 49 inputs"), c.ink], [tr("칸마다 자기 weight 49개 + bias", "each cell has its own 49 weights + bias"), c.ink], [tr(`weight 수 = 49 × 25 + 25 = ${commas(NP1c.fc)}`, `weights = 49 × 25 + 25 = ${commas(NP1c.fc)}`), c.miss]];
+    if (L.every(([s]) => textW(ctx, s, 12.5, "700") <= w - tx - 8)) L.forEach(([s, col], k) => txt(ctx, s, tx, oy + 14 + k * 24, { color: col, size: k ? 12 : 12.5, w: k ? (k === 3 ? "700" : "400") : "700" }));
+  }
+});
+function upd1c() {
+  paint(F1c);
+  const pi = Math.floor(S1c.p / 5), pj = S1c.p % 5;
+  $("r1c").textContent = S1c.mode === "conv"
+    ? tr(`conv: 출력 (${pi}, ${pj}) = 입력의 줄 ${pi}~${pi + 2}, 열 ${pj}~${pj + 2} 창 9칸 × w₁…w₉ + b. 다른 칸을 눌러도 쓰는 숫자는 같은 ${NP1c.conv}개다 (weight 공유).\n28×28 그림에서 28×28 출력을 만들어도 conv 3×3은 그대로 ${NP1c.conv}개.`,
+      `conv: output (${pi}, ${pj}) = the 9 cells of the window at rows ${pi}–${pi + 2}, columns ${pj}–${pj + 2} × w₁…w₉ + b. Click another cell: it uses the same ${NP1c.conv} numbers (weight sharing).\nEven for a 28×28 output from a 28×28 picture, a 3×3 conv still has ${NP1c.conv}.`)
+    : tr(`Linear: 출력 (${pi}, ${pj}) = 입력 49칸 모두 × 이 칸만의 weight 49개 + bias. 다른 칸을 누르면 색 (weight)이 모두 바뀐다.\n출력 25칸 × (49 + 1) = ${commas(NP1c.fc)}개. 28×28 그림에서 28×28 출력이면 784 × 784 + 784 = ${commas(NP1c.fc28)}개.`,
+      `Linear: output (${pi}, ${pj}) = all 49 inputs × this cell's own 49 weights + bias. Click another cell and every colour (weight) changes.\n25 output cells × (49 + 1) = ${commas(NP1c.fc)}. For a 28×28 output from a 28×28 picture: 784 × 784 + 784 = ${commas(NP1c.fc28)}.`);
+}
+bindSeg("g1c", v => { S1c.mode = v; upd1c(); });
+$("b1cnext").addEventListener("click", () => { stopRun(S1c); S1c.p = (S1c.p + 1) % 25; upd1c(); });
+$("b1cplay").addEventListener("click", () => { S1c.p = 0; upd1c(); runSteps(S1c, 24, () => { S1c.p++; upd1c(); }, 320); });
+F1c.cv.addEventListener("click", ev => {
+  const L = S1c.lay; if (!L) return; const r = F1c.cv.getBoundingClientRect(), q = Math.floor((ev.clientX - r.left - L.ox) / L.oc), i = Math.floor((ev.clientY - r.top - L.oy) / L.oc);
+  if (i >= 0 && i < 5 && q >= 0 && q < 5) { stopRun(S1c); S1c.p = i * 5 + q; upd1c(); }
+});
+
+/* ================= 2절 둘째 그림: 입력 channel 3장, kernel 하나 = 판 3장 + bias (2026-12-24) =================
+   Section 2, second figure: 3 input channels, one kernel = 3 slices + a bias (2026-12-24)
+   입력 5×5 channel 3장 (0~2), kernel 2개 (판마다 −1~1), bias 1, −2. 출력 = s₁ + s₂ + s₃ + b, feature map 3×3 두 장
+   Inputs: three 5×5 channels (0–2); 2 kernels (each slice −1..1); biases 1, −2. Output = s₁ + s₂ + s₃ + b, two 3×3 feature maps */
+const R2c = makeRng(23);
+const X2c = [0, 1, 2].map(() => Array.from({ length: 25 }, () => Math.floor(R2c.u() * 3)));
+const K2c = [0, 1].map(() => [0, 1, 2].map(() => Array.from({ length: 9 }, () => Math.floor(R2c.u() * 3) - 1)));
+const B2c = [1, -2];
+function y2c(o, p) {
+  const i = Math.floor(p / 3), j = p % 3;
+  const s = [0, 1, 2].map(ch => { let t = 0; for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) t += X2c[ch][(i + u) * 5 + j + v] * K2c[o][ch][u * 3 + v]; return t; });
+  return { s, y: s[0] + s[1] + s[2] + B2c[o] };
+}
+const Y2cMax = Math.max(1, ...[0, 1].flatMap(o => Array.from({ length: 9 }, (_, p) => Math.abs(y2c(o, p).y))));
+// 판 3장 × 9 + bias 1 = kernel 하나의 숫자 수, kernel 2개 / numbers per kernel (3 slices × 9 + 1 bias), 2 kernels
+const NP2c = 3 * 3 * 3 + 1;
+const S2c = { o: 0, n: [1, 0], timer: 0 };
+const h2c = w => (w >= 700 ? 330 : Math.round(150 + 11 * Math.min(20, (w - 60) / 15)));
+const F2c = fig("cv2c", h2c, (ctx, w, h, c) => {
+  const wide = w >= 700, cI = wide ? Math.min(26, (w - 200) / 18) : Math.min(20, (w - 60) / 15), gap = wide ? 36 : 14, x0 = 16, y0 = 34;
+  const o = S2c.o, p = S2c.n[o] - 1, pi = Math.floor(p / 3), pj = p % 3, cur = y2c(o, p), ky = y0 + 5 * cI + 34, sy = ky + 3 * cI + 22;
+  for (let ch = 0; ch < 3; ch++) {
+    const mx = x0 + ch * (5 * cI + gap);
+    panelTitle(ctx, c, tr(`입력 channel ${ch + 1}`, `input channel ${ch + 1}`), mx, y0 - 12);
+    gridNums(ctx, c, X2c[ch], 5, 5, mx, y0, cI, { max: 2 });
+    ctx.strokeStyle = c.miss; ctx.lineWidth = 3; ctx.strokeRect(mx + pj * cI, y0 + pi * cI, 3 * cI, 3 * cI);
+    txt(ctx, tr(`kernel ${o + 1}의 판 ${ch + 1}`, `kernel ${o + 1}, slice ${ch + 1}`), mx + 2.5 * cI, ky - 10, { color: c.vio, size: wide ? 11.5 : 10.5, align: "center", w: "600" });
+    gridNums(ctx, c, K2c[o][ch], 3, 3, mx + cI, ky, cI, { div: true, max: 1.6 });
+    txt(ctx, `s${SUB(ch + 1)} = ${fx(cur.s[ch], 0)}`, mx + 2.5 * cI, sy, { color: c.ink, size: wide ? 13 : 12, mono: true, align: "center", w: "700" });
+    if (ch < 2) txt(ctx, "+", mx + 5 * cI + gap / 2, sy, { color: c.muted, size: 15, align: "center" });
+  }
+  // 출력: feature map 2장 (kernel마다 한 장) / output: 2 feature maps (one per kernel)
+  const ox = wide ? x0 + 15 * cI + 2 * gap + 56 : x0, oy = wide ? y0 : sy + 40;
+  for (let k = 0; k < 2; k++) {
+    const mx = wide ? ox : ox + k * 120, my = wide ? oy + k * (3 * cI + 44) : oy;
+    const vals = Array.from({ length: 9 }, (_, q) => (q < S2c.n[k] ? y2c(k, q).y : null));
+    txt(ctx, wide ? `feature map ${k + 1} (kernel ${k + 1})` : `feature map ${k + 1}`, mx, my - 10, { color: k === o ? c.vio : c.muted, size: wide ? 12 : 10.5, w: "600" });
+    gridNums(ctx, c, vals, 3, 3, mx, my, cI, { div: true, max: Y2cMax, hl: (i, j) => (k === o && i === pi && j === pj ? c.miss : null) });
+  }
+  const fxS = wide ? ox : ox + 240;
+  txt(ctx, `+ b (${fx(B2c[o], 0)}) → y = ${fx(cur.y, 0)}`, wide ? fxS : fxS - 4, wide ? sy : oy + 1.5 * cI + 5, { color: c.miss, size: wide ? 13 : 12, mono: true, w: "700" });
+});
+function upd2c() {
+  paint(F2c);
+  const o = S2c.o, p = S2c.n[o] - 1, cur = y2c(o, p);
+  $("r2c").textContent = tr(`kernel ${o + 1}, 출력 (${Math.floor(p / 3)}, ${p % 3}) = s₁ + s₂ + s₃ + b = ${cur.s.map(v => paren(v, 0)).join(" + ")} + ${paren(B2c[o], 0)} = ${fx(cur.y, 0)}\n판마다 자기 channel의 주황 창 9칸을 곱해 더하고 (s), 세 합에 bias를 더한다. kernel 하나 = 3 × 3² + 1 = ${NP2c}개 숫자. kernel 2개 → feature map 2장, parameter 2 × ${NP2c} = ${2 * NP2c}개.`,
+    `kernel ${o + 1}, output (${Math.floor(p / 3)}, ${p % 3}) = s₁ + s₂ + s₃ + b = ${cur.s.map(v => paren(v, 0)).join(" + ")} + ${paren(B2c[o], 0)} = ${fx(cur.y, 0)}\nEach slice multiplies-and-adds the 9 cells of the orange window in its own channel (s); the three sums plus the bias give the cell. One kernel = 3 × 3² + 1 = ${NP2c} numbers. 2 kernels → 2 feature maps, 2 × ${NP2c} = ${2 * NP2c} parameters.`);
+}
+function step2c() { const o = S2c.o; S2c.n[o] = S2c.n[o] >= 9 ? 1 : S2c.n[o] + 1; upd2c(); }
+bindSeg("g2c", v => { stopRun(S2c); S2c.o = +v; if (!S2c.n[S2c.o]) S2c.n[S2c.o] = 1; upd2c(); });
+$("b2cstep").addEventListener("click", () => { stopRun(S2c); step2c(); });
+$("b2cplay").addEventListener("click", () => { S2c.n[S2c.o] = 1; upd2c(); runSteps(S2c, 8, () => { S2c.n[S2c.o]++; upd2c(); }, 420); });
+
+/* ================= 5절 둘째 그림: pooling이 작은 이동을 흡수한다 (2026-12-24) =================
+   Section 5, second figure: pooling absorbs small shifts (2026-12-24)
+   8×8 feature map에 세로 획 하나 (열 = 시작 열 + 옮긴 칸 수) → max pool 한 번 (4×4) → 두 번 (2×2). 바뀐 칸 = 옮기기 전과 값이 다른 칸
+   A vertical stroke in an 8×8 feature map (column = start column + shift) → max pool once (4×4) → twice (2×2). Changed cell = value differs from before the shift */
+const V5b = [0.5, 0.9, 1, 0.8, 0.6, 0.3];
+function levels5b(col) {
+  const m = new Float32Array(64); if (col <= 7) V5b.forEach((v, k) => { m[(k + 1) * 8 + col] = v; });
+  const p1 = pool2(m, 8), p2 = pool2(p1, 4);
+  return [m, p1, p2];
+}
+const diff5b = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 1e-9 ? 1 : 0), 0);
+const S5b = { s: 0, start: 0 };
+const P5b = w => (w >= 700 ? Math.min(208, (w - 32 - 100) / 3) : Math.min(208, (w - 56) / 2));
+const F5b = fig("cv5b", w => (w >= 700 ? 300 : Math.round(2 * P5b(w) + 150)), (ctx, w, h, c) => {
+  const wide = w >= 700, P = P5b(w), now = levels5b(S5b.start + S5b.s), ref = levels5b(S5b.start), bg = rgb(c.bg), ink = rgb(c.ink);
+  const pos = wide ? [[16, 40], [16 + P + 50, 40], [16 + 2 * (P + 50), 40]] : [[16, 40], [16 + P + 24, 40], [16, 40 + P + 70]];
+  const names = [tr("feature map 8×8", "feature map 8×8"), tr("max pool 한 번 → 4×4", "max pool once → 4×4"), tr("max pool 두 번 → 2×2", "max pool twice → 2×2")];
+  [8, 4, 2].forEach((n, k) => {
+    const [x, y] = pos[k], cell = P / n, M = now[k], R = ref[k];
+    panelTitle(ctx, c, names[k], x, y - 12);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = M[i * n + j], X = x + j * cell, Y = y + i * cell;
+      ctx.fillStyle = cssRGB(mixRGB(bg, ink, clamp(v, 0, 1) * 0.55)); ctx.fillRect(X, Y, cell, cell);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cell - 1, cell - 1);
+      if (v > 0 && cell >= 20) txt(ctx, fx(v, 1), X + cell / 2, Y + cell / 2 + 4, { color: v > 0.7 ? c.bg : c.ink, size: Math.min(13, cell * 0.34), mono: true, align: "center", w: "600" });
+    }
+    // 옮기기 전 자리 (점선)와 바뀐 칸 (주황) / where it was before the shift (dashed) and changed cells (orange)
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const X = x + j * cell, Y = y + i * cell;
+      if (R[i * n + j] > 0) { ctx.save(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.strokeRect(X + 3, Y + 3, cell - 6, cell - 6); ctx.restore(); }
+      if (Math.abs(M[i * n + j] - R[i * n + j]) > 1e-9) { ctx.strokeStyle = c.miss; ctx.lineWidth = 2.6; ctx.strokeRect(X + 1.3, Y + 1.3, cell - 2.6, cell - 2.6); }
+    }
+    const d = diff5b(M, R);
+    txt(ctx, tr(`바뀐 칸 ${d} / ${n * n}`, `changed cells ${d} / ${n * n}`), x, y + P + 18, { color: d ? c.miss : c.ok, size: 12, w: "700" });
+    if (k && wide) { arrowS(ctx, x - 44, y + P / 2, x - 8, y + P / 2, c.muted, 1.4, 6); }
+  });
+  if (!wide) arrowS(ctx, 16 + P + 4, 40 + P / 2, 16 + P + 20, 40 + P / 2, c.muted, 1.4, 5);
+});
+function upd5b() {
+  paint(F5b);
+  const now = levels5b(S5b.start + S5b.s), ref = levels5b(S5b.start), d = now.map((m, k) => diff5b(m, ref[k]));
+  const why = S5b.s === 0 ? tr("옮긴 칸 수를 움직여 본다.", "Move the shift slider.")
+    : d[1] === 0 ? tr("pool 한 번 뒤가 그대로다: 획이 같은 2×2 구역 안에서만 움직였다.", "Unchanged after one pool: the stroke moved only inside the same 2×2 block.")
+    : d[2] === 0 ? tr("pool 한 번 뒤는 바뀌었지만, 두 번 뒤 (한 칸 = 입력 4×4 구역)는 그대로다.", "Changed after one pool, but unchanged after two (one cell = a 4×4 block of the input).")
+    : tr("구역 경계를 넘어 pool 뒤도 바뀌었다: pooling은 작은 이동을 자주 흡수하지만 언제나는 아니다.", "The stroke crossed a block boundary, so the pooled maps changed too: pooling often absorbs small shifts, but not always.");
+  $("r5b").textContent = tr(`시작 열 ${S5b.start}, 옮긴 칸 ${S5b.s} (지금 열 ${S5b.start + S5b.s}): 바뀐 칸 8×8 ${d[0]}/64, 4×4 ${d[1]}/16, 2×2 ${d[2]}/4\n${why}`,
+    `start column ${S5b.start}, shift ${S5b.s} (now column ${S5b.start + S5b.s}): changed cells 8×8 ${d[0]}/64, 4×4 ${d[1]}/16, 2×2 ${d[2]}/4\n${why}`);
+}
+bindRange("i5s", "o5s", v => String(v), v => { S5b.s = v; upd5b(); });
+bindSeg("g5b", v => { S5b.start = +v; upd5b(); });
+
+/* ================= 6절 둘째 그림: 한 칸이 보는 입력 범위 (receptive field) (2026-12-24) =================
+   Section 6, second figure: the input region one cell sees (receptive field) (2026-12-24)
+   이 장의 MNIST CNN: conv1 (K 5, S 1, P 2) → pool1 (2, 2, 0) → conv2 (5, 1, 2) → pool2 (2, 2, 0). 칸 i의 범위 = 뒤에서부터 [a·S − P, b·S − P + K − 1]
+   This chapter's MNIST CNN: conv1 (K 5, S 1, P 2) → pool1 (2, 2, 0) → conv2 (5, 1, 2) → pool2 (2, 2, 0). Range of cell i = going backwards, [a·S − P, b·S − P + K − 1] */
+const OPS6b = [[5, 1, 2], [2, 2, 0], [5, 1, 2], [2, 2, 0]], N6b = [28, 14, 14, 7], NAME6b = ["conv1", "pool1", "conv2", "pool2"];
+function rf6(L, i) { let a = i, b = i; for (let l = L; l >= 0; l--) { const [k, s, p] = OPS6b[l]; a = a * s - p; b = b * s - p + k - 1; } return [a, b]; }
+// 한 변의 범위 r: 입력 칸 1, 그 뒤 layer마다 (가장자리와 상관없이 같다) / side r: 1 for an input cell, then per layer (the same anywhere)
+const RF6 = [1, ...[0, 1, 2, 3].map(L => { const [a, b] = rf6(L, 3); return b - a + 1; })];
+const neg6 = v => String(v).replace("-", "−");
+const S6b = { L: 3, i: 3, j: 3, d: 4, ch: 0, lay: null };
+const side6 = w => (w >= 640 ? Math.min(250, (w - 32 - 100) / 2) : Math.min(240, w - 40));
+const F6b = fig("cv6b", w => (w >= 640 ? Math.round(36 + side6(w) + 76) : Math.round(36 + 2 * side6(w) + 90 + 76)), (ctx, w, h, c) => {
+  const wide = w >= 640, S = side6(w), L = S6b.L, n = N6b[L], ix = 16, iy = 36, mx = wide ? ix + S + 100 : ix, my = wide ? iy : iy + S + 90, cl = S / 28, mc = S / n;
+  const f = cnnForward(mnist(S6b.d)), maps = [f.c1, f.p1, f.c2, f.p2][L], M = maps[S6b.ch % maps.length];
+  S6b.lay = { mx, my, mc, n };
+  panelTitle(ctx, c, tr(`입력 28×28 (숫자 ${MY[S6b.d]})`, `input 28×28 (digit ${MY[S6b.d]})`), ix, iy - 12);
+  drawImg(ctx, c, mnist(S6b.d), 28, 28, ix, iy, cl);
+  panelTitle(ctx, c, tr(`${NAME6b[L]} 출력 ${n}×${n}, feature map ${S6b.ch % maps.length + 1} (칸을 누른다)`, `${NAME6b[L]} output ${n}×${n}, feature map ${S6b.ch % maps.length + 1} (click a cell)`), mx, my - 12);
+  drawImg(ctx, c, M, n, n, mx, my, mc, { max: Math.max(1e-6, ...M) });
+  const [r0, r1] = rf6(L, S6b.i), [c0, c1] = rf6(L, S6b.j), a0 = Math.max(0, r0), b0 = Math.min(27, r1), a1 = Math.max(0, c0), b1 = Math.min(27, c1);
+  const R = { x: ix + a1 * cl, y: iy + a0 * cl, w: (b1 - a1 + 1) * cl, h: (b0 - a0 + 1) * cl }, Cs = { x: mx + S6b.j * mc, y: my + S6b.i * mc };
+  // 원뿔 선: 고른 칸 → 보는 범위 / cone lines: the chosen cell → the region it sees
+  ctx.save(); ctx.globalAlpha = 0.55;
+  if (wide) { line(ctx, [[Cs.x, Cs.y], [R.x + R.w, R.y]], c.miss, 1.2); line(ctx, [[Cs.x, Cs.y + mc], [R.x + R.w, R.y + R.h]], c.miss, 1.2); }
+  else { line(ctx, [[Cs.x, Cs.y], [R.x, R.y + R.h]], c.miss, 1.2); line(ctx, [[Cs.x + mc, Cs.y], [R.x + R.w, R.y + R.h]], c.miss, 1.2); }
+  ctx.restore();
+  // 좁은 화면: 선이 지나가는 오른쪽 판 제목을 바탕색 위에 다시 쓴다 / narrow screens: rewrite the lower panel title on a background so the lines do not cross it
+  if (!wide) txtBg(ctx, c, tr(`${NAME6b[L]} 출력 ${n}×${n}, feature map ${S6b.ch % maps.length + 1} (칸을 누른다)`, `${NAME6b[L]} output ${n}×${n}, feature map ${S6b.ch % maps.length + 1} (click a cell)`), mx, my - 12, { color: c.ink, w: "600", size: 12.5 });
+  ctx.save(); ctx.fillStyle = c.miss; ctx.globalAlpha = 0.2; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+  ctx.strokeStyle = c.miss; ctx.lineWidth = 2.4; ctx.strokeRect(R.x, R.y, R.w, R.h);
+  if (r0 < 0 || c0 < 0 || r1 > 27 || c1 > 27) {
+    // 그림 밖으로 나간 부분 (padding 0)은 점선 / the part outside the picture (padding zeros) is dashed
+    // 그림 둘레 띠 안에서만 그린다 (위쪽은 제목에 닿지 않게 6 px) / drawn only in a thin band around the picture (6 px at the top, clear of the title)
+    ctx.save(); ctx.beginPath(); ctx.rect(ix - 14, iy - 6, S + 28, S + 20); ctx.clip();
+    ctx.strokeStyle = c.miss; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.strokeRect(ix + c0 * cl, iy + r0 * cl, (c1 - c0 + 1) * cl, (r1 - r0 + 1) * cl); ctx.restore();
+  }
+  ctx.strokeStyle = c.miss; ctx.lineWidth = 2.6; ctx.strokeRect(Cs.x, Cs.y, mc, mc);
+  // 아래 띠: 한 변의 범위 1 → 5 → 6 → 14 → 16 / strip below: side of the region 1 → 5 → 6 → 14 → 16
+  const yb = (wide ? iy + S : my + S) + 40, labs = [tr("입력 칸", "input cell"), ...NAME6b], stepW = (w - 32) / 5;
+  txt(ctx, tr("한 변의 범위 r", "side of the region r"), 16, yb - 16, { color: c.muted, size: 11.5 });
+  RF6.forEach((r, k) => {
+    const x = 16 + k * stepW + stepW / 2, on = k === L + 1;
+    txt(ctx, `${r}×${r}`, x, yb + 6, { color: on ? c.miss : c.ink, size: on ? 14 : 12.5, mono: true, align: "center", w: on ? "700" : "400" });
+    txt(ctx, labs[k], x, yb + 24, { color: on ? c.miss : c.muted, size: 11, align: "center", w: on ? "700" : "400" });
+    if (k) arrowS(ctx, x - stepW + 30, yb + 1, x - 30, yb + 1, c.muted, 1.2, 5);
+  });
+});
+function upd6b() {
+  paint(F6b);
+  const L = S6b.L, n = N6b[L], [r0, r1] = rf6(L, S6b.i), [c0, c1] = rf6(L, S6b.j), r = r1 - r0 + 1, out = r0 < 0 || c0 < 0 || r1 > 27 || c1 > 27;
+  const hh = Math.min(27, r1) - Math.max(0, r0) + 1, ww = Math.min(27, c1) - Math.max(0, c0) + 1;
+  $("r6b").textContent = tr(`${NAME6b[L]} ${n}×${n}의 칸 (${S6b.i}, ${S6b.j}) → 입력의 줄 ${neg6(r0)}~${r1}, 열 ${neg6(c0)}~${c1}: ${r}×${r}칸을 본다` + (out ? `. 일부는 그림 밖 (padding 0)이라 그림 안은 ${hh}×${ww}칸.` : ".") + `\n한 변: 입력 칸 1 → conv1 ${RF6[1]} → pool1 ${RF6[2]} → conv2 ${RF6[3]} → pool2 ${RF6[4]}. 쌓을수록, pool로 칸이 성길수록 넓어진다.`,
+    `${NAME6b[L]} ${n}×${n}, cell (${S6b.i}, ${S6b.j}) → input rows ${neg6(r0)}–${r1}, columns ${neg6(c0)}–${c1}: it sees ${r}×${r} cells` + (out ? `. Part of it lies outside the picture (padding zeros), so ${hh}×${ww} cells are inside.` : ".") + `\nSide: input cell 1 → conv1 ${RF6[1]} → pool1 ${RF6[2]} → conv2 ${RF6[3]} → pool2 ${RF6[4]}. It widens with every layer, and faster once pooling makes the grid coarser.`);
+}
+bindSeg("g6b", v => {
+  const L = +v, n0 = N6b[S6b.L], n1 = N6b[L];
+  S6b.i = Math.min(n1 - 1, Math.floor((S6b.i + 0.5) * n1 / n0)); S6b.j = Math.min(n1 - 1, Math.floor((S6b.j + 0.5) * n1 / n0)); S6b.L = L; upd6b();
+});
+$("b6bch").addEventListener("click", () => { S6b.ch++; upd6b(); });
+$("b6bnext").addEventListener("click", () => { S6b.d = (S6b.d + 3) % NM; upd6b(); });
+F6b.cv.addEventListener("click", ev => {
+  const L = S6b.lay; if (!L) return; const r = F6b.cv.getBoundingClientRect(), j = Math.floor((ev.clientX - r.left - L.mx) / L.mc), i = Math.floor((ev.clientY - r.top - L.my) / L.mc);
+  if (i >= 0 && i < L.n && j >= 0 && j < L.n) { S6b.i = i; S6b.j = j; upd6b(); }
+});
+
 // 처음 그리기
 // First paint
 upd1(); upd2(); upd3(); upd4(); upd5(); upd6(); upd7(); paint(F7b); paint(F7c); upd8(); upd9();
+upd1c(); upd2c(); upd5b(); upd6b();
 repaintAll();

@@ -16,19 +16,27 @@
   <p class="kicker">DL-EDU · CHAPTER 14</p>
   <h1>Transformer</h1>
   <p class="topic">Attention, ViT, LLMs</p>
-  <p class="lead">Instead of passing memory along one step at a time (chapter 13), every position looks at the other positions directly (a text-writing GPT looks only at earlier ones, section 6). Starting from attention, where query, key and value decide "where to look", on to the Transformer block, the ViT that reads pictures as patches, and LLMs that predict the next token. With the real attention and probabilities of GPT-2 small.</p>
-  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (7) can be skipped; the other sections carry the chapter's core.</p>
+  <p class="lead">Attention lets each token set shares of "where to look" and mix information by them; the Transformer stacks it.</p>
+  <ol class="plain leadlist">
+    <li><b>Where to look</b>: the idea of attention, and the four steps that compute the shares from query, key and value (sections 1–2)</li>
+    <li><b>Several viewpoints and order</b>: self-attention, multi-head attention, positional encoding (sections 3–4)</li>
+    <li><b>Stacking</b>: the Transformer block, encoder and decoder, and the causal mask (sections 5–6)</li>
+    <li><b>Using it</b>: the ViT that reads pictures as patches (section 7) and LLMs that guess the next token (section 8)</li>
+    <li><b>Try it</b>: check attention, the mask and a next-character model in code on Colab (section 9)</li>
+  </ol>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (7) can be skipped; the other sections carry the chapter's core. Dashed boxes marked <span class="adv">Advanced</span> inside basic sections can be skipped too.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: attention, Q K V, multi-head, position, block, mask, ViT, LLM" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: attention, Q K V, positional encoding, Transformer block, ViT, LLM, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m14-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><g fill="var(--surface)" stroke="var(--line)"><rect x="18" y="74" width="20" height="14"/><rect x="42" y="74" width="20" height="14"/><rect x="66" y="74" width="20" height="14"/><rect x="90" y="74" width="20" height="14"/></g><path d="M100 72Q64 36 28 72" fill="none" stroke="var(--miss)" stroke-width="3"/><path d="M100 72Q76 52 52 72" fill="none" stroke="var(--miss)" stroke-width="1.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Where to look</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 1</text></g></a>
       <a href="#s2"><g transform="translate(168,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="68" y="64" font-size="11" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)">softmax(QKᵀ/√d<tspan font-size="8" dy="3">k</tspan><tspan dy="-3">)V</tspan></text><g fill="var(--miss)"><rect x="40" y="72" width="12" height="12" opacity="0.8"/><rect x="54" y="72" width="12" height="12" opacity="0.25"/><rect x="68" y="72" width="12" height="12" opacity="0.4"/><rect x="82" y="72" width="12" height="12" opacity="0.1"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">② Q, K, V</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 2–3</text></g></a>
       <a href="#s4"><g transform="translate(320,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M20 66Q28 50 36 66T52 66T68 66T84 66T100 66T116 66" fill="none" stroke="var(--sig)" stroke-width="1.8"/><path d="M20 76Q44 60 68 76T116 76" fill="none" stroke="var(--fa)" stroke-width="1.8"/><text x="68" y="106" font-size="11" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Positional encoding</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><rect x="34" y="46" width="68" height="16" rx="3" fill="var(--surface)" stroke="var(--miss)"/><text x="68" y="58" font-size="9.5" text-anchor="middle" fill="var(--miss)">attention</text><rect x="34" y="68" width="68" height="16" rx="3" fill="var(--surface)" stroke="var(--sig)"/><text x="68" y="80" font-size="9.5" text-anchor="middle" fill="var(--sig)">FFN</text><path d="M28 90V44M28 44H32M28 66H32" stroke="var(--ok)" stroke-width="1.6" fill="none"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Transformer block</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 5–6</text></g></a>
-      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g fill="var(--sigwash)" stroke="var(--sig)"><rect x="38" y="46" width="14" height="14"/><rect x="54" y="46" width="14" height="14"/><rect x="70" y="46" width="14" height="14"/><rect x="38" y="62" width="14" height="14"/><rect x="54" y="62" width="14" height="14" fill="var(--wash)" stroke="var(--miss)"/><rect x="70" y="62" width="14" height="14"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ViT: patches</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 7</text></g></a>
+      <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><g fill="var(--sigwash)" stroke="var(--sig)"><rect x="38" y="46" width="14" height="14"/><rect x="54" y="46" width="14" height="14"/><rect x="70" y="46" width="14" height="14"/><rect x="38" y="62" width="14" height="14"/><rect x="54" y="62" width="14" height="14" fill="var(--wash)" stroke="var(--miss)"/><rect x="70" y="62" width="14" height="14"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ViT: patches</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 7</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m14-arrow)"/><path d="M304 85H318" marker-end="url(#m14-arrow)"/><path d="M456 85H470" marker-end="url(#m14-arrow)"/><path d="M608 85H622" marker-end="url(#m14-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="388" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">LLMs: stack blocks and train on "guess the next token" at enormous scale (real probabilities from GPT-2 small)</text><text x="388" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 8</text></a>
+      <a href="#s8"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="260" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ LLMs: stack blocks, train on "guess the next token" at scale</text><text x="260" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">real probabilities from GPT-2 small · section 8</text></a>
+      <a href="#s9"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab lab</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 9</text></a>
     </svg>
   </div>
 </header>
@@ -37,8 +45,28 @@
 <section id="s1">
   <h2 data-short="Where to look"><span class="no">1</span>The idea of attention: where to look</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>To know what "it" refers to, which word of the sentence should be looked at? Can it be looked at directly, without passing step by step as in chapter 13?</p></div>
-  <p class="say">A token is the piece of text a model reads as one step (a word or part of a word, section 8). The figure below is GPT-2 small, a small LLM released by OpenAI in 2019 (section 8). It stacks 12 Transformer blocks (section 5; layers 1–12), and each block has 12 heads (section 3) that each do attention on their own. GPT-2 writes text, so it looks only at earlier words (why: section 6).</p>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>token</dt><dd>The piece of text a model reads as one step (a word or part of a word, section 8).</dd>
+    <dt>attention</dt><dd>A computation in which each token sets how much to look at the other tokens and mixes in their information by those shares.</dd>
+    <dt>GPT-2 small</dt><dd>A small LLM (a text-writing model, section 8) released by OpenAI in 2019. The model in the figure below.</dd>
+    <dt>layer, head</dt><dd>GPT-2 small stacks 12 Transformer blocks (section 5; layers 1–12), and each block has 12 heads (section 3) that each do attention on their own.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Chapter 13's RNN: information travels one step at a time through the hidden state. In the sentence below, "animal"'s information must be passed on 7 times to reach "it".</li>
+    <li>Attention: "it" looks at all earlier tokens directly. In one go, whatever the distance.</li>
+    <li>How much it looks is a share. The shares one token gives to the tokens before it sum to 1 (100%).</li>
+    <li>By those shares it mixes the earlier tokens' information into a new vector for itself (computed in section 2).</li>
+    <li>GPT-2 writes text, so it looks only at earlier tokens (why: section 6).</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click a word: the width of the lines from that word (blue) to earlier words, and the colour of the cells, = the shares.</li>
+        <li>In the first view (layer 5, head 4) the line from "it" to "animal" is the widest.</li>
+        <li>Change the layer and head sliders: the same "it" looks somewhere entirely different.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>layer <input type="range" id="i1l" min="1" max="12" step="1" value="5"><output id="o1l"></output></label>
       <label>head <input type="range" id="i1h" min="1" max="12" step="1" value="4"><output id="o1h"></output></label>
@@ -50,9 +78,13 @@
     <p class="h">RESULT: the head in GPT-2 small (12 layers × 12 heads) where "it" looks at "animal" the most</p>
     <div class="eq" data-tex="\text{layer 5, head 4}: \; a(\text{it} \to \text{animal}) \approx \Cg{0.846}"></div>
     <p>a(it → animal): the share of attention "it" gives to "animal".</p>
-    <div class="mean"><b>→ Meaning.</b> Each word sets a share of "how much to look" at every earlier word (summing to 1) and mixes in information by those shares. However far away, it looks in one go. Other heads look at entirely different things (layer and head sliders).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Of the shares "it" gives to the 9 tokens up to and including itself ("The" to "it"), 84.6% goes to "animal".</li>
+      <li>"animal" is 7 positions away, yet it is seen in one go.</li>
+      <li>Other heads look at entirely different things (layer and head sliders, section 3).</li>
+    </ul></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Attention = each word decides how much to look at the other words and mixes their information. In one go, regardless of distance.</p>
+  <p class="key"><b>One line to remember.</b> Attention = each token decides how much to look at the other tokens and mixes their information. In one go, regardless of distance.</p>
 </section>
 
 <!-- 2 -->
@@ -60,44 +92,150 @@
   <h2 data-short="Q, K, V"><span class="no">2</span>Query, key, value and scaled dot-product attention</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How are the "how much to look" shares calculated?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>Q (query)</dt><dd>What I am looking for (the "question").</dd>
-    <dt>K (key)</dt><dd>Each token's name tag. A large dot product with Q means a good match.</dd>
-    <dt>V (value)</dt><dd>The content actually taken.</dd>
-    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>The number of entries in one Q or K vector.</dd>
+    <dt>Q (query)</dt><dd>One "what I am looking for" vector per token. Row i of Q = token i's query <span class="mi" data-tex="q_i">q_i</span>.</dd>
+    <dt>K (key)</dt><dd>One name-tag vector per token. Row j of K = <span class="mi" data-tex="k_j">k_j</span>. A large <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span> (dot product) means a good match.</dd>
+    <dt>V (value)</dt><dd>One vector per token with the content actually handed over. Row j of V = <span class="mi" data-tex="v_j">v_j</span>.</dd>
+    <dt><span class="mi" data-tex="d_k">d_k</span></dt><dd>The number of entries in one q or k vector.</dd>
+    <dt>softmax</dt><dd>A function that turns several numbers into shares that sum to 1 (chapter 4, section 5): raise e to each entry and divide by their sum.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS: FOUR STEPS</p><ul class="plain">
+    <li><b>① Scores</b> <span class="mi" data-tex="S = QK^{\top}">S = QKᵀ</span>: cell (i, j) = <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span> = how well token i's question matches token j's name tag.</li>
+    <li><b>② Divide</b> <span class="mi" data-tex="S / \sqrt{d_k}">S / √d_k</span>: keeps the size of the scores similar even when <span class="mi" data-tex="d_k">d_k</span> is large (the "scaled" in the name; third figure).</li>
+    <li><b>③ Softmax</b> (per row): cell (i, j) = the share <span class="mi" data-tex="A_{ij}">A_ij</span> with which token i looks at token j. Each row sums to 1.</li>
+    <li><b>④ Mix</b> <span class="mi" data-tex="O = AV">O = AV</span>: output row <span class="mi" data-tex="o_i = \sum_j A_{ij} v_j">o_i = Σ A_ij v_j</span> = a weighted average of the values.</li>
+  </ul></div>
   <div class="eq" data-tex="\text{Attention}(\Cb{Q}, \Cv{K}, \Cg{V}) = \Co{\operatorname{softmax}}\!\left( \frac{\Cb{Q} \Cv{K}^{\top}}{\sqrt{d_k}} \right) \Cg{V}"></div>
-  <p class="say">Why divide by √<span class="mi" data-tex="d_k">d_k</span> (the "scaled" in the name): with many entries <span class="mi" data-tex="d_k">d_k</span> the dot products grow and softmax piles onto one cell, so they are rescaled.</p>
+  <ul class="legend"><li class="c-sig"><b>Q</b> tokens × <span class="mi" data-tex="d_k">d_k</span></li><li class="c-vio"><b>K</b> tokens × <span class="mi" data-tex="d_k">d_k</span></li><li class="c-ok"><b>V</b> tokens × value entries</li><li class="c-miss"><b>softmax</b> each row on its own</li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: 3 tokens, <span class="mi" data-tex="d_k">d_k</span> = 2</p>
+    <p class="h">WORKED EXAMPLE: 3 tokens, <span class="mi" data-tex="d_k">d_k</span> = 2 (the first and second figures use it too)</p>
     <div class="eq" data-tex="\Cb{Q} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \; \Cv{K} = \begin{bmatrix} 2 & 0 \\ 0 & 2 \\ 1 & 1 \end{bmatrix}, \; \Cg{V} = \begin{bmatrix} 10 & 0 \\ 0 & 10 \\ 5 & 5 \end{bmatrix}"></div>
-    <p>Row 1 only (q₁ = row 1 of Q, token 1's query; o₁ = row 1 of the output): scores → divide by √2 → softmax → mix the values.</p>
-    <div class="eq" data-tex="\begin{aligned} q_1 K^{\top} &= (2,\ 0,\ 1) \;\to\; \div\sqrt{2} \approx (1.414,\ 0,\ 0.707) \;\to\; \operatorname{softmax} \approx (\Co{0.576},\ 0.140,\ 0.284) \\ o_1 &\approx 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (\Cg{7.18},\ \Cg{2.82}) \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> Token 1's question (1, 0) matches key (2, 0) best, so token 1's value gets the largest weight (57.6%). The output is a weighted average of the values.</div>
+    <p>Follow row 1 (token 1) only. <span class="mi" data-tex="q_1">q₁</span> = row 1 of Q = (1, 0).</p>
+    <p>① Scores: the dot products of <span class="mi" data-tex="q_1">q₁</span> with the three keys.</p>
+    <div class="eq" data-tex="q_1 K^{\top} = (1 \cdot 2 + 0 \cdot 0,\ \ 1 \cdot 0 + 0 \cdot 2,\ \ 1 \cdot 1 + 0 \cdot 1) = (2,\ 0,\ 1)"></div>
+    <p>② Divide by <span class="mi" data-tex="\sqrt{d_k} = \sqrt{2} \approx 1.414">√d_k = √2 ≈ 1.414</span>.</p>
+    <div class="eq" data-tex="(2,\ 0,\ 1) \div \sqrt{2} = (\sqrt{2},\ 0,\ 1/\sqrt{2}) \approx (1.414,\ 0,\ 0.707)"></div>
+    <p>③ Softmax: raise e to each entry and divide by their sum.</p>
+    <div class="eq" data-tex="(e^{\sqrt{2}},\ e^{0},\ e^{1/\sqrt{2}}) \approx (4.113,\ 1,\ 2.028), \qquad 4.113 + 1 + 2.028 = 7.141"></div>
+    <div class="eq" data-tex="a_1 \approx \left( \frac{4.113}{7.141},\ \frac{1}{7.141},\ \frac{2.028}{7.141} \right) \approx (\Co{0.576},\ 0.140,\ 0.284)"></div>
+    <p>④ Mix the three values with the shares <span class="mi" data-tex="a_1">a₁</span> (row 1 of A).</p>
+    <div class="eq" data-tex="o_1 \approx 0.576 \cdot (10, 0) + 0.140 \cdot (0, 10) + 0.284 \cdot (5, 5) = (5.76 + 1.42,\ \ 1.40 + 1.42) = (\Cg{7.18},\ \Cg{2.82})"></div>
+    <p>The same four steps for rows 2 and 3 give:</p>
+    <div class="eq" data-tex="S = \begin{bmatrix} 2 & 0 & 1 \\ 0 & 2 & 1 \\ 2 & 2 & 2 \end{bmatrix}, \quad A \approx \begin{bmatrix} 0.576 & 0.140 & 0.284 \\ 0.140 & 0.576 & 0.284 \\ 0.333 & 0.333 & 0.333 \end{bmatrix}, \quad O \approx \begin{bmatrix} 7.18 & 2.82 \\ 2.82 & 7.18 \\ 5 & 5 \end{bmatrix}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Token 1's question (1, 0) matches key (2, 0) best, so token 1 gives its largest share (57.6%) to itself.</li>
+      <li>The output (7.18, 2.82) is a weighted average of the three values, so it is pulled toward <span class="mi" data-tex="v_1">v₁</span> = (10, 0).</li>
+      <li>Row 3: the scores of <span class="mi" data-tex="q_3">q₃</span> = (1, 1) are all equal, (2, 2, 2), so each share is 1/3 and the output is the plain mean of the values, (5, 5).</li>
+    </ul></div>
   </div>
   <div class="stage">
-    <div class="ctl"><button type="button" id="b2step">Next step</button></div>
-    <canvas id="cv2" aria-label="Q Kᵀ, division by √d_k, softmax and multiplication by V, with shapes"></canvas>
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Next step ▶</b> three times: after ① scores, ② ÷√2 → ③ softmax → ④ output light up in turn. The line below shows the chosen row's arithmetic.</li>
+        <li>At ③, the Σ to the right of A: every row sums to 1.000.</li>
+        <li>Choose <b>token 3</b>: its scores are all equal, (2, 2, 2), so ③ gives 1/3 each and ④ gives the mean of the values, (5, 5).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2prev">◀ Previous step</button>
+      <button type="button" id="b2step">Next step ▶</button>
+      <div class="seg" id="g2row"><span>row (query)</span><button type="button" data-v="0" aria-pressed="true">token 1</button><button type="button" data-v="1" aria-pressed="false">token 2</button><button type="button" data-v="2" aria-pressed="false">token 3</button></div>
+    </div>
+    <canvas id="cv2" aria-label="Q Kᵀ, division by √d_k, softmax and multiplication by V, one chosen row at a time"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: dot products of questions and name tags → shares → a weighted average of contents.</p>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Left = the query q (blue) and the three keys (violet). Middle = the shares a (orange bars, sum 1). Right = the three values (green) and the output o (orange dot). The width of the line from o to each value = its share.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Drag the tip of q or tap the left plane: as q moves toward <span class="mi" data-tex="k_2">k₂</span>, token 2's bar grows and o moves toward <span class="mi" data-tex="v_2">v₂</span>.</li>
+        <li><b>q₁</b>, <b>q₂</b>, <b>q₃</b>: the three rows of the example. o goes to (7.18, 2.82), (2.82, 7.18) and (5, 5).</li>
+        <li><b>3q₁ = (3, 0)</b>: the same direction as q₁, only 3 times longer. The shares pile onto token 1 and o moves close to <span class="mi" data-tex="v_1">v₁</span>. Large scores make softmax pile onto one cell.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2bq1">q₁ = (1, 0)</button>
+      <button type="button" id="b2bq2">q₂ = (0, 1)</button>
+      <button type="button" id="b2bq3">q₃ = (1, 1)</button>
+      <button type="button" id="b2blong">3q₁ = (3, 0)</button>
+    </div>
+    <canvas id="cv2b" aria-label="Drag the query: its scores with the keys, the softmax shares and the mixed output change"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
+  <div class="say"><p class="tag">WHY DIVIDE BY √d_k</p><ul class="plain">
+    <li>A dot product adds up <span class="mi" data-tex="d_k">d_k</span> products. The more entries, the more widely the scores spread (standard deviation ≈ <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>).</li>
+    <li>When the scores differ a lot, softmax piles onto one cell (that cell ≈ 1, the rest ≈ 0). Then the gradients of the other cells are almost 0 and learning goes badly.</li>
+    <li>Dividing by <span class="mi" data-tex="\sqrt{d_k}">√d_k</span> keeps the spread of the scores about the same whatever <span class="mi" data-tex="d_k">d_k</span> is (standard deviation ≈ 1).</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>One query and 8 keys. Every entry is a random number with mean 0 and standard deviation 1 (like vectors before training). Bars = the shares given to the 8 keys (sum 1).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Raise <span class="mi" data-tex="d_k">d_k</span> from 2 to 512: on the left (no division) one bar becomes almost 1 and the rest stick to 0. On the right (divided by √d_k) several bars remain.</li>
+        <li>At <span class="mi" data-tex="d_k">d_k</span> = 512 press <b>Other random vectors</b> several times: on the left the largest bar is almost always above 0.9; on the right it is usually below 0.5.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label><span class="mi" data-tex="d_k">d_k</span> <input type="range" id="i2d" min="0" max="8" step="1" value="5"><output id="o2d"></output></label>
+      <button type="button" id="b2cnew">Other random vectors</button>
+    </div>
+    <canvas id="cv2c" aria-label="Changing d_k: softmax shares without dividing and after dividing by √d_k"></canvas>
+    <div class="read" id="r2c" aria-live="polite"></div>
+  </div>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> Why exactly <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>: the variance of a score is <span class="mi" data-tex="d_k">d_k</span></p>
+    <ul class="plain"><li>Assume: the entries <span class="mi" data-tex="q_m, k_m">q_m, k_m</span> (m = 1, …, <span class="mi" data-tex="d_k">d_k</span>) of q and k are all independent, with mean 0 and variance 1.</li></ul>
+    <div class="eq" data-tex="\begin{aligned} \operatorname{Var}(q \cdot k) &= \operatorname{Var}\Big( \textstyle\sum_{m=1}^{d_k} q_m k_m \Big) && \text{definition of the dot product} \\ &= \textstyle\sum_{m=1}^{d_k} \operatorname{Var}(q_m k_m) && \text{the terms are independent} \\ &= \textstyle\sum_{m=1}^{d_k} E[q_m^2]\, E[k_m^2] && q_m, k_m \text{ independent, } E[q_m k_m] = 0 \\ &= \textstyle\sum_{m=1}^{d_k} 1 \cdot 1 = d_k && E[q_m^2] = \text{variance} = 1 \end{aligned}"></div>
+    <ul class="plain">
+      <li>So the standard deviation of a score = <span class="mi" data-tex="\sqrt{d_k}">√d_k</span>: 8 for <span class="mi" data-tex="d_k">d_k</span> = 64, about 22.6 for 512.</li>
+      <li>The variance of a score divided by <span class="mi" data-tex="\sqrt{d_k}">√d_k</span> = <span class="mi" data-tex="d_k / (\sqrt{d_k})^2 = 1">d_k / (√d_k)² = 1</span>.</li>
+    </ul>
+  </div>
+  <p class="key"><b>One line to remember.</b> softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V: ① dot products of questions and name tags → ② divide by √d_k → ③ shares per row → ④ a weighted average of contents.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="Self, multi-head"><span class="no">3</span>Self-attention and multi-head attention</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Where do Q, K and V come from? How can several kinds of relation (grammar, what "it" refers to, the previous word) be seen at once?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>X</dt><dd>The matrix of the sentence's token vectors, one row each (tokens × d).</dd>
+    <dt>self-attention</dt><dd>Attention whose Q, K and V are all made from the same X.</dd>
+    <dt>head</dt><dd>One run of attention with its own weights. With h heads, attention runs h times separately.</dd>
+    <dt>[a, b]</dt><dd>Joining vectors or matrices side by side (concatenate).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li><b>Self</b>: multiply the same X by three weight matrices to make Q, K and V. Section 2's Q, K and V can be read as results made this way.</li>
+    <li><b>Multi-head</b>: split the width d into h pieces and run section 2's attention separately in each head, with width <span class="mi" data-tex="d_k = d/h">d_k = d/h</span>.</li>
+    <li><b>Join</b>: placing the h head outputs (width d/h each) side by side gives width d again. Multiplying by <span class="mi" data-tex="W^O">W^O</span> mixes them.</li>
+    <li>Each head has different weights, so each sees a different relation (GPT-2 figure below).</li>
+    <li>GPT-2 small: d = 768 and 12 heads → <span class="mi" data-tex="d_k">d_k</span> = 64 per head, <span class="mi" data-tex="\sqrt{d_k} = 8">√d_k = 8</span>.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{aligned} &\Cb{Q} = X W^{Q},\ \ \Cv{K} = X W^{K},\ \ \Cg{V} = X W^{V} \quad (\text{one head}) \\ &\text{head}_i = \text{Attention}(X W^{Q}_i,\ X W^{K}_i,\ X W^{V}_i) \\ &\text{MultiHead}(X) = [\text{head}_1, \dots, \text{head}_h] \, W^{O} \quad (h \text{ heads}) \end{aligned}"></div>
   <ul class="legend"><li><b>X</b> one row per token (tokens × d)</li><li><b>d</b> the number of entries in one token vector</li><li><b>h</b> the number of heads; one head's Q and K have <span class="mi" data-tex="d_k">d_k</span> = d/h entries</li><li><b><span class="mi" data-tex="W^Q_i">W^Q_i</span>, <span class="mi" data-tex="W^K_i">W^K_i</span>, <span class="mi" data-tex="W^V_i">W^V_i</span></b> head i's weights, size d × d/h</li><li><b><span class="mi" data-tex="W^O">W^O</span></b> weights that mix the joined result, d × d</li></ul>
-  <p class="say">In words: Q, K and V are made from the same sentence X with three sets of weights (self). Split d into h pieces, run attention separately in each head, and join the results. GPT-2 small: d = 768 and 12 heads → <span class="mi" data-tex="d_k">d_k</span> = 64 per head, so <span class="mi" data-tex="\sqrt{d_k} = 8">√d_k = 8</span>.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one GPT-2 small layer, a sentence of 10 tokens</p>
     <p>With d = 768 and h = 12, each head is 768 ÷ 12 = 64 wide. Follow the shapes.</p>
     <div class="eq" data-tex="\begin{aligned} &\underbrace{X}_{10 \times 768} \underbrace{W^{Q}_i}_{768 \times 64} = \underbrace{Q_i}_{10 \times 64} \;\to\; \text{head}_i: 10 \times 64 \\ &\xrightarrow{\text{join 12}}\; 10 \times 768 \;\xrightarrow{\times W^{O}\ (768 \times 768)}\; 10 \times 768 \end{aligned}"></div>
     <p>Count the weights (without biases).</p>
     <div class="eq" data-tex="Q, K, V: 3 \times 12 \times (768 \times 64) = 1{,}769{,}472, \qquad W^{O}: 768 \times 768 = 589{,}824"></div>
-    <div class="mean"><b>→ Meaning.</b> 3 × 12 × 768 × 64 equals 3 × 768 × 768: splitting into 12 heads leaves the number of weights and the amount of computation the same as one head of full width 768. Instead, the 12 heads look at different relations separately. Input and output have the same shape (10 × 768), so layers can be stacked.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>3 × 12 × 768 × 64 equals 3 × 768 × 768: splitting into 12 heads leaves the number of weights and the amount of computation the same as one head of full width 768.</li>
+      <li>Instead, the 12 heads look at different relations separately.</li>
+      <li>Input and output have the same shape (10 × 768), so layers can be stacked.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>The 12 small pictures on the right (below on narrow screens) = the 12 heads of the same layer. Their patterns differ. Click one and the large table shows that head.</li>
+        <li><b>Previous-token head</b>: only the cells just below the diagonal are dark (each token looks at the token right before it). <b>First-token head</b>: only the first column is dark.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>layer <input type="range" id="i3l" min="1" max="12" step="1" value="5"><output id="o3l"></output></label>
       <label>head <input type="range" id="i3h" min="1" max="12" step="1" value="12"><output id="o3h"></output></label>
@@ -105,13 +243,17 @@
       <button type="button" id="b3it">"it" head</button>
       <button type="button" id="b3first">First-token head</button>
     </div>
-    <canvas id="cv3" aria-label="The attention table of one head"></canvas>
+    <canvas id="cv3" aria-label="The attention table of one head and the 12 heads of the same layer"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <div class="calc">
     <p class="h">RESULTS: GPT-2 small, the same sentence, out of 144 heads</p>
     <div class="eq" data-tex="\begin{gathered} \text{layer 5, head 12}: \text{the previous token gets } \Cg{99.9\%} \text{ on average} \\ \text{mean of all 144}: \Co{64.4\%} \text{ on the first token} \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Each head has its own job: one looks only at the previous word, another finds what a word refers to. Many heads park their attention on the first token when there is nothing relevant to look at (attention sink): not a rule anyone set, but a habit that emerged in training.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Each head has its own job: one looks only at the previous word, another finds what a word refers to.</li>
+      <li>Many heads park their attention on the first token when there is nothing relevant to look at (attention sink).</li>
+      <li>Not a rule anyone set, but a habit that emerged in training.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> Self-attention = Q, K and V from the same X. Multi-head = several viewpoints seen separately and joined.</p>
 </section>
@@ -120,10 +262,41 @@
 <section id="s4">
   <h2 data-short="Positional encoding"><span class="no">4</span>Positional encoding</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Attention does not know order (shuffle the words and the shares are the same). How is position given to it?</p></div>
-  <p class="say">Q, K and V are made from the token vectors alone, so the score between two words is the same wherever they stand. The previous-token head of section 3 knows positions only thanks to the position information added to the token vectors (this section).</p>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>PE</dt><dd><b>positional encoding</b>. A fixed vector for each position.</dd>
+    <dt>pos</dt><dd>The position number of a token (counted from 0).</dd>
+    <dt>radian</dt><dd>A unit of angle. 1 radian ≈ 57.3°, one full turn = 2π ≈ 6.283 radians.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>An attention score <span class="mi" data-tex="q_i \cdot k_j">q_i · k_j</span> depends only on the two tokens' vectors. The same two words get the same score wherever they stand in the sentence → attention does not know order.</li>
+    <li>So a fixed vector PE(pos) is added to the token vector at each position. The previous-token head of section 3 knows "previous" only thanks to this position information.</li>
+    <li>PE(pos) = one vector (d slots). PE(pos, k) = slot k of that vector, a single number.</li>
+    <li>Pair i of slots (slots 2i and 2i + 1) = one point on a circle of radius 1: the sin and cos of its angle <span class="mi" data-tex="\theta_i(pos)">θ_i(pos)</span>.</li>
+    <li>Points with small i go round fast, points with large i slowly → every position has a different combination of angles.</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered} PE(\Cb{pos}) = \big[\, PE(\Cb{pos}, 0),\ PE(\Cb{pos}, 1),\ \dots,\ PE(\Cb{pos}, d-1) \,\big] \\[6pt] x_{\text{in}} = e_{\text{token}} + PE(\Cb{pos}) \end{gathered}"></div>
-  <div class="eq" data-tex="PE(\Cb{pos}, 2i) = \sin\!\left( \frac{\Cb{pos}}{10000^{2i/d}} \right), \qquad PE(\Cb{pos}, 2i{+}1) = \cos\!\left( \frac{\Cb{pos}}{10000^{2i/d}} \right)"></div>
-  <ul class="legend"><li class="c-sig"><b>pos</b> the token's position (counted from 0)</li><li><b><span class="mi" data-tex="e_{\text{token}}">e_token</span></b> the token's embedding vector (the <span class="mi" data-tex="e_k">e_k</span> of chapter 13, section 5), d entries</li><li><b>PE(pos)</b> the whole vector added at that position (d slots)</li><li><b>PE(pos, k)</b> slot k of that vector, a single number (k = 0 to d − 1)</li><li><b>i</b> the number of a pair of slots: slot 2i holds the sin, slot 2i + 1 the cos</li></ul>
+  <div class="eq" data-tex="\begin{gathered} \theta_i(\Cb{pos}) = \frac{\Cb{pos}}{10000^{2i/d}} \\[6pt] PE(\Cb{pos}, 2i) = \sin \theta_i(\Cb{pos}), \qquad PE(\Cb{pos}, 2i{+}1) = \cos \theta_i(\Cb{pos}) \end{gathered}"></div>
+  <ul class="legend"><li class="c-sig"><b>pos</b> the token's position (counted from 0)</li><li><b><span class="mi" data-tex="e_{\text{token}}">e_token</span></b> the token's embedding vector (the <span class="mi" data-tex="e_k">e_k</span> of chapter 13, section 5), d entries</li><li><b>PE(pos)</b> the whole vector added at that position (d slots)</li><li><b>PE(pos, k)</b> slot k of that vector, a single number (k = 0 to d − 1)</li><li><b>i</b> the number of a pair of slots (i = 0 to d/2 − 1): slot 2i holds the sin, slot 2i + 1 the cos</li><li><b><span class="mi" data-tex="\theta_i(pos)">θ_i(pos)</span></b> the angle (radians) of pair i's point at position pos. Each step in position turns it by <span class="mi" data-tex="1/10000^{2i/d}">1/10000^(2i/d)</span> radian</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>One circle = one pair of slots. The point's vertical coordinate is slot 2i (sin), its horizontal one slot 2i + 1 (cos). The line from the centre to the point turns like a clock hand. The bars below are those d slots, i.e. the whole vector PE(pos).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>pos = 1 (the start value): the point of pair 0 has turned 1 radian (about 57°), that of pair 1 0.01 radian. Blue bars = PE(1) ≈ [0.841, 0.540, 0.010, 1.000] (the same as the example below).</li>
+        <li><b>▶ Increase pos</b>: pair 0 turns fast, pair 1 very slowly. The angle to the orange point (the position pos + Δ, Δ steps later) stays the same, so the dot product in the line below stays the same too.</li>
+        <li><b>d = 8</b>: 4 pairs (4 circles), turning by 1, 0.1, 0.01 and 0.001 radian per position.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g4d"><span>d</span><button type="button" data-v="4" aria-pressed="true">4 (example)</button><button type="button" data-v="8" aria-pressed="false">8</button></div>
+      <label>pos <input type="range" id="i4cp" min="0" max="60" step="1" value="1"><output id="o4cp"></output></label>
+      <label>distance Δ <input type="range" id="i4cd" min="0" max="10" step="1" value="1"><output id="o4cd"></output></label>
+      <button type="button" id="b4cplay">▶ Increase pos</button>
+    </div>
+    <canvas id="cv4c" aria-label="A pair of PE(pos) slots as a point on a circle: as the position grows, each pair turns at its own speed"></canvas>
+    <div class="read" id="r4c" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: the PE of positions 0, 1 and 2 with d = 4</p>
     <p>With d = 4 the slots are k = 0, 1, 2, 3 and the pairs are i = 0 (slots 0, 1) and i = 1 (slots 2, 3). The denominator is 10000⁰ = 1 for i = 0 and <span class="mi" data-tex="10000^{2/4} = 100">10000^(2/4) = 100</span> for i = 1.</p>
@@ -138,21 +311,46 @@
     <div class="eq" data-tex="\begin{aligned} PE(1) \cdot PE(2) &\approx 0.841 \times 0.909 + 0.540 \times (-0.416) + 0.010 \times 0.020 + 1.000 \times 1.000 \\[4pt] &\approx 0.7645 - 0.2246 + 0.0002 + 1.0000 \approx \Cg{1.540} \end{aligned}"></div>
     <p>In each pair the two products add up to the cosine of the angle difference (<span class="mi" data-tex="\sin a \sin b + \cos a \cos b = \cos(a - b)">sin a sin b + cos a cos b = cos(a − b)</span>):</p>
     <div class="eq" data-tex="\begin{aligned} PE(1) \cdot PE(2) &= \cos(2 - 1) + \cos(0.02 - 0.01) \\ &= \cos 1 + \cos 0.01 \approx \Cg{1.540} \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The first pair (slots 0, 1) turns fast, 1 radian per position (a second hand); the second pair (slots 2, 3) turns slowly, 0.01 radian per position (an hour hand). Just as both dot products equal cos 1 + cos 0.01 ≈ 1.540, the dot product of two PEs depends only on their distance, not on where they are. At distance 2 it drops to cos 2 + cos 0.02 ≈ 0.584. GPT-2 learns a vector per position instead of using this formula, yet nearby positions still end up similar (cosine similarity: positions 10 and 11 0.998, 10 and 40 0.64).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Pair 0 (slots 0, 1) turns fast, 1 radian per position; pair 1 (slots 2, 3) turns slowly, 0.01 radian per position (like the second and hour hands of a clock).</li>
+      <li>Both dot products equal cos 1 + cos 0.01 ≈ 1.540: the dot product of two PEs depends only on their distance, not on where they are.</li>
+      <li>At distance 2 it drops to cos 2 + cos 0.02 ≈ 0.584.</li>
+      <li>GPT-2 learns a vector per position instead of using this formula, yet nearby positions still end up similar (cosine similarity: positions 10 and 11 0.998, 10 and 40 0.64; figure below).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Position pos slider: the column with the black outline in the upper figure is PE(pos) (d = 64). The top slots (small k) change fast from position to position, the lower slots slowly.</li>
+        <li>Lower figure: the closer a position is to the chosen one, the closer its similarity is to 1. Blue = the sin formula, orange dashed = GPT-2's learned position vectors.</li>
+      </ol>
+    </div>
     <div class="ctl"><label>position pos <input type="range" id="i4p" min="0" max="63" step="1" value="10"><output id="o4p"></output></label></div>
     <canvas id="cv4" aria-label="Positional-encoding waves"></canvas>
     <canvas id="cv4b" aria-label="Similarity of the chosen position with others: sinusoidal and GPT-2's learned positions"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Positional encoding = add a position pattern to each token vector. Formula or learned, nearby positions are similar.</p>
+  <p class="key"><b>One line to remember.</b> Positional encoding = add a position pattern PE(pos) to each token vector. A pair of slots is a point on a circle, each pair turns at its own speed, and nearby positions are similar.</p>
 </section>
 
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Transformer block"><span class="no">5</span>The Transformer block: attention + FFN + residual + layer norm</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Is attention alone the whole story? What is inside one layer of a real Transformer?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>MHA</dt><dd><b>multi-head attention</b> (section 3).</dd>
+    <dt>FFN</dt><dd><b>feed-forward network</b>. A small fully-connected network applied to each token separately (chapter 8).</dd>
+    <dt>LN</dt><dd><b>layer normalization</b>. Brings one token's d numbers to mean 0, variance 1.</dd>
+    <dt>residual</dt><dd>A path that adds the input unchanged to the output (chapter 12, ResNet).</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS: THE SIX STEPS OF ONE BLOCK</p><ul class="plain">
+    <li>① LN → ② MHA: mix information between tokens → ③ add the input x (residual).</li>
+    <li>④ LN → ⑤ FFN: process each token on its own → ⑥ add the value of ③ (residual).</li>
+    <li>Attention mixes between rows (tokens); the FFN works on each row separately.</li>
+    <li>Thanks to the residuals a block only has to learn "the change", and gradients flow well even through a deep stack.</li>
+    <li>Input and output have the same shape (tokens × d), so the same block is stacked N times.</li>
+  </ul></div>
   <div class="stage">
     <svg viewBox="0 0 680 210" role="img" aria-label="Transformer block: layer norm, attention, add, layer norm, FFN, add" style="font-family: var(--sans); width: 100%; height: auto;">
       <defs><marker id="m14-a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -176,7 +374,41 @@
     </svg>
   </div>
   <div class="eq" data-tex="x \leftarrow x + \Co{\text{MHA}}(\text{LN}(x)), \qquad x \leftarrow x + \Cb{\text{FFN}}(\text{LN}(x))"></div>
-  <ul class="legend"><li><b>←</b> replace x by the value on the right</li><li class="c-miss"><b>MHA</b> the multi-head attention of section 3</li><li><b>LN</b> layer normalization: bring one token's d numbers to mean 0, variance 1, then multiply and add learned numbers per entry (chapter 6's batch normalization instead works on the same entry across a batch)</li><li class="c-sig"><b>FFN</b> a small fully-connected network applied to each token separately (chapter 8)</li></ul>
+  <ul class="legend"><li><b>←</b> replace x by the value on the right</li><li class="c-miss"><b>MHA</b> the multi-head attention of section 3</li><li><b>LN</b> layer normalization: bring one token's d numbers to mean 0, variance 1, then multiply and add learned numbers per entry</li><li class="c-sig"><b>FFN</b> a small fully-connected network applied to each token separately (chapter 8)</li></ul>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: LN of one token x = (2, 4, 6, 8) (d = 4; token 1 in the figure below)</p>
+    <div class="eq" data-tex="\text{LN}(x)_m = \gamma_m \, \frac{x_m - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta_m"></div>
+    <ul class="legend"><li><b>μ, σ²</b> the mean and variance of this token's d numbers</li><li><b>ε</b> a very small number added so we never divide by 0 (PyTorch default 10⁻⁵)</li><li><b><span class="mi" data-tex="\gamma_m, \beta_m">γ_m, β_m</span></b> numbers learned for each entry m (at the start γ = 1, β = 0)</li></ul>
+    <p>① Mean</p>
+    <div class="eq" data-tex="\mu = \frac{2 + 4 + 6 + 8}{4} = 5"></div>
+    <p>② Variance</p>
+    <div class="eq" data-tex="\sigma^2 = \frac{(2-5)^2 + (4-5)^2 + (6-5)^2 + (8-5)^2}{4} = \frac{9 + 1 + 1 + 9}{4} = 5"></div>
+    <p>③ Subtract and divide (γ = 1, β = 0; ε is so small it is left out here)</p>
+    <div class="eq" data-tex="\frac{x - \mu}{\sqrt{\sigma^2}} = \frac{(-3,\ -1,\ 1,\ 3)}{\sqrt{5}} \approx (-1.342,\ -0.447,\ 0.447,\ 1.342)"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The result has mean 0 and variance (9/5 + 1/5 + 1/5 + 9/5) ÷ 4 = 1.</li>
+      <li>So the values going into attention and the FFN always have a similar size.</li>
+      <li>It is done per token: other tokens are not looked at.<span class="advref"> This differs from the batch normalization of chapter 6, section 6 (which matches the same entry across the many samples of a batch).</span></li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>3 tokens × 4 slots (d = 4). Left = the values going into this step, right = the values coming out. The lines in the middle = which rows make which row. The weights are random, as before training (1 head, no <span class="mi" data-tex="W^O">W^O</span>, FFN 4 → 8 → 4).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Go through ①–⑥ with <b>Next step</b>: at ① LN, token 1 = (2, 4, 6, 8) becomes (−1.342, −0.447, 0.447, 1.342) (the example above).</li>
+        <li>② attention: lines join different rows (tokens mix). ⑤ FFN: lines stay inside their own row (each token on its own).</li>
+        <li>③, ⑥: add the value from before the step (residual). The shape stays 3 × 4 to the end.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5next">Next step</button>
+      <button type="button" id="b5play">▶ Play all</button>
+    </div>
+    <canvas id="cv5" aria-label="Three tokens passing through LN, attention, add, LN, FFN and add, one step at a time"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
   <div class="tbl"><table>
     <caption>Parameters of one block (d 64, 4 heads, FFN 256; counted with <code>nn.TransformerEncoderLayer</code>)</caption>
     <thead><tr><th>Part</th><th>Calculation</th><th class="num">Parameters</th></tr></thead>
@@ -187,13 +419,24 @@
       <tr><td><b>Total</b></td><td></td><td class="num"><b>49,984</b></td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>One line to remember.</b> Transformer block = (LN → attention → add) → (LN → FFN → add). About two thirds of the parameters are in the FFN.</p>
+  <p class="key"><b>One line to remember.</b> Transformer block = (LN → attention → add) → (LN → FFN → add). Attention mixes tokens, the FFN works on each token alone. About two thirds of the parameters are in the FFN.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="Encoder, decoder, mask"><span class="no">6</span>Encoder, decoder and masking</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>When writing text, the model must not see words it has not written yet. How is that prevented?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>causal mask</dt><dd>A table that adds −∞ to the scores of the future cells (j &gt; i), making their shares 0.</dd>
+    <dt>encoder</dt><dd>A stack of blocks that reads the whole input, every token seeing every other (no mask).</dd>
+    <dt>decoder</dt><dd>A stack of blocks that writes text one token at a time and sees only the past (causal mask). A different meaning from the encoder and decoder of chapter 10's autoencoder.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>When writing text, token i cannot see the later tokens (j &gt; i) that have not been written yet.</li>
+    <li>So before softmax, −∞ is added to the cells j &gt; i of the score table.</li>
+    <li>Since <span class="mi" data-tex="e^{-\infty} = 0">e^(−∞) = 0</span>, those cells get a share of exactly 0, and the remaining cells split the total of 1.</li>
+    <li>The same mask is used in training. So one sentence trains every position at once (section 8).</li>
+  </ol></div>
   <div class="eq" data-tex="\text{mask}_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases} \qquad A = \operatorname{softmax}\!\left( \frac{QK^{\top}}{\sqrt{d_k}} + \text{mask} \right) \quad (e^{-\infty} = 0)"></div>
   <ul class="legend"><li><b>i</b> the token looking (row, query)</li><li><b>j</b> the token looked at (column, key)</li><li><b>A</b> the table of attention shares (each row sums to 1)</li></ul>
   <div class="calc">
@@ -202,18 +445,25 @@
     <div class="eq" data-tex="(0,\ \sqrt{2},\ 1/\sqrt{2}) + (0,\ 0,\ -\infty) = (0,\ \sqrt{2},\ -\infty)"></div>
     <div class="eq" data-tex="\operatorname{softmax}: \frac{(e^{0},\ e^{\sqrt{2}},\ e^{-\infty})}{e^{0} + e^{\sqrt{2}} + 0} \approx \frac{(1,\ 4.113,\ 0)}{5.113} \approx (\Co{0.196},\ \Co{0.804},\ 0)"></div>
     <div class="eq" data-tex="o_2 \approx 0.196 \cdot (10, 0) + 0.804 \cdot (0, 10) + 0 \cdot (5, 5) = (1.96,\ 8.04)"></div>
-    <div class="mean"><b>→ Meaning.</b> Without the mask row 2 is (0.140, 0.576, 0.284), so it looks 28% at token 3, which has not been written yet. With the mask token 3's share is exactly 0 and the first two split the total of 1. When generating text, peeking at later words is ruled out.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Without the mask row 2 is (0.140, 0.576, 0.284), so it looks 28% at token 3, which has not been written yet.</li>
+      <li>With the mask token 3's share is exactly 0 and the first two split the total of 1.</li>
+      <li>When generating text, peeking at later words is ruled out.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Switch between <b>on</b> and <b>off</b>: with the mask on, the cells above the diagonal (the future) become −∞ and then 0 after softmax. Row 1 is (1, 0, 0), row 2 (0.196, 0.804, 0). Row 3 has no future and stays the same.</li></ol>
+    </div>
     <div class="ctl"><div class="seg" id="g6m"><span>causal mask</span><button type="button" data-v="on" aria-pressed="true">on</button><button type="button" data-v="off" aria-pressed="false">off</button></div></div>
     <canvas id="cv6" aria-label="Scores and softmax with the mask on and off"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
-  <p class="say">Here an encoder is a stack of blocks that reads the whole input, every token seeing every other; a decoder is a stack of blocks that writes text one token at a time and sees only the past (a different meaning from chapter 10's autoencoder).</p>
   <div class="tbl"><table>
     <thead><tr><th>Structure</th><th>Mask</th><th>Examples</th><th>Good at</th></tr></thead>
     <tbody>
-      <tr><td>encoder only</td><td>none (everyone sees everyone)</td><td>BERT, ViT</td><td>understanding, classifying</td></tr>
+      <tr><td>encoder only</td><td>none (everyone sees everyone)</td><td>BERT<span class="advref">, ViT, which reads pictures as patches (section 7)</span></td><td>understanding, classifying</td></tr>
       <tr><td>decoder only</td><td>causal (only the past)</td><td>GPT, most LLMs</td><td>writing text</td></tr>
       <tr><td>encoder + decoder</td><td>causal in the decoder, which also looks at the encoder output</td><td>the original Transformer (2017, translation)</td><td>translation, summarising</td></tr>
     </tbody>
@@ -227,7 +477,13 @@
   <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can a picture also be cut into tokens like a sentence and fed to a Transformer?</p></div>
   <div class="eq" data-tex="\underbrace{28 \times 28}_{\text{picture}} \;\to\; \underbrace{16 \times 49}_{16 \text{ patches of } 7\times7} \;\xrightarrow{\text{Linear}}\; 16 \times 64 \;\to\; \underbrace{[\text{CLS}; \dots] + \text{pos}}_{17 \times 64} \;\to\; \text{block} \times 2 \;\to\; \text{CLS} \to 10"></div>
-  <p class="say">CLS is one learned vector put in front of the 16 patches as a 17th token ([CLS; …] = join it at the front). pos = a learned vector per position (section 4). After the 2 blocks, only the output at the CLS position is turned by a Linear layer into 10 numbers (scores for 0–9).</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Cut the 28 × 28 picture into 16 patches of 7 × 7. One patch (49 pixels) = one token.</li>
+    <li>A Linear layer turns each patch into a vector (64 entries).</li>
+    <li>CLS = one learned vector, put in front of the 16 patches as a 17th token ([CLS; …] = join it at the front).</li>
+    <li>pos = a learned vector per position (section 4) is added.</li>
+    <li>After the 2 blocks, only the output at the CLS position is turned by a Linear layer into 10 numbers (scores for 0–9).</li>
+  </ol></div>
   <div class="stage">
     <div class="ctl">
       <button type="button" id="b7next">Other digit</button>
@@ -240,7 +496,11 @@
   <div class="calc">
     <p class="h">RESULTS: MNIST, 10,000 test images (ViT 4 epochs, chapter 11 CNN 3 epochs; PyTorch)</p>
     <div class="eq" data-tex="\begin{gathered} \text{ViT (d 64, 2 layers)}: 96.7\%\ (105{,}098 \text{ parameters}) \\ \text{chapter 11 CNN}: \Cg{98.6\%}\ (11{,}274 \text{ parameters}) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> On small data the CNN wins: it starts with the assumption "nearby cells, same pattern anywhere", which the ViT has to learn from data as well. With very large data (hundreds of millions of images) ViTs pull ahead of CNNs.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>On small data the CNN wins.</li>
+      <li>The CNN starts with the assumption "nearby cells, same pattern anywhere"; the ViT has to learn that from data as well.</li>
+      <li>With very large data (hundreds of millions of images) ViTs pull ahead of CNNs.</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> ViT = cut a picture into patch tokens and feed them to a Transformer. Classify from the CLS token's output.</p>
 </section>
@@ -249,13 +509,52 @@
 <section id="s8">
   <h2 data-short="LLM"><span class="no">8</span>LLMs: predicting the next token</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What, in the end, has an LLM like ChatGPT learned?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>LLM</dt><dd><b>large language model</b>. A very large decoder Transformer (section 6).</dd>
+    <dt>BPE</dt><dd><b>byte-pair encoding</b>. Building a token table by merging text pieces that often appear together.</dd>
+    <dt>greedy</dt><dd>Picking the one token with the largest probability.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Split the text into tokens (BPE, first figure).</li>
+    <li>A causal Transformer (section 6) gives a vector <span class="mi" data-tex="h_t">h_t</span> at every position t. <span class="mi" data-tex="h_t">h_t</span> is made from tokens 1 to t only.</li>
+    <li><span class="mi" data-tex="W h_t">W h_t</span> = one score per kind of token → softmax → the probability of the next token.</li>
+    <li>Training: lower L = −ln p so the true next token gets a larger probability. One sentence gives one problem per position (second figure).</li>
+    <li>Writing: pick one token from the probabilities, append it to the input and feed it in again. Repeat, one token at a time.</li>
+  </ol></div>
   <div class="eq" data-tex="p(\Co{x_{t+1}} \mid x_1, \dots, x_t) = \operatorname{softmax}\!\left( \frac{W h_t}{\Cr{T}} \right), \qquad L = -\ln p(\text{the true next token})"></div>
   <ul class="legend"><li class="c-miss"><b><span class="mi" data-tex="x_{t+1}">x_{t+1}</span></b> next token</li><li><b><span class="mi" data-tex="h_t">h_t</span></b> the vector the last layer gives at token position t (GPT-2: 768 numbers)</li><li><b>W</b> a matrix that turns <span class="mi" data-tex="h_t">h_t</span> into one score per kind of token (GPT-2: 50,257 × 768)</li><li class="c-fa"><b>T</b> temperature (as in chapter 13, section 5)</li></ul>
   <div class="stage">
     <canvas id="cv8b" aria-label="An English and a Korean sentence split into GPT-2 tokens"></canvas>
   </div>
-  <p class="say">GPT-2 built its token table with BPE (merging pieces that often appear together). The table is mostly English, so each Korean character breaks into 2–3 byte pieces (▢) (a byte is the small unit a computer stores text in; in UTF-8 one Hangul character takes 3 bytes). The Korean sentence in the figure (8 Hangul characters + 2 spaces + a period = 11 characters) becomes 24 tokens. LLMs built for Korean use other token tables.</p>
+  <div class="say"><p class="tag">ENGLISH AND KOREAN TOKENS</p><ul class="plain">
+    <li>GPT-2's token table (50,257 kinds) was built with BPE and is mostly English. The English sentence in the figure is 60 characters → 13 tokens: most words are one token each (didn't is two).</li>
+    <li>Korean breaks each character into 2–3 byte pieces (▢). A byte is the small unit a computer stores text in; in UTF-8 one Hangul character takes 3 bytes.</li>
+    <li>The Korean sentence in the figure (8 Hangul characters + 2 spaces + a period = 11 characters) becomes 24 tokens. LLMs built for Korean use other token tables.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>▶ From problem 1</b>: the input (blue) grows by one token at a time, and the token to guess (orange) moves one place to the right.</li>
+        <li>One row of the table below = one problem = one row of the causal mask (section 6). Problem t sees tokens 1 to t and guesses token t + 1.</li>
+        <li>One sentence of 13 tokens gives 12 problems. Training solves the 12 at once.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <label>problem t <input type="range" id="i8c" min="1" max="12" step="1" value="8"><output id="o8c"></output></label>
+      <button type="button" id="b8cplay">▶ From problem 1</button>
+    </div>
+    <canvas id="cv8c" aria-label="One sentence gives one next-token problem per position"></canvas>
+    <div class="read" id="r8c" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Change the text before (the prompt) with the <b>prompt</b> buttons: after "cup of", coffee and tea come out on top.</li>
+        <li>Lower the temperature T to 0.3 and the first place takes almost everything; raise it to 2 and the probabilities spread out.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <div class="seg" id="g8p"><span>prompt</span><button type="button" data-v="0" aria-pressed="false">France</button><button type="button" data-v="1" aria-pressed="true">cup of</button><button type="button" data-v="2" aria-pressed="false">cat sat</button><button type="button" data-v="3" aria-pressed="false">1, 2, 3, 4,</button></div>
       <label>temperature T <input type="range" id="i8t" min="0.3" max="2" step="0.05" value="1"><output id="o8t"></output></label>
@@ -268,40 +567,98 @@
     <div class="eq" data-tex="\text{I drank a cup of} \to \text{coffee } \Cg{27.4\%},\ \text{tea } 15.6\% \qquad \text{The capital of France is} \to \text{the } 8.5\%,\ \text{Paris } \Cr{3.2\%}"></div>
     <p>The training loss is set by the probability given to the true next token. If the true next token was "coffee", or "Paris":</p>
     <div class="eq" data-tex="L = -\ln 0.274 \approx \Cg{1.295}, \qquad L = -\ln 0.032 \approx \Cr{3.442}"></div>
-    <div class="mean"><b>→ Meaning.</b> Small GPT-2 knows grammar but little about the world ("Paris" is 5th). Today's LLMs are the same structure grown thousands of times larger, trained on far more data and polished with human feedback. Appending only the most likely token (greedy) gives: "Deep learning is a very powerful tool for learning about the world around us. It's a tool that can help us".</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Small GPT-2 knows grammar but little about the world ("Paris" is 5th).</li>
+      <li>Today's LLMs are the same structure grown thousands of times larger, trained on far more data and polished with human feedback.</li>
+      <li>Appending only the most likely token (greedy) gives: "Deep learning is a very powerful tool for learning about the world around us. It's a tool that can help us".</li>
+    </ul></div>
   </div>
   <p class="key"><b>One line to remember.</b> LLM = a causal Transformer trained on "guess the next token" at very large scale. Its output is probabilities; the temperature sets how to pick.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">9</span>Colab lab: attention by hand, the mask, a next-character model</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can the three ideas of sections 2, 6 and 8 be checked directly in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Compute section 2's example (3 tokens) straight from the formula in four lines and check it against PyTorch's <code>scaled_dot_product_attention</code> (section 2).</li>
+    <li>Put −∞ into the future cells of the score table and check that their shares become 0 (section 6).</li>
+    <li>A small model of one attention layer + a Linear layer learns the next character of "the cat sat on the mat. " and writes text greedily (section 8).</li>
+  </ol><ul class="plain">
+    <li>Nothing to download: instead of a large model such as GPT-2, it trains a small model with 11 kinds of characters itself. One character = one token.</li>
+  </ul></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch14-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch14-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>Q = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])
+K = torch.tensor([[2., 0.], [0., 2.], [1., 1.]])
+V = torch.tensor([[10., 0.], [0., 10.], [5., 5.]])
+d_k = Q.shape[1]
+# ① scores, ② divide by √d_k
+S = Q @ K.T / d_k ** 0.5
+# ③ softmax per row
+A = torch.softmax(S, dim=1)
+# ④ mix the values
+O = A @ V
+print("A =\n", A.numpy().round(3))
+print("row sums:", A.sum(dim=1).numpy())
+print("O =\n", O.numpy().round(2))
+O_torch = F.scaled_dot_product_attention(Q, K, V)
+print("same as PyTorch:", torch.allclose(O, O_torch))</code></pre></div>
+    <div class="codebox"><pre><code>A =
+ [[0.576 0.14  0.284]
+ [0.14  0.576 0.284]
+ [0.333 0.333 0.333]]
+row sums: [1. 1. 1.]
+O =
+ [[7.18 2.82]
+ [2.82 7.18]
+ [5.   5.  ]]
+same as PyTorch: True</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Causal mask: row 1 of A = (1, 0, 0), row 2 = (0.196, 0.804, 0). The output is the same as PyTorch's <code>is_causal=True</code> (the same numbers as the example of section 6).</li>
+    <li>The small model (4,139 parameters, 11 kinds of characters, 184 windows of 8 characters): the loss falls from 2.873 at step 0 to 0.141 at step 300.</li>
+    <li>The 2.873 at step 0 is larger than ln 11 ≈ 2.398, the loss of guessing every character with equal probability: the random starting weights give large scores to wrong characters.</li>
+    <li>With all 8 earlier characters visible it gets the next character 100% right. The loss does not reach 0 because the early positions of a window have seen few characters (seeing only 't', the next one could be 'h', ' ' or '.').</li>
+    <li>Greedy writing from "the cat " gives: 'the cat sat on the mat. the cat sat on'.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> Four hand-written lines of attention = PyTorch. The mask hides the future with zeros, and repeating "guess the next token" one token at a time writes text.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
       <tr><td>1 Attention</td><td>decide where to look, then mix</td><td>it → animal 0.846</td></tr>
-      <tr><td>2 Q, K, V</td><td>softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V</td><td>(0.576, 0.140, 0.284)</td></tr>
+      <tr><td>2 Q, K, V</td><td>softmax(QKᵀ/√<span class="mi" data-tex="d_k">d_k</span>)V, four steps</td><td>(0.576, 0.140, 0.284) → o₁ ≈ (7.18, 2.82)</td></tr>
       <tr><td>3 Multi-head</td><td>a different relation per head</td><td>previous token 99.9%</td></tr>
-      <tr><td>4 Position</td><td>token + position pattern</td><td>PE(0)·PE(1) = PE(1)·PE(2) ≈ 1.540</td></tr>
-      <tr><td>5 Block</td><td>attention + FFN, residual, LN</td><td>49,984 (d 64)</td></tr>
+      <tr><td>4 Position</td><td>token + position pattern (a pair of slots = a point on a circle)</td><td>PE(0)·PE(1) = PE(1)·PE(2) ≈ 1.540</td></tr>
+      <tr><td>5 Block</td><td>LN → attention → add → LN → FFN → add</td><td>49,984 (d 64); LN (2, 4, 6, 8) → (−1.342, −0.447, 0.447, 1.342)</td></tr>
       <tr><td>6 Mask</td><td>the future to −∞</td><td>(0.196, 0.804)</td></tr>
       <tr><td>7 ViT</td><td>patches as tokens</td><td>96.7% vs CNN 98.6%</td></tr>
-      <tr><td>8 LLM</td><td>guess the next token</td><td>coffee 27.4%</td></tr>
+      <tr><td>8 LLM</td><td>guess the next token</td><td>coffee 27.4%; 13 tokens → 12 problems</td></tr>
+      <tr><td>9 Colab</td><td>the three ideas in code</td><td>hand-computed = PyTorch; next character 100%</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 15, GAN & Diffusion) looks at generative models that make pictures. The numbers were computed with PyTorch and Hugging Face transformers (GPT-2 small, MIT license).</p>
-  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
       <tr><td><b>BERT</b></td><td>Bidirectional Encoder Representations from Transformers</td><td>An encoder-only Transformer (sees both sides).</td><td class="num">6</td></tr>
       <tr><td><b>BPE</b></td><td>byte-pair encoding</td><td>Building a token table by merging pieces that often appear together.</td><td class="num">8</td></tr>
+      <tr><td><b>causal mask</b></td><td>–</td><td>Adding −∞ to the future cells so their shares become 0.</td><td class="num">6</td></tr>
       <tr><td><b>CLS</b></td><td>classification token</td><td>A token put in front to gather a summary of everything.</td><td class="num">7</td></tr>
       <tr><td><b>FFN</b></td><td>feed-forward network</td><td>A small fully-connected network applied to each token separately (chapter 8).</td><td class="num">5</td></tr>
       <tr><td><b>GPT</b></td><td>generative pre-trained transformer</td><td>A decoder-only Transformer that predicts the next token.</td><td class="num">8</td></tr>
+      <tr><td><b>greedy</b></td><td>–</td><td>Picking the one token with the largest probability.</td><td class="num">8</td></tr>
+      <tr><td><b>head</b></td><td>attention head</td><td>One run of attention with its own weights.</td><td class="num">3</td></tr>
       <tr><td><b>LLM</b></td><td>large language model</td><td>A very large GPT-style model.</td><td class="num">8</td></tr>
-      <tr><td><b>LN</b></td><td>layer normalization</td><td>Scaling each token's vector to mean 0, variance 1 (section 5; compare chapter 6's batch normalization).</td><td class="num">5</td></tr>
+      <tr><td><b>LN</b></td><td>layer normalization</td><td>Scaling each token's vector to mean 0, variance 1.</td><td class="num">5</td></tr>
       <tr><td><b>MHA</b></td><td>multi-head attention</td><td>The attention of several heads joined together.</td><td class="num">3, 5</td></tr>
       <tr><td><b>PE</b></td><td>positional encoding</td><td>A vector that tells the position.</td><td class="num">4</td></tr>
       <tr><td><b>Q, K, V</b></td><td>query, key, value</td><td>The three ingredients of attention.</td><td class="num">2</td></tr>

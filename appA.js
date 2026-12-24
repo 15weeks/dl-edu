@@ -1,7 +1,9 @@
 /* 부록 A (ML 지도) 그림과 조작. 한글판(appendix-ml-map-KR.html)과 영어판(appendix-ml-map.html)이 같이 쓴다
    Appendix A (ML map) figures and interactions, shared by the Korean and English pages
    손계산 예제 숫자는 tools/appA_numbers.py로 확인했다. 그림의 model은 모두 browser에서 바로 학습한다
-   The worked-example numbers were checked with tools/appA_numbers.py. Every model in the figures trains in the browser */
+   The worked-example numbers were checked with tools/appA_numbers.py. Every model in the figures trains in the browser
+   새 그림 3개 (cv1b, cv2g, cv6a)와 7절 Colab 실습의 숫자는 tools/upgrade_checks/appA.py가 다시 계산한다
+   The numbers of the three new figures (cv1b, cv2g, cv6a) and of the section 7 Colab lab are recomputed by tools/upgrade_checks/appA.py */
 "use strict";
 
 const pct = v => (100 * v).toFixed(1) + "%";
@@ -573,6 +575,207 @@ $("b6run").addEventListener("click", () => runSteps(S6, 30, () => { gen6(); show
 $("b6reset").addEventListener("click", () => { S6.seed = newSeed(); reset6(); });
 bindRange("i6m", "o6m", v => fx(v, 2), v => { S6.mut = v; });
 
+/* ================= 1절 둘째 그림: mail 1000통으로 Bayes 규칙 세기 (2026-12-24) =================
+   Section 1, second figure: counting Bayes' rule with 1000 mails (2026-12-24)
+   spam 수 = 1000 × P(spam), 그중 "free"가 든 수 = 그 수 × P(free | class). slider 눈금 (0.1, 0.05, 0.01)이 이 수를 늘 정수로 만든다
+   spam count = 1000 × P(spam); of those, the count containing "free" = that count × P(free | class). The slider steps (0.1, 0.05, 0.01) keep every count an integer */
+const S1b = { ps: 0.4, pfs: 0.5, pfn: 0.05, view: "all", t: 1, raf: 0 };
+function counts1b() {
+  const nS = Math.round(1000 * S1b.ps), nN = 1000 - nS, aS = Math.round(nS * S1b.pfs), aN = Math.round(nN * S1b.pfn);
+  return { nS, nN, aS, aN, post: aS + aN ? aS / (aS + aN) : 0 };
+}
+const wide1b = w => w >= 700, cell1b = w => (wide1b(w) ? Math.min(w * 0.56, 440) : w - 24) / 40;
+const F1b = fig("cv1b", w => Math.round(46 + 25 * cell1b(w) + 26 + (wide1b(w) ? 0 : 190)), (ctx, w, h, c) => {
+  const K = counts1b(), wide = wide1b(w), cs = cell1b(w), gx = 12, gy = 30;
+  // 0 = 모든 mail이 보임, 1 = "free"가 든 mail만 / 0 = every mail visible, 1 = only mails with "free"
+  const e = S1b.t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * S1b.t) : 1, only = S1b.view === "free" ? e : 1 - e;
+  panelTitle(ctx, c, tr("mail 1000통 (칸 하나 = 1통)", "1000 mails (one square = one mail)"), gx, 18);
+  for (let i = 0; i < 1000; i++) {
+    const spam = i < K.nS, free = spam ? i < K.aS : i - K.nS < K.aN;
+    ctx.fillStyle = spam ? c.miss : c.sig; ctx.globalAlpha = free ? 0.95 : 0.22 * (1 - only) + 0.035 * only;
+    ctx.fillRect(gx + (i % 40) * cs, gy + Math.floor(i / 40) * cs, cs - 1, cs - 1);
+  }
+  ctx.globalAlpha = 1;
+  const ly = gy + 25 * cs + 18;
+  ctx.fillStyle = c.miss; ctx.fillRect(gx, ly - 10, 11, 11); txt(ctx, "spam", gx + 15, ly, { color: c.ink, size: 11.5 });
+  ctx.fillStyle = c.sig; ctx.fillRect(gx + 66, ly - 10, 11, 11); txt(ctx, tr("정상", "normal"), gx + 81, ly, { color: c.ink, size: 11.5 });
+  txt(ctx, tr('진한 칸 = "free"가 든 mail', 'dark square = a mail containing "free"'), gx + 136, ly, { color: c.muted, size: 11.5 });
+  // 오른쪽 (또는 아래): 단어를 보기 전과 본 뒤의 spam 몫 / right (or below): the spam share before and after seeing the word
+  const px = wide ? gx + 40 * cs + 28 : 12, pw = wide ? w - px - 12 : w - 24, py = wide ? 44 : ly + 34;
+  const bar = (y, a, b, title, sub) => {
+    txt(ctx, title, px, y, { color: c.ink, size: 12, w: "600" });
+    ctx.globalAlpha = 0.9; ctx.fillStyle = c.miss; ctx.fillRect(px, y + 8, pw * a / (a + b), 22);
+    ctx.fillStyle = c.sig; ctx.fillRect(px + pw * a / (a + b), y + 8, pw * b / (a + b), 22); ctx.globalAlpha = 1;
+    txt(ctx, sub, px, y + 48, { color: c.miss, size: 12, w: "700" });
+  };
+  bar(py, K.nS, K.nN, tr("단어를 보기 전: 모든 mail", "Before the word: all mail"), `spam ${K.nS} / 1000 = ${pct(K.nS / 1000)}`);
+  arrowS(ctx, px + 18, py + 60, px + 18, py + 84, c.muted, 1.4, 6);
+  txt(ctx, tr('"free"가 든 mail만 남기면', 'keep only the mails with "free"'), px + 30, py + 77, { color: c.muted, size: 11.5 });
+  if (K.aS + K.aN) bar(py + 104, K.aS, K.aN, tr(`본 뒤: "free"가 든 mail ${K.aS + K.aN}통`, `After: the ${K.aS + K.aN} mails with "free"`), `spam ${K.aS} / ${K.aS + K.aN} = ${pct(K.post)}`);
+});
+function show1b() {
+  const K = counts1b();
+  $("r1b").textContent = tr(`spam ${K.nS}통 중 "free"가 든 것 ${K.aS}통, 정상 ${K.nN}통 중 ${K.aN}통\n→ "free"가 든 ${K.aS + K.aN}통 중 spam ${K.aS}통: P(spam | free) = ${K.aS}/${K.aS + K.aN} ≈ ${pct(K.post)} (단어를 보기 전 ${pct(K.nS / 1000)})`,
+    `${K.aS} of the ${K.nS} spam mails contain "free", and ${K.aN} of the ${K.nN} normal mails\n→ of the ${K.aS + K.aN} mails with "free", ${K.aS} are spam: P(spam | free) = ${K.aS}/${K.aS + K.aN} ≈ ${pct(K.post)} (before the word: ${pct(K.nS / 1000)})`);
+  paint(F1b);
+}
+bindRange("i1s", "o1s", v => fx(v, 1), v => { S1b.ps = v; show1b(); });
+bindRange("i1fs", "o1fs", v => fx(v, 2), v => { S1b.pfs = v; show1b(); });
+bindRange("i1fn", "o1fn", v => fx(v, 2), v => { S1b.pfn = v; show1b(); });
+bindSeg("g1v", v => {
+  S1b.view = v; cancelAnimationFrame(S1b.raf);
+  if (reduceMotion) { S1b.t = 1; show1b(); return; }
+  S1b.t = 0; const t0 = performance.now();
+  const tick = now => { S1b.t = Math.min(1, (now - t0) / 600); paint(F1b); if (S1b.t < 1) S1b.raf = requestAnimationFrame(tick); };
+  S1b.raf = requestAnimationFrame(tick);
+});
+
+/* ================= 2절 첫 그림: 질문 하나 고르기, Gini 감소 (2026-12-24) =================
+   Section 2, first figure: choosing one question by the Gini drop (2026-12-24)
+   점 10개 (x₁ = 1~10, class 5 : 5). 자르는 자리 k마다 "x₁ < k + 0.5인가?"의 Gini 감소를 계산한다. 예제 ①의 (4, 1) | (1, 4)는 k = 5
+   10 points (x₁ = 1–10, classes 5 : 5). For each cut k compute the Gini drop of "is x₁ < k + 0.5?". Example ①'s (4, 1) | (1, 4) is k = 5 */
+const G2Y = [0, 0, 1, 0, 0, 1, 1, 0, 1, 1];
+const gini2 = ys => { if (!ys.length) return 0; const p = ys.reduce((s, v) => s + v, 0) / ys.length; return 1 - p * p - (1 - p) ** 2; };
+function split2(k) {
+  const L = G2Y.slice(0, k), R = G2Y.slice(k), gl = gini2(L), gr = gini2(R), wg = (L.length * gl + R.length * gr) / G2Y.length;
+  return { L, R, gl, gr, wg, drop: gini2(G2Y) - wg, nb: [L.length - L.reduce((s, v) => s + v, 0), L.reduce((s, v) => s + v, 0), R.length - R.reduce((s, v) => s + v, 0), R.reduce((s, v) => s + v, 0)] };
+}
+const DROP2 = Array.from({ length: 9 }, (_, i) => split2(i + 1).drop), BEST2 = argmax(DROP2) + 1;
+const S2g = { k: 2, timer: 0 };
+const F2g = fig("cv2g", 300, (ctx, w, h, c) => {
+  // 좁으면 왼쪽·오른쪽 설명을 두 줄로 / on narrow canvases the left and right labels take two lines
+  const S = split2(S2g.k), two = w < 600, B = { l: 36, t: two ? 60 : 50, w: w - 52, h: 44 };
+  const A = axes(ctx, c, B, [0.5, 10.5], [0, 1], { xt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], grid: false });
+  const xc = A.X(S2g.k + 0.5);
+  ctx.fillStyle = c.sigwash; ctx.globalAlpha = 0.6; ctx.fillRect(B.l, B.t, xc - B.l, B.h); ctx.globalAlpha = 1;
+  line(ctx, [[xc, B.t - 6], [xc, B.t + B.h]], c.fa, 2, [6, 4]);
+  txtBg(ctx, c, `x₁ < ${S2g.k + 0.5}?`, clamp(xc, B.l + 40, B.l + B.w - 40), B.t - 9, { color: c.fa, size: 12, w: "700", align: "center" });
+  drawPoints(ctx, c, A, G2Y.map((_, i) => [i + 1, 0.5]), G2Y, { r: 6 });
+  txt(ctx, tr(`왼쪽: 파랑 ${S.nb[0]} · 주황 ${S.nb[1]} → Gini ${fx(S.gl, 2)}`, `left: blue ${S.nb[0]} · orange ${S.nb[1]} → Gini ${fx(S.gl, 2)}`), B.l, 18, { color: c.sig, size: 11.5, w: "600" });
+  txt(ctx, tr(`오른쪽: 파랑 ${S.nb[2]} · 주황 ${S.nb[3]} → Gini ${fx(S.gr, 2)}`, `right: blue ${S.nb[2]} · orange ${S.nb[3]} → Gini ${fx(S.gr, 2)}`), B.l + B.w, two ? 34 : 18, { color: c.miss, size: 11.5, w: "600", align: "right" });
+  // 아래: 자르는 자리 9곳의 Gini 감소 / below: the Gini drop of all 9 cuts
+  const B2 = { l: 48, t: 156, w: w - 64, h: 100 }, top = 0.24;
+  const A2 = axes(ctx, c, B2, [0.5, 9.5], [0, top], { xt: Array.from({ length: 9 }, (_, i) => [i + 1, String(i + 1.5)]), yt: [0, 0.1, 0.2].map(v => [v, fx(v, 1)]), xlabel: tr("자르는 자리 (x₁ < …)", "cut position (x₁ < …)"), title: tr("질문마다 Gini 감소 = 0.50 − 가중 평균", "Gini drop per question = 0.50 − weighted mean") });
+  const bw = (A2.X(1) - A2.X(0)) * 0.6;
+  DROP2.forEach((d, i) => {
+    const on = i + 1 === S2g.k; ctx.fillStyle = on ? c.fa : c.sig; ctx.globalAlpha = on ? 0.95 : 0.45;
+    ctx.fillRect(A2.X(i + 1) - bw / 2, A2.Y(d), bw, A2.Y(0) - A2.Y(d)); ctx.globalAlpha = 1;
+  });
+  txt(ctx, tr(`최대 ${fx(DROP2[BEST2 - 1], 2)}`, `largest ${fx(DROP2[BEST2 - 1], 2)}`), A2.X(BEST2), A2.Y(DROP2[BEST2 - 1]) - 5, { color: c.ink, size: 11, w: "600", align: "center" });
+});
+function show2g() {
+  const S = split2(S2g.k);
+  $("r2g").textContent = tr(`질문 "x₁ < ${S2g.k + 0.5}인가?": 왼쪽 ${S.L.length}점 Gini ${fx(S.gl, 3)}, 오른쪽 ${S.R.length}점 Gini ${fx(S.gr, 3)}\n가중 평균 (${S.L.length}/10)·${fx(S.gl, 3)} + (${S.R.length}/10)·${fx(S.gr, 3)} ≈ ${fx(S.wg, 3)} → 감소 0.500 − ${fx(S.wg, 3)} = ${fx(S.drop, 3)}${S2g.k === BEST2 ? " (9개 질문 중 가장 크다 → tree가 고르는 질문)" : ""}`,
+    `Question "is x₁ < ${S2g.k + 0.5}?": left ${S.L.length} points Gini ${fx(S.gl, 3)}, right ${S.R.length} points Gini ${fx(S.gr, 3)}\nweighted mean (${S.L.length}/10)·${fx(S.gl, 3)} + (${S.R.length}/10)·${fx(S.gr, 3)} ≈ ${fx(S.wg, 3)} → drop 0.500 − ${fx(S.wg, 3)} = ${fx(S.drop, 3)}${S2g.k === BEST2 ? " (the largest of the 9 questions → the one the tree picks)" : ""}`);
+  paint(F2g);
+}
+const i2k = bindRange("i2k", "o2k", v => String(v + 0.5), v => { stopRun(S2g); S2g.k = v; show2g(); });
+$("b2scan").addEventListener("click", () => {
+  S2g.k = 0;
+  runSteps(S2g, 9, () => { S2g.k++; i2k.value = S2g.k; $("o2k").textContent = String(S2g.k + 0.5); show2g(); }, 450,
+    () => { S2g.k = BEST2; i2k.value = BEST2; $("o2k").textContent = String(BEST2 + 0.5); show2g(); });
+});
+
+/* ================= 6절 첫 그림: OneMax 한 걸음씩, roulette → crossover → mutation (2026-12-24) =================
+   Section 6, first figure: OneMax step by step, roulette → crossover → mutation (2026-12-24)
+   무리 4개 = 예제의 점수 (4, 5, 3, 6). 처음 부모 = 예제의 C (3점), B (5점), 자르는 자리 3 → 자식 11111111 (8점)
+   Population of 4 = the example's scores (4, 5, 3, 6). Starting parents = the example's C (3) and B (5), cut 3 → child 11111111 (8) */
+// <sim6a> roulette와 mutation (node로 확인: tools/upgrade_checks/appA.py) / roulette and mutation (checked in node by tools/upgrade_checks/appA.py)
+const POP6 = ["10110100", "00011111", "11100000", "01111011"], NAME6 = ["A", "B", "C", "D"];
+const FIT6 = POP6.map(s => s.split("").filter(b => b === "1").length), P6 = FIT6.map(f => f / FIT6.reduce((a, b) => a + b, 0));
+const spin6 = u => { let i = 0, acc = P6[0]; while (i < 3 && u >= acc) acc += P6[++i]; return i; };
+const tally6 = (rng, n) => { const t = [0, 0, 0, 0]; for (let k = 0; k < n; k++) t[spin6(rng.u())]++; return t; };
+const mutate6 = (rng, s) => s.split("").map(() => rng.u() < 1 / 8);
+// </sim6a>
+// tally = 누른 횟수 × 1000번 돌린 누적 수 (trng는 따로) / tally = counts accumulated over 1000 spins per press (own trng)
+const S6a = { par: [2, 1], cut: 3, mut: null, u: null, tally: null, nt: 0, rng: makeRng(91), trng: makeRng(93), t: 1, raf: 0 };
+const kids6 = () => { const [a, b] = S6a.par.map(i => POP6[i]), k = S6a.cut; return [a.slice(0, k) + b.slice(k), b.slice(0, k) + a.slice(k)]; };
+const flip6 = (s, m) => s.split("").map((b, i) => (m && m[i] ? (b === "1" ? "0" : "1") : b)).join("");
+const ones6 = s => s.split("").filter(b => b === "1").length;
+const F6a = fig("cv6a", w => (w >= 660 ? 350 : 590), (ctx, w, h, c) => {
+  const wide = w >= 660, cols = [c.sig, c.ok, c.miss, c.vio];
+  // 왼쪽 (또는 위): roulette. 조각 크기 = P / left (or top): the roulette, slice size = P
+  // 바늘과 그 번호가 칸 밖으로 나가지 않게 R + 26의 여백 / R + 26 of room so the needles and their numbers stay inside
+  const R = wide ? 100 : 82, cx = wide ? 28 + R : w / 2, cy = wide ? 54 + R : 50 + R;
+  panelTitle(ctx, c, tr("① selection: roulette (조각 ∝ 점수)", "① selection: roulette (slice ∝ score)"), 12, 18);
+  let a0 = -Math.PI / 2;
+  P6.forEach((p, i) => {
+    const a1 = a0 + 2 * Math.PI * p;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath(); ctx.fillStyle = cols[i]; ctx.globalAlpha = 0.75; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.bg; ctx.lineWidth = 2; ctx.stroke();
+    const am = (a0 + a1) / 2; txt(ctx, `${NAME6[i]} ${fx(p, 3)}`, cx + 0.62 * R * Math.cos(am), cy + 0.62 * R * Math.sin(am) + 4, { color: c.bg, size: 11.5, w: "700", align: "center" });
+    a0 = a1;
+  });
+  // 두 번 돌린 바늘: 처음 그림은 예제의 부모라 바늘이 없다 / the two spins' needles (none at first: the start shows the example's parents)
+  if (S6a.u) {
+    const e = S6a.t < 1 ? 1 - (1 - S6a.t) ** 3 : 1;
+    S6a.u.forEach((u, k) => {
+      const ang = -Math.PI / 2 + 2 * Math.PI * u + (1 - e) * 2 * Math.PI * (k + 1), x1 = cx + (R + 8) * Math.cos(ang), y1 = cy + (R + 8) * Math.sin(ang);
+      arrowS(ctx, cx, cy, x1, y1, c.ink, 2, 8);
+      txtBg(ctx, c, String(k + 1), x1 + 8 * Math.cos(ang), y1 + 8 * Math.sin(ang) + 4, { color: c.ink, size: 11.5, w: "700", align: "center" });
+    });
+  }
+  // 오른쪽 (또는 아래): 무리, 부모, 자식 / right (or below): population, parents, children
+  const px = wide ? 2 * R + 62 : 12, py = wide ? 18 : 2 * R + 96, bs = Math.min(24, (w - px - 12 - 200) / 8);
+  const bits = (s, x, y, colOf, ring) => s.split("").forEach((b, i) => {
+    rrect(ctx, x + i * bs, y, bs - 3, bs - 3, 3, b === "1" ? colOf(i) : c.bg, colOf(i), 1.2);
+    txt(ctx, b, x + i * bs + (bs - 3) / 2, y + bs * 0.66, { color: b === "1" ? c.bg : c.muted, size: 11.5, mono: true, w: "700", align: "center" });
+    if (ring && ring[i]) { ctx.strokeStyle = c.fa; ctx.lineWidth = 2.4; ctx.strokeRect(x + i * bs - 2, y - 2, bs + 1, bs + 1); }
+  });
+  panelTitle(ctx, c, tr("무리 4개 · 점수 = 1의 개수", "Population of 4 · score = number of 1s"), px, py);
+  if (S6a.tally) txt(ctx, tr(`roulette ${S6a.nt}번`, `roulette × ${S6a.nt}`), px + 18 + 8 * bs + 8 + 112, py, { color: c.muted, size: 11, w: "600" });
+  POP6.forEach((s, i) => {
+    const y = py + 10 + i * (bs + 6);
+    txt(ctx, NAME6[i], px, y + bs * 0.66, { color: cols[i], size: 12, w: "700" });
+    bits(s, px + 18, y, () => cols[i]);
+    const tx = px + 18 + 8 * bs + 8;
+    txt(ctx, tr(`${FIT6[i]}점 · P ${fx(P6[i], 3)}`, `${FIT6[i]} · P ${fx(P6[i], 3)}`), tx, y + bs * 0.66, { color: c.ink, size: 11.5, mono: true });
+    if (S6a.tally) txt(ctx, `${S6a.tally[i]} (${fx(S6a.tally[i] / S6a.nt, 3)})`, tx + 112, y + bs * 0.66, { color: c.muted, size: 11.5, mono: true });
+  });
+  const qy = py + 10 + 4 * (bs + 6) + 26, [pa, pb] = S6a.par, k = S6a.cut, kids = kids6();
+  panelTitle(ctx, c, tr(`② crossover: ${k}번째 bit 뒤에서 자른다`, `② crossover: cut after bit ${k}`), px, qy);
+  [[pa, "1"], [pb, "2"]].forEach(([i, lab], r) => {
+    const y = qy + 10 + r * (bs + 6);
+    txt(ctx, tr(`부모 ${lab}`, `parent ${lab}`), px, y + bs * 0.66, { color: c.muted, size: 11.5 });
+    bits(POP6[i], px + 48, y, () => cols[i]);
+    txt(ctx, tr(`= ${NAME6[i]} (${FIT6[i]}점)`, `= ${NAME6[i]} (${FIT6[i]})`), px + 48 + 8 * bs + 8, y + bs * 0.66, { color: cols[i], size: 11.5, w: "600" });
+  });
+  const xc = px + 48 + k * bs - 1.5; line(ctx, [[xc, qy + 4], [xc, qy + 10 + 2 * (bs + 6)]], c.fa, 2, [4, 3]);
+  const ky = qy + 10 + 2 * (bs + 6) + 8;
+  kids.forEach((s, r) => {
+    const y = ky + r * (bs + 6), m = S6a.mut ? S6a.mut[r] : null, s2 = flip6(s, m), src = r ? [pb, pa] : [pa, pb];
+    txt(ctx, tr(`자식 ${r + 1}`, `child ${r + 1}`), px, y + bs * 0.66, { color: c.ink, size: 11.5, w: "600" });
+    bits(s2, px + 48, y, i => cols[i < k ? src[0] : src[1]], m);
+    txt(ctx, tr(`→ ${ones6(s2)}점`, `→ ${ones6(s2)}`), px + 48 + 8 * bs + 8, y + bs * 0.66, { color: c.ink, size: 12, w: "700" });
+  });
+  if (S6a.mut) txt(ctx, tr("③ mutation: 빨간 테두리 = 뒤집힌 bit", "③ mutation: red outline = flipped bit"), px, ky + 2 * (bs + 6) + 14, { color: c.fa, size: 11.5, w: "600" });
+});
+function show6a() {
+  const [pa, pb] = S6a.par, kids = kids6().map((s, r) => flip6(s, S6a.mut ? S6a.mut[r] : null)), nf = S6a.mut ? S6a.mut.map(m => m.filter(Boolean).length) : null;
+  let s = tr(`부모 ${NAME6[pa]} (${FIT6[pa]}점) × ${NAME6[pb]} (${FIT6[pb]}점), ${S6a.cut}번째 bit 뒤에서 잘라 바꿔 붙임 → 자식 ${kids[0]} (${ones6(kids[0])}점), ${kids[1]} (${ones6(kids[1])}점)`,
+    `Parents ${NAME6[pa]} (${FIT6[pa]}) × ${NAME6[pb]} (${FIT6[pb]}), cut after bit ${S6a.cut} and swap the tails → children ${kids[0]} (${ones6(kids[0])}), ${kids[1]} (${ones6(kids[1])})`);
+  if (nf) s += tr(`\nmutation: 자식 1에서 bit ${nf[0]}개, 자식 2에서 ${nf[1]}개 뒤집힘 (bit마다 1/8, 평균 1개)`, `\nmutation: ${nf[0]} bit(s) flipped in child 1, ${nf[1]} in child 2 (1/8 per bit, 1 on average)`);
+  if (S6a.tally) { const q = S6a.tally.map(t => fx(t / S6a.nt, 3)).join(", ");
+    s += tr(`\nroulette ${S6a.nt}번: A ${S6a.tally[0]}, B ${S6a.tally[1]}, C ${S6a.tally[2]}, D ${S6a.tally[3]} → 몫 ${q} (P = 0.222, 0.278, 0.167, 0.333). D ÷ C = ${fx(S6a.tally[3] / S6a.tally[2], 2)} (P로는 2)`,
+      `\nroulette ${S6a.nt} times: A ${S6a.tally[0]}, B ${S6a.tally[1]}, C ${S6a.tally[2]}, D ${S6a.tally[3]} → shares ${q} (P = 0.222, 0.278, 0.167, 0.333). D ÷ C = ${fx(S6a.tally[3] / S6a.tally[2], 2)} (2 by P)`); }
+  $("r6a").textContent = s; paint(F6a);
+}
+$("b6pick").addEventListener("click", () => {
+  S6a.u = [S6a.rng.u(), S6a.rng.u()]; S6a.par = S6a.u.map(spin6); S6a.mut = null; cancelAnimationFrame(S6a.raf);
+  if (reduceMotion) { S6a.t = 1; show6a(); return; }
+  S6a.t = 0; const t0 = performance.now();
+  const tick = now => { S6a.t = Math.min(1, (now - t0) / 900); paint(F6a); if (S6a.t < 1) S6a.raf = requestAnimationFrame(tick); };
+  S6a.raf = requestAnimationFrame(tick); show6a();
+});
+bindRange("i6c", "o6c", v => String(v), v => { S6a.cut = v; S6a.mut = null; show6a(); });
+$("b6mut").addEventListener("click", () => { S6a.mut = kids6().map(s => mutate6(S6a.rng, s)); show6a(); });
+$("b6tally").addEventListener("click", () => { const t = tally6(S6a.trng, 1000); S6a.tally = (S6a.tally || [0, 0, 0, 0]).map((v, i) => v + t[i]); S6a.nt += 1000; show6a(); });
+$("b6areset").addEventListener("click", () => {
+  cancelAnimationFrame(S6a.raf); Object.assign(S6a, { par: [2, 1], cut: 3, mut: null, u: null, tally: null, nt: 0, rng: makeRng(91), trng: makeRng(93), t: 1 });
+  $("i6c").value = 3; $("o6c").textContent = "3"; show6a();
+});
+
 /* ================= 시작 / Start ================= */
 data1(); fit1(); data2(); fit2(); boost2(); show2b(); data3(); linkage3(); S3b.cut = +$("i3h").value; show3b();
 show4a(); initTsne(); show4c(); reset5(); reset5b(); reset6();
+show1b(); show2g(); show6a();

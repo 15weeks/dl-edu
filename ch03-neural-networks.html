@@ -16,9 +16,16 @@
   <p class="kicker">DL-EDU · CHAPTER 3</p>
   <h1>ANN - I</h1>
   <p class="topic">From the perceptron to backprop</p>
-  <p class="lead">One neuron → a layer → a network. We follow one small network (2-2-1) all the way through in numbers: predict with the forward pass, measure the loss, compute gradients backwards with backprop, then update.</p>
+  <p class="lead">We follow one small network (2-2-1) all the way through in numbers: predict, measure how wrong it is, compute gradients backwards, then update.</p>
+  <ol class="plain leadlist">
+    <li><b>One neuron</b>: multiply, add, activation; in a picture, one straight line (sections 1–3)</li>
+    <li><b>Prediction and loss</b>: the forward pass of a 2-2-1 network gives ŷ, then we measure how wrong it is (sections 4–5)</li>
+    <li><b>Backprop and training</b>: compute the gradients backwards from the output and repeat the update (sections 6–7)</li>
+    <li><b>Code</b>: the same calculation in PyTorch, then run it yourself in Colab (sections 8–9)</li>
+  </ol>
+  <p class="fast"><b>Fast reading.</b> Dashed boxes marked <span class="adv">Advanced</span> inside basic sections can be skipped.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: one neuron, the boundary line, forward pass, loss, backprop, then the training loop and PyTorch" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: one neuron, the boundary line, forward pass, loss, backprop, then the training loop, PyTorch and the Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="m3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fa)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s2"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><g stroke="var(--sig)" stroke-width="1.6"><path d="M30 52L66 70M30 70L66 70M30 88L66 70"/></g><circle cx="78" cy="70" r="12" fill="var(--wash)" stroke="var(--ink)"/><path d="M90 70H108" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#m3-arrow)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① One neuron</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">sections 1–2</text></g></a>
@@ -27,8 +34,9 @@
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M32 46C40 84 60 90 106 92" fill="none" stroke="var(--fa)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Loss</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">how wrong · section 5</text></g></a>
       <a href="#s6"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g stroke="var(--line)" stroke-width="1.3"><path d="M34 62L68 62M34 62L68 86M34 86L68 62M34 86L68 86M68 62L100 74M68 86L100 74"/></g><g fill="var(--surface)" stroke="var(--ink)"><circle cx="34" cy="62" r="6"/><circle cx="34" cy="86" r="6"/><circle cx="68" cy="62" r="6"/><circle cx="68" cy="86" r="6"/><circle cx="100" cy="74" r="6"/></g><path d="M98 48H40" stroke="var(--fa)" stroke-width="1.8" marker-end="url(#m3-red)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ ← Backprop</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">gradients · section 6</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m3-arrow)"/><path d="M304 85H318" marker-end="url(#m3-arrow)"/><path d="M456 85H470" marker-end="url(#m3-arrow)"/><path d="M608 85H622" marker-end="url(#m3-arrow)"/></g>
-      <a href="#s7"><rect x="16" y="150" width="440" height="52" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="236" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">③ → ④ → ⑤ → W ← W − <tspan fill="var(--miss)">η</tspan> ∂L/∂W, repeat</text><text x="236" y="192" font-size="10.5" text-anchor="middle" fill="var(--muted)">= training (section 7: train one yourself in the browser)</text></a>
-      <a href="#s8"><rect x="472" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="616" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">The same in PyTorch</text><text x="616" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">same numbers as by hand · section 8</text></a>
+      <a href="#s7"><rect x="16" y="150" width="330" height="52" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="181" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">③ → ④ → ⑤ → W ← W − <tspan fill="var(--miss)">η</tspan> ∂L/∂W, repeat</text><text x="181" y="192" font-size="10.5" text-anchor="middle" fill="var(--muted)">= training (section 7, try it in the browser)</text></a>
+      <a href="#s8"><rect x="362" y="150" width="190" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="457" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">The same in PyTorch</text><text x="457" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">same numbers as by hand · section 8</text></a>
+      <a href="#s9"><rect x="568" y="150" width="192" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="664" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Colab lab</text><text x="664" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 9</text></a>
     </svg>
   </div>
 </header>
@@ -43,6 +51,12 @@
     <dt>synapse</dt><dd>Where one neuron's terminal meets the next neuron's dendrite. Its strength corresponds to an artificial neuron's weight.</dd>
     <dt>activation</dt><dd><b>activation function</b>. The function that turns the sum into the output (section 2's σ or step). Its graph is not a straight line, so stacked layers can make curved boundaries (section 7).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Biological neuron: dendrites take in signals, the cell body collects them, and when the total passes the threshold the axon sends a spike.</li>
+    <li>Artificial neuron: multiply each input by its weight, add them up (+ bias), and pass the sum through an activation to give one real number.</li>
+    <li>What they share: many inputs are gathered into one output, and learning means changing connection strengths (synapse ↔ weight).</li>
+    <li>The differences are in the table below: an artificial neuron is a calculation that borrows only the name and the shape.</li>
+  </ul></div>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 236" role="img" aria-label="Biological and artificial neurons matched: dendrites are the inputs, the cell body is the sum, the axon is the activation, the terminals are the output" style="font-family: var(--sans);">
       <defs><marker id="m3n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -96,16 +110,24 @@
     <dt>step</dt><dd>step(z) = 1 if z &gt; 0, otherwise 0.</dd>
     <dt>perceptron</dt><dd>A one-neuron classifier. The original uses step as its activation; with σ instead it is a sigmoid neuron (the neuron used from section 4 on).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Multiply and add: z = w₁x₁ + w₂x₂ + b.</li>
+    <li>Pass through the activation: ŷ = σ(z) (sigmoid neuron) or ŷ = step(z) (perceptron).</li>
+    <li>Step outputs 0 or 1 ("no" / "yes"); the sigmoid outputs a value between 0 and 1 (the probability of "yes").</li>
+  </ol></div>
   <div class="eq" data-tex="\Cr{z} = \Cb{w_1}x_1 + \Cb{w_2}x_2 + \Cv{b}, \qquad \Co{\hat y} = \Cg{\sigma}(\Cr{z})"></div>
   <ul class="legend"><li><b class="c-sig">w</b> how much each input matters</li><li><b class="c-vio">b</b> shifts the threshold</li><li><b class="c-fa">z</b> the sum</li><li><b class="c-ok">σ</b> activation</li><li><b class="c-miss">ŷ</b> output</li></ul>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: x = (1, 2), w = (0.5, −0.25), b = 0.5</p>
     <div class="eq" data-tex="\Cr{z} = 0.5 \cdot 1 + (-0.25) \cdot 2 + 0.5 = 0.5, \qquad \Co{\hat y} = \Cg{\sigma}(0.5) = \frac{1}{1 + e^{-0.5}} \approx 0.622"></div>
-    <div class="mean"><b>→ Meaning.</b> With a step function, z &gt; 0 gives 1 ("yes"). With a sigmoid it reads "62% likely yes".</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With step, z = 0.5 &gt; 0 gives output 1 ("yes").</li>
+      <li>With the sigmoid, output 0.622 = "62% likely yes".</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li>Make w₂ large: x₂ now decides the result. Line width = |w|, blue = positive, red = negative.</li>
         <li>Switch step ↔ sigmoid: step jumps between 0 and 1; sigmoid joins them smoothly. The sigmoid's derivative is above 0 everywhere, so gradients can update it (section 6); step's derivative is 0 everywhere except at z = 0, so it gives no direction to move.</li>
@@ -129,22 +151,67 @@
 <section id="s3">
   <h2 data-short="Drawing a boundary"><span class="no">3</span>The geometric view: drawing a boundary line</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>When one neuron splits points into two groups, what is it doing in the picture?</p></div>
-  <div class="eq" data-tex="\Cv{w_1}x_1 + \Cv{w_2}x_2 + b = 0 \quad (\text{boundary}), \qquad \Cv{\mathbf{w}} \leftarrow \Cv{\mathbf{w}} + \Co{\eta}\,(y - \hat y)\,\mathbf{x}, \quad b \leftarrow b + \Co{\eta}\,(y - \hat y)"></div>
-  <ul class="legend"><li><b class="c-vio">w</b> the violet arrow in the figure; perpendicular to the line, pointing to the side where z &gt; 0 (ŷ = 1)</li><li><b>b</b> slides the line sideways</li><li><b>ŷ</b> here the step output: 1 if z &gt; 0, otherwise 0 (not section 2's σ)</li><li>right-hand two formulas = the perceptron learning rule: turn the line towards a wrong point</li></ul>
-  <p class="say">Why perpendicular: two points p, q on the line satisfy w·p + b = 0 and w·q + b = 0. Subtracting gives w·(p − q) = 0. p − q runs along the line, and two vectors whose dot product is 0 are perpendicular. Also, stepping from a point p on the line by t·w (t &gt; 0) gives z = w·(p + t·w) + b = t‖w‖² &gt; 0, so the side w points to is ŷ = 1.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>With two inputs a point x = (x₁, x₂) lies in a plane, and every point of the plane has one value z = w·x + b.</li>
+    <li>The boundary = the points where z = 0: w₁x₁ + w₂x₂ + b = 0. One side has z &gt; 0 (ŷ = 1), the other z &lt; 0 (ŷ = 0).</li>
+    <li>w is perpendicular to the line and points to the z &gt; 0 side. b slides the line sideways.</li>
+    <li>When a point is wrong, the perceptron learning rule turns the line towards it.</li>
+  </ul></div>
+  <div class="eq" data-tex="\begin{gathered} \Cv{w_1}x_1 + \Cv{w_2}x_2 + b = 0 \quad (\text{boundary}) \\ \Cv{\mathbf{w}} \leftarrow \Cv{\mathbf{w}} + \Co{\eta}\,(y - \hat y)\,\mathbf{x}, \quad b \leftarrow b + \Co{\eta}\,(y - \hat y) \end{gathered}"></div>
+  <ul class="legend"><li><b class="c-vio">w</b> the violet arrow in the figure; perpendicular to the line, pointing to the side where z &gt; 0 (ŷ = 1)</li><li><b>b</b> slides the line sideways</li><li><b>ŷ</b> here the step output: 1 if z &gt; 0, otherwise 0 (not section 2's σ)</li><li><b class="c-miss">η</b> learning rate: how much one update changes (chapter 2)</li><li>the two formulas on the second line = the perceptron learning rule: turn the line towards a wrong point</li></ul>
+  <div class="say"><p class="tag">WHY w IS PERPENDICULAR TO THE LINE</p><ol class="plain">
+    <li>Two points p, q on the line: w·p + b = 0 and w·q + b = 0.</li>
+    <li>Subtracting gives w·(p − q) = 0. p − q runs along the line.</li>
+    <li>Two vectors whose dot product is 0 are perpendicular → w is perpendicular to the line.</li>
+    <li>Stepping from p on the line by t·w (t &gt; 0) gives z = w·(p + t·w) + b = t‖w‖² &gt; 0 → the side w points to is ŷ = 1.</li>
+  </ol></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: fix one wrong point, starting from the figure's line w = (0.4, −1), b = 0.2 (η = 0.3)</p>
-    <p>The point x = (1, 1) has answer y = 1. With the current line z is negative, so ŷ = 0: wrong.</p>
-    <div class="eq" data-tex="z = 0.4 \cdot 1 + (-1) \cdot 1 + 0.2 = -0.4 \lt 0 \;\Rightarrow\; \hat y = 0, \qquad y - \hat y = 1 - 0 = 1"></div>
-    <p>Correct w and b by the rule.</p>
-    <div class="eq" data-tex="\Cv{\mathbf{w}} \leftarrow (0.4,\ -1) + 0.3 \cdot 1 \cdot (1,\ 1) = (\Cv{0.7},\ \Cv{-0.7}), \qquad b \leftarrow 0.2 + 0.3 \cdot 1 = 0.5"></div>
-    <p>Computing the same point again, it is now right.</p>
-    <div class="eq" data-tex="z = 0.7 \cdot 1 + (-0.7) \cdot 1 + 0.5 = 0.5 \gt 0 \;\Rightarrow\; \hat y = 1 = y"></div>
-    <div class="mean"><b>→ Meaning.</b> When a point with answer 1 comes out 0, adding η times that point (here 0.3·x) to w turns the line towards it, and raising b by η pushes the line past it. When a point with answer 0 comes out 1, the same amounts are subtracted. On a correct point y − ŷ = 0, so nothing changes.</div>
+    <p class="h">WORKED EXAMPLE: w = (0.4, −1), b = 0.2 (the start line of both figures below)</p>
+    <p>Two points on the line, p = (0, 0.2) and q = (1, 0.6):</p>
+    <div class="eq" data-tex="\begin{gathered} z(p) = 0.4 \cdot 0 + (-1) \cdot 0.2 + 0.2 = 0 \\ z(q) = 0.4 \cdot 1 + (-1) \cdot 0.6 + 0.2 = 0 \end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered} p - q = (-1,\ -0.4) \\ \Cv{\mathbf w} \cdot (p - q) = 0.4 \cdot (-1) + (-1) \cdot (-0.4) = 0 \end{gathered}"></div>
+    <p>From p, step t = 0.5 along w (‖w‖² = 0.4² + (−1)² = 1.16):</p>
+    <div class="eq" data-tex="\begin{gathered} p + 0.5\,\Cv{\mathbf w} = (0.2,\ -0.3) \\ z = 0.4 \cdot 0.2 + (-1) \cdot (-0.3) + 0.2 = 0.58 = 0.5 \times 1.16 \end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Moving along the line, z stays 0.</li>
+      <li>Moving along w, z grows evenly (a step t adds 1.16t).</li>
+      <li>So points with equal z lie on lines parallel to the boundary (the dashed lines in the figure below).</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Walk along the line</b>: while q moves along the boundary, z stays 0.</li>
+        <li><b>Walk along w</b>: q = p + t·w for t = −1 → 1. z = 1.16t grows evenly from −1.16 to 1.16 and crosses the dashed lines (z = −1, −0.5, 0.5, 1) one after another.</li>
+        <li>Drag q anywhere: the sign of z in the sum on the right matches the background colour (blue = ŷ = 0 side, orange = ŷ = 1 side).</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b3bline">Walk along the line</button>
+      <button type="button" id="b3bw">Walk along w</button>
+      <button type="button" id="b3breset">Reset</button>
+    </div>
+    <canvas id="cv3b" aria-label="The value z at every point of the plane: lines of equal z parallel to the boundary, the w arrow and a draggable point"></canvas>
+    <div class="read" id="r3b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: fix one wrong point, starting from the same line (η = 0.3)</p>
+    <p>The point x = (1, 1) has answer y = 1. With the current line z is negative, so ŷ = 0: wrong.</p>
+    <div class="eq" data-tex="\begin{gathered} z = 0.4 \cdot 1 + (-1) \cdot 1 + 0.2 = -0.4 \lt 0 \;\Rightarrow\; \hat y = 0 \\ y - \hat y = 1 - 0 = 1 \end{gathered}"></div>
+    <p>Correct w and b by the rule.</p>
+    <div class="eq" data-tex="\begin{gathered} \Cv{\mathbf{w}} \leftarrow (0.4,\ -1) + 0.3 \cdot 1 \cdot (1,\ 1) = (\Cv{0.7},\ \Cv{-0.7}) \\ b \leftarrow 0.2 + 0.3 \cdot 1 = 0.5 \end{gathered}"></div>
+    <p>Computing the same point again, it is now right.</p>
+    <div class="eq" data-tex="z = 0.7 \cdot 1 + (-0.7) \cdot 1 + 0.5 = 0.5 \gt 0 \;\Rightarrow\; \hat y = 1 = y"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>A point with answer 1 comes out 0: add η·x (here 0.3·x) to w to turn the line towards it, and raise b by η to push the line past it.</li>
+      <li>A point with answer 0 comes out 1: subtract the same amounts.</li>
+      <li>On a correct point y − ŷ = 0, so nothing changes.</li>
+    </ul></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li>Drag the violet dot (the tip of w): the line turns with it, always perpendicular to w.</li>
         <li><b>Perceptron learning</b>: it picks wrong points (red rings) one at a time (black ring) and fixes the line. After 19 updates no point is wrong (the 'perceptron updates' count below).</li>
@@ -173,16 +240,31 @@
     <dt>W₁, b₁</dt><dd>Layer 1's weight matrix and bias. One row of W = one neuron.</dd>
     <dt>z₁, z₂</dt><dd>The sums in layers 1 and 2 before σ (section 2's z).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Layer 1: z₁ = W₁x + b₁. One matrix product gives the sums of both hidden neurons at once.</li>
+    <li>h = σ(z₁): σ is applied entry by entry.</li>
+    <li>Layer 2: z₂ = W₂h + b₂, then ŷ = σ(z₂).</li>
+    <li>Shapes: W is (outputs × inputs). (2×2)·(2×1) = (2×1), (1×2)·(2×1) = (1×1).</li>
+  </ol></div>
   <div class="eq" data-tex="\begin{gathered} \underbrace{\Cr{\mathbf z_1}}_{2\times1} = \underbrace{\Cb{W_1}}_{2\times2}\,\underbrace{\mathbf x}_{2\times1} + \Cv{\mathbf b_1}, \qquad \Cg{\mathbf h} = \sigma(\Cr{\mathbf z_1}) \\ \underbrace{\Cr{z_2}}_{1\times1} = \underbrace{\Cb{W_2}}_{1\times2}\,\underbrace{\Cg{\mathbf h}}_{2\times1} + \Cv{b_2}, \qquad \Co{\hat y} = \sigma(\Cr{z_2}) \end{gathered}"></div>
-  <p class="say">In words: each layer does "multiply, add, σ" once. One matrix product does the work of several neurons at once.</p>
   <div class="calc">
     <p class="h">THE NUMBERS IN THE EXAMPLE (same as the figure)</p>
     <div class="eq" data-tex="\begin{gathered} \mathbf x = \begin{bmatrix}1\\0.5\end{bmatrix},\; \Cb{W_1} = \begin{bmatrix}0.4 & -0.6\\0.7 & 0.2\end{bmatrix},\; \Cv{\mathbf b_1} = \begin{bmatrix}0.1\\-0.3\end{bmatrix} \\ \Cb{W_2} = \begin{bmatrix}0.9 & -0.5\end{bmatrix},\; \Cv{b_2} = 0.2,\; y = 1 \end{gathered}"></div>
     <p>Compute the formulas above one line at a time.</p>
     <div class="eq" data-tex="\begin{gathered} \Cr{\mathbf z_1} = (0.4 - 0.3 + 0.1,\ 0.7 + 0.1 - 0.3) = (0.2,\ 0.5) \\ \Cg{\mathbf h} = \big(\sigma(0.2),\ \sigma(0.5)\big) \approx (0.5498,\ 0.6225) \\ \Cr{z_2} \approx 0.9 \times 0.5498 - 0.5 \times 0.6225 + 0.2 \approx 0.3836 \\ \Co{\hat y} = \sigma(\Cr{z_2}) \approx 0.5947 \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> The result is ŷ ≈ 0.595: only about 59% sure of the right answer, 1. Use the buttons below to go one step at a time.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The result is ŷ ≈ 0.595: only about 59% sure of the right answer, 1.</li>
+      <li>The figure below goes one step at a time. Sections 6–7 trace these numbers backwards to update them.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Next step</b> four times: the values fill in from left to right (z₁ → h → z₂ → ŷ). The matrix sum on the right is one line of the example above.</li>
+        <li>Line width = size of the weight, blue = positive, red = negative.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b4next">Next step</button>
       <button type="button" id="b4play">Play from the start</button>
@@ -202,14 +284,29 @@
     <dt>BCE</dt><dd><b>binary cross-entropy</b>. The loss for 0/1 classification. With two classes (1, 0), putting the answer (y, 1 − y) and the prediction (ŷ, 1 − ŷ) into chapter 1's cross-entropy <span class="mi" data-tex="-\sum_c y_c \ln \hat y_c">−Σ y_c ln ŷ_c</span> (section 7) gives the L below.</dd>
     <dt>J</dt><dd>The cost: the mean loss over all samples. N = the number of samples, Lᵢ = the loss of sample i.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>error = ŷ − y: the difference, with a sign.</li>
+    <li>loss L = one sample's penalty. BCE: −ln ŷ if the answer is 1, −ln(1 − ŷ) if the answer is 0.</li>
+    <li>cost J = the mean loss over all samples. Training lowers J.</li>
+    <li>The smaller the probability given to the right answer, the faster the penalty grows.</li>
+  </ul></div>
   <div class="eq" data-tex="\underbrace{\Cr{\hat y - y}}_{\text{error}}, \qquad \underbrace{L = -\big[\,y \ln \hat y + (1-y)\ln(1-\hat y)\,\big]}_{\text{loss: one sample}}, \qquad \underbrace{\Cg{J} = \frac1N\sum_{i=1}^{N} L_i}_{\text{cost: mean of all}}"></div>
-  <p class="say">In words: if the answer is 1 the loss is −ln ŷ, if it is 0 it is −ln(1 − ŷ). The smaller the probability given to the right answer, the faster the penalty grows.</p>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: ŷ ≈ 0.5947 from section 4, y = 1</p>
     <div class="eq" data-tex="\text{error} = 0.5947 - 1 \approx -0.405, \qquad L = -\ln 0.5947 \approx 0.520"></div>
-    <div class="mean"><b>→ Meaning.</b> Training lowers the cost J. Gradient descent (chapter 2) walks down J's slope.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>It gave the answer 1 a probability of 59%, so the penalty is 0.520. With ŷ = 0.5 it would be −ln 0.5 ≈ 0.693; with ŷ = 0.01, −ln 0.01 ≈ 4.605.</li>
+      <li>Training lowers the cost J. Gradient descent (chapter 2) walks down J's slope.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Slide ŷ slowly from 0.99 to 0.01: the loss for answer 1 (blue) grows slowly at first, then steeply near 0.</li>
+        <li>Set the answer y to 0: the orange curve −ln(1 − ŷ) is used. The mean of the four bars on the right is the cost (green dashed line).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>ŷ <input type="range" id="i5p" min="0.01" max="0.99" step="0.005" value="0.5947"><output id="o5p"></output></label>
       <div class="seg" id="g5y"><span>answer y</span><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="0" aria-pressed="false">0</button></div>
@@ -225,39 +322,67 @@
   <h2 data-short="Backpropagation"><span class="no">6</span>Backpropagation: gradients, working backwards</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Which way, and how much, should each of the six weights and three biases move to lower the loss? Apply the chain rule (chapter 2, section 4) layer by layer, from the output back towards the input.</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>δ</dt><dd>delta, ∂L/∂z: how much the loss changes when this neuron's sum z changes a little.</dd>
+    <dt>chain rule</dt><dd>When a value is linked through several stages, its derivative = the product of each stage's derivative (chapter 2, section 4). Example: if w₂₁ → z₂ → L, then ∂L/∂w₂₁ = ∂L/∂z₂ · ∂z₂/∂w₂₁.</dd>
+    <dt>δ</dt><dd>delta, ∂L/∂z: how much the loss changes when this neuron's sum z changes a little. δ₂ = the output neuron's (1 entry), δ₁ = the two hidden neurons' (2 entries).</dd>
+    <dt>σ′</dt><dd>The derivative of the sigmoid: σ′(z) = σ(z)(1 − σ(z)), largest value 0.25. In the hidden layer σ(z₁) = h, so σ′(z₁) = h(1 − h).</dd>
     <dt>⊙</dt><dd>Multiply matching positions (element-wise).</dd>
-    <dt>σ′</dt><dd>The derivative of the sigmoid: σ′(z) = σ(z)(1 − σ(z)) (step ① below). In the hidden layer σ(z₁) = h, so σ′(z₁) = h(1 − h).</dd>
   </dl></div>
-  <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} = \hat y - y, \qquad \frac{\partial L}{\partial W_2} = \Cr{\delta_2}\,\mathbf h^{\!\top} \\ \Cr{\boldsymbol\delta_1} = \big(W_2^{\!\top}\Cr{\delta_2}\big) \odot \Cg{\sigma'(\mathbf z_1)}, \qquad \frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} \end{gathered}"></div>
-  <ul class="legend"><li><b class="c-fa">δ</b> the signal flowing backwards</li><li><b>W₂ᵀδ₂</b> back through the same weights</li><li><b class="c-ok">σ′</b> times the activation's derivative (chain rule)</li><li><b>δ · inputᵀ</b> = that weight's gradient</li></ul>
-  <div class="calc">
-    <p class="h">WHERE δ₂ = ŷ − y AND σ′ = σ(1 − σ) COME FROM</p>
-    <p>① Differentiate σ(z) = 1/(1 + e⁻ᶻ) with respect to z, and use 1 − σ(z) = e⁻ᶻ/(1 + e⁻ᶻ).</p>
-    <div class="eq" data-tex="\Cg{\sigma'(z)} = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}} = \sigma(z)\,\big(1-\sigma(z)\big)"></div>
-    <p>② Differentiate section 5's L with respect to ŷ.</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial \hat y} = -\frac{y}{\hat y} + \frac{1-y}{1-\hat y}"></div>
-    <p>③ Chain rule: ŷ = σ(z₂), so ∂ŷ/∂z₂ = ŷ(1 − ŷ) (①). Multiplying by ② cancels ŷ(1 − ŷ).</p>
-    <div class="eq" data-tex="\Cr{\delta_2} = \frac{\partial L}{\partial \hat y} \cdot \hat y\,(1-\hat y) = -y\,(1-\hat y) + (1-y)\,\hat y = \hat y - y"></div>
-    <p>④ In numbers (y = 1, ŷ ≈ 0.5947):</p>
-    <div class="eq" data-tex="\Cr{\delta_2} \approx -\frac{1}{0.5947} \times 0.5947 \times 0.4053 = -0.4053"></div>
-    <p>⑤ In the hidden layer σ(z₁) = h, so σ′(z₁) = h ⊙ (1 − h):</p>
-    <div class="eq" data-tex="\begin{gathered} \Cg{\sigma'(\mathbf z_1)} \approx (0.5498 \times 0.4502,\ 0.6225 \times 0.3775) \\ \approx (0.2475,\ 0.2350) \end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> With a sigmoid output and the BCE loss, σ′ cancels, so the output's δ₂ is just the error ŷ − y.</div>
-  </div>
-  <div class="calc">
-    <p class="h">RESULTS FOR THE EXAMPLE</p>
-    <p>One entry at a time: W₂ = [w₂₁ w₂₂] = [0.9 −0.5] and z₂ = w₂₁h₁ + w₂₂h₂ + b₂, so ∂z₂/∂w₂₁ = h₁. Hence a weight's gradient = δ × the input that came through that weight:</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial w_{21}} = \Cr{\delta_2}\,h_1 \approx -0.4053 \times 0.5498 \approx -0.2228"></div>
-    <p>h₁ reaches z₂ through w₂₁, so the first entry of δ₁, δ₁,₁ (the first entry of z₁ is 0.2), is a product of three factors by the chain rule:</p>
-    <div class="eq" data-tex="\begin{gathered} \Cr{\delta_{1,1}} = \Cr{\delta_2} \cdot w_{21} \cdot \sigma'(0.2) \\ \approx -0.4053 \times 0.9 \times 0.2475 \approx -0.0903 \end{gathered}"></div>
-    <p>All entries at once, as matrices:</p>
-    <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} \approx -0.405, \qquad \frac{\partial L}{\partial W_2} \approx (-0.223,\ -0.252) \\ \Cr{\boldsymbol\delta_1} \approx (-0.090,\ 0.048), \qquad \frac{\partial L}{\partial W_1} \approx \begin{bmatrix}-0.090 & -0.045\\0.048 & 0.024\end{bmatrix} \end{gathered}"></div>
-    <p>A bias is simply added to z (∂z/∂b = 1), so a bias's gradient = δ:</p>
-    <div class="eq" data-tex="\frac{\partial L}{\partial b_2} = \Cr{\delta_2} \approx -0.405, \qquad \frac{\partial L}{\partial \mathbf b_1} = \Cr{\boldsymbol\delta_1} \approx (-0.090,\ 0.048)"></div>
-    <div class="mean"><b>→ Meaning.</b> Raise the weights whose gradient is negative and lower those whose gradient is positive, and the loss drops. The layer nearer the input has smaller gradients (one more factor σ′ ≤ 0.25: chapter 2, section 9).</div>
-  </div>
+  <div class="say"><p class="tag">KEY POINTS: THE ORDER OF BACKPROP</p><ol class="plain">
+    <li>Run the forward pass for ŷ and L, and keep the values in between (z₁, h, z₂) (sections 4–5).</li>
+    <li>Start at the output: δ₂ = ŷ − y. A sigmoid output with the BCE loss makes it this simple (the reason is in the dashed box at the end of this section).</li>
+    <li>One weight's gradient = (the δ of the neuron the weight feeds) × (the input that came through the weight).</li>
+    <li>Go back one layer: send δ back through the same weights (multiply by the weight) and multiply by that neuron's σ′ = h(1 − h) to get δ₁.</li>
+    <li>Using step 3 again gives the earlier layer's gradients. With more layers, repeat 4 → 3.</li>
+  </ol></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Red path = the way back from L to the chosen weight. Numbers = the factors in the table. The table's last column = the product so far (running product).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Choose <b>h₁ → ŷ weight</b> and press <b>One step back</b> twice: δ₂ × h₁ ≈ −0.2228.</li>
+        <li><b>x₂ → h₁ weight</b>: four steps = δ₂ × w₂₁ × σ′(z₁,₁) × x₂ ≈ −0.0451. The nearer a weight is to the input, the more factors it collects.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6bt"><button type="button" data-v="w21" aria-pressed="true">h₁ → ŷ weight (w₂₁)</button><button type="button" data-v="w112" aria-pressed="false">x₂ → h₁ weight ((W₁)₁₂)</button></div>
+      <button type="button" id="b6bnext">One step back</button>
+      <button type="button" id="b6bplay">Play from the start</button>
+      <button type="button" id="b6breset">Reset</button>
+    </div>
+    <canvas id="cv6b" aria-label="The path back from L to one weight, and the product of the rates of change met on the way"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">WORKED EXAMPLE: with section 4's numbers (y = 1, ŷ ≈ 0.5947)</p>
+    <p>① The output's δ₂:</p>
+    <div class="eq" data-tex="\Cr{\delta_2} = \hat y - y \approx 0.5947 - 1 = -0.4053"></div>
+    <p>② W₂'s gradient = δ₂ × the incoming input h (z₂ = w₂₁h₁ + w₂₂h₂ + b₂, so ∂z₂/∂w₂₁ = h₁):</p>
+    <div class="eq" data-tex="\begin{aligned} \frac{\partial L}{\partial w_{21}} &= \Cr{\delta_2}\,h_1 \approx -0.4053 \times 0.5498 \approx -0.2228 \\[6pt] \frac{\partial L}{\partial w_{22}} &= \Cr{\delta_2}\,h_2 \approx -0.4053 \times 0.6225 \approx -0.2523 \end{aligned}"></div>
+    <p>③ The hidden neurons' σ′ = h(1 − h):</p>
+    <div class="eq" data-tex="\begin{gathered} \Cg{\sigma'(\mathbf z_1)} = \mathbf h \odot (1 - \mathbf h) \approx (0.5498 \times 0.4502,\ 0.6225 \times 0.3775) \\ \approx (0.2475,\ 0.2350) \end{gathered}"></div>
+    <p>④ δ₁: send δ₂ back through the weights (multiply by w₂₁, w₂₂), then multiply by σ′. Entry by entry:</p>
+    <div class="eq" data-tex="\begin{aligned} \Cr{\delta_{1,1}} &= \Cr{\delta_2} \cdot w_{21} \cdot \sigma'(z_{1,1}) \\ &\approx -0.4053 \times 0.9 \times 0.2475 \approx -0.0903 \\[6pt] \Cr{\delta_{1,2}} &= \Cr{\delta_2} \cdot w_{22} \cdot \sigma'(z_{1,2}) \\ &\approx -0.4053 \times (-0.5) \times 0.2350 \approx 0.0476 \end{aligned}"></div>
+    <p>⑤ W₁'s gradient = δ₁ × the incoming input x = (1, 0.5):</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} = \begin{bmatrix}\delta_{1,1}x_1 & \delta_{1,1}x_2\\ \delta_{1,2}x_1 & \delta_{1,2}x_2\end{bmatrix} \approx \begin{bmatrix}-0.0903 & -0.0451\\0.0476 & 0.0238\end{bmatrix}"></div>
+    <p>⑥ A bias is simply added to z (∂z/∂b = 1), so a bias's gradient = δ:</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial b_2} = \Cr{\delta_2} \approx -0.4053, \qquad \frac{\partial L}{\partial \mathbf b_1} = \Cr{\boldsymbol\delta_1} \approx (-0.0903,\ 0.0476)"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Raise the parameters whose gradient is negative and lower those whose gradient is positive, and the loss drops (section 7).</li>
+      <li>The layer nearer the input has smaller gradients: one more factor σ′ ≤ 0.25 (chapter 2, section 9).</li>
+    </ul></div>
+  </div>
+  <p>All entries at once, written as matrices:</p>
+  <div class="eq" data-tex="\begin{gathered} \Cr{\delta_2} = \hat y - y, \qquad \frac{\partial L}{\partial W_2} = \Cr{\delta_2}\,\mathbf h^{\!\top} \\[8pt] \Cr{\boldsymbol\delta_1} = \big(W_2^{\!\top}\Cr{\delta_2}\big) \odot \Cg{\sigma'(\mathbf z_1)}, \qquad \frac{\partial L}{\partial W_1} = \Cr{\boldsymbol\delta_1}\,\mathbf x^{\!\top} \end{gathered}"></div>
+  <ul class="legend"><li><b class="c-fa">δ</b> the signal flowing backwards</li><li><b>W₂ᵀδ₂</b> back through the same weights</li><li><b class="c-ok">σ′</b> times the activation's derivative (chain rule)</li><li><b>δ · inputᵀ</b> = that weight's gradient</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Next step</b> four times: ①, ②, ③–④ and ⑤ of the example above come out as matrix sums, all entries at once.</li>
+        <li>Green neurons = where δ has been found. They fill in from the output to the hidden layer (right → left).</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b6next">Next step</button>
       <button type="button" id="b6play">Play from the start</button>
@@ -266,6 +391,43 @@
     <canvas id="cv6" aria-label="Backprop through a 2-2-1 network, one step at a time"></canvas>
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
+  <div class="say"><p class="tag">CHECKING A GRADIENT</p><ul class="plain">
+    <li>Gradient = the rate at which L changes when the parameter changes a little (the slope).</li>
+    <li>How to check: add a small Δ to one parameter, run the forward pass again and measure the real change in L.</li>
+    <li>Example: with w₂₁ = 0.9 + 0.1 = 1, L ≈ 0.5196 → 0.4977 (change −0.0219). The gradient estimate is −0.2228 × 0.1 ≈ −0.0223. Almost the same.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Blue curve = the real L, measured by changing one parameter by Δ and running the forward pass again. Red dashed line = the straight line L₀ + gradient × Δ from backprop's gradient (L₀ = the current L).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Δ = 0.1: the two dots almost coincide.</li>
+        <li>Push Δ to 2: the curve leaves the line. The gradient is the slope right here.</li>
+        <li><b>b₂</b>: slope = δ₂ ≈ −0.4053, the steepest. <b>x₂ → h₁</b>: −0.0451, almost flat.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6cp"><span>change</span><button type="button" data-v="w21" aria-pressed="true">h₁ → ŷ (w₂₁)</button><button type="button" data-v="w112" aria-pressed="false">x₂ → h₁ ((W₁)₁₂)</button><button type="button" data-v="b2" aria-pressed="false">b₂</button></div>
+      <label>Δ <input type="range" id="i6cd" min="-2" max="2" step="0.05" value="0.1"><output id="o6cd"></output></label>
+    </div>
+    <canvas id="cv6c" aria-label="The real loss curve when one parameter changes by Δ, and the straight line drawn from its gradient"></canvas>
+    <div class="read" id="r6c" aria-live="polite"></div>
+  </div>
+  <div class="adv-sub"><p class="advtag"><span class="adv">Advanced</span> Where δ₂ = ŷ − y and σ′ = σ(1 − σ) come from</p>
+    <p>① σ′(z), one step per line (right = the reason for that line).</p>
+    <div class="eq" data-tex="\begin{aligned} \sigma(z) &= (1+e^{-z})^{-1} && \text{definition (section 2)} \\ \Cg{\sigma'(z)} &= \frac{e^{-z}}{(1+e^{-z})^{2}} && \text{chain rule, } u = 1+e^{-z} \\ &= \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}} && \text{split the fraction in two} \\ &= \sigma(z)\,\big(1-\sigma(z)\big) && 1-\sigma(z) = \tfrac{e^{-z}}{1+e^{-z}} \end{aligned}"></div>
+    <p>② Differentiate section 5's L with respect to ŷ ((ln u)′ = u′/u):</p>
+    <div class="eq" data-tex="\frac{\partial L}{\partial \hat y} = -\frac{y}{\hat y} + \frac{1-y}{1-\hat y}"></div>
+    <p>③ δ₂ = ∂L/∂z₂, one step per line.</p>
+    <div class="eq" data-tex="\begin{aligned} \Cr{\delta_2} &= \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial z_2} && \text{chain rule} \\ &= \Big(-\frac{y}{\hat y} + \frac{1-y}{1-\hat y}\Big)\,\hat y\,(1-\hat y) && \text{insert } \partial L/\partial \hat y\text{; } \sigma' = \sigma(1-\sigma) \\ &= -y\,(1-\hat y) + (1-y)\,\hat y && \text{multiply out and cancel} \\ &= \hat y - y && -y + y\hat y + \hat y - y\hat y \end{aligned}"></div>
+    <p>④ In numbers (y = 1, ŷ ≈ 0.5947), put into the second line of ③:</p>
+    <div class="eq" data-tex="\Cr{\delta_2} \approx -\frac{1}{0.5947} \times 0.5947 \times 0.4053 = -0.4053 = 0.5947 - 1"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>With a sigmoid output and the BCE loss, ŷ(1 − ŷ) cancels, so the output's δ₂ is just the error ŷ − y.</li>
+      <li>σ′ = σ(1 − σ) is largest at σ = 0.5 (z = 0), where it equals 0.5 × 0.5 = 0.25.</li>
+    </ul></div>
+  </div>
   <p class="key"><b>One line to remember.</b> Backprop sends the output's δ back through the weights, multiplying by σ′ on the way. A weight's gradient = δ × the input that came through that weight.</p>
 </section>
 
@@ -273,8 +435,23 @@
 <section id="s7">
   <h2 data-short="Training once, then many times"><span class="no">7</span>Training: update, then repeat</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does one update with the gradient really help? What about thousands?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>η</dt><dd>eta, the <b>learning rate</b>. The number the gradient is multiplied by in each update: the size of one step (chapter 2).</dd>
+    <dt>epoch</dt><dd>One pass that uses the whole dataset once.</dd>
+    <dt>accuracy</dt><dd>The share of points the model gets right.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS: ONE TRAINING LOOP</p><ol class="plain">
+    <li>Forward: the prediction ŷ (section 4).</li>
+    <li>Loss: how wrong it is, L (section 5).</li>
+    <li>Backprop: the gradient of every parameter (section 6).</li>
+    <li>Update: W ← W − η ∂L/∂W, one step against the gradient (chapter 2).</li>
+    <li>Repeat 1–4. When the whole dataset is used, lower the cost J instead of L (with one sample, J = L).</li>
+  </ol></div>
   <div class="eq" data-tex="W \leftarrow W - \Co{\eta}\,\Cr{\frac{\partial L}{\partial W}}"></div>
-  <p class="say">At the output layer ∂L/∂W₂ = δ₂hᵀ and δ₂ = ŷ − y, so W₂ ← W₂ − η·δ₂hᵀ = W₂ + η(y − ŷ)hᵀ: the same form as the perceptron rule of section 3 (with h in place of x). When the whole dataset is used, as in the figure below, the cost J takes the place of L (with one sample, J = L).</p>
+  <div class="say"><p class="tag">THE SAME FORM AS SECTION 3'S PERCEPTRON RULE</p><ul class="plain">
+    <li>Output layer: ∂L/∂W₂ = δ₂hᵀ and δ₂ = ŷ − y (section 6).</li>
+    <li>So W₂ ← W₂ − η·δ₂hᵀ = W₂ + η(y − ŷ)hᵀ: section 3's rule with h in place of x.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one step with η = 0.5 (all 9 parameters)</p>
     <div class="eq" data-tex="\begin{gathered} \Cb{W_2} \leftarrow (0.9,\ -0.5) - \Co{0.5}\,(\Cr{-0.2228},\ \Cr{-0.2523}) \\ \approx (1.011,\ -0.374) \end{gathered}"></div>
@@ -282,14 +459,35 @@
     <div class="eq" data-tex="\begin{gathered} \Cv{b_2} \approx 0.403, \qquad \Cv{\mathbf b_1} \approx (0.145,\ -0.324) \\ \Cb{W_1} \approx \begin{bmatrix}0.445 & -0.577\\0.676 & 0.188\end{bmatrix} \end{gathered}"></div>
     <p>Forward again with the 9 updated numbers:</p>
     <div class="eq" data-tex="\hat y:\ 0.5947 \to 0.6805, \qquad L:\ 0.5196 \to 0.3849"></div>
-    <div class="mean"><b>→ Meaning.</b> One update moves the probability of the right answer from 59% to 68% (about 63% if only W₂ were updated). Do this thousands of times over the whole dataset and the boundary bends to fit the shape of the data (figure below).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>One update moves the probability of the right answer from 59% to 68% (about 63% if only W₂ were updated).</li>
+      <li>Repeating it keeps pushing ŷ towards 1 (first figure below). Done thousands of times over a whole dataset, the boundary bends to fit the shape of the data (second figure below).</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>One loop</b>: the four boxes light up in turn and one more dot appears on the right. Loop 1 = the example above (ŷ 0.5947 → 0.6805).</li>
+        <li><b>10 loops</b>: updating all 9 gives ŷ ≈ 0.9097, L ≈ 0.0946.</li>
+        <li><b>Update only W₂</b>: ŷ ≈ 0.6279 after loop 1 and 0.8012 after 10 loops. Slower than the dashed line (all 9): updating the earlier layer too learns faster.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7bm"><button type="button" data-v="all" aria-pressed="true">Update all 9</button><button type="button" data-v="w2" aria-pressed="false">Update only W₂</button></div>
+      <button type="button" id="b7bone">One loop</button>
+      <button type="button" id="b7bten">10 loops</button>
+      <button type="button" id="b7breset">Reset</button>
+    </div>
+    <canvas id="cv7b" aria-label="One loop of forward, loss, backprop and update, with ŷ and the loss after each loop"></canvas>
+    <div class="read" id="r7b" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
       <ol class="try">
         <li><b>Train</b>: XOR gets split by combining a few lines (dashed = each hidden neuron's own boundary). 1 epoch = one update that uses all 120 points once (the mean of their gradients).</li>
-        <li>Data = circles (inner small circle = class 0, outer ring = class 1) with 2 hidden neurons: it cannot get them all (after 3000 epochs the accuracy, the share of points it gets right, is still 88%). With 3 or more it reaches 100%.</li>
+        <li>Data = circles (inner small circle = class 0, outer ring = class 1) with 2 hidden neurons: it cannot get them all (after 3000 epochs the accuracy is still 88%). With 3 or more it reaches 100%.</li>
         <li>η = 0.1 is very slow; at η = 10 the cost jumps up sharply in the first few epochs (the step is too large).</li>
       </ol>
     </div>
@@ -317,6 +515,11 @@
     <dt>autograd</dt><dd><b>automatic differentiation</b>. The single line loss.backward() does all of section 6's backprop.</dd>
     <dt>SGD</dt><dd><b>stochastic gradient descent</b>. The optimizer (the tool that applies the update rule to the parameters) that does W ← W − η·gradient. In the code lr = learning rate = η. Stochastic = the gradient comes from a randomly chosen part of the data (here there is only one sample).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>net(x) = forward (section 4), loss.backward() = backprop (section 6), opt.step() = update (section 7).</li>
+    <li>The output matches the hand calculation: ŷ ≈ 0.5947, L ≈ 0.5196, the gradients of section 6, and ŷ ≈ 0.6805 after one step.</li>
+    <li>opt.step() updates all 9 parameters, biases included.</li>
+  </ul></div>
   <div class="codebox"><pre><code>import torch
 net = torch.nn.Sequential(
     torch.nn.Linear(2, 2), torch.nn.Sigmoid(),   # W₁, b₁ → h
@@ -341,49 +544,86 @@ tensor([[-0.2228, -0.2523]])
 tensor([[-0.0903, -0.0451],
         [ 0.0476,  0.0238]])
 0.6805</code></pre></div>
-  <p class="say">The output matches the hand calculation: ŷ ≈ 0.5947, L ≈ 0.5196, the gradients of section 6, and ŷ ≈ 0.6805 after one step (opt.step() updates all 9 parameters, biases included).</p>
   <p class="key"><b>One line to remember.</b> In PyTorch: net(x) = forward, loss.backward() = backprop, opt.step() = update.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">9</span>Colab lab: from one neuron to XOR</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the ideas of sections 2, 6 and 7 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>One neuron's forward pass: compute z = w·x + b and ŷ = σ(z) in numbers (section 2).</li>
+    <li>Compute the 2-2-1 network's gradients by hand (NumPy) and compare them with PyTorch autograd (section 6).</li>
+    <li>Train one neuron and a 2-4-1 network on XOR and compare them (sections 3 and 7).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch03-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch03-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>h = sigmoid(W1 @ x + b1)                  # forward
+yhat = sigmoid(W2 @ h + b2)
+loss = -(y * np.log(yhat) + (1 - y) * np.log(1 - yhat))   # BCE
+d2 = yhat - y                             # δ₂ = ŷ − y
+gW2 = d2 * h                              # δ₂ · hᵀ
+d1 = W2 * d2 * h * (1 - h)                # δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h)
+gW1 = np.outer(d1, x)                     # δ₁ · xᵀ
+print(f"yhat = {yhat:.4f},  loss = {loss:.4f},  delta2 = {d2:.4f}")
+print("by hand   dL/dW2 =", gW2.round(4), "  dL/dW1 =", gW1.round(4).tolist())</code></pre></div>
+    <div class="codebox"><pre><code>yhat = 0.5947,  loss = 0.5196,  delta2 = -0.4053
+by hand   dL/dW2 = [-0.2228 -0.2523]   dL/dW1 = [[-0.0903, -0.0451], [0.0476, 0.0238]]</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>One neuron: z = 0.500, ŷ = σ(z) = 0.6225.</li>
+    <li>Autograd gives dL/dW2 = [−0.2228 −0.2523] and dL/dW1 = [[−0.0903, −0.0451], [0.0476, 0.0238]] too: the same as by hand.</li>
+    <li>After one step with η = 0.5: ŷ 0.5947 → 0.6805, loss 0.5196 → 0.3849 (the same as section 7's example).</li>
+    <li>XOR (4 points, 3000 epochs): one neuron ends at loss 0.693 with output 0.5 for all four points, accuracy 50%. The 2-4-1 network reaches loss 0.001, outputs (to two decimals) 0, 1, 1, 0, accuracy 100%.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> Backprop by hand and autograd give the same numbers, and it takes a hidden layer to split XOR.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
       <tr><td>1 Neuron</td><td>multiply, add, activation</td><td>–</td></tr>
       <tr><td>2 Perceptron</td><td>z = w·x + b, ŷ = σ(z) (the perceptron uses step(z))</td><td>z = 0.5, σ(0.5) ≈ 0.622</td></tr>
-      <tr><td>3 Boundary</td><td>one neuron = one line; XOR cannot be split</td><td>two groups: done after 19 updates</td></tr>
+      <tr><td>3 Boundary</td><td>one neuron = one line, w ⊥ line; XOR cannot be split</td><td>p + 0.5w: z = 0.58; two groups: done after 19 updates</td></tr>
       <tr><td>4 Forward</td><td>σ(Wa + b) at each layer, a = its input</td><td>ŷ ≈ 0.5947</td></tr>
       <tr><td>5 Loss</td><td>error, loss (BCE), cost (mean)</td><td>−ln 0.5947 ≈ 0.520</td></tr>
-      <tr><td>6 Backprop</td><td>send δ back, times σ′</td><td>∂L/∂W₂ ≈ (−0.223, −0.252)</td></tr>
-      <tr><td>7 Training</td><td>repeat W ← W − η∂L/∂W</td><td>ŷ 0.5947 → 0.6805</td></tr>
+      <tr><td>6 Backprop</td><td>send δ back, multiplying by weights and σ′</td><td>∂L/∂w₂₁ ≈ −0.2228, ∂L/∂(W₁)₁₂ ≈ −0.0451</td></tr>
+      <tr><td>7 Training</td><td>repeat W ← W − η∂L/∂W</td><td>ŷ 0.5947 → 0.6805 → … (10 loops: 0.9097)</td></tr>
       <tr><td>8 PyTorch</td><td>forward, backward(), step()</td><td>the same numbers</td></tr>
+      <tr><td>9 Colab</td><td>by hand = autograd; learning XOR</td><td>one neuron 50%, 2-4-1 100%</td></tr>
     </tbody>
   </table></div>
   <p class="note">The next chapter (chapter 4, ANN - II) trains regression and multi-class classification and changes the number of layers and neurons. Every example number was recomputed and checked in NumPy and PyTorch.</p>
-  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
+  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
       <tr><td><b>ANN</b></td><td>artificial neural network</td><td>A calculation made of neurons in layers.</td><td class="num">1</td></tr>
+      <tr><td><b>accuracy</b></td><td>–</td><td>The share of points it gets right.</td><td class="num">7, 9</td></tr>
       <tr><td><b>activation</b></td><td>activation function</td><td>Turns the sum into the output (σ, step).</td><td class="num">1, 2</td></tr>
-      <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>Gradients from one call to backward().</td><td class="num">8</td></tr>
+      <tr><td><b>autograd</b></td><td>automatic differentiation</td><td>Gradients from one call to backward().</td><td class="num">8, 9</td></tr>
       <tr><td><b>BCE</b></td><td>binary cross-entropy</td><td>The loss for 0/1 classification.</td><td class="num">5</td></tr>
+      <tr><td><b>chain rule</b></td><td>–</td><td>Multiply the derivatives of linked stages.</td><td class="num">6</td></tr>
       <tr><td><b>cost, J</b></td><td>cost function</td><td>The mean loss over all samples.</td><td class="num">5</td></tr>
       <tr><td><b>δ</b></td><td>delta (error signal)</td><td>∂L/∂z, the signal flowing backwards.</td><td class="num">6</td></tr>
       <tr><td><b>epoch</b></td><td>–</td><td>One full pass over the data.</td><td class="num">7</td></tr>
+      <tr><td><b>η</b></td><td>eta, learning rate</td><td>How much one update moves.</td><td class="num">3, 7</td></tr>
       <tr><td><b>h</b></td><td>hidden layer output</td><td>The values of the middle layer.</td><td class="num">4</td></tr>
       <tr><td><b>perceptron</b></td><td>–</td><td>A one-neuron classifier.</td><td class="num">2, 3</td></tr>
       <tr><td><b>SGD</b></td><td>stochastic gradient descent</td><td>The optimizer that takes one gradient step.</td><td class="num">8</td></tr>
       <tr><td><b>σ</b></td><td>sigmoid</td><td>Squashes z into 0–1.</td><td class="num">2</td></tr>
       <tr><td><b>w, b</b></td><td>weight, bias</td><td>The number multiplied in, the number added.</td><td class="num">2</td></tr>
-      <tr><td><b>XOR</b></td><td>exclusive or</td><td>The classic data one straight line cannot split.</td><td class="num">3, 7</td></tr>
+      <tr><td><b>XOR</b></td><td>exclusive or</td><td>The classic data one straight line cannot split.</td><td class="num">3, 7, 9</td></tr>
       <tr><td><b>⊙</b></td><td>element-wise product</td><td>Multiply two same-shaped arrays position by position.</td><td class="num">6</td></tr>
     </tbody>
   </table></div>
 </section>
+
 </main>
 </div>
 <script src="assets/katex/katex.min.js"></script>

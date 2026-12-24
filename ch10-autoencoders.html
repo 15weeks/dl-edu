@@ -16,10 +16,16 @@
   <p class="kicker">DL-EDU · CHAPTER 10</p>
   <h1>Autoencoder</h1>
   <p class="topic">Autoencoders and latent space</p>
-  <p class="lead">A network that squeezes a picture into a few numbers (encoder) and then unpacks them back into a picture (decoder). It needs no labels: the input is the target. Removing noise, filling in hidden parts, and latent space, which leads to the generative models of chapter 15.</p>
+  <p class="lead">Autoencoders: networks that squeeze a picture into a few numbers (a code) and draw it again.</p>
+  <ol class="plain leadlist">
+    <li><b>Shrink and unpack</b>: encoder → code → decoder. The target is the input, so no labels are needed (section 1)</li>
+    <li><b>Uses</b>: removing noise, choosing the bottleneck size, filling in hidden parts (sections 2–4)</li>
+    <li><b>Latent space</b>: the plane where codes live, tied weights, and the bridge to generative models that sample new pictures (sections 5–7)</li>
+    <li><b>Try</b>: check three of the ideas in code in Colab (section 8)</li>
+  </ol>
   <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (6) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
-    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: compress and rebuild, denoising, bottleneck size, restoring hidden parts, latent space" style="font-family: var(--sans);">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: compress and rebuild, denoising, bottleneck size, restoring hidden parts, latent space, tied weights, new pictures from latent space, Colab lab" style="font-family: var(--sans);">
       <defs><marker id="m10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
       <text x="16" y="22" font-size="13" font-weight="600" fill="var(--ink)">Map of this chapter (click a box to jump there)</text>
       <a href="#s1"><g transform="translate(16,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M30 48L62 60V78L30 90Z" fill="var(--surface)" stroke="var(--sig)"/><rect x="63" y="60" width="10" height="18" fill="var(--vio)" opacity="0.8"/><path d="M106 48L74 60V78L106 90Z" fill="var(--surface)" stroke="var(--sig)"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">① Compress, rebuild</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 1</text></g></a>
@@ -28,8 +34,9 @@
       <a href="#s4"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--surface)" stroke="var(--line)"/><rect x="40" y="46" width="56" height="44" fill="none" stroke="var(--line)"/><path d="M58 50Q72 46 76 58T58 86" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="60" width="56" height="12" fill="var(--surface)" stroke="var(--fa)" stroke-dasharray="4 3"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Filling in</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 4</text></g></a>
       <a href="#s5"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g opacity="0.8"><circle cx="38" cy="56" r="3" fill="var(--sig)"/><circle cx="44" cy="62" r="3" fill="var(--sig)"/><circle cx="36" cy="66" r="3" fill="var(--sig)"/><circle cx="84" cy="54" r="3" fill="var(--miss)"/><circle cx="92" cy="60" r="3" fill="var(--miss)"/><circle cx="88" cy="50" r="3" fill="var(--miss)"/><circle cx="62" cy="84" r="3" fill="var(--ok)"/><circle cx="70" cy="86" r="3" fill="var(--ok)"/><circle cx="66" cy="78" r="3" fill="var(--ok)"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Latent space</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">section 5</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m10-arrow)"/><path d="M304 85H318" marker-end="url(#m10-arrow)"/><path d="M456 85H470" marker-end="url(#m10-arrow)"/><path d="M608 85H622" marker-end="url(#m10-arrow)"/></g>
-      <a href="#s6"><rect x="16" y="150" width="288" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="160" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">Tied weights: decoder = encoder's Wᵀ</text><text x="160" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 6</text></a>
-      <a href="#s7"><rect x="320" y="150" width="440" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="540" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">New pictures from latent space: a bridge to chapter 15</text><text x="540" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">section 7</text></a>
+      <a href="#s6"><rect x="16" y="150" width="232" height="52" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><text x="132" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Tied weights: decoder = Wᵀ</text><text x="132" y="190" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 6</text></a>
+      <a href="#s7"><rect x="264" y="150" width="296" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="412" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ New pictures from latent space</text><text x="412" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">bridge to chapter 15 · section 7</text></a>
+      <a href="#s8"><rect x="576" y="150" width="184" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="668" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Colab lab</text><text x="668" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check in code · section 8</text></a>
     </svg>
   </div>
 </header>
@@ -43,17 +50,51 @@
     <dt>decoder</dt><dd>The back network that unpacks the code z into a picture x̂.</dd>
     <dt>bottleneck, latent code</dt><dd>The narrowest layer in the middle, and its values z (the hidden code).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li><b>encoder</b>: picture x (196 pixels) → code z (16 numbers).</li>
+    <li><b>decoder</b>: code z → picture x̂ (196 pixels).</li>
+    <li><b>loss</b>: the mean of (x̂ − x)² over the pixels (MSE). The input x itself goes in the target slot → no labels are needed.</li>
+    <li>The middle is narrow (196 → 16), so the picture cannot simply be copied → the network learns to keep only what matters in a digit in 16 numbers.</li>
+  </ol></div>
   <div class="eq" data-tex="\Cv{z} = \text{enc}(\Cb{x}), \qquad \Co{\hat{x}} = \text{dec}(\Cv{z}), \qquad L = \frac{1}{196}\sum_{i} (\Co{\hat{x}_i} - \Cb{x_i})^2"></div>
-  <ul class="legend"><li class="c-sig"><b>x</b> input picture (196 pixels)</li><li class="c-vio"><b>z</b> latent code (16 numbers)</li><li class="c-miss"><b>x̂</b> rebuilt picture</li></ul>
-  <p class="say">In words: the input goes in the target slot as well. Because everything must pass through the narrow middle, the network learns to keep only "what matters in a digit" in 16 numbers.</p>
+  <ul class="legend"><li class="c-sig"><b>x</b> input picture (196 pixels)</li><li class="c-vio"><b>z</b> latent code (16 numbers)</li><li class="c-miss"><b>x̂</b> rebuilt picture</li><li><b>i</b> pixel number (1–196)</li></ul>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>One cell = one value, darker = larger. The hidden layers are laid out as 8×8 and 4×4 only to draw them neatly; the arrangement means nothing.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>▶ One layer at a time</b>: one picture passes through ① to ⑥ in turn. The number of cells shrinks 196 → 64 → 16, then grows back to 196.</li>
+        <li>③ code z = the 16 numbers that hold this whole picture. In the ⑥ error map, red pixels are the most wrong, and the mean over the 196 cells is the MSE.</li>
+        <li>Switch to <b>Other digit</b> and see how the code and the error change.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b1bplay">▶ One layer at a time</button>
+      <button type="button" id="b1bnext">Other digit</button>
+    </div>
+    <canvas id="cv1b" aria-label="One picture passing through 196, 64, 16, 64 and 196 cells in turn, with the error of each pixel"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">WORKED EXAMPLE: one loss on a 4-pixel picture</p>
     <p>196 pixels are too many to do by hand, so use 4. Square the difference between input x and rebuild x̂ in each pixel and average.</p>
     <div class="eq" data-tex="\Cb{x} = (0,\ 1,\ 1,\ 0), \qquad \Co{\hat x} = (0.1,\ 0.8,\ 0.9,\ 0.0)"></div>
     <div class="eq" data-tex="\begin{aligned} L &= \frac{(0.1 - 0)^2 + (0.8 - 1)^2 + (0.9 - 1)^2 + (0 - 0)^2}{4} \\[4pt] &= \frac{0.01 + 0.04 + 0.01 + 0}{4} = 0.015 \end{aligned}"></div>
-    <div class="mean"><b>→ Meaning.</b> The plain mean of the differences is (0.1 + 0.2 + 0.1 + 0)/4 = 0.10; √0.015 ≈ 0.12 (root mean square) is a 'typical difference' that weighs large differences more. The figure's MSE 0.0147 below is the same formula averaged over 196 pixels and 10,000 test pictures. Each section trains its own network: sections 1, 2 and 4 use 196-64-16-64-196, section 3 uses 196-128-k-128-196, sections 5 and 7 use 196-128-2-128-196.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The plain mean of the differences is (0.1 + 0.2 + 0.1 + 0)/4 = 0.10.</li>
+      <li>√0.015 ≈ 0.12 (root mean square) is a 'typical difference' that weighs large differences more.</li>
+      <li>The MSE 0.0147 in the figure below is the same formula averaged over 196 pixels and 10,000 test pictures.</li>
+      <li>Each section trains its own network: sections 1, 2 and 4 use 196-64-16-64-196, section 3 uses 196-128-k-128-196, sections 5 and 7 use 196-128-2-128-196.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Top = original picture, middle 16 violet bars = the code (bar height = value), bottom = the rebuilt picture and its MSE.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Other digits</b>: 6 pictures change at a time. See whether the same digit gives similar code bars.</li></ol>
+    </div>
     <div class="ctl"><button type="button" id="b1next">Other digits</button></div>
     <canvas id="cv1" aria-label="Original digits, the 16-number code bars and the rebuilt digits"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
@@ -67,13 +108,42 @@
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if noise goes into the input while the target stays clean?</p></div>
   <div class="eq" data-tex="L = \frac{1}{196}\sum_{i} \big(\text{dec}(\text{enc}(\Cr{\tilde{x}}))_i - \Cb{x_i}\big)^2, \qquad \Cr{\tilde{x}} = \text{clip}(\Cb{x} + s\,\Cr{\varepsilon},\ 0,\ 1)"></div>
   <ul class="legend"><li class="c-fa"><b>x̃</b> noisy input</li><li class="c-sig"><b>x</b> clean target</li><li><b>ε</b> a random number per pixel (mean 0, standard deviation 1)</li><li><b>s</b> noise size (the number that multiplies ε)</li><li><b>clip</b> cuts values outside 0–1 to 0 or 1</li></ul>
-  <p class="say">In training, each picture gets a random s between 0 and 0.6, and half of the pictures also have 2–5 rows erased (section 4). The target is always the clean original. The slider below goes up to 0.8, beyond what training saw.</p>
+  <div class="say"><p class="tag">HOW A TRAINING PAIR IS MADE (ANEW FOR EVERY TRAINING PICTURE)</p><ol class="plain">
+    <li>Take one training picture x. This is the target.</li>
+    <li>Pick a noise size s at random between 0 and 0.6. Draw ε for each pixel, form x + sε, and cut values outside 0–1 (clip).</li>
+    <li>For half of the pictures, also erase 2–5 rows (pixel value 0, used in section 4).</li>
+    <li>Input = the spoiled x̃, target = the clean x. The loss is the MSE between the network output and x.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>▶ New training pair</b>: builds ① to ⑤ in turn. Each press changes the digit, s and the erased rows.</li>
+        <li>② noise sε: blue makes a pixel brighter (+), red darker (−). ④ is what goes into the network.</li>
+        <li>The closer the ⑤ network output is to the target x on the far right, the smaller the error. Training lowers this error.</li>
+      </ol>
+    </div>
+    <div class="ctl"><button type="button" id="b2bplay">▶ New training pair</button></div>
+    <canvas id="cv2b" aria-label="Steps that build one training pair: original, noise, clip, erased rows, network output, target"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
   <div class="calc">
     <p class="h">RESULTS: 10,000 test images, MSE against the original (noisy input → autoencoder output)</p>
     <div class="eq" data-tex="\text{noise } 0.2: 0.022 \to \Cg{0.016} \qquad 0.4: 0.081 \to \Cg{0.021} \qquad 0.6: 0.150 \to \Cg{0.029}"></div>
-    <div class="mean"><b>→ Meaning.</b> The more noise, the bigger the gain (at 0.6 the error drops to about a fifth: 0.150 → 0.029). Noise does not fit the "shape of a digit", so it cannot squeeze through the narrow code.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The more noise, the bigger the gain: at 0.6 the error drops to about a fifth (0.150 → 0.029).</li>
+      <li>The network learned to keep only the "shape of a digit" in the narrow code and to throw the noise away.</li>
+      <li>The gain comes from training with noise. A plain autoencoder trained on clean pictures alone hardly removes noise (lab, section 8).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Drag the noise size from 0 to 0.8: the input gets more and more spoiled while the output keeps the shape of a digit. Compare the two MSEs in the line below.</li>
+        <li>Above 0.6 is a size never seen in training. See whether the output still keeps the shape of a digit.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>noise size <input type="range" id="i2s" min="0" max="0.8" step="0.02" value="0.4"><output id="o2s"></output></label>
       <button type="button" id="b2next">Other digit</button>
@@ -88,12 +158,34 @@
 <section id="s3">
   <h2 data-short="Bottleneck size"><span class="no">3</span>How many units the bottleneck needs</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How much better is the rebuild with 1, 2, …, 64 units in the middle?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>k = the number of bottleneck units = the length of the code. The 196-pixel picture is squeezed into k numbers.</li>
+    <li>A smaller k compresses harder, but it can hold less, so the rebuild gets blurrier.</li>
+    <li>A larger k lowers the error, but beyond some size only a little.</li>
+  </ul></div>
   <div class="calc">
     <p class="h">RESULTS: network 196-128-k-128-196 (k = units in the middle), 6 epochs, test MSE</p>
     <div class="eq" data-tex="k = 1: \Cr{0.041} \quad 2: 0.032 \quad 4: 0.021 \quad 8: 0.013 \quad 16: 0.0075 \quad 32: 0.0038 \quad 64: \Cg{0.0027}"></div>
-    <div class="mean"><b>→ Meaning.</b> Each doubling of k lowers the error, but by less and less (1 → 2: down 0.009; 32 → 64: down 0.0011). Too narrow gives a blurry "average digit"; wider is sharper but compresses less.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Each doubling of k lowers the error. The drop is 0.009 from 1 → 2 and largest, 0.011, from 2 → 4; after that it shrinks, down to 0.0011 from 32 → 64.</li>
+      <li>Too narrow gives a blurry "average digit"; wider is sharper but compresses less.</li>
+    </ul></div>
   </div>
-  <div class="stage"><canvas id="cv3" aria-label="Rebuild error against bottleneck size, and the rebuilt digits"></canvas></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press the k buttons one by one: the orange dot on the curve and the orange-framed column in the grid move together.</li>
+        <li><b>▶ Grow k</b>: k = 1 up to 64 in turn. At small k the digits are blurry; the larger k, the closer to the original.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g3"><span>k</span><button type="button" data-v="0" aria-pressed="false">1</button><button type="button" data-v="1" aria-pressed="false">2</button><button type="button" data-v="2" aria-pressed="false">4</button><button type="button" data-v="3" aria-pressed="false">8</button><button type="button" data-v="4" aria-pressed="true">16</button><button type="button" data-v="5" aria-pressed="false">32</button><button type="button" data-v="6" aria-pressed="false">64</button></div>
+      <button type="button" id="b3play">▶ Grow k</button>
+    </div>
+    <canvas id="cv3" aria-label="Rebuild error against bottleneck size, and the rebuilt digits"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
   <p class="key"><b>One line to remember.</b> A narrower bottleneck compresses harder and blurs more. A good size is where adding more units barely lowers the error (here 16–32).</p>
 </section>
 
@@ -101,12 +193,26 @@
 <section id="s4">
   <h2 data-short="Filling in"><span class="no">4</span>Restoring occluded parts</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If part of the picture is erased (pixels set to 0, the background colour), can the network bring the shape back?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>To occlude = to set the pixels of a few rows to 0 (the background colour).</li>
+    <li>The network of section 2 saw 2–5 erased rows in half of its training pictures. So it reads the remaining strokes and fills in "for this digit, it should look like this".</li>
+  </ul></div>
   <div class="calc">
     <p class="h">RESULTS: 10,000 test images with rows 6–9 (4 rows) hidden</p>
     <div class="eq" data-tex="\text{hidden input}: 0.043 \;\to\; \text{restored}: \Cg{0.023}"></div>
-    <div class="mean"><b>→ Meaning.</b> When training the network of section 2, random bands of 2–5 rows were erased along with the noise. So it reads the remaining strokes and fills in "for this digit, the middle should look like this". If the hidden part is what decides the digit, it may fill in a different digit.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>The MSE against the original falls from 0.043 for the hidden input to 0.023 after restoring.</li>
+      <li>If the hidden part is what decides the digit, it may fill in a different digit.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Change 'first hidden row' and 'rows': the red dashed box is the hidden part.</li>
+        <li>Hide a lot (6–8 rows) and press <b>Other digit</b>: the fewer strokes remain, the more easily the filled-in shape differs from the original.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <label>first hidden row <input type="range" id="i4r" min="0" max="13" step="1" value="5"><output id="o4r"></output></label>
       <label>rows <input type="range" id="i4h" min="1" max="8" step="1" value="4"><output id="o4h"></output></label>
@@ -123,8 +229,22 @@
   <h2 data-short="Latent space"><span class="no">5</span>The latent code and latent space</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>With a code of only 2 numbers, where on a plane do the digits land?</p></div>
   <div class="eq" data-tex="\Cb{x} \in \mathbb{R}^{196} \;\xrightarrow{\text{enc}}\; \Cv{z} = (z_1, z_2) \in \mathbb{R}^{2} \;\xrightarrow{\text{dec}}\; \Co{\hat{x}} \in \mathbb{R}^{196}"></div>
-  <p class="say">In words: each picture becomes one point on a plane. Click or drag on the plane below and the decoder draws the picture at that spot. Test MSE 0.030 (blurrier than with 16 numbers, since there are only 2). ℝ¹⁹⁶ = a vector of 196 numbers, ℝ² = 2 numbers.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>ℝ¹⁹⁶ = a vector of 196 numbers, ℝ² = 2 numbers.</li>
+    <li>With a 2-number code (196-128-2-128-196), one picture = one point (z₁, z₂) on a plane. This plane is the latent space.</li>
+    <li>Test MSE 0.030: blurrier than with 16 numbers (0.0147), since there are only 2.</li>
+    <li>The decoder takes any point of the plane and draws a picture, even a point that is not the code of any training picture.</li>
+  </ul></div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>One dot = the code of one test picture, colour = its digit, large numeral = the mean position of that digit's codes.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Click or drag on the plane: on the right is what the decoder draws at +.</li>
+        <li>On a group of one colour you get that digit. Drag between two groups and the picture changes gradually from one digit to the other.</li>
+      </ol>
+    </div>
     <canvas id="cv5" aria-label="The 2-D latent space and the picture the decoder draws at the chosen spot"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
@@ -161,7 +281,10 @@
   <div class="calc">
     <p class="h">RESULTS: 196-32-196, same training settings</p>
     <div class="eq" data-tex="\text{tied}: 6{,}500 \text{ parameters}, \ \text{MSE } \Cg{0.0053} \qquad \text{separate}: 12{,}772, \ \text{MSE } 0.0058"></div>
-    <div class="mean"><b>→ Meaning.</b> About half the parameters (6,500/12,772 ≈ 0.51), and in this experiment the error was even slightly smaller. With fewer free numbers to adjust, tying acts like regularization (chapter 5).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>About half the parameters (6,500/12,772 ≈ 0.51), and in this experiment the error was even slightly smaller.</li>
+      <li>With fewer free numbers to adjust, tying acts like regularization (chapter 5).</li>
+    </ul></div>
   </div>
   <div class="codebox"><pre><code>z    = torch.relu(x @ W.T + b1)          # encoder: W (32×196)
 xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code></pre></div>
@@ -178,9 +301,19 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
     <p class="h">WORKED EXAMPLE: a 2-number code as in section 5, t = 1/4</p>
     <p>Say A's code is (−1, 2) and B's is (3, 0). With t = 1/4 we take 3/4 of A's code and 1/4 of B's (the point 1/4 of the way from A to B), one number at a time.</p>
     <div class="eq" data-tex="\Cv{z}(\tfrac14) = \tfrac34\,\Cb{(-1,\ 2)} + \tfrac14\,\Co{(3,\ 0)} = \big(\tfrac34 \cdot (-1) + \tfrac14 \cdot 3,\ \ \tfrac34 \cdot 2 + \tfrac14 \cdot 0\big) = (0,\ 1.5)"></div>
-    <div class="mean"><b>→ Meaning.</b> t = 0 gives <span class="mi" data-tex="z_A">z_A</span>, t = 1 gives <span class="mi" data-tex="z_B">z_B</span>, and values in between give points on the segment joining them. Fed to the decoder, such a point draws a picture partway from A to B.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>t = 0 gives <span class="mi" data-tex="z_A">z_A</span>, t = 1 gives <span class="mi" data-tex="z_B">z_B</span>, and values in between give points on the segment joining them.</li>
+      <li>Fed to the decoder, such a point draws a picture partway from A to B (interpolation).</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Change A</b>, <b>Change B</b>: the black line moves, and the 9 pictures on the right change gradually from A to B.</li>
+        <li><b>6 random points</b>: the decoder draws each red ×. Compare the pictures of points that land on a group, between groups and outside the groups.</li>
+      </ol>
+    </div>
     <div class="ctl">
       <button type="button" id="b7a">Change A</button>
       <button type="button" id="b7b">Change B</button>
@@ -189,6 +322,30 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
     <canvas id="cv7" aria-label="A straight line in latent space and the pictures the decoder draws"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
+  <div class="say"><p class="tag">TO SAMPLE A NEW PICTURE</p><ol class="plain">
+    <li>New picture = pick one point in latent space and feed it to the decoder. The question is which point to pick.</li>
+    <li>A plain autoencoder never fixes the shape in which the codes lie → we do not know where to pick.</li>
+    <li>The figure below compares two rules: ① anywhere in the square, ② near the code clusters.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Black ○ = a point that landed on a cluster, red × = a point in an empty spot. Empty spot = fewer than 3 test codes within a radius of 5% of the square's width.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Press <b>Sample 12</b> a few times with rule ①: empty spots (red frame) still give pictures, but many have strokes that are far too thick, because the decoder never received such a code in training.</li>
+        <li>Why the pictures on the clusters are blurry: with only 2 numbers (section 5, MSE 0.030) the clusters of similar digits overlap.</li>
+        <li>Press <b>Count 1000</b> once with rule ① and once with rule ②: compare how often the samples land in empty spots.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g7b"><span>rule</span><button type="button" data-v="box" aria-pressed="true">① anywhere in the square</button><button type="button" data-v="near" aria-pressed="false">② near the code clusters</button></div>
+      <button type="button" id="b7bdraw">Sample 12</button>
+      <button type="button" id="b7bcount">Count 1000</button>
+    </div>
+    <canvas id="cv7b" aria-label="Points sampled in latent space with two rules, and the pictures the decoder draws"></canvas>
+    <div class="read" id="r7b" aria-live="polite"></div>
+  </div>
   <div class="tbl"><table>
     <thead><tr><th>This chapter's autoencoder</th><th>Chapter 15's generative models</th></tr></thead>
     <tbody>
@@ -196,12 +353,63 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
       <tr><td>Removes noise in one go (section 2)</td><td>Diffusion: removes noise a little at a time, many times → a new picture from pure noise</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>One line to remember.</b> The answer: a point on a cluster of data gives a digit, but a point in a gap between clusters or at the edge gives a blur or a mix of two digits. Deciding where to sample is the job of a generative model.</p>
+  <p class="key"><b>One line to remember.</b> The answer: some picture always comes out. But a picture from an empty spot, where no training code landed, need not resemble the training data, and sampling 1000 points anywhere in the square puts 490 (49.0%) in empty spots. Deciding where to sample is the job of a generative model.</p>
 </section>
 
 <!-- 8 -->
 <section id="s8">
-  <h2 data-short="Summary, dictionary"><span class="no">8</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">8</span>Colab lab: bottleneck size, denoising, walking in latent space</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 3, 2 and 7 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Train a 64-k-64 autoencoder for k = 2, 4, 8, 16, 32 → compare the test MSEs (section 3).</li>
+    <li>Compare a plain autoencoder and a denoising autoencoder on noisy test pictures (section 2).</li>
+    <li>Walk in a straight line between the codes of a digit-0 picture and a digit-1 picture, drawing with the decoder (section 7).</li>
+  </ol><ul class="plain">
+    <li>Data: the page's figures use MNIST (14×14 = 196 pixels). MNIST would have to be downloaded, so the notebook uses <code>load_digits</code> (1797 digits of 8×8 = 64 pixels), which ships inside scikit-learn, as a small stand-in. That is why the network is 64-k-64.</li>
+  </ul></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch10-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch10-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code># with noise &gt; 0, noise goes into the input only (cell 2); the target is always the clean xb
+def train_ae(k, noise=0.0, epochs=100):
+    torch.manual_seed(0)
+    enc, dec = nn.Linear(64, k), nn.Sequential(nn.Linear(k, 64), nn.Sigmoid())
+    opt = torch.optim.Adam([*enc.parameters(), *dec.parameters()], lr=0.01)
+    for epoch in range(epochs):
+        for i in range(0, len(X_tr), 64):
+            xb = X_tr[i:i + 64]
+            x_in = (xb + noise * torch.randn_like(xb)).clamp(0, 1)
+            loss = ((dec(enc(x_in)) - xb) ** 2).mean()
+            opt.zero_grad(); loss.backward(); opt.step()
+    return enc, dec
+
+mse = lambda a, b: ((a - b) ** 2).mean().item()
+ae, err = {}, {}
+for k in [2, 4, 8, 16, 32]:
+    ae[k] = train_ae(k)
+    with torch.no_grad():
+        err[k] = mse(ae[k][1](ae[k][0](X_te)), X_te)
+    print(f"64-{k}-64: test MSE {err[k]:.4f}")</code></pre></div>
+    <div class="codebox"><pre><code>64-2-64: test MSE 0.0538
+64-4-64: test MSE 0.0366
+64-8-64: test MSE 0.0215
+64-16-64: test MSE 0.0088
+64-32-64: test MSE 0.0025</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Bottleneck: from k = 2 to 32 the test MSE goes 0.0538 → 0.0025 (about 21 times smaller). It falls every time k grows.</li>
+    <li>Denoising (noise 0.4, 450 test pictures, MSE against the clean original): noisy input 0.0855, plain autoencoder 0.0821, denoising autoencoder 0.0323.</li>
+    <li>→ A plain autoencoder trained on clean pictures alone hardly removes noise. Only training on noisy inputs cuts the error below half.</li>
+    <li>Interpolation (k = 16, digit 0 → 1): at t = 0 the MSE to A is 0.0057 and to B 0.2058 → at t = 0.5, 0.0594 and 0.0542 → at t = 1, 0.1848 and 0.0082. As t grows the picture moves away from A and towards B.</li>
+    <li>The notebook's picture comparison: the bottom row (pixels mixed directly) is the two pictures overlaid, while the top row (walking between codes and drawing with the decoder) changes from one shape into the other.</li>
+    <li>The data and network differ from the page's, so the numbers differ. The shapes (error falling with k, the denoising gain, gradually changing in-between pictures) are the same.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> With one 64-k-64 network, changing only k and the training input makes compression, noise removal and in-between pictures visible in numbers.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
   <div class="tbl"><table>
     <caption>One line per section</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
@@ -212,11 +420,12 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
       <tr><td>4 Occlusion</td><td>fills hidden parts plausibly</td><td>0.043 → 0.023</td></tr>
       <tr><td>5 Latent space</td><td>similar pictures gather</td><td>2-number code, MSE 0.030</td></tr>
       <tr><td>6 Tied weights</td><td>decoder = Wᵀ</td><td>6,500 vs 12,772 parameters</td></tr>
-      <tr><td>7 Bridge to generation</td><td>smooth in between, no sampling rule</td><td>chapter 15: VAE, diffusion</td></tr>
+      <tr><td>7 Bridge to generation</td><td>smooth in between, no set place to sample</td><td>1000 samples anywhere: 490 in empty spots (chapter 15: VAE, diffusion)</td></tr>
+      <tr><td>8 Colab</td><td>three ideas in code</td><td>load_digits: k 2 → 32 gives 0.0538 → 0.0025, denoising 0.0855 → 0.0323</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 11, CNN - I) covers convolution, which looks at a picture as a 2-D grid instead of one long row. The numbers were computed with PyTorch on MNIST shrunk to 14×14; the page's figures recompute them in the browser from the same weights.</p>
-  <h3 id="s8b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">The next chapter (chapter 11, CNN - I) covers convolution, which looks at a picture as a 2-D grid instead of one long row. The numbers of sections 1–7 were computed with PyTorch on MNIST shrunk to 14×14; the page's figures recompute them in the browser from the same weights. The numbers of section 8 come from a real run of the notebook (load_digits, 8×8).</p>
+  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
@@ -225,6 +434,7 @@ xhat = torch.sigmoid(z @ W + b2)         # decoder: the same W, transposed</code
       <tr><td><b>DAE</b></td><td>denoising autoencoder</td><td>Rebuilds a clean picture from a spoiled one.</td><td class="num">2</td></tr>
       <tr><td><b>decoder</b></td><td>decoder</td><td>Code → picture.</td><td class="num">1</td></tr>
       <tr><td><b>encoder</b></td><td>encoder</td><td>Picture → code.</td><td class="num">1</td></tr>
+      <tr><td><b>interpolation</b></td><td>interpolation</td><td>Filling in between two values; here, points on the straight line joining two codes.</td><td class="num">7, 8</td></tr>
       <tr><td><b>latent</b></td><td>latent code / space</td><td>The middle layer's values and the space they live in.</td><td class="num">5</td></tr>
       <tr><td><b>occlusion</b></td><td>occlusion</td><td>Part of a picture being hidden.</td><td class="num">4</td></tr>
       <tr><td><b>tied</b></td><td>tied weights</td><td>The decoder uses the transpose of the encoder weights.</td><td class="num">6</td></tr>

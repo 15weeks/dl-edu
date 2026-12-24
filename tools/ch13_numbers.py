@@ -60,7 +60,9 @@ for H in (1, 2, 4, 16):
         o, hcur = m.r(Xs); last = m.o(o[:, -1:]); preds = []
         for k in range(150):
             preds.append(float(last)); o, hcur = m.r(last.view(1, 1, 1), hcur); last = m.o(o)
-    err = float(np.sqrt(np.mean((np.array(preds) - wave[200:350].numpy()) ** 2)))
+    # preds[0]은 입력 t = 0…198 다음 값, 즉 t = 199의 예측 → wave[199:349]와 비교 (2026-12-24 고침; 전에는 한 칸 밀린 wave[200:350])
+    # preds[0] follows inputs t = 0…198, so it predicts t = 199 → compare with wave[199:349] (fixed 2026-12-24; was the one-step-shifted wave[200:350])
+    err = float(np.sqrt(np.mean((np.array(preds) - wave[199:349].numpy()) ** 2)))
     sine["runs"][str(H)] = {"pred": np.round(preds, 4).tolist(), "rmse": round(err, 4), "params": nparams(m)}
     print(f"s4 sine hidden {H}: free-run RMSE over 150 steps {err:.4f}, params {nparams(m)}")
 out["sine"] = sine

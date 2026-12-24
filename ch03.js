@@ -347,7 +347,342 @@ bindSeg("g7l", v => { S7.lines = v === "on"; paint(F7); });
 bindRange("i7h", "o7h", v => String(v), v => { S7.h = v; reset7(); });
 bindRange("i7e", "o7e", v => fx(v, 1), v => { S7.eta = v; S7.net.opt.lr = v; upd7(); });
 
+/* ================= 공통: 2-2-1 network의 forward와 gradient (2026-12-24) =================
+   Shared: forward pass and gradients of the 2-2-1 network for any parameters (2026-12-24)
+   P = { W1, b1, W2, b2 } (NET과 같은 모양 / same shape as NET). 입력 x와 정답 y는 NET의 것 / input x and answer y come from NET */
+const copy221 = P => ({ W1: P.W1.map(r => r.slice()), b1: P.b1.slice(), W2: P.W2.map(r => r.slice()), b2: P.b2.slice() });
+function fwd221(P) {
+  const z1 = P.W1.map((r, j) => r[0] * NET.x[0] + r[1] * NET.x[1] + P.b1[j]), h = z1.map(sigm);
+  const z2 = P.W2[0][0] * h[0] + P.W2[0][1] * h[1] + P.b2[0], yh = sigm(z2);
+  return { z1, h, z2, yh, L: bce(NET.y, yh) };
+}
+// backprop: δ₂ = ŷ − y, δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h), weight의 gradient = δ × 들어온 입력
+// Backprop: δ₂ = ŷ − y, δ₁ = (W₂ᵀδ₂) ⊙ h(1 − h), a weight's gradient = δ × its incoming input
+function grad221(P) {
+  const f = fwd221(P), d2 = f.yh - NET.y, sp = f.h.map(v => v * (1 - v)), d1 = sp.map((s, j) => P.W2[0][j] * d2 * s);
+  return { f, d2, sp, d1, W1: d1.map(d => NET.x.map(v => d * v)), b1: d1.slice(), W2: [f.h.map(v => d2 * v)], b2: [d2] };
+}
+const G0 = grad221(NET);
+// 숫자 쓰기: 정확한 값은 "=", 반올림한 값은 "≈" / exact values get "=", rounded ones "≈"
+const pft = (v, d = 3) => (v < 0 ? "(" + ft(v, d) + ")" : ft(v, d));
+const eqv = (v, d = 4) => (Math.abs(v - +v.toFixed(d)) < 1e-12 ? "= " + ft(v, d) : "≈ " + fx(v, d));
+// 원 안의 번호 (그림과 readout을 잇는다) / circled numbers that tie the figure to the readout
+const CIRC = ["①", "②", "③", "④", "⑤"];
+function badge(ctx, c, k, x, y, col) { dot(ctx, x, y, 9, c.bg, col); txt(ctx, String(k + 1), x, y + 4, { color: col, size: 11, w: "700", align: "center" }); }
+
+/* ================= 3절 둘째 그림: z를 높이로 보기 (2026-12-24) =================
+   Section 3, second figure: z as a height (2026-12-24)
+   w = (0.4, −1), b = 0.2 (3절 그림의 시작 선). 평면의 점 q마다 z = w·q + b. 같은 z의 점들은 경계선과 평행한 직선 위에 있다
+   w = (0.4, −1), b = 0.2 (the start line of section 3's figure). Each point q has z = w·q + b; points with equal z lie on lines parallel to the boundary */
+const W3B = [0.4, -1], B3B = 0.2, P3B = [0, 0.2], NW3B = W3B[0] ** 2 + W3B[1] ** 2;
+const z3b = q => W3B[0] * q[0] + W3B[1] * q[1] + B3B;
+const S3b = { q: [0.2, -0.3], walk: "w", t: 0.5, timer: 0, lay: null };
+const F3b = fig("cv3b", w => (w >= 640 ? 330 : 664), (ctx, w, h, c) => {
+  const wide = w >= 640;
+  const B = wide ? { l: 34, t: 28, w: Math.round(w * 0.58) - 34, h: h - 58 } : { l: 34, t: 28, w: w - 46, h: 330 };
+  const R = equalRange(B, 1.3);
+  S3b.lay = { B, R };
+  drawField(ctx, c, B, R.xr, R.yr, (x, y) => { const p = sigm(4 * z3b([x, y])); return [1 - p, p]; }, { alpha: 0.32 });
+  const A = axes(ctx, c, B, R.xr, R.yr, { xt: intTicks(R.xr), yt: [-1, 0, 1], grid: false });
+  txt(ctx, "x₁", B.l + B.w - 4, B.t + B.h - 6, { color: c.muted, size: 11, align: "right" });
+  txt(ctx, "x₂", B.l + 6, B.t + 12, { color: c.muted, size: 11 });
+  // 같은 z의 선: z = v ⇔ 선 위의 점 f_v = (v − b)·w/‖w‖², 방향 d = (−w₂, w₁)
+  // Level lines: z = v ⇔ points f_v + s·d with f_v = (v − b)·w/‖w‖² and direction d = (−w₂, w₁)
+  const d = [-W3B[1], W3B[0]];
+  clipBox(ctx, B);
+  [-1, -0.5, 0, 0.5, 1].forEach(v => {
+    const f = [(v - B3B) * W3B[0] / NW3B, (v - B3B) * W3B[1] / NW3B], L = 8;
+    line(ctx, [[A.X(f[0] - d[0] * L), A.Y(f[1] - d[1] * L)], [A.X(f[0] + d[0] * L), A.Y(f[1] + d[1] * L)]], v === 0 ? c.ink : c.muted, v === 0 ? 2.4 : 1.1, v === 0 ? null : [5, 4]);
+  });
+  if (S3b.walk === "w") line(ctx, [[A.X(P3B[0]), A.Y(P3B[1])], [A.X(S3b.q[0]), A.Y(S3b.q[1])]], c.vio, 2.4, [3, 3]);
+  ctx.restore();
+  // 선 이름은 그림 오른쪽 위 가장자리 쪽에 / level labels near the top-right edge of the plot
+  [-1, -0.5, 0, 0.5, 1].forEach(v => {
+    const f = [(v - B3B) * W3B[0] / NW3B, (v - B3B) * W3B[1] / NW3B];
+    const s = Math.min((R.xr[1] - 0.12 - f[0]) / d[0], (R.yr[1] - 0.12 - f[1]) / d[1]);
+    const x = A.X(f[0] + d[0] * s), y = A.Y(f[1] + d[1] * s);
+    if (y > B.t + B.h - 8) return;
+    txtBg(ctx, c, v === 0 ? tr("z = 0 (경계선)", "z = 0 (boundary)") : `z = ${ft(v, 1)}`, x, y + 4, { color: v === 0 ? c.ink : c.muted, size: 11, w: v === 0 ? "700" : "600", align: "right" });
+  });
+  arrow(ctx, A.X(P3B[0]), A.Y(P3B[1]), A.X(P3B[0] + W3B[0]), A.Y(P3B[1] + W3B[1]), c.vio, 2.4);
+  // w 이름은 화살 끝의 왼쪽 아래: q가 끝에 와도 가리지 않게 / w label left-below the tip, so q at the tip does not hide it
+  txtBg(ctx, c, "w", A.X(P3B[0] + W3B[0]) - 8, A.Y(P3B[1] + W3B[1]) + 14, { color: c.vio, size: 13, w: "700", align: "right" });
+  dot(ctx, A.X(P3B[0]), A.Y(P3B[1]), 4.5, c.ink);
+  txtBg(ctx, c, "p", A.X(P3B[0]) - 10, A.Y(P3B[1]) - 6, { color: c.ink, size: 12, w: "700", align: "right" });
+  const z = z3b(S3b.q), qx = A.X(S3b.q[0]), qy = A.Y(S3b.q[1]);
+  dot(ctx, qx, qy, 7.5, Math.abs(z) < 1e-9 ? c.bg : z > 0 ? c.miss : c.sig, c.ink);
+  // 경계선 위의 q는 이름을 선 위 왼쪽에 (선이 오른쪽 위로 가므로 겹치지 않고, 오른쪽 가장자리의 선 이름도 피한다). 왼쪽 끝 가까이면 오른쪽 아래
+  // a q on the boundary gets its label above-left (clear of the rising line and of the line names at the right edge); near the left edge, below-right
+  const onLine = Math.abs(z) < 1e-9, qlab = `q: z = ${ft(z, 3)}`;
+  if (onLine && qx - 112 > B.l) txtBg(ctx, c, qlab, qx - 12, Math.max(qy - 12, B.t + 14), { color: c.ink, size: 12, w: "700", mono: true, align: "right" });
+  else txtBg(ctx, c, qlab, clamp(qx + 12, B.l + 4, B.l + B.w - 96), clamp(onLine ? qy + 20 : qy - 10, B.t + 14, B.t + B.h - 6), { color: c.ink, size: 12, w: "700", mono: true });
+  txtBg(ctx, c, tr("점 q를 끌어 옮긴다", "drag the point q"), B.l + 6, B.t + B.h - 8, { color: c.muted, size: 11 });
+  // 오른쪽 (또는 아래): z 계산과 z 눈금 / right (or below): the z sum and a z ruler
+  const px = wide ? B.l + B.w + 36 : 14, py = wide ? B.t - 6 : B.t + B.h + 44, pw = w - px - 12;
+  panelTitle(ctx, c, "z = 0.4·x₁ + (−1)·x₂ + 0.2", px, py + 8);
+  const [x1, x2] = S3b.q, rows = [[`0.4 × ${pft(x1)}`, ft(0.4 * x1, 3)], [`(−1) × ${pft(x2)}`, ft(-x2, 3)], ["+ b", "0.2"]];
+  rows.forEach(([a, b], i) => {
+    txt(ctx, a, px + 6, py + 36 + i * 21, { color: c.ink, size: 12, mono: true });
+    txt(ctx, b, px + Math.min(pw, 250) - 6, py + 36 + i * 21, { color: c.ink, size: 12, mono: true, align: "right" });
+  });
+  line(ctx, [[px + 4, py + 92], [px + Math.min(pw, 250) - 4, py + 92]], c.line, 1);
+  const zc = Math.abs(z) < 1e-9 ? c.ink : z > 0 ? c.miss : c.sig;
+  txt(ctx, "z", px + 6, py + 112, { color: zc, size: 13, mono: true, w: "700" });
+  txt(ctx, ft(z, 3), px + Math.min(pw, 250) - 6, py + 112, { color: zc, size: 13, mono: true, w: "700", align: "right" });
+  // z 눈금: 왼쪽 반 = ŷ = 0 쪽, 오른쪽 반 = ŷ = 1 쪽 / z ruler: left half = ŷ = 0 side, right half = ŷ = 1 side
+  const rx = px + 8, rw = Math.min(pw, 250) - 16, ry = py + 146, Z = v => rx + (v + 1.5) / 3 * rw;
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = c.sig; ctx.fillRect(rx, ry - 8, rw / 2, 16); ctx.fillStyle = c.miss; ctx.fillRect(rx + rw / 2, ry - 8, rw / 2, 16); ctx.restore();
+  [-1, -0.5, 0, 0.5, 1].forEach(v => { line(ctx, [[Z(v), ry - 8], [Z(v), ry + 12]], v === 0 ? c.ink : c.muted, v === 0 ? 2 : 1); txt(ctx, ft(v, 1), Z(v), ry + 26, { color: c.muted, size: 10.5, mono: true, align: "center" }); });
+  const zm = Z(clamp(z, -1.5, 1.5));
+  ctx.save(); ctx.fillStyle = c.ink; ctx.beginPath(); ctx.moveTo(zm, ry - 10); ctx.lineTo(zm - 6, ry - 20); ctx.lineTo(zm + 6, ry - 20); ctx.closePath(); ctx.fill(); ctx.restore();
+  txt(ctx, tr("ŷ = 0 쪽", "ŷ = 0 side"), rx, ry + 44, { color: c.sig, size: 11, w: "600" });
+  txt(ctx, tr("ŷ = 1 쪽", "ŷ = 1 side"), rx + rw, ry + 44, { color: c.miss, size: 11, w: "600", align: "right" });
+  const note = S3b.walk === "w" ? tr(`q = p + t·w, t = ${ft(S3b.t, 2)}`, `q = p + t·w, t = ${ft(S3b.t, 2)}`) : S3b.walk === "line" ? tr("q가 경계선을 따라간다", "q walks along the boundary") : "";
+  const note2 = S3b.walk === "w" ? `z = t × ‖w‖² = ${ft(S3b.t, 2)} × 1.16 = ${ft(z, 3)}` : S3b.walk === "line" ? tr("z는 계속 0", "z stays 0") : "";
+  txt(ctx, note, px + 6, ry + 74, { color: c.vio, size: 12, w: "600" });
+  txt(ctx, note2, px + 6, ry + 94, { color: c.vio, size: 12, mono: true });
+});
+function upd3b() {
+  paint(F3b);
+  const [x1, x2] = S3b.q, z = z3b(S3b.q), zs = ft(z, 3);
+  const side = Math.abs(z) < 1e-9 ? tr("경계선 위 (ŷ가 바뀌는 곳)", "on the boundary (where ŷ switches)") : z > 0 ? tr("z > 0 쪽: ŷ = 1", "z > 0 side: ŷ = 1") : tr("z < 0 쪽: ŷ = 0", "z < 0 side: ŷ = 0");
+  const l1 = `q = (${ft(x1, 3)}, ${ft(x2, 3)}):  z = 0.4 × ${pft(x1)} + (−1) × ${pft(x2)} + 0.2 = ${zs}  → ${side}`;
+  const l2 = S3b.walk === "w" ? tr(`\nq = p + t·w (t = ${ft(S3b.t, 2)}):  z = t × ‖w‖² = ${ft(S3b.t, 2)} × 1.16 = ${zs}  → w 방향으로 갈수록 z가 고르게 커진다`, `\nq = p + t·w (t = ${ft(S3b.t, 2)}):  z = t × ‖w‖² = ${ft(S3b.t, 2)} × 1.16 = ${zs}  → moving along w, z grows evenly`)
+    : S3b.walk === "line" ? tr("\nq가 경계선을 따라간다: z는 계속 0 → 선 방향으로는 z가 바뀌지 않는다 = 선은 w에 수직", "\nq walks along the boundary: z stays 0 → z does not change along the line = the line is perpendicular to w") : "";
+  $("r3b").textContent = l1 + l2;
+}
+function walk3b(kind) {
+  stopRun(S3b); S3b.walk = kind;
+  const N = kind === "w" ? 40 : 30;
+  const at = i => {
+    if (kind === "w") { S3b.t = -1 + 2 * i / N; return [P3B[0] + S3b.t * W3B[0], P3B[1] + S3b.t * W3B[1]]; }
+    // x: (보이는 왼쪽 끝, 많아야 −1.8) → 1.2 (오른쪽 위 선 이름을 피함) / x: (visible left edge, at most −1.8) → 1.2 (clear of the top-right line label)
+    const x0 = Math.max(-1.8, S3b.lay ? S3b.lay.R.xr[0] + 0.15 : -1.8), x = x0 + (1.2 - x0) * i / N; return [x, 0.4 * x + 0.2];
+  };
+  let i = 0; S3b.q = at(0); upd3b();
+  runSteps(S3b, N, () => { i++; S3b.q = at(i); upd3b(); }, 70);
+}
+$("b3bline").addEventListener("click", () => walk3b("line"));
+$("b3bw").addEventListener("click", () => walk3b("w"));
+$("b3breset").addEventListener("click", () => { stopRun(S3b); S3b.q = [0.2, -0.3]; S3b.walk = "w"; S3b.t = 0.5; upd3b(); });
+dragOn(F3b, (px, py) => {
+  const L = S3b.lay; if (!L) return null;
+  return px >= L.B.l && px <= L.B.l + L.B.w && py >= L.B.t && py <= L.B.t + L.B.h ? 1 : null;
+}, (k, px, py) => {
+  const L = S3b.lay; stopRun(S3b); S3b.walk = "";
+  const x = L.R.xr[0] + (px - L.B.l) / L.B.w * (L.R.xr[1] - L.R.xr[0]), y = L.R.yr[1] - (py - L.B.t) / L.B.h * (L.R.yr[1] - L.R.yr[0]);
+  S3b.q = [clamp(Math.round(x * 20) / 20, L.R.xr[0], L.R.xr[1]), clamp(Math.round(y * 20) / 20, L.R.yr[0], L.R.yr[1])];
+  upd3b();
+});
+
+/* ================= 6절 첫 그림: 길 하나를 따라 거꾸로 = chain rule (2026-12-24) =================
+   Section 6, first figure: back along one path = the chain rule (2026-12-24)
+   weight 하나의 gradient = L에서 그 weight까지 거꾸로 가며 만나는 변화율의 곱
+   One weight's gradient = the product of the rates of change met on the way back from L to that weight */
+const CH6B = {
+  w21: { res: "∂L/∂w₂₁", f: [
+    { at: ["n", 2, 0], sym: "∂L/∂z₂ = δ₂ = ŷ − y", v: G0.d2, m: tr("출력에서 시작", "start at the output") },
+    { at: ["e", 2, 0, 0], sym: "∂z₂/∂w₂₁ = h₁", v: G0.f.h[0], m: tr("이 weight에 들어온 입력을 곱한다", "multiply by the input that came through this weight") }] },
+  w112: { res: "∂L/∂(W₁)₁₂", f: [
+    { at: ["n", 2, 0], sym: "∂L/∂z₂ = δ₂ = ŷ − y", v: G0.d2, m: tr("출력에서 시작", "start at the output") },
+    { at: ["e", 2, 0, 0], sym: "∂z₂/∂h₁ = w₂₁", v: NET.W2[0][0], m: tr("weight를 거꾸로 지난다: 그 weight를 곱한다", "back through a weight: multiply by that weight") },
+    { at: ["n", 1, 0], sym: "∂h₁/∂z₁,₁ = h₁(1 − h₁)", v: G0.sp[0], m: tr("sigmoid를 거꾸로 지난다: σ′를 곱한다", "back through the sigmoid: multiply by σ′") },
+    { at: ["e", 1, 0, 1], sym: "∂z₁,₁/∂(W₁)₁₂ = x₂", v: NET.x[1], m: tr("이 weight에 들어온 입력을 곱한다", "multiply by the input that came through this weight") }] }
+};
+const S6b = { tgt: "w21", k: 0, timer: 0 };
+const prod6b = (F, k) => F.slice(0, k).reduce((s, o) => s * o.v, 1);
+const F6b = fig("cv6b", w => (w >= 640 ? 300 : 500), (ctx, w, h, c) => {
+  const wide = w >= 640, T = CH6B[S6b.tgt], k = S6b.k, n = T.f.length;
+  const NB = wide ? { l: 42, t: 52, w: Math.round(w * 0.32) - 42, h: h - 100 } : { l: 42, t: 52, w: w - 160, h: 170 };
+  panelTitle(ctx, c, tr(`${T.res}: L에서 이 weight까지 거꾸로`, `${T.res}: from L back to this weight`), 12, 18);
+  const onPath = (l, j, i) => T.f.some(o => o.at[0] === "e" && o.at[1] === l && o.at[2] === j && o.at[3] === i);
+  const pos = drawNet(ctx, c, [2, 2, 1], NB, { r: 21, W: [NET.W1, NET.W2], wScale: 2.2, vals: [NET.x, G0.f.h, [G0.f.yh]], dp: 2, valSize: 10.5, hl: (l, j, i) => (k > 0 && !onPath(l, j, i) ? false : null) });
+  [["x₁", 0, 0], ["x₂", 0, 1], ["h₁", 1, 0], ["h₂", 1, 1], ["ŷ", 2, 0]].forEach(([s, l, i]) => txt(ctx, s, pos[l][i][0], pos[l][i][1] - 27, { color: c.muted, size: 11.5, align: "center" }));
+  // ŷ 오른쪽의 L 상자 / the L box right of ŷ
+  const yp = pos[2][0], lx = yp[0] + 40;
+  arrowS(ctx, yp[0] + 22, yp[1], lx - 2, yp[1], c.muted, 1.4, 6);
+  rrect(ctx, lx, yp[1] - 16, 66, 32, 6, k > 0 ? c.okwash : c.wash, c.ok);
+  txt(ctx, `L ≈ ${fx(G0.f.L, 3)}`, lx + 33, yp[1] + 4, { color: c.ink, size: 11, mono: true, align: "center", w: "600" });
+  // 지나온 길: 빨간 선 + 거꾸로 화살표, 번호 / the path walked so far: red line, backward arrow, numbers
+  T.f.slice(0, k).forEach((o, q) => {
+    if (o.at[0] === "e") {
+      const [, l, j, i] = o.at, a = pos[l - 1][i], b = pos[l][j], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ux = (a[0] - b[0]), uy = (a[1] - b[1]), un = Math.hypot(ux, uy);
+      // 원 가장자리에서 멈춰 neuron 안의 숫자를 가리지 않는다 / stop at the circle edges so the numbers inside stay readable
+      line(ctx, [[b[0] + ux / un * 22, b[1] + uy / un * 22], [a[0] - ux / un * 22, a[1] - uy / un * 22]], c.fa, 4);
+      arrowS(ctx, mx - ux / un * 10, my - uy / un * 10, mx + ux / un * 10, my + uy / un * 10, c.fa, 4, 11);
+      badge(ctx, c, q, mx - uy / un * 16, my + ux / un * 16, c.fa);
+    } else {
+      const [, l, i] = o.at, p = pos[l][i];
+      ctx.save(); ctx.strokeStyle = c.fa; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(p[0], p[1], 25, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+      badge(ctx, c, q, p[0] + 20, p[1] + 26, c.fa);
+    }
+  });
+  // 오른쪽 (또는 아래): 곱하는 것들의 표 / right (or below): the table of factors
+  const x0 = wide ? Math.max(Math.round(w * 0.46), lx + 86) : 12, y0 = wide ? 44 : NB.t + NB.h + 52, pw = w - x0 - 8, rh = 40;
+  txt(ctx, tr("곱하는 것 (chain rule)", "factors (chain rule)"), x0 + 4, y0, { color: c.muted, size: 11, w: "600" });
+  txt(ctx, tr("누적 곱", "running product"), x0 + pw - 4, y0, { color: c.muted, size: 11, w: "600", align: "right" });
+  line(ctx, [[x0, y0 + 7], [x0 + pw, y0 + 7]], c.line, 1);
+  T.f.forEach((o, q) => {
+    const y = y0 + 26 + q * rh, on = q < k;
+    ctx.save(); ctx.globalAlpha = on ? 1 : 0.35;
+    badge(ctx, c, q, x0 + 12, y - 4, on ? c.fa : c.muted);
+    txt(ctx, `${q ? "× " : ""}${o.sym} ${on ? eqv(o.v) : "= ?"}`, x0 + 28, y, { color: c.ink, size: 12, w: "600" });
+    txt(ctx, o.m, x0 + 28, y + 16, { color: c.muted, size: 10.5 });
+    if (on) txt(ctx, fx(prod6b(T.f, q + 1), 4), x0 + pw - 4, y, { color: c.fa, size: 12.5, mono: true, w: "700", align: "right" });
+    ctx.restore();
+  });
+  const yr = y0 + 26 + n * rh + 4;
+  line(ctx, [[x0, yr - 14], [x0 + pw, yr - 14]], c.line, 1);
+  txt(ctx, k >= n ? `= ${T.res} ≈ ${fx(prod6b(T.f, n), 4)}` : `= ${T.res} = ?`, x0 + 28, yr + 4, { color: k >= n ? c.fa : c.muted, size: 13, w: "700" });
+});
+function upd6b() {
+  paint(F6b);
+  const T = CH6B[S6b.tgt], k = S6b.k, n = T.f.length;
+  const lines = T.f.slice(0, k).map((o, q) => `${CIRC[q]} ${q ? "× " : ""}${o.sym} ${eqv(o.v)}   → ${tr("누적", "running")} ${fx(prod6b(T.f, q + 1), 4)}`);
+  const head = tr(`L ≈ ${fx(G0.f.L, 4)}에서 시작해 ${T.res}까지 ${n}칸을 거꾸로 간다.`, `Start at L ≈ ${fx(G0.f.L, 4)} and go ${n} steps back to ${T.res}.`);
+  const tail = k >= n ? tr(`\n→ ${T.res} ≈ ${fx(prod6b(T.f, n), 4)}: 6절 예제, 8절 PyTorch 출력과 같은 값`, `\n→ ${T.res} ≈ ${fx(prod6b(T.f, n), 4)}: the same value as the section 6 example and the section 8 PyTorch output`) : "";
+  $("r6b").textContent = head + (lines.length ? "\n" + lines.join("\n") : "") + tail;
+  $("b6bnext").disabled = k >= n;
+}
+$("b6bnext").addEventListener("click", () => { stopRun(S6b); if (S6b.k < CH6B[S6b.tgt].f.length) { S6b.k++; upd6b(); } });
+$("b6breset").addEventListener("click", () => { stopRun(S6b); S6b.k = 0; upd6b(); });
+$("b6bplay").addEventListener("click", () => { S6b.k = 0; upd6b(); runSteps(S6b, CH6B[S6b.tgt].f.length, () => { S6b.k++; upd6b(); }, 1000); });
+bindSeg("g6bt", v => { stopRun(S6b); S6b.tgt = v; S6b.k = 0; upd6b(); });
+
+/* ================= 6절 셋째 그림: gradient 확인 = weight를 조금 바꿔 보기 (2026-12-24) =================
+   Section 6, third figure: checking a gradient by nudging one parameter (2026-12-24)
+   parameter 하나에 Δ를 더해 forward를 다시 한다. 실제 L과, 직선 estimate L₀ + gradient × Δ를 비교
+   Add Δ to one parameter and run the forward pass again; compare the real L with the straight-line estimate L₀ + gradient × Δ */
+const NUDGE6 = {
+  w21: { sym: "w₂₁", get: P => P.W2[0][0], set: (P, v) => { P.W2[0][0] = v; }, g: G0.W2[0][0], edge: [2, 0, 0] },
+  w112: { sym: "(W₁)₁₂", get: P => P.W1[0][1], set: (P, v) => { P.W1[0][1] = v; }, g: G0.W1[0][1], edge: [1, 0, 1] },
+  b2: { sym: "b₂", get: P => P.b2[0], set: (P, v) => { P.b2[0] = v; }, g: G0.b2[0], node: [2, 0] }
+};
+const S6c = { p: "w21", d: 0.1 };
+function L6c(key, d) { const P = copy221(NET), o = NUDGE6[key]; o.set(P, o.get(P) + d); return fwd221(P).L; }
+const F6c = fig("cv6c", w => (w >= 640 ? 290 : 520), (ctx, w, h, c) => {
+  const wide = w >= 640, o = NUDGE6[S6c.p], d = S6c.d, L0 = G0.f.L;
+  const NB = wide ? { l: 40, t: 56, w: Math.round(w * 0.3) - 52, h: h - 110 } : { l: 40, t: 56, w: w - 100, h: 150 };
+  panelTitle(ctx, c, tr(`${o.sym}만 Δ만큼 바꾼다`, `Change only ${o.sym}, by Δ`), 12, 18);
+  const pos = drawNet(ctx, c, [2, 2, 1], NB, { r: 18, W: [NET.W1, NET.W2], wScale: 2, vals: [NET.x, [null, null], [null]], dp: 1, valSize: 10,
+    hl: (l, j, i) => (o.edge ? (o.edge[0] === l && o.edge[1] === j && o.edge[2] === i ? true : false) : false) });
+  const v0 = o.get(NET), lab = `${o.sym} = ${ft(v0, 3)} ${d < 0 ? "−" : "+"} ${ft(Math.abs(d), 3)} = ${ft(v0 + d, 3)}`;
+  // 바꾼 값의 식은 network 위쪽 빈 줄에 (neuron 원과 겹치지 않게) / the changed value goes on the free row above the network (clear of the circles)
+  let cx;
+  if (o.edge) { const [l, j, i] = o.edge, a = pos[l - 1][i], b = pos[l][j]; cx = (a[0] + b[0]) / 2; }
+  else { const p = pos[2][0]; cx = p[0]; ctx.save(); ctx.strokeStyle = c.miss; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 22, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+  txtBg(ctx, c, lab, clamp(cx, NB.l + 70, NB.l + NB.w), NB.t - 4, { color: c.miss, size: 11.5, w: "700", align: "center" });
+  // L(Δ) 곡선과 tangent / the curve L(Δ) and its tangent
+  const B = wide ? { l: Math.round(w * 0.36) + 44, t: 36, w: w - Math.round(w * 0.36) - 60, h: h - 82 } : { l: 52, t: NB.t + NB.h + 62, w: w - 68, h: h - (NB.t + NB.h + 62) - 46 };
+  let mx = 0; for (let i = 0; i <= 80; i++) mx = Math.max(mx, L6c(S6c.p, -2 + i / 20));
+  const top = Math.ceil(mx * 1.12 * 5) / 5;
+  const A = axes(ctx, c, B, [-2, 2], [0, top], { xt: [-2, -1, 0, 1, 2], yt: ticksR(0, top, 4), xlabel: tr(`Δ (${o.sym}에 더한 값)`, `Δ (added to ${o.sym})`) });
+  txt(ctx, "L", B.l - 30, B.t - 6, { color: c.muted, size: 11.5 });
+  clipBox(ctx, B);
+  line(ctx, curve(A, t => L6c(S6c.p, t), [-2, 2], 160), c.sig, 2.6);
+  line(ctx, curve(A, t => L0 + o.g * t, [-2, 2], 2), c.fa, 1.8, [6, 4]);
+  ctx.restore();
+  const Lr = L6c(S6c.p, d), Le = L0 + o.g * d;
+  line(ctx, [[A.X(d), A.Y(clamp(Lr, 0, top))], [A.X(d), A.Y(clamp(Le, 0, top))]], c.ink, 1.4, [2, 3]);
+  line(ctx, [[A.X(0), A.Y(L0)], [A.X(d), A.Y(L0)]], c.muted, 1, [2, 3]);
+  dot(ctx, A.X(0), A.Y(L0), 4.5, c.ink);
+  if (Le >= 0 && Le <= top) dot(ctx, A.X(d), A.Y(Le), 5, c.bg, c.fa);
+  dot(ctx, A.X(d), A.Y(clamp(Lr, 0, top)), 5.5, c.sig, c.bg);
+  txtBg(ctx, c, tr("실제 L (forward를 다시)", "real L (forward again)"), B.l + B.w - 4, B.t + 14, { color: c.sig, size: 11.5, w: "700", align: "right" });
+  txtBg(ctx, c, tr(`직선 estimate: L₀ + (${fx(o.g, 4)}) × Δ`, `straight line: L₀ + (${fx(o.g, 4)}) × Δ`), B.l + B.w - 4, B.t + 32, { color: c.fa, size: 11.5, w: "700", align: "right" });
+});
+function upd6c() {
+  paint(F6c);
+  const o = NUDGE6[S6c.p], d = S6c.d, L0 = G0.f.L, Lr = L6c(S6c.p, d), v0 = o.get(NET);
+  const small = Math.abs(d) <= 0.2;
+  $("r6c").textContent = tr(
+    `${o.sym} = ${ft(v0, 3)} ${d < 0 ? "−" : "+"} ${ft(Math.abs(d), 3)} = ${ft(v0 + d, 3)}\n실제: L ≈ ${fx(L0, 4)} → ${fx(Lr, 4)}  (변화 ${fx(Lr - L0, 4)})\ngradient estimate: ∂L/∂${o.sym} × Δ ≈ ${fx(o.g, 4)} × ${pft(d)} ≈ ${fx(o.g * d, 4)}\n→ ${d === 0 ? "Δ = 0: 지금 자리" : small ? "Δ가 작으면 둘이 거의 같다: gradient = 지금 자리에서 L의 slope" : "Δ가 크면 곡선이 직선에서 멀어진다: gradient는 지금 자리의 slope일 뿐이다"}`,
+    `${o.sym} = ${ft(v0, 3)} ${d < 0 ? "−" : "+"} ${ft(Math.abs(d), 3)} = ${ft(v0 + d, 3)}\nreal: L ≈ ${fx(L0, 4)} → ${fx(Lr, 4)}  (change ${fx(Lr - L0, 4)})\ngradient estimate: ∂L/∂${o.sym} × Δ ≈ ${fx(o.g, 4)} × ${pft(d)} ≈ ${fx(o.g * d, 4)}\n→ ${d === 0 ? "Δ = 0: where we are now" : small ? "for a small Δ the two almost agree: the gradient = the slope of L right here" : "for a large Δ the curve leaves the line: the gradient is only the slope right here"}`);
+}
+bindSeg("g6cp", v => { S6c.p = v; upd6c(); });
+bindRange("i6cd", "o6cd", v => ft(v, 2), v => { S6c.d = v; upd6c(); });
+
+/* ================= 7절 첫 그림: 같은 sample로 한 바퀴씩 (2026-12-24) =================
+   Section 7, first figure: one loop at a time on the same sample (2026-12-24)
+   forward → loss → backprop → 고치기 (η = 0.5). 9개 모두 고치기와 W₂만 고치기를 비교
+   forward → loss → backprop → update (η = 0.5); compare updating all 9 parameters with updating only W₂ */
+const ETA7B = 0.5, MAX7B = 40;
+function step221(P, mode) {
+  const g = grad221(P), up = (A, G) => A.map((r, j) => (Array.isArray(r) ? r.map((v, i) => v - ETA7B * G[j][i]) : r - ETA7B * G[j]));
+  P.W2 = up(P.W2, g.W2);
+  if (mode === "all") { P.b2 = up(P.b2, g.b2); P.W1 = up(P.W1, g.W1); P.b1 = up(P.b1, g.b1); }
+  return g;
+}
+const TRAJ7B = {};
+["all", "w2"].forEach(m => { const P = copy221(NET), t = [fwd221(P)]; for (let i = 0; i < MAX7B; i++) { step221(P, m); t.push(fwd221(P)); } TRAJ7B[m] = t.map(f => [f.yh, f.L]); });
+const S7b = { mode: "all", P: null, cyc: 0, phase: 0, cur: null, timer: 0 };
+function plan7b() { const g = grad221(S7b.P), old = S7b.P.W2[0][0]; S7b.cur = { g, old, nw: old - ETA7B * g.W2[0][0] }; }
+const F7b = fig("cv7b", w => (w >= 640 ? 300 : 560), (ctx, w, h, c) => {
+  const wide = w >= 640, cur = S7b.cur, f = cur.g.f, ph = S7b.phase;
+  const D = wide ? { x: 12, y: 30, w: Math.round(w * 0.46) - 24, h: h - 48 } : { x: 12, y: 30, w: w - 24, h: 220 };
+  const bw = Math.min(170, (D.w - 56) / 2), bh = 56;
+  const boxes = [
+    [D.x, D.y, tr("① forward", "① forward"), `ŷ ≈ ${fx(f.yh, 4)}`],
+    [D.x + D.w - bw, D.y, tr("② loss", "② loss"), `L ≈ ${fx(f.L, 4)}`],
+    [D.x + D.w - bw, D.y + D.h - bh, tr("③ backprop", "③ backprop"), `∂L/∂w₂₁ ≈ ${fx(cur.g.W2[0][0], 4)}`],
+    [D.x, D.y + D.h - bh, tr(`④ 고치기 (η = ${ETA7B})`, `④ update (η = ${ETA7B})`), `w₂₁: ${fx(cur.old, 3)} → ${fx(cur.nw, 3)}`]
+  ];
+  panelTitle(ctx, c, tr(`한 바퀴 = 네 단계 (${S7b.mode === "all" ? "9개 모두 고친다" : "W₂ 2개만 고친다"})`, `One loop = four stages (${S7b.mode === "all" ? "update all 9" : "update only the 2 in W₂"})`), 12, 18);
+  const cx = [D.x + bw, D.x + D.w - bw / 2, D.x + D.w - bw, D.x + bw / 2];
+  arrowS(ctx, D.x + bw + 4, D.y + bh / 2, D.x + D.w - bw - 6, D.y + bh / 2, c.muted, 1.6, 7);
+  arrowS(ctx, cx[1], D.y + bh + 4, cx[1], D.y + D.h - bh - 6, c.muted, 1.6, 7);
+  arrowS(ctx, D.x + D.w - bw - 4, D.y + D.h - bh / 2, D.x + bw + 6, D.y + D.h - bh / 2, c.fa, 1.6, 7);
+  arrowS(ctx, cx[3], D.y + D.h - bh - 4, cx[3], D.y + bh + 6, c.muted, 1.6, 7);
+  boxes.forEach(([x, y, t, v], i) => {
+    const on = ph === i + 1, done = ph > i + 1 || ph === 0;
+    rrect(ctx, x, y, bw, bh, 8, on ? (i === 2 ? c.okwash : c.sigwash) : c.bg, on ? (i === 2 ? c.ok : c.sig) : c.line, on ? 2.4 : 1.2);
+    txt(ctx, t, x + 10, y + 21, { color: c.ink, size: 12, w: "700" });
+    ctx.save(); ctx.globalAlpha = on || done ? 1 : 0.35;
+    txt(ctx, v, x + 10, y + 42, { color: i === 2 ? c.fa : c.ink, size: 11.5, mono: true });
+    ctx.restore();
+  });
+  txt(ctx, tr(`바퀴 ${S7b.cyc}`, `loop ${S7b.cyc}`), D.x + D.w / 2, D.y + D.h / 2 + 6, { color: c.ink, size: 16, w: "700", align: "center" });
+  // 오른쪽 (또는 아래): 바퀴마다 ŷ와 L / right (or below): ŷ and L per loop
+  const C = wide ? { l: Math.round(w * 0.46) + 40, t: 40, w: w - Math.round(w * 0.46) - 56, h: h - 86 } : { l: 44, t: D.y + D.h + 62, w: w - 60, h: h - (D.y + D.h + 62) - 44 };
+  const n = Math.max(10, S7b.cyc), other = S7b.mode === "all" ? "w2" : "all";
+  const A = axes(ctx, c, C, [0, n], [0, 1], { xt: ticksR(0, n, 5), yt: [0, 0.25, 0.5, 0.75, 1], xlabel: tr("바퀴 (고친 횟수)", "loops (updates so far)") });
+  panelTitle(ctx, c, tr("바퀴마다 ŷ (파랑)와 L (빨강)", "ŷ (blue) and L (red) per loop"), C.l, C.t - 12);
+  const T = TRAJ7B[S7b.mode].slice(0, S7b.cyc + 1), O = TRAJ7B[other].slice(0, S7b.cyc + 1);
+  ctx.save(); ctx.globalAlpha = 0.45;
+  line(ctx, O.map((v, i) => [A.X(i), A.Y(v[0])]), c.sig, 1.4, [4, 4]); line(ctx, O.map((v, i) => [A.X(i), A.Y(v[1])]), c.fa, 1.4, [4, 4]);
+  ctx.restore();
+  line(ctx, T.map((v, i) => [A.X(i), A.Y(v[0])]), c.sig, 2.4); line(ctx, T.map((v, i) => [A.X(i), A.Y(v[1])]), c.fa, 2.4);
+  T.forEach((v, i) => { dot(ctx, A.X(i), A.Y(v[0]), 2.8, c.sig); dot(ctx, A.X(i), A.Y(v[1]), 2.8, c.fa); });
+  const last = T[T.length - 1];
+  txtBg(ctx, c, `ŷ ${fx(last[0], 3)}`, A.X(S7b.cyc) + (S7b.cyc > n * 0.8 ? -6 : 6), A.Y(last[0]) - 8, { color: c.sig, size: 11.5, w: "700", align: S7b.cyc > n * 0.8 ? "right" : "left" });
+  txtBg(ctx, c, `L ${fx(last[1], 3)}`, A.X(S7b.cyc) + (S7b.cyc > n * 0.8 ? -6 : 6), A.Y(last[1]) + 18, { color: c.fa, size: 11.5, w: "700", align: S7b.cyc > n * 0.8 ? "right" : "left" });
+  txt(ctx, tr(`점선 = ${other === "w2" ? "W₂만 고칠 때" : "9개 모두 고칠 때"}`, `dashed = ${other === "w2" ? "updating only W₂" : "updating all 9"}`), C.l + 8, C.t + 16, { color: c.muted, size: 11 });   // 왼쪽 위: 곡선 끝 이름과 겹치지 않게 / top-left, clear of the curve-end labels
+});
+function upd7b() {
+  paint(F7b);
+  const T = TRAJ7B[S7b.mode], k = S7b.cyc, who = S7b.mode === "all" ? tr("9개 모두 고침", "all 9 updated") : tr("W₂ 2개만 고침", "only the 2 in W₂ updated");
+  $("r7b").textContent = k === 0 ? tr(`바퀴 0 (처음): ŷ ≈ ${fx(T[0][0], 4)}, L ≈ ${fx(T[0][1], 4)}. '한 바퀴'를 누르면 네 단계를 차례로 지난다.`, `Loop 0 (start): ŷ ≈ ${fx(T[0][0], 4)}, L ≈ ${fx(T[0][1], 4)}. Press 'One loop' to go through the four stages in turn.`)
+    : tr(`바퀴 ${k}: ŷ ${fx(T[k - 1][0], 4)} → ${fx(T[k][0], 4)}, L ${fx(T[k - 1][1], 4)} → ${fx(T[k][1], 4)}  (${who}, η = ${ETA7B})\n처음부터: ŷ ${fx(T[0][0], 4)} → ${fx(T[k][0], 4)}, L ${fx(T[0][1], 4)} → ${fx(T[k][1], 4)}`,
+      `Loop ${k}: ŷ ${fx(T[k - 1][0], 4)} → ${fx(T[k][0], 4)}, L ${fx(T[k - 1][1], 4)} → ${fx(T[k][1], 4)}  (${who}, η = ${ETA7B})\nSince the start: ŷ ${fx(T[0][0], 4)} → ${fx(T[k][0], 4)}, L ${fx(T[0][1], 4)} → ${fx(T[k][1], 4)}`);
+  $("b7bone").disabled = $("b7bten").disabled = k >= MAX7B;
+}
+function reset7b() { stopRun(S7b); S7b.P = copy221(NET); S7b.cyc = 0; S7b.phase = 0; plan7b(); upd7b(); }
+function finish7b() { step221(S7b.P, S7b.mode); S7b.cyc++; }
+$("b7bone").addEventListener("click", () => {
+  if (S7b.cyc >= MAX7B) return;
+  stopRun(S7b); if (S7b.phase > 0 && S7b.phase < 4) { finish7b(); }
+  plan7b(); S7b.phase = 0;
+  runSteps(S7b, 4, () => { S7b.phase++; if (S7b.phase === 4) finish7b(); upd7b(); }, 600);
+});
+$("b7bten").addEventListener("click", () => {
+  stopRun(S7b); if (S7b.phase > 0 && S7b.phase < 4) finish7b();
+  for (let i = 0; i < 10 && S7b.cyc < MAX7B; i++) { plan7b(); finish7b(); }
+  S7b.phase = 4; upd7b();
+});
+$("b7breset").addEventListener("click", reset7b);
+bindSeg("g7bm", v => { S7b.mode = v; reset7b(); });
+
 // 처음 그리기
 // First paint
-upd2(); upd3(); upd4(); upd5(); upd6(); new7(); upd7();
+upd2(); upd3(); upd3b(); upd4(); upd5(); upd6b(); upd6(); upd6c(); new7(); upd7(); reset7b();
 repaintAll();

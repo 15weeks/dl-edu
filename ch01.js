@@ -689,7 +689,356 @@ function upd13() {
 bindRange("i13x", "o13x", v => fx(v, 1), v => { S13.x = v; upd13(); });
 bindRange("i13h", "o13h", v => fx(v, 2), v => { S13.h = v; upd13(); });
 
+/* ================= 새 그림의 작은 도구 (2026-12-24) / Small helpers for the new figures (2026-12-24) ================= */
+// 위첨자 숫자 (10⁻³²⁴처럼)
+// Superscript digits (as in 10⁻³²⁴)
+const SUP1 = n => String(n).replace(/./g, ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(ch)] || (ch === "-" || ch === "−" ? "⁻" : ch));
+// log10 값 → "m×10ᵉ" 글 (m이 1이면 "10ᵉ"). 너무 작아 float64에 없는 수도 쓸 수 있다
+// log10 value → "m×10ᵉ" text ("10ᵉ" when m is 1). Also works for numbers too small for float64
+function sciL(l10) {
+  let e = Math.floor(l10 + 1e-9), m = Math.pow(10, l10 - e);
+  if (+m.toFixed(1) >= 10) { m /= 10; e += 1; }
+  const exact = Math.abs(m - 1) < 1e-9;
+  return { s: (exact ? "" : m.toFixed(1) + "×") + "10" + SUP1(e), exact };
+}
+// seg button의 눌림 표시만 바꾼다 (on은 부르지 않는다)
+// Set which seg button looks pressed (does not call on)
+function segSet(id, v) { document.querySelectorAll(`#${id} button[data-v]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(v) ? "true" : "false")); }
+// 0 → 1 움직임 (움직임 줄이기 설정이면 바로 끝)
+// A 0 → 1 animation (jumps to the end with reduced motion)
+function tween(S, ms, onT) {
+  cancelAnimationFrame(S.raf);
+  if (reduceMotion) { onT(1); return; }
+  const t0 = performance.now();
+  const tick = now => { const t = Math.min(1, (now - t0) / ms); onT(t); if (t < 1) S.raf = requestAnimationFrame(tick); };
+  S.raf = requestAnimationFrame(tick);
+}
+
+/* ================= 1절 둘째 그림: reshape, 같은 숫자 24개를 다른 shape로 (2026-12-24) =================
+   Section 1, second figure: reshape, the same 24 numbers in another shape (2026-12-24)
+   np.arange(24)를 여러 shape로 늘어놓는다. 칸은 읽는 순서 (왼쪽 → 오른쪽, 위 → 아래)를 지킨 채 미끄러져 옮겨 간다
+   np.arange(24) laid out in several shapes; cells slide to their new places and keep the reading order (left → right, top → bottom) */
+const SHAPES1b = [[4, 6], [2, 12], [3, 8], [24], [2, 3, 4], [5, 5]];
+const S1b = { k: 0, from: 0, t: 1, raf: 0 };
+const shapeStr = s => "(" + s.join(", ") + (s.length === 1 ? ",)" : ")");
+const prodOf = s => s.reduce((a, b) => a * b, 1);
+// 칸 크기는 shape마다 따로: 가로로 놓일 칸 수에 맞춘다 (최대 36 px). 움직이는 동안 크기도 바뀐다
+// Cell size per shape: fit the number of cells across (at most 36 px); the size also changes while cells slide
+const across1b = s => (s.length === 1 ? 24 : s.length === 2 ? s[1] : s[0] * s[2] + 2 * (s[0] - 1));
+const rows1b = s => (s.length === 1 ? 1 : s.length === 2 ? s[0] : s[1]);
+const cs1b = (s, w) => Math.max(12, Math.min(36, Math.floor((w - 40) / across1b(s))));
+const TOP1b = 48, AREA1b = 5 * 36;
+// shape s에서 숫자 k가 놓이는 칸 [왼쪽 x, 위 y, 칸 크기]. 3축이면 덩어리 [0], [1]을 옆으로 놓는다
+// [left x, top y, cell size] of the cell that holds number k in shape s. With 3 axes the blocks [0], [1] sit side by side
+// 모든 shape는 높이 AREA1b 안에서 위아래 가운데에 놓인다
+// Every shape is centred vertically within the height AREA1b
+function place1b(s, k, w) {
+  const cs = cs1b(s, w), y0 = TOP1b + (AREA1b - rows1b(s) * cs) / 2 + (s.length === 3 ? 6 : 0);
+  if (s.length === 1) return [(w - 24 * cs) / 2 + k * cs, y0, cs];
+  if (s.length === 2) { const C = s[1]; return [(w - C * cs) / 2 + (k % C) * cs, y0 + Math.floor(k / C) * cs, cs]; }
+  const [n0, R, C] = s, gap = 2 * cs, x0 = (w - (n0 * C * cs + (n0 - 1) * gap)) / 2, b = Math.floor(k / (R * C)), r = Math.floor((k % (R * C)) / C);
+  return [x0 + b * (C * cs + gap) + (k % C) * cs, y0 + r * cs, cs];
+}
+// 숫자 k의 index [i, j, …] (shape s, 읽는 순서)
+// Index [i, j, …] of number k in shape s (reading order)
+function index1b(s, k) { const out = []; for (let a = s.length - 1; a >= 0; a--) { out.unshift(k % s[a]); k = Math.floor(k / s[a]); } return out; }
+const F1b = fig("cv1b", TOP1b + AREA1b + 46, (ctx, w, h, c) => {
+  const s1 = SHAPES1b[S1b.k], s0 = SHAPES1b[S1b.from], e = S1b.t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * S1b.t) : 1;
+  const ok = prodOf(s1) === 24, cols = [c.sig, c.ok, c.miss, c.vio], done = S1b.t >= 1;
+  const count = s1.length === 1 ? tr(`숫자 ${s1[0]}개를 한 줄로`, `${s1[0]} numbers in one row`) : `${s1.join(" × ")} = ${prodOf(s1)}`;
+  panelTitle(ctx, c, `shape ${shapeStr(s1)}: ${count}` + (ok ? "" : " ≠ 24 → error"), 12, 18);
+  if (!ok && done) {
+    const [x, y, cs] = place1b(s1, 24, w);
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = c.fa; ctx.lineWidth = 1.6; ctx.strokeRect(x + 1.5, y + 1.5, cs - 3, cs - 3); ctx.restore();
+    txt(ctx, "?", x + cs / 2, y + cs * 0.68, { color: c.fa, align: "center", w: "700", size: 13 });
+  }
+  if (s1.length === 3 && done) {
+    for (let b = 0; b < s1[0]; b++) { const [x, y] = place1b(s1, b * 12, w); txt(ctx, `[${b}]`, x, y - 6, { color: c.muted, mono: true, size: 11 }); }
+  }
+  for (let k = 0; k < 24; k++) {
+    const [x0, y0, c0] = place1b(s0, k, w), [x1, y1, c1] = place1b(s1, k, w), col = cols[Math.floor(k / 6)];
+    const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e, cs = c0 + (c1 - c0) * e;
+    ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2); ctx.restore();
+    ctx.strokeStyle = k === 15 ? c.ink : col; ctx.lineWidth = k === 15 ? 2.4 : 1.2; ctx.strokeRect(x + 1.5, y + 1.5, cs - 3, cs - 3);
+    txt(ctx, String(k), x + cs / 2, y + cs * 0.66, { color: c.ink, align: "center", mono: true, size: cs >= 24 ? 11.5 : cs >= 17 ? 9.5 : 8, w: k === 15 ? "700" : "400" });
+  }
+  const yb = TOP1b + AREA1b + 30;
+  const ax = !ok ? tr("빈 칸 하나 (?): 5 × 5 = 25칸에 숫자는 24개", "one empty place (?): 5 × 5 = 25 places, 24 numbers")
+    : s1.length === 1 ? tr("축 0: 24개 (→)", "axis 0: 24 (→)")
+    : s1.length === 2 ? tr(`축 0: ${s1[0]}개 (↓ 행) · 축 1: ${s1[1]}개 (→ 열)`, `axis 0: ${s1[0]} (↓ rows) · axis 1: ${s1[1]} (→ columns)`)
+    : tr(`축 0: ${s1[0]}개 (덩어리) · 축 1: ${s1[1]}개 (↓) · 축 2: ${s1[2]}개 (→)`, `axis 0: ${s1[0]} (blocks) · axis 1: ${s1[1]} (↓) · axis 2: ${s1[2]} (→)`);
+  if (done) txt(ctx, ax, w / 2, yb, { color: ok ? c.muted : c.fa, align: "center", size: 11.5, w: ok ? "400" : "600" });
+});
+function upd1b() {
+  paint(F1b);
+  const s = SHAPES1b[S1b.k];
+  if (prodOf(s) !== 24) {
+    $("r1b").textContent = tr(
+      "a.reshape(5, 5): 5 × 5 = 25칸이 필요한데 숫자는 24개 → error\nValueError: cannot reshape array of size 24 into shape (5,5)\n→ reshape는 숫자를 더하거나 빼지 않는다. shape의 곱이 24로 같아야 한다.",
+      "a.reshape(5, 5): 5 × 5 = 25 places are needed but there are only 24 numbers → error\nValueError: cannot reshape array of size 24 into shape (5,5)\n→ reshape never adds or removes numbers; the product of the shape must stay 24.");
+    return;
+  }
+  const ix = index1b(s, 15), st = s.map((_, a) => prodOf(s.slice(a + 1)));
+  const terms = ix.map((v, a) => (st[a] === 1 ? String(v) : `${v} × ${st[a]}`)).join(" + ");
+  const where = `[${ix.join(", ")}]` + (s.length > 1 ? `  (${terms} = 15)` : "");
+  if (S1b.k === 0) {
+    $("r1b").textContent = tr(`a = np.arange(24).reshape(4, 6): 숫자 0~23을 4행 6열로 (4 × 6 = 24)\n숫자 15의 자리 ${where}\n→ shape를 골라 보세요. 숫자 15 (굵은 칸)가 어디로 가는지 본다.`,
+      `a = np.arange(24).reshape(4, 6): the numbers 0–23 in 4 rows and 6 columns (4 × 6 = 24)\nwhere 15 sits: ${where}\n→ Pick a shape and watch where the number 15 (bold cell) goes.`);
+    return;
+  }
+  const flat = s.length === 1 ? tr(" (flatten: 한 줄로 펴기)", " (flatten: one row)") : "";
+  $("r1b").textContent = tr(
+    `a.reshape(${s.join(", ")})${flat}: ${s.length > 1 ? `4 × 6 = 24 = ${s.join(" × ")}` : "4 × 6 = 24개"} → 된다\n숫자 24개와 읽는 순서는 그대로이고, 줄이 바뀌는 자리만 달라진다\n숫자 15의 자리 ${where}`,
+    `a.reshape(${s.join(", ")})${flat}: ${s.length > 1 ? `4 × 6 = 24 = ${s.join(" × ")}` : "4 × 6 = 24 numbers"} → it works\nThe 24 numbers and their reading order stay; only where the lines break changes\nwhere 15 sits: ${where}`);
+}
+bindSeg("g1b", v => {
+  S1b.from = S1b.k; S1b.k = +v; S1b.t = 0; upd1b();
+  tween(S1b, 700, t => { S1b.t = t; if (t < 1) paint(F1b); else upd1b(); });
+});
+
+/* ================= 4절 둘째 그림: layer 하나 = W x + b = dot product 여러 번 (2026-12-24) =================
+   Section 4, second figure: one layer = W x + b = several dot products (2026-12-24)
+   W의 행 i = neuron i의 weight. 1행과 b₁은 3절 예제 ② (w = (0.5, −1, 2), b = 0.5)
+   Row i of W = the weights of neuron i. Row 1 and b₁ are example ② of section 3 (w = (0.5, −1, 2), b = 0.5) */
+const W4b = [[0.5, -1, 2], [-1, 0.5, 1]], B4b = [0.5, -1], X4b0 = [1, 2, 3];
+const S4b = { x: X4b0.slice(), focus: 2, step: -1, timer: 0 };
+const rng4b = makeRng(4040);
+const z4b = () => W4b.map((r, i) => r.reduce((s, w, j) => s + w * S4b.x[j], 0) + B4b[i]);
+// 차례로 계산: 걸음 s = 0~7 → neuron Math.floor(s / 4), 항 s % 4 (0~2 = wⱼxⱼ, 3 = + b)
+// Step-through: step s = 0–7 → neuron Math.floor(s / 4), term s % 4 (0–2 = wⱼxⱼ, 3 = + b)
+const stepOf4b = () => (S4b.step < 0 ? null : { i: Math.floor(S4b.step / 4), k: S4b.step % 4 });
+// 지금까지 더한 값 (neuron i, 항 k까지)
+// Running sum (neuron i, up to term k)
+const part4b = (i, k) => W4b[i].slice(0, Math.min(k + 1, 3)).reduce((s, w, j) => s + w * S4b.x[j], 0) + (k >= 3 ? B4b[i] : 0);
+// matrix 칸 그리기: o.fill(i, j) = 칸 색, o.ring(i, j) = 굵은 테두리, o.txt(i, j) = 칸 글 (없으면 숫자)
+// Draw a matrix: o.fill(i, j) = cell colour, o.ring(i, j) = bold border, o.txt(i, j) = cell text (number by default)
+function mat4b(ctx, c, M, x, y, cw, ch, o = {}) {
+  const R = M.length, C = M[0].length;
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+    const f = o.fill && o.fill(i, j);
+    if (f) { ctx.fillStyle = f; ctx.fillRect(x + j * cw + 1, y + i * ch + 1, cw - 2, ch - 2); }
+    if (o.ring && o.ring(i, j)) { ctx.strokeStyle = c.miss; ctx.lineWidth = 2.2; ctx.strokeRect(x + j * cw + 2, y + i * ch + 2, cw - 4, ch - 4); }
+    const s = o.txt ? o.txt(i, j) : fnum(M[i][j]);
+    txt(ctx, s, x + j * cw + cw / 2, y + i * ch + ch / 2 + 4, { color: c.ink, align: "center", mono: true, size: 12 });
+  }
+  ctx.save(); ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4; ctx.beginPath();
+  ctx.moveTo(x + 5, y); ctx.lineTo(x, y); ctx.lineTo(x, y + R * ch); ctx.lineTo(x + 5, y + R * ch);
+  ctx.moveTo(x + C * cw - 5, y); ctx.lineTo(x + C * cw, y); ctx.lineTo(x + C * cw, y + R * ch); ctx.lineTo(x + C * cw - 5, y + R * ch); ctx.stroke(); ctx.restore();
+  if (o.label) txt(ctx, o.label, x + C * cw / 2, y + R * ch + 16, { color: c.muted, align: "center", size: 11 });
+  return C * cw;
+}
+function lay4b(w) {
+  if (w >= 680) { const nw = Math.min(320, Math.round(w * 0.42)); return { wide: true, net: { l: 12, t: 40, w: nw, h: 180 }, mat: { l: nw + 44, t: 40, w: w - nw - 54 }, h: 250 }; }
+  return { wide: false, net: { l: 12, t: 40, w: w - 24, h: 170 }, mat: { l: 12, t: 262, w: w - 24 }, h: 440 };
+}
+const F4b = fig("cv4b", w => lay4b(w).h, (ctx, w, h, c) => {
+  const L = lay4b(w), N = L.net, z = z4b(), st = stepOf4b(), fi = st ? st.i : S4b.focus, x = S4b.x;
+  const shown = i => (st ? i <= st.i : true);
+  panelTitle(ctx, c, tr("layer: 입력 3개 → neuron 2개", "Layer: 3 inputs → 2 neurons"), N.l, 18);
+  const xin = N.l + 44, xout = N.l + N.w - 64, yin = j => N.t + (j + 0.5) * N.h / 3, yout = i => N.t + (i + 0.5) * N.h / 2;
+  W4b.forEach((row, i) => row.forEach((wv, j) => {
+    const on = fi === 2 || fi === i, cur = st && st.i === i && st.k === j;
+    ctx.save(); ctx.globalAlpha = on ? 0.85 : 0.14;
+    line(ctx, [[xin, yin(j)], [xout, yout(i)]], cur ? c.miss : wv >= 0 ? c.sig : c.fa, cur ? 4 : 1 + 1.6 * Math.abs(wv)); ctx.restore();
+  }));
+  if (fi !== 2) W4b[fi].forEach((wv, j) => {
+    const t = 0.34, px = xin + (xout - xin) * t, py = yin(j) + (yout(fi) - yin(j)) * t;
+    txtBg(ctx, c, "×" + fnum(wv), px, py + 4, { color: wv >= 0 ? c.sig : c.fa, align: "center", mono: true, size: 11.5, w: "700" });
+  });
+  x.forEach((v, j) => {
+    dot(ctx, xin, yin(j), 15, c.okwash, c.ok);
+    txt(ctx, fnum(v), xin, yin(j) + 4, { color: c.ink, align: "center", mono: true, size: 12, w: "600" });
+    txt(ctx, `x${SUB(j + 1)}`, xin - 22, yin(j) + 4, { color: c.ok, align: "right", size: 12, w: "700" });
+  });
+  z.forEach((v, i) => {
+    const live = st && st.i === i, val = !shown(i) ? "?" : live ? fnum(part4b(i, st.k)) : fnum(v);
+    dot(ctx, xout, yout(i), 18, fi === 2 || fi === i ? c.sigwash : c.bg, c.sig);
+    txt(ctx, val, xout, yout(i) + 4, { color: live ? c.miss : c.ink, align: "center", mono: true, size: 12, w: "700" });
+    txt(ctx, `z${SUB(i + 1)}`, xout + 24, yout(i) + 4, { color: c.sig, size: 12, w: "700" });
+    txt(ctx, `+ b${SUB(i + 1)} (${fnum(B4b[i])})`, xout + 24, yout(i) + 20, { color: c.muted, size: 10.5 });
+  });
+  // 오른쪽 (또는 아래): W x + b = z
+  // Right (or below): W x + b = z
+  const M = L.mat, cw = 42, ch = 28, yc = M.t + 58;
+  panelTitle(ctx, c, tr("같은 계산을 matrix로: W x + b = z", "The same calculation as matrices: W x + b = z"), M.l, L.wide ? 18 : M.t - 16);
+  const rowOn = i => fi === i, termOn = (i, j) => st && st.i === i && st.k === j;
+  let px = M.l;
+  px += mat4b(ctx, c, W4b, px, yc - ch, cw, ch, { fill: (i) => (rowOn(i) ? c.sigwash : null), ring: termOn, label: "W (2 × 3)" }) + 12;
+  px += mat4b(ctx, c, x.map(v => [v]), px, yc - 1.5 * ch, cw, ch, { fill: () => (fi !== 2 ? c.okwash : null), ring: j => st && st.k === j && st.k < 3, label: "x (3 × 1)" }) + 10;
+  txt(ctx, "+", px + 6, yc + 5, { color: c.muted, align: "center", mono: true, size: 16, w: "600" }); px += 16;
+  px += mat4b(ctx, c, B4b.map(v => [v]), px, yc - ch, cw, ch, { fill: i => (rowOn(i) ? c.sigwash : null), ring: i => st && st.i === i && st.k === 3, label: "b (2 × 1)" }) + 10;
+  txt(ctx, "=", px + 6, yc + 5, { color: c.muted, align: "center", mono: true, size: 16, w: "600" }); px += 16;
+  mat4b(ctx, c, z.map(v => [v]), px, yc - ch, cw + 6, ch, { fill: i => (rowOn(i) || fi === 2 ? c.sigwash : null), txt: i => (!shown(i) ? "?" : st && st.i === i ? "…" : fnum(z[i])), label: "z (2 × 1)" });
+  // 식 줄
+  // Equation lines
+  const eqLine = (i, upto) => {
+    const ts = W4b[i].slice(0, Math.min(upto + 1, 3)).map((wv, j) => `${paren(wv)}×${paren(x[j])}`);
+    if (upto >= 3) ts.push(paren(B4b[i]));
+    const full = upto >= 3, val = full ? fnum(z[i]) : fnum(part4b(i, upto));
+    return `z${SUB(i + 1)} = ${ts.join(" + ")}` + (full ? ` = ${val}` : tr(` → 지금까지 ${val}`, ` → so far ${val}`));
+  };
+  const lines = st ? [...Array(st.i).keys()].map(i => eqLine(i, 3)).concat([eqLine(st.i, st.k)]) : fi === 2 ? [eqLine(0, 3), eqLine(1, 3)] : [eqLine(fi, 3)];
+  lines.forEach((s, k) => txt(ctx, s, M.l, yc + 2 * ch + 22 + k * 19, { color: st && k === lines.length - 1 ? c.miss : c.ink, mono: true, size: 12 }));
+});
+function upd4b() {
+  paint(F4b);
+  const z = z4b(), x = S4b.x, same = x.every((v, j) => v === X4b0[j]);
+  const row = i => `z${SUB(i + 1)} = ${tr(`W의 ${i + 1}행`, `(row ${i + 1} of W)`)} · x + b${SUB(i + 1)} = ${W4b[i].map((wv, j) => `${paren(wv)}×${paren(x[j])}`).join(" + ")} + ${paren(B4b[i])} = ${fnum(z[i])}`;
+  $("r4b").textContent = tr(
+    `x = (${x.map(fnum).join(", ")})\nneuron 1: ${row(0)}${same ? "   (3절 예제 ②)" : ""}\nneuron 2: ${row(1)}\n→ W x + b = (${z.map(fnum).join(", ")}). W의 행 하나 = neuron 하나. 행이 2개라 dot product 2번을 한 번에 적었다.`,
+    `x = (${x.map(fnum).join(", ")})\nneuron 1: ${row(0)}${same ? "   (example ② of section 3)" : ""}\nneuron 2: ${row(1)}\n→ W x + b = (${z.map(fnum).join(", ")}). One row of W = one neuron. Two rows, so two dot products written at once.`);
+}
+function stop4b() { clearInterval(S4b.timer); S4b.timer = 0; S4b.step = -1; $("b4bplay").textContent = tr("▶ 차례로 계산", "▶ Step through"); }
+bindSeg("g4b", v => { stop4b(); S4b.focus = +v; upd4b(); });
+$("b4bplay").addEventListener("click", () => {
+  if (S4b.timer) { stop4b(); upd4b(); return; }
+  if (reduceMotion) { stop4b(); S4b.focus = 2; segSet("g4b", 2); upd4b(); return; }
+  S4b.step = 0; $("b4bplay").textContent = tr("■ 멈추기", "■ Stop"); upd4b();
+  S4b.timer = setInterval(() => { S4b.step++; if (S4b.step > 7) { stop4b(); S4b.focus = 2; segSet("g4b", 2); } upd4b(); }, 850);
+});
+$("b4bx").addEventListener("click", () => { stop4b(); S4b.x = [0, 1, 2].map(() => Math.floor(rng4b.u() * 6) - 2); upd4b(); });
+$("b4bx0").addEventListener("click", () => { stop4b(); S4b.x = X4b0.slice(); upd4b(); });
+
+/* ================= 6절 둘째 그림: 확률을 그대로 곱하면 0이 되고, log를 더하면 남는다 (2026-12-24) =================
+   Section 6, second figure: multiplying probabilities hits 0, adding their logs does not (2026-12-24)
+   곱은 JS 숫자 (IEEE 754 double = NumPy float64)로 실제로 한 번씩 곱한다
+   The product is really computed one factor at a time in JS numbers (IEEE 754 double = NumPy float64) */
+const S6b = { p: 0.01, n: 200, raf: 0 };
+const NMAX6 = 400, L10MIN6 = Math.log10(Number.MIN_VALUE);
+function prods6(p) { const out = [1]; let v = 1; for (let i = 1; i <= NMAX6; i++) { v *= p; out.push(v); } return out; }
+function zeroAt6(p) { let v = 1; for (let i = 1; i <= 20000; i++) { v *= p; if (v === 0) return i; } return null; }
+const F6b = fig("cv6b", w => (stacked(w, 260, 2, 28) ? 560 : 280), (ctx, w, h, c) => {
+  const P = panels(w, h, 2, 28, 260), p = S6b.p, n = S6b.n, V = prods6(p), z0 = zeroAt6(p), lp = Math.log(p), l10p = Math.log10(p);
+  // 왼쪽: 그대로 곱한 값 (세로 = 10의 몇 제곱)
+  // Left: the plain product (vertical = power of 10)
+  const B0 = { l: P[0].x + 62, t: P[0].y + 40, w: P[0].w - 72, h: P[0].h - 40 - 44 };
+  panelTitle(ctx, c, tr("그대로 곱한 값 pⁿ (computer에 남는 수)", "Plain product pⁿ (what the computer keeps)"), P[0].x + 4, P[0].y + 16);
+  const A = axes(ctx, c, B0, [0, NMAX6], [-420, 5], { xt: [0, 100, 200, 300, 400], yt: [[0, "10^0"], [-100, "10^−100"], [-200, "10^−200"], [-300, "10^−300"]], xlabel: tr("곱한 확률의 수 n", "number of probabilities multiplied, n") });
+  line(ctx, [[B0.l, A.Y(L10MIN6)], [B0.l + B0.w, A.Y(L10MIN6)]], c.fa, 1.2, [5, 4]);
+  clipBox(ctx, { l: B0.l, t: B0.t - 2, w: B0.w, h: B0.h + 4 });
+  const seg = (a, b) => { const pts = []; for (let i = a; i <= b; i++) if (V[i] > 0) pts.push([A.X(i), A.Y(Math.log10(V[i]))]); return pts; };
+  ctx.save(); ctx.globalAlpha = 0.25; line(ctx, seg(n, NMAX6), c.sig, 2); ctx.restore();
+  line(ctx, seg(0, n), c.sig, 2.4);
+  if (z0 !== null && z0 <= NMAX6) {
+    // 0이 된 뒤: 참값은 점선으로 계속 내려가고, computer의 값은 바닥 (= 0)에 붙는다
+    // After 0: the true value keeps falling (dashed), the computer's value sits on the floor (= 0)
+    line(ctx, [[A.X(z0 - 1), A.Y((z0 - 1) * l10p)], [A.X(NMAX6), A.Y(NMAX6 * l10p)]], c.muted, 1.2, [3, 3]);
+    ctx.save(); ctx.globalAlpha = n >= z0 ? 1 : 0.25; line(ctx, [[A.X(z0), B0.t + B0.h - 2], [A.X(Math.max(z0, n)), B0.t + B0.h - 2]], c.fa, 4); ctx.restore();
+  }
+  ctx.restore();
+  if (z0 !== null && z0 <= NMAX6) txtBg(ctx, c, tr(`n = ${z0}부터 = 0 (underflow)`, `= 0 from n = ${z0} (underflow)`), A.X(z0) + (A.X(z0) > B0.l + B0.w * 0.55 ? -6 : 6), B0.t + B0.h - 10, { color: c.fa, align: A.X(z0) > B0.l + B0.w * 0.55 ? "right" : "left", size: 11, w: "700" });
+  // 바닥 선의 label: 곡선이 바닥에 닿는 쪽의 반대편에 (곡선 위에 그려 가려지지 않게)
+  // Floor-line label: on the side away from where the curve meets the floor (drawn over the curves)
+  const leftLab = z0 !== null && z0 <= NMAX6 && z0 > NMAX6 / 2;
+  txtBg(ctx, c, tr("float64의 가장 작은 양수 ≈ 4.9×10^−324", "smallest positive float64 ≈ 4.9×10^−324"), leftLab ? B0.l + 4 : B0.l + B0.w - 4, A.Y(L10MIN6) - 6, { color: c.fa, align: leftLab ? "left" : "right", size: 10.5 });
+  const yNow = V[n] > 0 ? A.Y(Math.log10(V[n])) : B0.t + B0.h - 2;
+  line(ctx, [[A.X(n), B0.t], [A.X(n), B0.t + B0.h]], c.muted, 1, [2, 3]);
+  dot(ctx, A.X(n), yNow, 5.5, V[n] > 0 ? c.sig : c.fa);
+  // 오른쪽: log로 더한 값
+  // Right: the sum of logs
+  const B1 = { l: P[1].x + 52, t: P[1].y + 40, w: P[1].w - 62, h: P[1].h - 40 - 44 }, lo = NMAX6 * lp, stp = niceStep(-lo, 4), yt = [];
+  for (let v = 0; v >= lo - 1e-9; v -= stp) yt.push([+v.toFixed(6), fx(v, 0)]);
+  panelTitle(ctx, c, tr("log로 더한 값 Σ ln p = n × ln p", "Sum of logs Σ ln p = n × ln p"), P[1].x + 4, P[1].y + 16);
+  const Bx = axes(ctx, c, B1, [0, NMAX6], [lo * 1.04, -lo * 0.04], { xt: [0, 100, 200, 300, 400], yt, xlabel: tr("곱한 확률의 수 n", "number of probabilities multiplied, n") });
+  ctx.save(); ctx.globalAlpha = 0.25; line(ctx, [[Bx.X(n), Bx.Y(n * lp)], [Bx.X(NMAX6), Bx.Y(NMAX6 * lp)]], c.ok, 2); ctx.restore();
+  line(ctx, [[Bx.X(0), Bx.Y(0)], [Bx.X(n), Bx.Y(n * lp)]], c.ok, 2.4);
+  line(ctx, [[Bx.X(n), B1.t], [Bx.X(n), B1.t + B1.h]], c.muted, 1, [2, 3]);
+  dot(ctx, Bx.X(n), Bx.Y(n * lp), 5.5, c.ok);
+  const right = Bx.X(n) > B1.l + B1.w * 0.6;
+  txtBg(ctx, c, `${fx(n * lp, 1)}`, Bx.X(n) + (right ? -8 : 8), Bx.Y(n * lp) + (right ? -8 : 4), { color: c.ok, align: right ? "right" : "left", mono: true, size: 11.5, w: "700" });
+});
+function upd6b() {
+  paint(F6b);
+  const p = S6b.p, n = S6b.n, v = prods6(p)[n], z0 = zeroAt6(p), sl = n * Math.log(p), T = sciL(n * Math.log10(p)), ps = String(p);
+  const prod = v > 0
+    ? tr(`그대로 곱한 값 ≈ ${sciL(Math.log10(v)).s}: 아직 0이 아니다${z0 ? ` (p = ${ps}는 n = ${z0}에서 0이 된다)` : ""}`, `plain product ≈ ${sciL(Math.log10(v)).s}: not 0 yet${z0 ? ` (p = ${ps} reaches 0 at n = ${z0})` : ""}`)
+    : tr(`그대로 곱한 값 = 0 (n = ${z0}부터 0, underflow). 참값 ${T.exact ? "" : "≈ "}${T.s}는 float64에 담을 수 없다`, `plain product = 0 (0 from n = ${z0}, underflow). The true value ${T.exact ? "" : "≈ "}${T.s} does not fit in a float64`);
+  $("r6b").textContent = tr(
+    `p = ${ps}, n = ${n}: 확률 p를 n번 곱한다 (data ${n}개를 모두 맞힐 확률)\n${prod}\nlog로 더한 값 = ${n} × ln ${ps} ${EQ(sl, 1)} ${fx(sl, 1)} → 보통 숫자로 남는다`,
+    `p = ${ps}, n = ${n}: multiply the probability p n times (the chance of getting all ${n} data points right)\n${prod}\nsum of logs = ${n} × ln ${ps} ${EQ(sl, 1)} ${fx(sl, 1)} → stays an ordinary number`);
+}
+const i6n = bindRange("i6n", "o6n", v => String(v), v => { cancelAnimationFrame(S6b.raf); S6b.n = v; upd6b(); });
+bindSeg("g6p", v => { S6b.p = +v; upd6b(); });
+$("b6bplay").addEventListener("click", () => {
+  tween(S6b, 4000, t => { S6b.n = Math.max(1, Math.round(t * NMAX6)); i6n.value = S6b.n; $("o6n").textContent = String(S6b.n); upd6b(); });
+});
+
+/* ================= 7절 둘째 그림: entropy = 놀람의 평균, cross-entropy = 정답의 놀람 (2026-12-24) =================
+   Section 7, second figure: entropy = average surprise, cross-entropy = the surprise at the right answer (2026-12-24)
+   확률은 0.01 단위로 끈다. 한 칸을 바꾸면 나머지 두 칸이 비율대로 나눠 합 1을 지킨다
+   Probabilities are dragged in steps of 0.01; changing one entry splits the rest between the other two in proportion, keeping the sum at 1 */
+const S7b = { p: [0.2, 0.7, 0.1], ans: 1 };
+const NAMES7b = [tr("고양이", "cat"), tr("개", "dog"), tr("새", "bird")];
+function set7b(i, v) {
+  const P = S7b.p.map(q => Math.round(q * 100)), pi = clamp(Math.round(v * 100), 1, 98), R = 100 - pi, [j, k] = [0, 1, 2].filter(t => t !== i);
+  const a = clamp(P[j] + P[k] > 0 ? Math.round(R * P[j] / (P[j] + P[k])) : Math.round(R / 2), 1, R - 1);
+  const out = []; out[i] = pi; out[j] = a; out[k] = R - a;
+  S7b.p = out.map(q => q / 100);
+}
+function lay7b(w) {
+  if (w >= 600) { const pw = (w - 28) / 2; return { p: { x: 0, y: 0, w: pw, h: 226 }, s: { x: pw + 28, y: 0, w: pw, h: 226 }, strip: 236, h: 330 }; }
+  return { p: { x: 0, y: 0, w, h: 206 }, s: { x: 0, y: 216, w, h: 206 }, strip: 432, h: 530 };
+}
+const bar7b = (P, i) => { const B = { l: P.x + 40, t: P.y + 40, w: P.w - 50, h: P.h - 40 - 34 }, bw = B.w / 3 * 0.5; return { B, x: B.l + (i + 0.5) * B.w / 3, bw }; };
+const F7b = fig("cv7b", w => lay7b(w).h, (ctx, w, h, c) => {
+  const L = lay7b(w), p = S7b.p, s = p.map(q => -Math.log(q)), cols = [c.sig, c.miss, c.ok], H = p.reduce((a, q, i) => a + q * s[i], 0), ce = s[S7b.ans];
+  // 왼쪽: 확률 p (끌어서 바꾼다)
+  // Left: probabilities p (drag to change)
+  panelTitle(ctx, c, tr("확률 p (막대 끝을 끌어 바꾼다)", "Probability p (drag a bar's top)"), L.p.x + 4, L.p.y + 16);
+  const B = bar7b(L.p, 0).B, A = axes(ctx, c, B, [0, 3], [0, 1], { yt: [0, 0.25, 0.5, 0.75, 1] });
+  // 오른쪽: 놀람 −ln p
+  // Right: surprise −ln p
+  panelTitle(ctx, c, tr("놀람 −ln p (확률이 작을수록 크다)", "Surprise −ln p (larger for smaller p)"), L.s.x + 4, L.s.y + 16);
+  const B2 = bar7b(L.s, 0).B, A2 = axes(ctx, c, B2, [0, 3], [0, 4.8], { yt: [0, 1, 2, 3, 4] });
+  p.forEach((q, i) => {
+    const { x, bw } = bar7b(L.p, i), x2 = bar7b(L.s, i).x, ans = i === S7b.ans;
+    ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = cols[i]; ctx.fillRect(x - bw / 2, A.Y(q), bw, A.Y(0) - A.Y(q)); ctx.fillRect(x2 - bw / 2, A2.Y(s[i]), bw, A2.Y(0) - A2.Y(s[i])); ctx.restore();
+    if (ans) { ctx.strokeStyle = c.ink; ctx.lineWidth = 2.2; ctx.strokeRect(x - bw / 2 - 1, A.Y(q) - 1, bw + 2, A.Y(0) - A.Y(q) + 2); ctx.strokeRect(x2 - bw / 2 - 1, A2.Y(s[i]) - 1, bw + 2, A2.Y(0) - A2.Y(s[i]) + 2); }
+    dot(ctx, x, A.Y(q), 4.5, c.bg, cols[i]);
+    txt(ctx, fx(q, 2), x, A.Y(q) - 8, { color: c.ink, align: "center", mono: true, size: 11.5, w: "600" });
+    txt(ctx, fx(s[i], 3), x2, A2.Y(s[i]) - 6, { color: c.ink, align: "center", mono: true, size: 11.5, w: "600" });
+    const nm = NAMES7b[i] + (ans ? tr(" (정답)", " (answer)") : "");
+    txt(ctx, nm, x, B.t + B.h + 16, { color: c.ink, align: "center", size: 11.5, w: ans ? "700" : "400" });
+    txt(ctx, nm, x2, B2.t + B2.h + 16, { color: c.ink, align: "center", size: 11.5, w: ans ? "700" : "400" });
+  });
+  // 아래 띠: H = 놀람을 확률로 가중 평균, CE = 정답의 놀람
+  // Bottom strip: H = surprise averaged with the probabilities, CE = surprise at the answer
+  const y0 = L.strip, lx = 12, lw = w < 600 ? 120 : 132, bx = lx + lw, bwid = w - bx - 70, top = Math.max(1.2, ce * 1.05), X = v => bx + v / top * bwid;
+  txt(ctx, tr("H = Σ p × 놀람", "H = Σ p × surprise"), lx, y0 + 22, { color: c.ink, size: 12, w: "700" });
+  let acc = 0;
+  p.forEach((q, i) => { const v = q * s[i]; ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = cols[i]; ctx.fillRect(X(acc), y0 + 8, X(acc + v) - X(acc), 20); ctx.restore(); acc += v; });
+  txt(ctx, `≈ ${fx(H, 3)}`, X(H) + 6, y0 + 23, { color: c.ink, mono: true, size: 12, w: "700" });
+  // ln 3 표시는 띠 아래의 짧은 눈금으로 (H 숫자와 겹치지 않게)
+  // The ln 3 mark is a short tick under the strip (so it never crosses the H number)
+  line(ctx, [[X(Math.log(3)), y0 + 30], [X(Math.log(3)), y0 + 38]], c.muted, 1.4);
+  txt(ctx, tr("최대 ln 3", "max ln 3"), X(Math.log(3)), y0 + 50, { color: c.muted, align: "center", size: 10.5 });
+  txt(ctx, tr(`CE (정답 ${NAMES7b[S7b.ans]})`, `CE (answer ${NAMES7b[S7b.ans]})`), lx, y0 + 74, { color: c.ink, size: 12, w: "700" });
+  ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = cols[S7b.ans]; ctx.fillRect(X(0), y0 + 60, X(ce) - X(0), 20); ctx.restore();
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.6; ctx.strokeRect(X(0), y0 + 60, X(ce) - X(0), 20);
+  txt(ctx, `≈ ${fx(ce, 3)}`, X(ce) + 6, y0 + 75, { color: c.ink, mono: true, size: 12, w: "700" });
+});
+function upd7b() {
+  paint(F7b);
+  const p = S7b.p, s = p.map(q => -Math.log(q)), H = p.reduce((a, q, i) => a + q * s[i], 0), a = S7b.ans, ep = EQS(p, 2);
+  const list = p.map((q, i) => `${NAMES7b[i]} ${fx(q, 2)}`).join(", "), terms = p.map((q, i) => `${fx(q, 2)}×${fx(s[i], 3)}`).join(" + ");
+  $("r7b").textContent = tr(
+    `p ${ep} (${list})\n놀람 −ln p ≈ (${s.map(v => fx(v, 3)).join(", ")}): 확률이 작을수록 크다\nentropy H = Σ p × 놀람 ≈ ${terms} ≈ ${fx(H, 3)} nat (고르게 나누면 최대 ln 3 ≈ 1.099)\n정답이 ${NAMES7b[a]} → cross-entropy = ${NAMES7b[a]}의 놀람 = −ln ${fx(p[a], 2)} ≈ ${fx(s[a], 3)} nat`,
+    `p ${ep} (${list})\nsurprise −ln p ≈ (${s.map(v => fx(v, 3)).join(", ")}): larger for smaller probabilities\nentropy H = Σ p × surprise ≈ ${terms} ≈ ${fx(H, 3)} nat (at most ln 3 ≈ 1.099, for an even split)\nanswer ${NAMES7b[a]} → cross-entropy = the surprise at ${NAMES7b[a]} = −ln ${fx(p[a], 2)} ≈ ${fx(s[a], 3)} nat`);
+}
+dragOn(F7b, (x, y) => {
+  const L = lay7b(F7b.w), B = bar7b(L.p, 0).B;
+  if (y < B.t - 14 || y > B.t + B.h + 6 || x < B.l || x > B.l + B.w) return null;
+  return Math.min(2, Math.floor((x - B.l) / (B.w / 3)));
+}, (i, x, y) => {
+  const B = bar7b(lay7b(F7b.w).p, 0).B;
+  set7b(i, (B.t + B.h - y) / B.h); upd7b();
+});
+bindSeg("g7b", v => { S7b.ans = +v; upd7b(); });
+$("b7bA").addEventListener("click", () => { S7b.p = [0.2, 0.7, 0.1]; upd7b(); });
+$("b7bB").addEventListener("click", () => { S7b.p = [0.6, 0.3, 0.1]; upd7b(); });
+$("b7bU").addEventListener("click", () => { S7b.p = [0.34, 0.33, 0.33]; upd7b(); });
+
 // 처음 그리기
 // First paint
-upd1(); pick2(1, 2); upd3(); build4(false); upd5(); upd6(); upd7(); upd9(); upd10(); upd11(); show12(0); upd13();
+upd1(); upd1b(); pick2(1, 2); upd3(); build4(false); upd4b(); upd5(); upd6(); upd6b(); upd7(); upd7b(); upd9(); upd10(); upd11(); show12(0); upd13();
 repaintAll();
