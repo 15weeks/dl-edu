@@ -17,6 +17,7 @@
   <h1>RNN</h1>
   <p class="topic">Sequences, GRU, LSTM</p>
   <p class="lead">A network that reads ordered data (time series, text, sound) one step at a time and carries a hidden state, a "summary so far", from step to step. GRUs and LSTMs control that memory with gates, and the chapter ends with the limit of forgetting the distant past (the starting point for attention in chapter 14).</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (6) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: order, hidden state, shapes, prediction, embeddings, gates, limits" style="font-family: var(--sans);">
       <defs><marker id="m13-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -175,8 +176,9 @@ bias_hh_l1 (16,)</code></pre></div>
 </section>
 
 <!-- 6 -->
-<section id="s6">
-  <h2 data-short="GRU, LSTM"><span class="no">6</span>GRU and LSTM: gates that control memory</h2>
+<section id="s6" class="adv">
+  <h2 data-short="GRU, LSTM"><span class="no">6</span>GRU and LSTM: gates that control memory <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can the network decide for itself what to forget and what to keep?</p></div>
   <p class="say">A gate is a number from 0 to 1 made by σ(…): multiplying by it blocks at 0 and lets everything through at 1 (σ = sigmoid, chapter 6, section 1).</p>
   <div class="eq" data-tex="\begin{aligned} \Cr{f_t} &= \sigma(W_f [h_{t-1}, x_t] + b_f), \quad \Cb{i_t} = \sigma(W_i [h_{t-1}, x_t] + b_i), \quad \Co{o_t} = \sigma(W_o [h_{t-1}, x_t] + b_o) \\ g_t &= \tanh(W_g [h_{t-1}, x_t] + b_g) \\ \Cg{c_t} &= \Cr{f_t} \odot \Cg{c_{t-1}} + \Cb{i_t} \odot g_t, \qquad h_t = \Co{o_t} \odot \tanh(\Cg{c_t}) \end{aligned}"></div>

@@ -17,6 +17,7 @@
   <h1>Optimizer</h1>
   <p class="topic">mini-batch, optimizer, learning rate</p>
   <p class="lead">2장의 gradient descent를 실제로 빠르고 안정되게 만드는 방법들: data를 조금씩 나눠 쓰기(mini-batch), 속도 쌓기(momentum), 방향마다 걸음 맞추기(RMSprop, Adam), 시간에 따라 걸음 줄이기(schedule), 그리고 이 설정들을 고르는 법.</p>
+  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(5절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: mini-batch, momentum, RMSprop과 Adam, optimizer 경주, learning rate schedule" style="font-family: var(--sans);">
       <defs><marker id="m7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -140,8 +141,9 @@
 </section>
 
 <!-- 5 -->
-<section id="s5">
-  <h2 data-short="Adam + L2, AdamW"><span class="no">5</span>Adam + L2와 AdamW</h2>
+<section id="s5" class="adv">
+  <h2 data-short="Adam + L2, AdamW"><span class="no">5</span>Adam + L2와 AdamW <span class="adv">Advanced</span></h2>
+  <p class="advnote">빨리 읽을 때는 건너뛰어도 된다. 뒤의 기초 절은 이 절 없이 읽힌다.</p>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>5장의 L2(weight decay)를 Adam과 같이 쓰면 그대로 작동하나?</p></div>
   <div class="eq" data-tex="\text{Adam + L2}: g \leftarrow g + \Cr{\lambda w} \;\;(\text{그 뒤 } \sqrt{\hat v}\text{로 나뉜다}), \qquad \text{AdamW}: w \leftarrow w - \eta\Big(\frac{\hat m}{\sqrt{\hat v} + \varepsilon} + \Cg{\lambda w}\Big)"></div>
   <p class="say">쉽게 말하면: Adam + L2는 penalty도 gradient에 섞여 √v로 나뉜다. gradient가 큰 weight는 벌도 작게 받는다. AdamW는 벌을 따로 빼서 모든 weight에 똑같이 준다.</p>

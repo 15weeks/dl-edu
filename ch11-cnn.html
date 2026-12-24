@@ -17,6 +17,7 @@
   <h1>CNN - I</h1>
   <p class="topic">Convolution and pooling</p>
   <p class="lead">Look at a picture as a 2-D grid instead of unrolling it into a line. A small kernel slides over the picture and finds the same pattern (a stroke, an edge) wherever it is, and pooling shrinks the picture. Fewer parameters than the FFN of chapter 8, and higher accuracy.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (4) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: sliding kernel, stride and padding, transpose convolution, pooling, following shapes" style="font-family: var(--sans);">
       <defs><marker id="m11-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -120,8 +121,9 @@
 </section>
 
 <!-- 4 -->
-<section id="s4">
-  <h2 data-short="Transpose convolution"><span class="no">4</span>Transpose convolution</h2>
+<section id="s4" class="adv">
+  <h2 data-short="Transpose convolution"><span class="no">4</span>Transpose convolution <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If convolution shrinks a picture, what layer grows it back? (Chapter 10's decoder grew pictures with Linear layers. This layer grows them while keeping the 2-D layout: the GAN generator of chapter 15, section 3.)</p></div>
   <div class="eq" data-tex="\Co{O} = (\Cb{N} - 1) \cdot \Cr{S} - 2P + \Cv{K}"></div>
   <p class="say">In words: each input cell stamps (its value × the kernel) onto the output like a rubber stamp. Stamps are placed stride cells apart, and where they overlap they add up. The stamps start at cells 0, S, …, (N − 1)S and the last one covers K cells, so the output has (N − 1)S + K cells. P works the opposite way from conv padding: it cuts P cells off each edge of the output (every example in this chapter has P = 0).</p>

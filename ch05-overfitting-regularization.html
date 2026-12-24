@@ -16,7 +16,14 @@
   <p class="kicker">DL-EDU · CHAPTER 5</p>
   <h1>Overfitting</h1>
   <p class="topic">Overfitting, cross-validation and regularization</p>
-  <p class="lead">A model that does well on its training data but badly on new data. We see why, then learn in pictures how to measure it by splitting the data (cross-validation) and how to prevent it (regularization: λ, dropout, L1 and L2).</p>
+  <p class="lead">A model that does well on its training data but badly on new data.</p>
+  <ol class="plain leadlist">
+    <li><b>See</b>: what overfitting is and why it happens (section 1)</li>
+    <li><b>Measure</b>: split the data into train, dev and test, or let k folds take turns as validation (sections 2–4)</li>
+    <li><b>Prevent</b>: regularization = λ penalty, dropout, L1 and L2 (sections 5–8)</li>
+    <li><b>Try</b>: check all three in code in Colab (section 9)</li>
+  </ol>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (8) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: overfitting, splitting the data, k-fold, regularization, dropout, L1 and L2" style="font-family: var(--sans);">
       <defs><marker id="m5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -27,7 +34,8 @@
       <a href="#s5"><g transform="translate(472,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><path d="M26 80C34 40 42 100 52 60S66 96 76 54S92 92 110 58" fill="none" stroke="var(--fa)" stroke-width="1.4" opacity="0.6"/><path d="M26 82C50 50 80 50 110 64" fill="none" stroke="var(--ink)" stroke-width="2.2"/><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Regularization</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">calm it with λ · section 5</text></g></a>
       <a href="#s7"><g transform="translate(624,0)"><rect y="36" width="136" height="98" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><g fill="var(--surface)" stroke="var(--ink)"><circle cx="30" cy="62" r="5"/><circle cx="30" cy="82" r="5"/><circle cx="62" cy="52" r="5"/><circle cx="62" cy="70" r="5"/><circle cx="62" cy="88" r="5"/><circle cx="100" cy="70" r="5"/></g><g stroke="var(--muted)" stroke-width="2"><path d="M57 65L67 75M57 75L67 65"/></g><text x="68" y="106" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Dropout</text><text x="68" y="124" font-size="10.5" text-anchor="middle" fill="var(--sig)">switch off at random · 6–7</text></g></a>
       <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M152 85H166" marker-end="url(#m5-arrow)"/><path d="M304 85H318" marker-end="url(#m5-arrow)"/><path d="M456 85H470" marker-end="url(#m5-arrow)"/><path d="M608 85H622" marker-end="url(#m5-arrow)"/></g>
-      <a href="#s8"><rect x="16" y="150" width="744" height="52" rx="8" fill="var(--surface)" stroke="var(--line)"/><path d="M60 162L74 176L60 190L46 176Z" fill="var(--okwash)" stroke="var(--ok)" stroke-width="1.6"/><circle cx="96" cy="176" r="14" fill="var(--sigwash)" stroke="var(--sig)" stroke-width="1.6"/><text x="400" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ L1 (diamond) vs L2 (circle): two shapes of weight penalty</text><text x="400" y="190" font-size="10.5" text-anchor="middle" fill="var(--muted)">L1 makes weights exactly 0 · section 8</text></a>
+      <a href="#s8"><rect x="16" y="150" width="488" height="52" rx="8" fill="var(--surface)" stroke="var(--vio)" stroke-dasharray="5 3"/><path d="M50 162L64 176L50 190L36 176Z" fill="var(--okwash)" stroke="var(--ok)" stroke-width="1.6"/><circle cx="86" cy="176" r="14" fill="var(--sigwash)" stroke="var(--sig)" stroke-width="1.6"/><text x="300" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ L1 (diamond) vs L2 (circle)</text><text x="300" y="190" font-size="10.5" text-anchor="middle" fill="var(--vio)">Advanced · section 8</text></a>
+      <a href="#s9"><rect x="520" y="150" width="240" height="52" rx="8" fill="var(--surface)" stroke="var(--miss)"/><text x="640" y="172" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Colab lab</text><text x="640" y="190" font-size="10.5" text-anchor="middle" fill="var(--miss)">check it in code · section 9</text></a>
     </svg>
   </div>
 </header>
@@ -37,41 +45,78 @@
   <h2 data-short="Overfitting"><span class="no">1</span>Overfitting and generalization</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>If the training error is close to 0, is the model good?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>overfitting</dt><dd>Memorising even the noise in the training data, then getting new data wrong.</dd>
-    <dt>underfitting</dt><dd>A model so simple it cannot even fit the training data.</dd>
-    <dt>generalization</dt><dd>Doing well on data the model has never seen.</dd>
+    <dt>overfitting</dt><dd>Memorising even the noise in the training data, so new data goes wrong.</dd>
+    <dt>underfitting</dt><dd>The model is too simple to fit even the training data.</dd>
+    <dt>generalization</dt><dd>Doing well on data never seen before.</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Training error <span class="mi" data-tex="E_{\mathrm{train}}">E_train</span> = the error on the data the model was trained on.</li>
+    <li>Test error <span class="mi" data-tex="E_{\mathrm{test}}">E_test</span> = the error on data never seen before. What we really want is a model where this one is small.</li>
+    <li>Underfitting: both errors are large (the model is too simple).</li>
+    <li>Overfitting: <span class="mi" data-tex="E_{\mathrm{train}}">E_train</span> is small but <span class="mi" data-tex="E_{\mathrm{test}}">E_test</span> is large (the noise was memorised).</li>
+    <li>Like a student who memorised the answers to the practice problems: every practice problem right, new problems wrong.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Add new points</b>: unseen points (orange) arrive one by one; the vertical line to the curve is that point's error.</li>
+        <li>Degree 14 (right) passes through every training point (blue), but at new points the vertical lines run off the plot.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b1b">Add new points</button>
+      <button type="button" id="b1ball">All 200</button>
+      <button type="button" id="b1breset">Reset</button>
+    </div>
+    <canvas id="cv1b" aria-label="Degree 1, 3 and 14 polynomials measured on points they have never seen"></canvas>
+    <div class="read" id="r1b" aria-live="polite"></div>
+  </div>
   <div class="eq" data-tex="\text{generalization gap} = \Co{E_{\text{test}}} - \Cb{E_{\text{train}}}"></div>
-  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> error on the training data</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> error on unseen data</li><li>error = MSE (chapter 4)</li><li>a large gap = overfitting</li></ul>
-  <p class="say">The 15 points come from the true function <span class="mi" data-tex="y = 0.8\sin(\pi x)">y = 0.8 sin(πx)</span> (x random in −1 to 1) plus noise (standard deviation 0.25). The 200 test points were drawn separately the same way. The dashed line in the figure is the true function.</p>
+  <ul class="legend"><li><b class="c-sig"><span class="mi" data-tex="E_{\mathrm{train}}">E_train</span></b> error on the training data</li><li><b class="c-miss"><span class="mi" data-tex="E_{\mathrm{test}}">E_test</span></b> error on data never seen before</li><li>error = MSE (chapter 4)</li><li>a big difference means overfitting</li></ul>
+  <div class="say"><p class="tag">EXAMPLE DATA</p><ul class="plain">
+    <li>True function: <span class="mi" data-tex="y = 0.8\sin(\pi x)">y = 0.8 sin(πx)</span>, x random in −1..1 (dashed line in the plots).</li>
+    <li>15 training points = true value + noise (standard deviation 0.25).</li>
+    <li>200 test points = drawn the same way, separately.</li>
+  </ul></div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: fitting polynomials to 15 points (200 test points)</p>
+    <p class="h">Example: fitting polynomials to 15 points (200 test points)</p>
     <div class="eq" data-tex="\begin{gathered}\text{degree 1}: \text{train } \Cb{0.086},\ \text{test } \Co{0.196} \\ \text{degree 3}: \text{train } \Cb{0.024},\ \text{test } \Co{0.095} \\ \text{degree 14}: \text{train } \Cb{0.003},\ \text{test } \Co{4.9\times10^{6}}\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Degree 14 has 15 parameters for 15 points and passes almost exactly through them (the training error is not exactly 0 because a tiny <span class="mi" data-tex="\lambda = 10^{-10}">λ = 10⁻¹⁰</span> (section 5) keeps the calculation stable). But it swings wildly between the points, and the test error explodes.</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Degree 14 = 15 parameters. It passes almost exactly through the 15 points (train 0.003).</li>
+      <li>In exchange it swings wildly between them and the test error blows up (4.9×10⁶).</li>
+      <li>Why the training error is not exactly 0: a tiny <span class="mi" data-tex="\lambda = 10^{-10}">λ = 10⁻¹⁰</span> (section 5) keeps the computation stable.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
+      <p class="tag">TRY THIS</p>
       <ol class="try">
-        <li>Degree 0 → 3: overall both errors fall (1 → 2 barely changes).</li>
-        <li>Degree 10 and up: the red curve jumps between the points, and on the right the test error (orange) shoots up.</li>
+        <li>Degree 0 → 3: broadly, both errors fall together (1 → 2 barely changes).</li>
+        <li>Degree 10 or more: the red curve jumps between points, and on the right the test error (orange) shoots up.</li>
       </ol>
     </div>
     <div class="ctl"><label>polynomial degree <input type="range" id="i1d" min="0" max="14" step="1" value="3"><output id="o1d"></output></label></div>
-    <canvas id="cv1" aria-label="A polynomial fitted to 15 points and the training and test error for each degree"></canvas>
+    <canvas id="cv1" aria-label="Polynomial fitted to 15 points, with training and test error for each degree"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Judged by training error alone, more complex always looks better. The error on unseen data traces a U: too simple underfits, too complex overfits.</p>
+  <p class="key"><b>One line to remember.</b> Judged by training error alone, more complex always looks better. The error on unseen data traces a U: too simple is underfitting, too complex is overfitting.</p>
 </section>
 
 <!-- 2 -->
 <section id="s2">
   <h2 data-short="Train, dev, test"><span class="no">2</span>Splitting into train, dev and test</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Where does "unseen data" come from? What do we use to choose settings?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Where do we get "data never seen before"? What do we use to choose settings?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>dev</dt><dd><b>development set</b>, also called the validation set. Used to choose settings.</dd>
-    <dt>setting</dt><dd>A value people fix before training (learning rate, number of layers, polynomial degree).</dd>
+    <dt>setting</dt><dd>A value a person fixes before training (learning rate, number of layers, polynomial degree).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Shuffle the data first. If the data are sorted by class or by time, cutting without shuffling piles one kind into the test set.</li>
+    <li><b>train</b>: learns the weights.</li>
+    <li><b>dev</b>: chooses the settings (learning rate, number of layers, degree).</li>
+    <li><b>test</b>: measured once, at the very end, after every choice is made. This is the score on "data never seen before".</li>
+  </ol></div>
   <div class="stage">
     <div class="ctl">
       <label>train <input type="range" id="i2tr" min="50" max="90" step="5" value="70"><output id="o2tr"></output></label>
@@ -81,41 +126,105 @@
     <canvas id="cv2" aria-label="100 samples split into train, dev and test"></canvas>
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Learn on train, choose on dev, and look at test only once, at the end. Shuffle before splitting: if the data are stored in class or time order, an unshuffled cut puts only one kind into test.</p>
+  <div class="say"><p class="tag">WHY LOOK AT TEST ONLY ONCE</p><ul class="plain">
+    <li>Scores contain luck: measured on 50 test questions, a model whose true skill is 70% can score 62% or 78%.</li>
+    <li>Pick the winner among many models by test score, and you pick the luckiest one.</li>
+    <li>Its test score is then higher than its skill. Choose with dev, and measure test once, after choosing.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>20 bars = 20 models scored on the same 50 test questions. All 20 have <b>the same true skill, 70%</b> (dashed line).</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li><b>Pick the winner</b>: the tallest bar (orange) is chosen. Then <b>Re-measure on new data</b>: on 1000 new questions it drops back near 70%.</li>
+        <li>Press <b>Another test set</b> several times: the winner scores about 80% almost every time.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b2b">Pick the winner</button>
+      <button type="button" id="b2bnew">Another test set</button>
+    </div>
+    <canvas id="cv2b" aria-label="Scores of 20 equally skilled models on 50 test questions, and the winner re-measured on new data"></canvas>
+    <div class="read" id="r2b" aria-live="polite"></div>
+  </div>
+  <div class="calc">
+    <p class="h">Example: 20 models with skill 70%, 50 test questions</p>
+    <div class="eq" data-tex="\begin{gathered}\text{score of one model}: 70\% \pm 6.5\%\ (\text{standard deviation}) \\ \text{score of the best of 20}: \text{mean } \Co{82\%},\ \ \text{probability of } 80\%\text{ or more } 81\%\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>6.5% = <span class="mi" data-tex="\sqrt{0.7 \times 0.3 / 50}">√(0.7 × 0.3 / 50)</span>: how much a score on 50 questions wobbles.</li>
+      <li>The winner's 82%, picked with test, is inflated by 12 points above its 70% skill.</li>
+    </ul></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> Learn with train, choose with dev, look at test once at the end. Choosing with test inflates the test score.</p>
 </section>
 
 <!-- 3 -->
 <section id="s3">
   <h2 data-short="k-fold cross-validation"><span class="no">3</span>k-fold cross-validation</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if the data are too few to set aside a big dev set? Every point takes a turn at validation.</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if there is too little data to set aside a large dev set? Every point takes a turn at validation.</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>CV</dt><dd><b>cross-validation</b>.</dd>
     <dt>k-fold</dt><dd>Split the data into k folds (groups) and train k times, validating on a different fold each time.</dd>
   </dl></div>
-  <div class="eq" data-tex="E_{\text{CV}} = \frac{1}{\Co{k}} \sum_{f=1}^{\Co{k}} \Cg{E_{\text{val}}^{(f)}}"></div>
-  <ul class="legend"><li><b class="c-miss">k</b> number of folds = number of training runs</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> error on fold f of the model trained without fold f</li></ul>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: choosing the degree for section 1's 15 points with k = 5</p>
-    <div class="eq" data-tex="\begin{gathered}\text{degree 3}: E_{\text{CV}} \approx 0.102 \\ \text{degree 5}: E_{\text{CV}} \approx 0.080 \;(\text{smallest}) \\ \text{degree 8}: E_{\text{CV}} \approx 4.1\times10^{4}\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Refitting the chosen degree 5 on all 15 points gives test error 0.125. That is above the best, degree 4 with 0.093, but without ever looking at the test data it avoided underfitting (degrees 0–2: 0.20–0.39) and the blow-up (degree 10: 358). With only 15 points the choice wobbles a little with k (k = 3 picks 3).</div>
-  </div>
-  <p class="say">Why degree 8's validation error is far above its test error (0.122): each run trains on only 12 points, and when the validation fold holds an end point, the curve has to be stretched beyond the training points. So at high degree the validation error blows up first, and with so few points the validation curve zigzags.</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Split the training data into k folds.</li>
+    <li>One fold validates; the other k − 1 train.</li>
+    <li>Repeat k times with a different validation fold. Every point validates once.</li>
+    <li>Choose settings by the mean of the k validation errors, <span class="mi" data-tex="E_{\mathrm{CV}}">E_CV</span>.</li>
+    <li>The cost: k training runs.</li>
+  </ol></div>
   <div class="stage">
     <div class="ctl">
       <label>k <input type="range" id="i3k" min="2" max="15" step="1" value="5"><output id="o3k"></output></label>
       <button type="button" id="b3play">Step through</button>
     </div>
-    <canvas id="cv3" aria-label="The k-fold split and the validation error for each degree"></canvas>
+    <canvas id="cv3" aria-label="k-fold split and validation error per degree"></canvas>
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> k-fold = train k times and average the validation error. A way to choose settings without wasting data.</p>
+  <div class="eq" data-tex="E_{\text{CV}} = \frac{1}{\Co{k}} \sum_{f=1}^{\Co{k}} \Cg{E_{\text{val}}^{(f)}}"></div>
+  <ul class="legend"><li><b class="c-miss">k</b> number of folds = number of training runs</li><li><b class="c-ok"><span class="mi" data-tex="E_{\mathrm{val}}^{(f)}">E_val⁽ᶠ⁾</span></b> the error, on fold f, of the model trained without fold f</li></ul>
+  <div class="calc">
+    <p class="h">Example: the 15 points of section 1, choosing the degree with k = 5</p>
+    <div class="eq" data-tex="\begin{gathered}\text{degree 3}: E_{\text{CV}} \approx 0.102 \\ \text{degree 5}: E_{\text{CV}} \approx 0.080 \;(\text{minimum}) \\ \text{degree 8}: E_{\text{CV}} \approx 4.1\times10^{4}\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Training the chosen degree 5 once more on all 15 points gives a test error of 0.125.</li>
+      <li>That is above the best degree, 4 (0.093), but without ever looking at the test data it avoided underfitting (degrees 0–2: 0.20–0.39) and the blow-up (degree 10: 358).</li>
+      <li>With only 15 points the choice wobbles a little with k (k = 3 picks 3).</li>
+    </ul></div>
+  </div>
+  <div class="say"><p class="tag">WHY DEGREE 8'S VALIDATION ERROR IS FAR ABOVE ITS TEST ERROR (0.122)</p><ul class="plain">
+    <li>Each training run uses only 12 points.</li>
+    <li>When an end point lands in the validation fold, the curve must be stretched beyond the training points.</li>
+    <li>So at high degrees the validation error blows up first, and with few points the validation curve is jagged.</li>
+  </ul></div>
+  <p class="key"><b>One line to remember.</b> k-fold = train k times and average the validation errors: a way to choose settings without wasting data.</p>
 </section>
 
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="Splitting in code"><span class="no">4</span>Splitting in code: scikit-learn and DataLoader</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How many lines of code do sections 2–3 take?</p></div>
-  <p class="say">scikit-learn (imported as sklearn) = a Python library of machine-learning tools such as data splitting. batch = the samples used together for one gradient computation (covered properly in chapter 7).</p>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How many lines of code do sections 2–3 take? How is the data handed to training?</p></div>
+  <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
+    <dt>scikit-learn</dt><dd>sklearn in code. A Python library of machine-learning tools such as data splitting.</dd>
+    <dt>batch</dt><dd>The samples used together for one gradient computation (more in chapter 7).</dd>
+    <dt>DataLoader</dt><dd>The PyTorch tool that cuts the data into batches and hands them over one by one.</dd>
+  </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>Splitting: <code>train_test_split</code>, <code>KFold</code> (scikit-learn), <code>random_split</code> (PyTorch).</li>
+    <li>Handing out: <code>DataLoader(train, batch_size=16, shuffle=True)</code>.</li>
+    <li>70 training samples in 16s → 5 batches (16 + 16 + 16 + 16 + 6).</li>
+    <li>With <code>shuffle=True</code> the samples in each batch change every epoch. Dev and test need no shuffling.</li>
+  </ol></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Press <b>Next epoch</b> a few times: the numbered cells (training-sample numbers) move to different batches every epoch. The last batch always holds 6.</li></ol>
+    </div>
+    <div class="ctl"><button type="button" id="b4epoch">Next epoch (reshuffle)</button></div>
+    <canvas id="cv4" aria-label="100 samples split with random_split, and DataLoader handing out the 70 training samples in batches of 16"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
   <div class="row2">
     <div>
       <div class="codebox"><pre><code>import numpy as np
@@ -147,45 +256,81 @@ print(xb.shape, yb.shape)</code></pre></div>
 torch.Size([16, 2]) torch.Size([16])</code></pre></div>
     </div>
   </div>
-  <p class="say">70 training samples, 16 at a time, make 5 batches (16 + 16 + 16 + 16 + 6).</p>
-  <p class="key"><b>One line to remember.</b> Splitting: train_test_split, KFold, random_split. Serving data during training: DataLoader(batch_size, shuffle=True).</p>
+  <p class="key"><b>One line to remember.</b> Splitting: train_test_split, KFold, random_split. Handing data to training: DataLoader(batch_size, shuffle=True).</p>
 </section>
 
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Regularization"><span class="no">5</span>Regularization: penalising complexity</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can we use a complex model and still prevent overfitting?</p></div>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can we keep a complex model and still prevent overfitting?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>regularization</dt><dd>Methods that add a "complexity penalty" to the loss to keep the model calm.</dd>
+    <dt>regularization</dt><dd>Methods that add a "complexity penalty" to the loss to keep the model tame.</dd>
     <dt>λ</dt><dd>lambda. The strength of the penalty.</dd>
-    <dt>ridge</dt><dd>Regularization that penalises the sum of squared weights (coefficients) (= L2, section 8).</dd>
+    <dt>ridge</dt><dd>Regularization that penalises the sum of squared weights (coefficients, for a polynomial) (= L2).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>What training minimises: J = (loss L for fitting the data) + λ × (complexity penalty R).</li>
+    <li>R = sum of squared weights (ridge). Large weights make the curve swing hard.</li>
+    <li>λ = 0: plain training. A large λ pulls the weights hard towards 0.</li>
+    <li>λ too small → overfitting; too large → underfitting. λ too is chosen with dev or k-fold.</li>
+  </ul></div>
   <div class="eq" data-tex="J(\mathbf w) = \underbrace{\Cb{L(\mathbf w)}}_{\text{fit the data}} + \Co{\lambda}\,\underbrace{\Cr{R(\mathbf w)}}_{\text{stay simple}}"></div>
-  <ul class="legend"><li><b class="c-sig">L</b> the original loss</li><li><b class="c-fa">R</b> the penalty (e.g. Σ w²)</li><li><b class="c-miss">λ</b> the balance between them</li><li><b>c</b> the polynomial's coefficients (this model's weights w), measured on Legendre polynomials <span class="mi" data-tex="P_k(x)">P_k(x)</span> instead of <span class="mi" data-tex="x^k">x^k</span> for a stable calculation</li></ul>
+  <ul class="legend"><li><b class="c-sig">L</b> the original loss</li><li><b class="c-fa">R</b> penalty (e.g. Σ w²)</li><li><b class="c-miss">λ</b> the balance between the two</li><li><b>c</b> the polynomial's coefficients (this model's weights w). For numerical stability they multiply Legendre polynomials <span class="mi" data-tex="P_k(x)">P_k(x)</span> instead of <span class="mi" data-tex="x^k">x^k</span></li></ul>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: adding ridge to section 1's degree 14</p>
+    <p class="h">Example: adding ridge to section 1's degree 14</p>
     <div class="eq" data-tex="\begin{gathered}\Co{\lambda} = 10^{-10}\ (\text{almost } 0):\ \text{test } 4.9\times10^{6},\ \max|c| \approx 4315 \\ \Co{\lambda} = 0.1:\ \text{test } 0.106,\ \max|c| \approx 0.64\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> Still degree 14, but with the coefficients held small the test error falls to 0.106, close to degree 3's 0.095. λ itself is chosen like any setting, with dev or k-fold (sections 2–3).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>Same degree 14, but with the coefficients held small (4315 → 0.64) the test error fell to 0.106.</li>
+      <li>That is close to degree 3's 0.095: the complex model stayed, only the overfitting went.</li>
+    </ul></div>
   </div>
   <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>Move λ from the far left to the right: the curve goes wild → calms down → goes flat.</li>
+        <li>Lower plot: as λ grows the coefficient bars shrink and the penalty's share of J (orange) grows.</li>
+      </ol>
+    </div>
     <div class="ctl"><label>λ <input type="range" id="i5l" min="0" max="29" step="1" value="21"><output id="o5l"></output></label></div>
-    <canvas id="cv5" aria-label="A degree-14 polynomial with ridge, and the error for each λ"></canvas>
+    <canvas id="cv5" aria-label="Degree-14 polynomial with ridge, and the errors for each λ"></canvas>
+    <canvas id="cv5b" aria-label="Coefficient sizes for each λ, and the shares of the data term and the penalty term in J"></canvas>
     <div class="read" id="r5" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Regularization = loss + λ × penalty. λ too small overfits; λ too large underfits.</p>
+  <p class="key"><b>One line to remember.</b> Regularization = loss + λ × penalty. λ too small → overfitting; too large → underfitting.</p>
 </section>
 
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="train(), eval()"><span class="no">6</span>train() mode and eval() mode</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Tools like dropout are only for training. How are they switched off for testing?</p></div>
-  <p class="say">Dropout = a tool that sets the outputs of some neurons to 0 at random during training (section 7 covers it).</p>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we switch off a training-only device such as dropout at test time?</p></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>Dropout = a device that sets some neuron outputs to 0 at random during training (section 7 has the details).</li>
+    <li><code>model.train()</code>: dropout on. Even for the same input, the answer differs a little at every forward pass.</li>
+    <li><code>model.eval()</code>: dropout off. The same input always gives the same answer → used for measuring scores.</li>
+    <li>When measuring, also use <code>with torch.no_grad()</code>: no gradients are computed, so it is faster and uses less memory.</li>
+  </ul></div>
+  <div class="stage">
+    <div class="guide">
+      <p class="tag">TRY THIS</p>
+      <ol class="try">
+        <li>In <b>model.train()</b>, press <b>One forward pass</b> several times: the switched-off neurons (grey ×) change every time, and so does ŷ.</li>
+        <li>Switch to <b>model.eval()</b> and press again: every neuron is on and ŷ never changes.</li>
+      </ol>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="g6"><span>mode</span><button type="button" data-v="train" aria-pressed="true">model.train()</button><button type="button" data-v="eval" aria-pressed="false">model.eval()</button></div>
+      <button type="button" id="b6">One forward pass</button>
+    </div>
+    <canvas id="cv6" aria-label="The same input fed through the network in train mode and eval mode, with a record of the outputs"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
   <div class="row2">
     <div class="codebox"><pre><code>import torch
 torch.manual_seed(0)
 drop = torch.nn.Dropout(p=0.5)
 x = torch.ones(8)
-drop.train(); print(drop(x))   # training: each 0 with prob. 0.5, rest ×2
+drop.train(); print(drop(x))   # training: each entry 0 with prob. 0.5, the rest ×2
 drop.eval();  print(drop(x))   # evaluation: unchanged</code></pre></div>
     <div class="codebox"><pre><code>tensor([0., 0., 2., 0., 0., 0., 2., 2.])
 tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
@@ -193,11 +338,11 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
   <div class="tbl"><table>
     <thead><tr><th></th><th>model.train()</th><th>model.eval()</th></tr></thead>
     <tbody>
-      <tr><td>dropout (section 7)</td><td>switch off at random, keep the rest × 1/(1 − p)</td><td>all on, unchanged</td></tr>
-      <tr><td>when</td><td>at the start of each epoch's training part (again after measuring on dev)</td><td>when measuring on dev or test (together with torch.no_grad(), which turns off gradient computation)</td></tr>
+      <tr><td>dropout (section 7)</td><td>random switch-off, survivors × 1/(1 − p)</td><td>all on, unchanged</td></tr>
+      <tr><td>when</td><td>at the start of each epoch's training part (again after measuring on dev)</td><td>when measuring on dev or test (together with torch.no_grad())</td></tr>
     </tbody>
   </table></div>
-  <p class="key"><b>One line to remember.</b> model.train() before each training part, model.eval() before each evaluation. Forget to switch and the test score wobbles. The batch normalization of chapter 6 also behaves differently by mode.</p>
+  <p class="key"><b>One line to remember.</b> model.train() before every training run, model.eval() before every evaluation. Forget to switch and the test score wobbles. <span class="advref">Batch normalization (a device that rescales layer outputs batch by batch, chapter 6, section 6) also behaves differently by mode.</span></p>
 </section>
 
 <!-- 7 -->
@@ -205,106 +350,164 @@ tensor([1., 1., 1., 1., 1., 1., 1., 1.])</code></pre></div>
   <h2 data-short="Dropout"><span class="no">7</span>Dropout</h2>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Why does switching off random neurons during training reduce overfitting?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
-    <dt>p</dt><dd>The probability of switching a neuron off (dropout rate).</dd>
-    <dt>m</dt><dd>The mask: 1 = on, 0 = off.</dd>
-    <dt><span class="mi" data-tex="h_i,\ \tilde h_i">hᵢ, h̃ᵢ</span></dt><dd>The output of neuron i (the h of chapter 3), and that output after dropout.</dd>
+    <dt>p</dt><dd>The probability of switching off (dropout rate).</dd>
+    <dt>m</dt><dd>mask. 1 = on, 0 = off.</dd>
+    <dt><span class="mi" data-tex="h_i,\ \tilde h_i">hᵢ, h̃ᵢ</span></dt><dd>The output of neuron i (the h of chapter 3), and the output after dropout.</dd>
   </dl></div>
-  <div class="eq" data-tex="\tilde h_i = \frac{\Cg{m_i}\, h_i}{1 - \Co{p}}, \qquad \Cg{m_i} = \begin{cases}0 & \text{with probability } \Co{p}\\ 1 & \text{with probability } 1 - \Co{p}\end{cases}"></div>
-  <p class="say">In words: every step trains a network with a different set of neurons missing. No neuron can be relied on alone, so the work gets shared. Multiplying by 1/(1 − p) keeps the average size the same: with p = 0.5 and h = 1, h̃ is 0 with probability 0.5 and 2 with probability 0.5. One pass may zero 5 of 8, as in section 6, but the average is 0.5 × 0 + 0.5 × 2 = 1 = h. That is why nothing is multiplied in eval().</p>
+  <div class="say"><p class="tag">KEY POINTS</p><ol class="plain">
+    <li>At every training step each hidden neuron is switched off with probability p. Different neurons go off each time.</li>
+    <li>No single neuron can be relied on, so several neurons share the work → memorising gets harder.</li>
+    <li>The surviving outputs are multiplied by 1/(1 − p), so the average size stays the same.</li>
+    <li>In eval() nothing is switched off or multiplied.</li>
+  </ol></div>
+  <div class="eq" data-tex="\tilde h_i = \frac{\Cg{m_i}\, h_i}{1 - \Co{p}}, \qquad \Cg{m_i} = \begin{cases}0 & \text{probability } \Co{p}\\ 1 & \text{probability } 1 - \Co{p}\end{cases}"></div>
+  <div class="calc">
+    <p class="h">Example: p = 0.5, h = 1</p>
+    <div class="eq" data-tex="\tilde h = \begin{cases}0 & \text{probability } 0.5\\ 1/(1-0.5) = 2 & \text{probability } 0.5\end{cases} \qquad \text{mean} = 0.5 \times 0 + 0.5 \times 2 = 1 = h"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>On a single pass 5 of 8 can be 0, as in the section 6 code.</li>
+      <li>The mean is still h. That is why eval() multiplies by nothing.</li>
+    </ul></div>
+  </div>
   <div class="stage">
     <div class="ctl">
       <label>p <input type="range" id="i7p" min="0.1" max="0.8" step="0.1" value="0.5"><output id="o7p"></output></label>
-      <button type="button" id="b7a">Show a few training steps</button>
+      <button type="button" id="b7a">Watch a few training steps</button>
     </div>
     <canvas id="cv7a" aria-label="Neurons switched off at random at each training step"></canvas>
+    <div class="read" id="r7a" aria-live="polite"></div>
   </div>
   <div class="calc">
-    <p class="h">WORKED EXAMPLE: two-class classification (two half-moons), 60 noisy training points, a 2-24-24-1 network, 500 epochs</p>
+    <p class="h">Example: two-class problem (two half-moons), 60 noisy training points, 2-24-24-1 network, 500 epochs</p>
     <div class="eq" data-tex="\begin{gathered}\text{no dropout}: \text{train } 98\%,\ \text{test } 79\% \\ \text{dropout } 0.5: \text{train } 87\%,\ \text{test } 81\%\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> % = the share classified correctly (accuracy, measured in eval() mode). Dropout makes memorising harder. As a result the training score drops and the test score rises a little. The train–test gap shrinks from 19 to 6 points (mean of 3 seeds; the figure below uses one seed, so its numbers differ a little).</div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>% = fraction correct (accuracy, measured in eval() mode), mean of 3 seeds. The figure below uses one seed, so its numbers differ slightly.</li>
+      <li>With dropout the training score falls (98 → 87%) and the test score rises a little (79 → 81%).</li>
+      <li>The train-test gap shrinks from 19 to 6 points.</li>
+    </ul></div>
   </div>
   <div class="stage">
     <div class="guide">
-      <p class="tag">THINGS TO TRY</p>
-      <ol class="try"><li><b>Train both</b>: on the left the boundary bends towards individual training points to get all of them right. On the right a few training points are missed, and the test score is higher. Dark points = training data, faint points = test data.</li></ol>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li><b>Train both</b>: on the left the boundary bends in towards the training points to get them 100% right. On the right a few training points are missed, but the test score is higher. Dark dots = training data, light dots = test data.</li></ol>
     </div>
     <div class="ctl">
       <button type="button" id="b7run">Train both</button>
       <button type="button" id="b7reset">Reset</button>
     </div>
-    <canvas id="cv7b" aria-label="Two boundaries, trained without and with dropout"></canvas>
+    <canvas id="cv7b" aria-label="Boundaries trained without and with dropout"></canvas>
     <div class="read" id="r7" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> Dropout = switch neurons off with probability p during training only. The training score drops a little and the train–test gap shrinks.</p>
+  <p class="key"><b>One line to remember.</b> Dropout = switch neurons off with probability p, only during training. The training score falls a little and the train-test gap shrinks.</p>
 </section>
 
 <!-- 8 -->
-<section id="s8">
-  <h2 data-short="L1, L2"><span class="no">8</span>L1 and L2 weight regularization</h2>
-  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What changes if the weight penalty uses |w| instead of w²?</p></div>
+<section id="s8" class="adv">
+  <h2 data-short="L1, L2"><span class="no">8</span>L1 and L2 weight regularization <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What changes if the weight penalty is |w| instead of w²?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>L1, lasso</dt><dd>Penalises |w₁| + |w₂| + …. Points with the same penalty form a diamond.</dd>
-    <dt>L2, ridge</dt><dd>Penalises w₁² + w₂² + …. Points with the same penalty form a circle. The weight_decay setting of the chapter-7 optimizer is this L2 penalty.</dd>
+    <dt>L2, ridge</dt><dd>Penalises w₁² + w₂² + …. Points with the same penalty form a circle. The weight_decay setting of chapter 7's optimizers is this L2 penalty.</dd>
+    <dt>feature</dt><dd>One input value given to the model (e.g. petal length in chapter 4's iris data).</dd>
   </dl></div>
+  <div class="say"><p class="tag">KEY POINTS</p><ul class="plain">
+    <li>L2's pull = λ·w: the smaller w gets, the weaker the pull → it stops near 0 and never reaches exactly 0.</li>
+    <li>L1's pull = λ·sign(w) (+λ if w &gt; 0, −λ if w &lt; 0): the same pull however small w is → it pushes all the way to exactly 0.</li>
+    <li>So L1 sets less important weights to 0, and those inputs (features) go unused → "choosing which features to use".</li>
+  </ul></div>
   <div class="eq" data-tex="J_{\text{L1}} = L + \Co{\lambda}\,(|w_1| + |w_2|), \qquad J_{\text{L2}} = L + \tfrac{\Co{\lambda}}{2}\,(w_1^2 + w_2^2)"></div>
-  <ul class="legend"><li>gradient of the L1 penalty part = λ·sign(w) (sign(w) = +1 if w &gt; 0, −1 if w &lt; 0): the same push however small w is, all the way to 0</li><li>gradient of the L2 penalty part = λ·w: the push weakens as w shrinks, so it stops near 0. The ½ is there to make this gradient a clean λw (a factor 2 from section 5's λ)</li></ul>
-  <div class="calc">
-    <p class="h">WORKED EXAMPLE: the answer without a penalty is w* = (2, 0.6); λ = 0.5</p>
-    <div class="eq" data-tex="L = \tfrac12\big[(w_1-2)^2 + 0.8\,(w_1-2)(w_2-0.6) + 0.5\,(w_2-0.6)^2\big]"></div>
-    <div class="eq" data-tex="\begin{gathered}\text{L2: set the gradient of } J_{\text{L2}} \text{ to } 0 \\ 1.5\,w_1 + 0.4\,w_2 = 2.24,\quad 0.4\,w_1 + 1.0\,w_2 = 1.1 \\ \Rightarrow\; \mathbf w \approx (1.343,\ 0.563)\end{gathered}"></div>
-    <div class="eq" data-tex="\begin{gathered}\text{L1: with } w_2 = 0 \\ \tfrac{\partial J_{\text{L1}}}{\partial w_1} = (w_1-2) + 0.4\,(0-0.6) + \Co{\lambda} = 0 \\ \Rightarrow\; w_1 = 2.24 - 0.5 = 1.74,\quad \mathbf w = (1.74,\ \mathbf 0)\end{gathered}"></div>
-    <div class="eq" data-tex="\begin{gathered}\text{at } w_2 = 0,\ L \text{ pushes } w_2 \text{ away from 0 with} \\ -\tfrac{\partial L}{\partial w_2} = 0.204 + 0.4\,\Co{\lambda} \\ w_2 \text{ stays at 0 when the L1 push } \Co{\lambda} \text{ is at least this} \\ \Co{\lambda} \ge 0.204 + 0.4\,\Co{\lambda} \;\Rightarrow\; \Co{\lambda} \ge 0.34\end{gathered}"></div>
-    <div class="mean"><b>→ Meaning.</b> L1 sets the less important w₂ to exactly 0 (from λ ≥ 0.34). Less important = a weight whose removal raises L only a little: w₂ = 0 raises L by about 0.06, w₁ = 0 by 1.36. That is why L1 is used to "pick the features to keep". A feature = one input value of the model (e.g. petal length in chapter 4's iris data). If the weight on an input is 0, that input is not used.</div>
-  </div>
+  <ul class="legend"><li>The ½ makes L2's pull (gradient) a clean λw (a factor of 2 from section 5's λ)</li></ul>
   <div class="stage">
     <div class="guide">
-      <p class="tag">HOW TO READ THE FIGURE</p>
-      <ul><li>Blue contours = the original loss L (lowest at w* in the middle). Green = all points with the same penalty as the current solution (circle, diamond). Orange dashes = the path the solution takes as λ grows from 0.</li></ul>
-      <p class="tag">THINGS TO TRY</p>
-      <ol class="try"><li>Raise λ slowly: L1's solution sticks to a corner of the diamond (on the horizontal axis), so w₂ = 0. L2 shrinks both a little at a time along its circle.</li></ol>
+      <p class="tag">HOW TO READ IT</p>
+      <ul><li>Blue contours = the original loss L (lowest at w* in the middle). Green = points with the same penalty as the current solution (circle, diamond). Orange dashes = the path of the solution as λ grows from 0.</li></ul>
+      <p class="tag">TRY THIS</p>
+      <ol class="try"><li>Raise λ slowly: the L1 solution sticks to a corner of the diamond (on the horizontal axis), so w₂ = 0. With L2 both shrink a little along the circle.</li></ol>
     </div>
     <div class="ctl"><label>λ <input type="range" id="i8l" min="0" max="1.5" step="0.01" value="0.5"><output id="o8l"></output></label></div>
-    <canvas id="cv8" aria-label="L2's circle and L1's diamond with the loss contours and the solution paths"></canvas>
+    <canvas id="cv8" aria-label="The L2 circle and the L1 diamond, the loss contours and the solution paths"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="key"><b>One line to remember.</b> L2 shrinks every weight towards 0 but never exactly to 0; L1 sets some weights exactly to 0.</p>
+  <div class="calc">
+    <p class="h">Example: unpenalised answer w* = (2, 0.6), λ = 0.5</p>
+    <div class="eq" data-tex="L = \tfrac12\big[(w_1-2)^2 + 0.8\,(w_1-2)(w_2-0.6) + 0.5\,(w_2-0.6)^2\big]"></div>
+    <div class="eq" data-tex="\begin{gathered}\text{L2: set the gradient of } J_{\text{L2}} \text{ to } 0 \\ 1.5\,w_1 + 0.4\,w_2 = 2.24,\quad 0.4\,w_1 + 1.0\,w_2 = 1.1 \\ \Rightarrow\; \mathbf w \approx (1.343,\ 0.563)\end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered}\text{L1: put } w_2 = 0 \\ \tfrac{\partial J_{\text{L1}}}{\partial w_1} = (w_1-2) + 0.4\,(0-0.6) + \Co{\lambda} = 0 \\ \Rightarrow\; w_1 = 2.24 - 0.5 = 1.74,\quad \mathbf w = (1.74,\ \mathbf 0)\end{gathered}"></div>
+    <div class="eq" data-tex="\begin{gathered}\text{at } w_2 = 0\text{, the push of L moving } w_2 \text{ off } 0 \\ -\tfrac{\partial L}{\partial w_2} = 0.204 + 0.4\,\Co{\lambda} \\ \text{if L1's pull } \Co{\lambda} \text{ is at least this, } w_2 \text{ stays at } 0 \\ \Co{\lambda} \ge 0.204 + 0.4\,\Co{\lambda} \;\Rightarrow\; \Co{\lambda} \ge 0.34\end{gathered}"></div>
+    <div class="mean"><b>→ Meaning.</b><ul class="plain">
+      <li>L1 sets the less important w₂ to exactly 0 (from λ ≥ 0.34). L2 only shrinks both (1.343, 0.563).</li>
+      <li>Less important = a weight whose removal raises L only a little: w₂ = 0 raises L by about 0.06, w₁ = 0 by 1.36.</li>
+    </ul></div>
+  </div>
+  <p class="key"><b>One line to remember.</b> L2 shrinks every weight towards 0 without making any exactly 0; L1 makes some weights exactly 0.</p>
 </section>
 
 <!-- 9 -->
 <section id="s9">
-  <h2 data-short="Summary, dictionary"><span class="no">9</span>Summary and dictionary</h2>
+  <h2 data-short="Colab lab"><span class="no">9</span>Colab lab: make overfitting, then reduce it</h2>
+  <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How can we check the three ideas of sections 1, 5 and 7 ourselves in a few lines of code?</p></div>
+  <div class="say"><p class="tag">WHAT THE NOTEBOOK DOES (UNDER A MINUTE ON A CPU)</p><ol class="plain">
+    <li>Fit polynomials of degree 1, 3 and 14 to 15 points → compare training and test MSE (overfitting).</li>
+    <li>Vary ridge λ for degree 14 → watch the test MSE and the largest coefficient (regularization).</li>
+    <li>Train a small network without and with dropout → compare training and test accuracy and their gap (dropout).</li>
+  </ol></div>
+  <p class="labrow"><a class="colab" href="https://colab.research.google.com/github/15weeks/dl-edu/blob/main/colab/ch05-lab.ipynb" target="_blank" rel="noopener">▶ Open in Colab</a> <a class="nbdl" href="colab/ch05-lab.ipynb" download>Download the notebook (.ipynb)</a></p>
+  <div class="labcode">
+    <div class="codebox"><pre><code>for d in [1, 3, 14]:
+    c = L.legfit(x_tr, y_tr, d)         # fit a degree-d polynomial
+    print(f"degree {d:2d}: train MSE {mse(c, x_tr, y_tr):.3f}"
+          f"   test MSE {mse(c, x_te, y_te):.3g}")</code></pre></div>
+    <div class="codebox"><pre><code>degree  1: train MSE 0.113   test MSE 0.271
+degree  3: train MSE 0.030   test MSE 0.0753
+degree 14: train MSE 0.000   test MSE 2.77e+08</code></pre></div>
+  </div>
+  <div class="say"><p class="tag">OTHER NOTEBOOK RESULTS (FROM A REAL RUN)</p><ul class="plain">
+    <li>Ridge: test MSE 2.77×10⁸ at λ = 0, 0.118 at λ = 0.1, 0.343 at λ = 10 (underfitting).</li>
+    <li>Dropout (mean of 3 seeds): p = 0 gives train 98.9%, test 92.3% (gap 6.6 points); p = 0.5 gives train 93.3%, test 89.6% (gap 3.7 points). The gap shrank, but on this data the test accuracy also fell a little: dropout does not always raise the test score.</li>
+    <li>The notebook's points are different random points from this page's figures, so the numbers differ a little. The shapes (the U, the effect of λ, the smaller gap) are the same.</li>
+  </ul></div>
+  <p class="note">Edits made in Colab are saved to your own Google Drive with File → Save a copy in Drive. The original does not change.</p>
+  <p class="key"><b>One line to remember.</b> Overfitting only shows when the test error is measured separately, and λ and dropout shrink the gap.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2 data-short="Summary, dictionary"><span class="no">10</span>Summary and dictionary</h2>
   <div class="tbl"><table>
-    <caption>One line per section</caption>
+    <caption>This chapter in one line each</caption>
     <thead><tr><th>Section</th><th>One line</th><th>Example numbers</th></tr></thead>
     <tbody>
-      <tr><td>1 Overfitting</td><td>the test error traces a U</td><td>degree 3: 0.095, degree 14: 4.9×10⁶</td></tr>
-      <tr><td>2 Splitting</td><td>learn on train, choose on dev, test once</td><td>70 / 15 / 15</td></tr>
-      <tr><td>3 k-fold</td><td>train k times, average the validation error</td><td>k = 5 → degree 5</td></tr>
-      <tr><td>4 Code</td><td>train_test_split, KFold, DataLoader</td><td>70 samples, 16 at a time → 5 batches (16×4 + 6)</td></tr>
+      <tr><td>1 Overfitting</td><td>The test error traces a U</td><td>degree 3: 0.095, degree 14: 4.9×10⁶</td></tr>
+      <tr><td>2 Splitting</td><td>Learn with train, choose with dev, test once</td><td>70 / 15 / 15; winner picked with test 82% (skill 70%)</td></tr>
+      <tr><td>3 k-fold</td><td>Train k times, average the validation errors</td><td>k = 5 → degree 5</td></tr>
+      <tr><td>4 Code</td><td>train_test_split, KFold, DataLoader</td><td>70 in 16s → 5 batches (16×4 + 6)</td></tr>
       <tr><td>5 Regularization</td><td>loss + λ × penalty</td><td>λ = 0.1: test 0.106</td></tr>
-      <tr><td>6 train / eval</td><td>dropout and batch norm behave differently by mode</td><td>[0, 0, 2, …] vs [1, 1, 1, …]</td></tr>
-      <tr><td>7 Dropout</td><td>switch off with probability p, in training only</td><td>gap 19 → 6 points</td></tr>
-      <tr><td>8 L1, L2</td><td>L1 makes zeros, L2 shrinks towards 0</td><td>λ = 0.5: L1 w₂ = 0</td></tr>
+      <tr><td>6 train / eval</td><td>Dropout behaves differently by mode</td><td>[0, 0, 2, …] vs [1, 1, 1, …]</td></tr>
+      <tr><td>7 Dropout</td><td>Switch off with probability p, only in training</td><td>gap 19 → 6 points</td></tr>
+      <tr><td>8 L1, L2</td><td>L1 makes zeros, L2 shrinks towards zero</td><td>λ = 0.5: L1 w₂ = 0</td></tr>
+      <tr><td>9 Colab</td><td>All three in code</td><td>degree-14 test MSE 2.77×10⁸ → λ 0.1: 0.118</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The next chapter (chapter 6, Activation & Loss) sets out how to choose activations, losses and normalization. The numbers were checked with Python (the dropout numbers come from the same training as this page's figure, mean of 3 seeds).</p>
-  <h3 id="s9b" data-short="Dictionary">Dictionary of terms</h3>
+  <p class="note">The next chapter (chapter 6, Activation &amp; Loss) sets out how to choose activations, losses and normalization. The numbers were recomputed in Python (the dropout numbers come from the same training as this page's figure, mean of 3 seeds).</p>
+  <h3 id="s10b" data-short="Dictionary">Dictionary of terms</h3>
   <div class="tbl"><table>
     <thead><tr><th>Term</th><th>Full name</th><th>Plain meaning</th><th class="num">Section</th></tr></thead>
     <tbody>
-      <tr><td><b>CV</b></td><td>cross-validation</td><td>Splitting so that validation takes turns.</td><td class="num">3</td></tr>
-      <tr><td><b>DataLoader</b></td><td>–</td><td>The PyTorch tool that serves data in batches.</td><td class="num">4</td></tr>
-      <tr><td><b>dev</b></td><td>development (validation) set</td><td>The data used to choose settings.</td><td class="num">2</td></tr>
+      <tr><td><b>CV</b></td><td>cross-validation</td><td>Splitting so that groups take turns at validation.</td><td class="num">3</td></tr>
+      <tr><td><b>DataLoader</b></td><td>–</td><td>PyTorch tool that hands out data in batches.</td><td class="num">4</td></tr>
+      <tr><td><b>dev</b></td><td>development (validation) set</td><td>Data used to choose settings.</td><td class="num">2</td></tr>
       <tr><td><b>dropout</b></td><td>–</td><td>Switch neurons off at random during training.</td><td class="num">6, 7</td></tr>
       <tr><td><b>k-fold</b></td><td>–</td><td>Split the data into k folds and train k times.</td><td class="num">3</td></tr>
       <tr><td><b>L1, lasso</b></td><td>least absolute shrinkage and selection operator</td><td>Penalises |w|; drives weights to 0.</td><td class="num">8</td></tr>
-      <tr><td><b>L2, ridge</b></td><td>–</td><td>Penalises w²; shrinks towards 0 but never to 0. In PyTorch: the weight_decay setting.</td><td class="num">5, 8</td></tr>
-      <tr><td><b>λ</b></td><td>lambda</td><td>The strength of the penalty.</td><td class="num">5, 8</td></tr>
-      <tr><td><b>overfitting</b></td><td>–</td><td>Memorising the training data and getting new data wrong.</td><td class="num">1</td></tr>
+      <tr><td><b>L2, ridge</b></td><td>–</td><td>Penalises w²; shrinks towards 0 but never to 0. In PyTorch, the weight_decay setting.</td><td class="num">5, 8</td></tr>
+      <tr><td><b>λ</b></td><td>lambda</td><td>Strength of the penalty.</td><td class="num">5, 8</td></tr>
+      <tr><td><b>overfitting</b></td><td>–</td><td>Memorises the training data and fails on new data.</td><td class="num">1</td></tr>
       <tr><td><b>underfitting</b></td><td>–</td><td>Too simple to fit even the training data.</td><td class="num">1</td></tr>
     </tbody>
   </table></div>
 </section>
+
 </main>
 </div>
 <script src="assets/katex/katex.min.js"></script>

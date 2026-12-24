@@ -18,7 +18,7 @@ const DLEDU_STAGES = [
    절과 그림은 [한글, 영어] 짝 / sections and figures are [Korean, English] pairs */
 const DLEDU_PLAN = [
   {
-    n: 1, file: "ch01-intro", ready: true,
+    n: 1, file: "ch01-intro", ready: true, adv: [11],
     name: { ko: "기초", en: "Foundations" },
     topic: { ko: "수학·통계·코드", en: "Math, statistics and code" },
     goal: { ko: "Deep learning이 쓰는 도구(vector, matrix, softmax, cross-entropy, 평균·variance, t-test, NumPy·PyTorch)를 손으로 계산하고 그림으로 움직여 본다.", en: "Compute by hand, and move in pictures, the tools deep learning uses: vectors, matrices, softmax, cross-entropy, mean and variance, the t-test, NumPy and PyTorch." },
@@ -130,7 +130,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 5, file: "ch05-overfitting-regularization", ready: true,
+    n: 5, file: "ch05-overfitting-regularization", ready: true, adv: [8],
     name: { ko: "Overfitting", en: "Overfitting" },
     topic: { ko: "overfitting, cross-validation, regularization", en: "Overfitting, cross-validation and regularization" },
     goal: { ko: "train 성적과 test 성적이 왜 갈라지는지 보고, data를 나누는 법(cross-validation)과 막는 법(dropout, L1/L2)을 익힌다.", en: "See why training and test scores drift apart, then learn how to split data (cross-validation) and how to prevent it (dropout, L1/L2)." },
@@ -142,20 +142,26 @@ const DLEDU_PLAN = [
       ["regularization의 개념", "Regularization: the idea"],
       ["train()과 eval() mode", "train() and eval() modes"],
       ["dropout", "Dropout"],
-      ["L1, L2 weight regularization", "L1 and L2 weight regularization"]
+      ["L1, L2 weight regularization", "L1 and L2 weight regularization"],
+      ["Colab 실습: overfitting을 만들고 줄이기", "Colab lab: make overfitting, then reduce it"]
     ],
     figures: [
+      ["처음 보는 점을 하나씩 넣으며 degree 1·3·14의 시험 오차 보기", "Drop unseen points one by one and watch the test error of degree 1, 3 and 14"],
       ["다항식 degree slider: 맞춘 곡선과 학습·시험 오차의 U자", "Polynomial degree slider: fitted curve and the U-shaped train/test errors"],
       ["data 100개를 train·dev·test로 나누는 그림", "100 samples split into train, dev and test"],
+      ["실력이 같은 model 20개 중 test 1등을 고르면 점수가 부풀려진다", "Picking the test winner among 20 equally skilled models inflates its score"],
       ["k-fold 나누기 animation과 degree마다 검증 오차", "k-fold split animation and the validation error per degree"],
+      ["random_split과 DataLoader: epoch마다 다시 섞이는 batch", "random_split and DataLoader: batches reshuffled every epoch"],
       ["ridge λ slider: degree 14 곡선이 얌전해진다", "Ridge λ slider: the degree-14 curve calms down"],
+      ["같은 λ에서 coefficient 막대와 J 안의 data 항 · penalty 항 몫", "At the same λ: coefficient bars and the shares of the data and penalty terms in J"],
+      ["train() / eval() 스위치: 같은 입력의 출력 기록", "train() / eval() switch: output record for the same input"],
       ["dropout: 학습 step마다 꺼지는 neuron, dropout 있고 없이 나란히 학습", "Dropout: neurons switched off each step; training with and without dropout side by side"],
       ["L1 마름모 vs L2 원: 등고선과 해의 경로", "L1 diamond vs L2 circle: contours and solution paths"]
     ],
     udemy: ""
   },
   {
-    n: 6, file: "ch06-activation-loss-normalization", ready: true,
+    n: 6, file: "ch06-activation-loss-normalization", ready: true, adv: [6],
     name: { ko: "Activation·Loss", en: "Activation & Loss" },
     topic: { ko: "activation function, loss function, normalization", en: "Activation functions, loss functions and normalization" },
     goal: { ko: "Layer 사이의 nonlinearity(activation), 틀린 정도를 재는 방법(loss), 숫자 크기를 맞추는 방법(normalization)을 고르는 기준을 세운다.", en: "Learn how to choose the nonlinearity between layers (activation), the measure of error (loss), and how to put numbers on a common scale (normalization)." },
@@ -179,7 +185,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 7, file: "ch07-optimizers", ready: true,
+    n: 7, file: "ch07-optimizers", ready: true, adv: [5],
     name: { ko: "Optimizer", en: "Optimizer" },
     topic: { ko: "mini-batch, optimizer, learning rate", en: "Mini-batches, optimizers and learning rate" },
     goal: { ko: "gradient descent를 실제로 빠르고 안정되게 만드는 방법: mini-batch, momentum, Adam, learning rate schedule.", en: "What makes gradient descent fast and stable in practice: mini-batches, momentum, Adam, learning-rate schedules." },
@@ -204,7 +210,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 8, file: "ch08-ffn-data-gpu", ready: true,
+    n: 8, file: "ch08-ffn-data-gpu", ready: true, adv: [5],
     name: { ko: "FFN", en: "FFN" },
     topic: { ko: "MNIST, data 다루기, GPU", en: "MNIST, handling data, GPUs" },
     goal: { ko: "손글씨 숫자 분류로 FFN 하나를 끝까지 만들고, data를 다루는 실전 문제(불균형, augmentation, 저장, GPU)를 푼다.", en: "Build one FFN end to end on handwritten digits, then handle real data problems: imbalance, augmentation, saving, GPUs." },
@@ -231,7 +237,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 9, file: "ch09-metrics-weights", ready: true,
+    n: 9, file: "ch09-metrics-weights", ready: true, adv: [7],
     name: { ko: "Metrics·Init", en: "Metrics & Init" },
     topic: { ko: "성능 측정과 weight 초기화", en: "Measuring performance and weight initialization" },
     goal: { ko: "Accuracy 하나로는 안 보이는 것(precision, recall, F1)을 재고, 처음 weight를 어떻게 정해야 학습이 잘 되는지 본다.", en: "Measure what accuracy alone hides (precision, recall, F1), and see how the starting weights decide whether training works." },
@@ -259,7 +265,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 10, file: "ch10-autoencoders", ready: true,
+    n: 10, file: "ch10-autoencoders", ready: true, adv: [6],
     name: { ko: "Autoencoder", en: "Autoencoder" },
     topic: { ko: "autoencoder와 latent 공간", en: "Autoencoders and latent space" },
     goal: { ko: "압축했다가 다시 푸는 network로 denoising, 가려진 부분 복원, latent 공간을 이해한다. 15장 diffusion으로 가는 다리.", en: "Use networks that compress and rebuild to remove noise, restore occlusions and understand latent space. A bridge to diffusion in chapter 15." },
@@ -284,7 +290,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 11, file: "ch11-cnn", ready: true,
+    n: 11, file: "ch11-cnn", ready: true, adv: [4],
     name: { ko: "CNN - I", en: "CNN - I" },
     topic: { ko: "convolution과 pooling", en: "Convolution and pooling" },
     goal: { ko: "kernel이 사진 위를 미끄러지며 feature를 찾는 방법과 CNN의 shape 계산을 손으로 따라간다.", en: "Follow by hand how a kernel slides over an image to find features, and how shapes flow through a CNN." },
@@ -313,7 +319,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 12, file: "ch12-transfer-style", ready: true,
+    n: 12, file: "ch12-transfer-style", ready: true, adv: [5, 6, 7],
     name: { ko: "CNN - II", en: "CNN - II" },
     topic: { ko: "transfer learning과 style transfer", en: "Transfer learning and style transfer" },
     goal: { ko: "이미 학습된 network를 빌려 쓰는 방법과, feature의 통계(Gram matrix)로 그림 style을 옮기는 방법을 본다.", en: "Borrow networks that are already trained, and move a picture's style using feature statistics (the Gram matrix)." },
@@ -337,7 +343,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 13, file: "ch13-rnn", ready: true,
+    n: 13, file: "ch13-rnn", ready: true, adv: [6],
     name: { ko: "RNN", en: "RNN" },
     topic: { ko: "sequence, GRU, LSTM", en: "Sequences, GRU, LSTM" },
     goal: { ko: "순서가 있는 data를 hidden state로 이어 가며 처리하는 방법(RNN, GRU, LSTM)과 그 한계를 본다. 14장 attention의 출발점.", en: "Process ordered data by carrying a hidden state (RNN, GRU, LSTM) and see its limits. The starting point for attention in chapter 14." },
@@ -363,7 +369,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 14, file: "ch14-transformer", ready: true,
+    n: 14, file: "ch14-transformer", ready: true, adv: [7],
     name: { ko: "Transformer", en: "Transformer" },
     topic: { ko: "attention, ViT, LLM", en: "Attention, ViT, LLMs" },
     goal: { ko: "query, key, value로 '어디를 볼지' 정하는 attention에서 시작해 Transformer block, ViT, LLM까지 shape와 함께 따라간다.", en: "Start from attention, where query, key and value decide where to look, and follow the Transformer block, ViT and LLMs with their shapes." },
@@ -390,7 +396,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 15, file: "ch15-gan-diffusion", ready: true,
+    n: 15, file: "ch15-gan-diffusion", ready: true, adv: [5],
     name: { ko: "GAN·Diffusion", en: "GAN & Diffusion" },
     topic: { ko: "생성 model", en: "Generative models" },
     goal: { ko: "data의 distribution에서 새 sample을 뽑는 두 방법: 경쟁으로 배우는 GAN과, noise를 더했다가 되돌리는 diffusion. 마지막으로 AI 윤리와 앞으로 공부하는 법.", en: "Two ways to draw new samples from a data distribution: GANs, which learn through competition, and diffusion, which adds noise and learns to undo it. Then AI ethics and how to keep learning." },
@@ -419,7 +425,7 @@ const DLEDU_PLAN = [
     udemy: ""
   },
   {
-    n: 16, label: "A", file: "appendix-ml-map", ready: true, appendix: true,
+    n: 16, label: "A", file: "appendix-ml-map", ready: true, adv: [5], appendix: true,
     name: { ko: "ML 지도", en: "ML map" },
     topic: { ko: "Deep learning 밖의 machine learning 키워드", en: "Machine-learning keywords outside deep learning" },
     goal: { ko: "machine learning 전체 지도(classic ML, tree와 ensemble, clustering, 압축과 이상 탐지, reinforcement learning, genetic algorithm)에서 본문에 없는 키워드를 한 줄 뜻, 핵심 식, 숫자 예제, 직접 학습해 보는 그림으로 정리한다.", en: "From the whole machine-learning map (classic ML, trees and ensembles, clustering, compression and anomaly detection, reinforcement learning, genetic algorithms), summarise the keywords the chapters do not cover, each with a one-line meaning, a key formula, a numeric example and a figure that trains live." },

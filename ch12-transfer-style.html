@@ -17,6 +17,7 @@
   <h1>CNN - II</h1>
   <p class="topic">Transfer learning and style transfer</p>
   <p class="lead">Borrowing the body of a network that is already trained and using it on a new problem (transfer learning); the residual connection that made very deep CNNs possible; and style transfer, which moves a picture's style (its pattern) using feature statistics (the Gram matrix).</p>
+  <p class="fast"><b>Fast reading.</b> Sections marked <span class="adv">Advanced</span> (5, 6, 7) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: borrowing a body, famous CNNs and residuals, large pretrained networks, autoencoder pretraining, the Gram matrix" style="font-family: var(--sans);">
       <defs><marker id="m12-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -145,8 +146,9 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
 </section>
 
 <!-- 5 -->
-<section id="s5">
-  <h2 data-short="AE pretraining"><span class="no">5</span>Pretraining with autoencoders</h2>
+<section id="s5" class="adv">
+  <h2 data-short="AE pretraining"><span class="no">5</span>Pretraining with autoencoders <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>What if only 500 pictures have labels but 60,000 have none? (chapter 10, autoencoders; AE for short)</p></div>
   <div class="eq" data-tex="\underbrace{\text{AE: } \hat{x} = \text{dec}(\Cb{\text{enc}}(x))}_{\text{60,000 unlabelled}} \;\longrightarrow\; \underbrace{\text{classifier: } \hat{y} = \text{head}(\Cb{\text{enc}}(x))}_{\text{500 labelled}}"></div>
   <div class="stage"><canvas id="cv5" aria-label="Accuracy after training on 500 FMNIST images: random, AE body, MNIST body"></canvas></div>
@@ -159,8 +161,9 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
 </section>
 
 <!-- 6 -->
-<section id="s6">
-  <h2 data-short="Gram matrix"><span class="no">6</span>Style transfer and the Gram matrix</h2>
+<section id="s6" class="adv">
+  <h2 data-short="Gram matrix"><span class="no">6</span>Style transfer and the Gram matrix <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can a picture's "pattern" (style) be written as numbers, leaving out what is where?</p></div>
   <div class="eq" data-tex="\Cv{G_{ij}} = \sum_{k} \Cb{F_{ik}} \, \Co{F_{jk}} \qquad (k = \text{position})"></div>
   <ul class="legend"><li class="c-vio"><b><span class="mi" data-tex="G_{ij}">G_ij</span></b> how much features i and j are on together at the same positions</li><li class="c-sig"><b><span class="mi" data-tex="F_{ik}">F_ik</span></b> the value of feature map i at position k. Feature map i = channel i of one CNN layer: one feature is a small shape detector (e.g. a red vertical stroke), and its map says how strongly it fires at each position. Unrolled into a row, it is row i of F</li></ul>
@@ -182,8 +185,9 @@ v.classifier[6] = nn.Linear(4096, 10)        # replace only the last Linear (40,
 </section>
 
 <!-- 7 -->
-<section id="s7">
-  <h2 data-short="Style transfer algorithm"><span class="no">7</span>The style transfer algorithm</h2>
+<section id="s7" class="adv">
+  <h2 data-short="Style transfer algorithm"><span class="no">7</span>The style transfer algorithm <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>How do we put one picture's pattern onto another picture's content?</p></div>
   <div class="eq" data-tex="\begin{gathered} L(\Co{x}) = \alpha \, \underbrace{\big\| F^{\text{4\_2}}(\Co{x}) - F^{\text{4\_2}}(\Cb{c}) \big\|^2}_{\text{content}} + \beta \sum_{l} \underbrace{\big\| G^{l}(\Co{x}) - G^{l}(\Cr{s}) \big\|^2}_{\text{style}} \\ \Co{x} \leftarrow \Co{x} - \eta \frac{\partial L}{\partial \Co{x}} \end{gathered}"></div>
   <ul class="legend"><li class="c-sig"><b>c</b> content picture</li><li class="c-fa"><b>s</b> style picture</li><li class="c-miss"><b>x</b> the picture being made (its pixels change)</li><li><b>α, β</b> weights of content and style (here α = 1, β = 10³, 10⁴, 10⁵)</li><li><b><span class="mi" data-tex="F^{\text{4\_2}}">F^4_2</span></b> the feature maps of relu4_2: the ReLU output after the second conv of VGG-16's fourth block</li><li><b><span class="mi" data-tex="G^{l}">G^l</span></b> the Gram matrix of layer l (section 6); l = relu1_1, relu2_1, …, relu5_1 (after the first conv of each block), five layers</li><li><b><span class="mi" data-tex="\|a - b\|^2">‖a − b‖²</span></b> the sum over cells of the squared differences</li><li><b>η</b> learning rate</li></ul>

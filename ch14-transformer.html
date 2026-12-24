@@ -17,6 +17,7 @@
   <h1>Transformer</h1>
   <p class="topic">Attention, ViT, LLMs</p>
   <p class="lead">Instead of passing memory along one step at a time (chapter 13), every position looks at the other positions directly (a text-writing GPT looks only at earlier ones, section 6). Starting from attention, where query, key and value decide "where to look", on to the Transformer block, the ViT that reads pictures as patches, and LLMs that predict the next token. With the real attention and probabilities of GPT-2 small.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (7) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: attention, Q K V, multi-head, position, block, mask, ViT, LLM" style="font-family: var(--sans);">
       <defs><marker id="m14-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -221,8 +222,9 @@
 </section>
 
 <!-- 7 -->
-<section id="s7">
-  <h2 data-short="ViT"><span class="no">7</span>Vision Transformer (ViT): images as patches</h2>
+<section id="s7" class="adv">
+  <h2 data-short="ViT"><span class="no">7</span>Vision Transformer (ViT): images as patches <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can a picture also be cut into tokens like a sentence and fed to a Transformer?</p></div>
   <div class="eq" data-tex="\underbrace{28 \times 28}_{\text{picture}} \;\to\; \underbrace{16 \times 49}_{16 \text{ patches of } 7\times7} \;\xrightarrow{\text{Linear}}\; 16 \times 64 \;\to\; \underbrace{[\text{CLS}; \dots] + \text{pos}}_{17 \times 64} \;\to\; \text{block} \times 2 \;\to\; \text{CLS} \to 10"></div>
   <p class="say">CLS is one learned vector put in front of the 16 patches as a 17th token ([CLS; …] = join it at the front). pos = a learned vector per position (section 4). After the 2 blocks, only the output at the CLS position is turned by a Linear layer into 10 numbers (scores for 0–9).</p>

@@ -17,6 +17,7 @@
   <h1>Metrics &amp; Init</h1>
   <p class="topic">Measuring performance and weight initialization</p>
   <p class="lead">First half: measuring what accuracy alone hides (confusion matrix, precision, recall, F1). In between: timing, why test can beat train (section 4), and reading weight-matrix shapes (section 5). Second half: how to set the starting weights so the signal survives even in deep networks (Xavier, Kaiming). Then three FFN projects.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (7) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: confusion matrix, four metrics, rare positives, initialization, Xavier and Kaiming" style="font-family: var(--sans);">
       <defs><marker id="m9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -175,8 +176,9 @@ for name, p in net.named_parameters():
 </section>
 
 <!-- 7 -->
-<section id="s7">
-  <h2 data-short="Xavier, Kaiming"><span class="no">7</span>Xavier and Kaiming initialization</h2>
+<section id="s7" class="adv">
+  <h2 data-short="Xavier, Kaiming"><span class="no">7</span>Xavier and Kaiming initialization <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can "the right size" be set by a formula?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>Xavier (Glorot)</dt><dd>X. Glorot and Y. Bengio (2010). An initialization suited to tanh and sigmoid.</dd>

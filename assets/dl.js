@@ -27,6 +27,9 @@ function buildSide() {
   const side = document.createElement("nav"); side.id = "side"; side.setAttribute("aria-label", tr("장과 절 목록", "Chapters and sections"));
   let h = `<a class="site" href="${pageFile("index")}">DL-Edu<small>${tr("deep learning을 그림으로 따라가기", "Deep learning, step by step in pictures")}</small></a>`;
   h += `<a class="lang" href="${pageFile(base, LANG === "en" ? "ko" : "en")}" hreflang="${LANG === "en" ? "ko" : "en"}">${tr("English", "한국어")}</a>`;
+  // Advanced 숨기기 (이 page에 Advanced 절이나 상자가 있을 때만) / hide Advanced (only when this page has Advanced sections or boxes)
+  const hasAdv = !!document.querySelector("main section.adv, main .adv-sub");
+  if (hasAdv) h += `<label class="advtoggle"><input type="checkbox" id="advHide"${dleduStore("dledu.hideAdv") === "1" ? " checked" : ""}> ${tr("Advanced 숨기기 (빨리 읽기)", "Hide Advanced (fast reading)")}</label>`;
   h += `<h4>${tr("장 (CHAPTERS)", "CHAPTERS")}</h4><ol>`;
   DLEDU_PLAN.forEach(c => {
     const inner = `<span class="n">${c.label || c.n}</span><span>${c.name[LANG]}</span>`;
@@ -35,11 +38,13 @@ function buildSide() {
       h += `<ul class="secs">`;
       document.querySelectorAll("main section[id] > h2, main h3[id]").forEach(el => {
         const id = el.tagName === "H2" ? el.parentElement.id : el.id;
-        const copy = el.cloneNode(true), no = copy.querySelector(".no");
+        const copy = el.cloneNode(true), no = copy.querySelector(".no"), adv = copy.querySelector(".adv");
         if (no) no.remove();
+        if (adv) adv.remove();
         const short = el.dataset.short || copy.innerHTML.trim();  // 제목 속 수식 span도 그대로 (renderMath가 그린다) / keep math spans in titles (drawn by renderMath)
-        const label = (no ? no.textContent.trim() + " " : "") + short;
-        h += `<li${el.tagName === "H3" ? ' class="sub"' : ""}><a href="#${id}" data-sec="${id}">${label}</a></li>`;
+        const label = (no ? no.textContent.trim() + " " : "") + short + (adv ? `<span class="advm" title="Advanced">A</span>` : "");
+        const cls = [el.tagName === "H3" ? "sub" : "", adv ? "adv" : ""].filter(Boolean).join(" ");
+        h += `<li${cls ? ` class="${cls}"` : ""}><a href="#${id}" data-sec="${id}">${label}</a></li>`;
       });
       h += `</ul>`;
     }
@@ -48,6 +53,12 @@ function buildSide() {
   h += `</ol>` + (DLEDU_LINKS.length ? `<h4>${tr("다른 페이지 (LINKS)", "OTHER PAGES")}</h4><ul class="ext">` + DLEDU_LINKS.map(l => `<li><a href="${l.href}" target="_blank" rel="noopener">${l[LANG]}</a></li>`).join("") + `</ul>` : "");
   side.innerHTML = h;
   document.body.prepend(side);
+  const advBox = side.querySelector("#advHide");
+  if (advBox) {
+    const setAdv = on => { document.documentElement.classList.toggle("hide-adv", on); dleduStore("dledu.hideAdv", on ? "1" : "0"); };
+    setAdv(advBox.checked);
+    advBox.addEventListener("change", () => { setAdv(advBox.checked); if (typeof repaintAll === "function") requestAnimationFrame(repaintAll); });
+  }
   const btn = document.createElement("button"); btn.id = "sideToggle"; btn.type = "button"; btn.textContent = "☰";
   btn.setAttribute("aria-label", tr("메뉴 열고 닫기", "Open or close the menu")); btn.setAttribute("aria-controls", "side");
   document.body.prepend(btn);

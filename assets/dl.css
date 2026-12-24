@@ -201,3 +201,33 @@ a.card:hover { border-color: var(--sig); }
 span.mi .katex { font-size: 1.06em; }
 /* JS가 만든 글의 아래첨자 (symsIn) / subscripts in text made by JS (symsIn) */
 main sub, main sup, #side sub { font-size: 0.74em; line-height: 0; }
+
+/* Advanced 표시 (2026-12-24, Teaching msg 977): 빨리 읽을 때 건너뛰어도 되는 절과 상자
+   Advanced marks (2026-12-24, Teaching msg 977): sections and boxes a fast reader can skip */
+h2 .adv, .fast .adv, .advtag .adv, .plan .adv { font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--vio); border: 1.5px solid var(--vio); border-radius: 999px; padding: 0 8px; line-height: 1.55; white-space: nowrap; }
+h2 .adv { align-self: center; }
+.advnote { font-size: 13.5px; color: var(--muted); margin: -6px 0 0; max-width: 74ch; }
+.fast { font-size: 14px; color: var(--muted); max-width: 74ch; margin: 0; }
+.fast b { color: var(--ink); }
+.adv-sub { border: 1.5px dashed var(--vio); border-radius: 10px; padding: 10px 14px; display: grid; gap: 8px; min-width: 0; }
+.advtag { font-size: 12.5px; color: var(--muted); margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+html.hide-adv section.adv > :not(h2):not(.advnote) { display: none !important; }
+html.hide-adv .adv-sub > :not(.advtag) { display: none !important; }
+html.hide-adv:lang(ko) .advnote::after, html.hide-adv:lang(ko) .advtag::after { content: "지금 숨김 (왼쪽 메뉴에서 다시 보기)"; color: var(--vio); }
+html.hide-adv:lang(en) .advnote::after, html.hide-adv:lang(en) .advtag::after { content: "hidden now (show again from the left menu)"; color: var(--vio); }
+html.hide-adv .advnote::after { display: block; }
+#side .secs .advm { font-size: 10px; font-weight: 700; color: var(--vio); border: 1px solid var(--vio); border-radius: 999px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
+html.hide-adv #side .secs li.adv a { opacity: 0.55; }
+#side .advtoggle { display: flex; gap: 6px; align-items: center; margin: 10px 0 0 6px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+#side .advtoggle input { accent-color: var(--vio); margin: 0; }
+/* bullet으로 쓴 설명 상자: .say 안의 목록 / explanation boxes written as bullets: lists inside .say */
+.say > .tag { margin-bottom: 2px; }
+.say ul.plain, .say ol.plain, .mean ul.plain, .mean ol.plain { gap: 3px; }
+.mean > ul.plain, .mean > ol.plain { margin-top: 2px; }
+/* 장 머리의 번호 목록과 Colab 실습 단추 (2026-12-24) / numbered list in the chapter head and the Colab lab button (2026-12-24) */
+.leadlist { max-width: 74ch; margin: -4px 0 0; }
+.labrow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; }
+a.colab { display: inline-flex; align-items: center; gap: 6px; background: var(--miss); color: #fff; font-weight: 700; font-size: 14.5px; padding: 6px 16px; border-radius: 8px; text-decoration: none; }
+a.colab:hover { filter: brightness(1.1); }
+a.nbdl { font-size: 13.5px; color: var(--sig); }
+.labcode { display: grid; gap: 6px; min-width: 0; }

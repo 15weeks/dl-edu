@@ -17,6 +17,7 @@
   <h1>Activation &amp; Loss</h1>
   <p class="topic">Activation functions, loss functions and normalization</p>
   <p class="lead">Three choices you make when building a network: the nonlinearity between layers (activation), how to measure wrongness (loss), and how to put numbers on a common scale (normalization). We compare, in pictures, which choices make training work.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (6) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: activations, vanishing gradients, loss, data normalization, batch normalization, wine data" style="font-family: var(--sans);">
       <defs><marker id="m6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -154,8 +155,9 @@ tensor(0.4741)</code></pre></div>
 </section>
 
 <!-- 6 -->
-<section id="s6">
-  <h2 data-short="Batch normalization"><span class="no">6</span>Batch normalization</h2>
+<section id="s6" class="adv">
+  <h2 data-short="Batch normalization"><span class="no">6</span>Batch normalization <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Can we rescale not just the inputs but the hidden layers' values too?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>BN</dt><dd><b>batch normalization</b>. A layer that, for each neuron separately, takes the mean and variance over the samples in the batch and rescales to mean 0, variance 1.</dd>

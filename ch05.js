@@ -182,13 +182,13 @@ function upd5() {
   $("r5").textContent = tr(`${lamS(i)}: 학습 MSE ${fx(TR5[i], 4)}, 시험 MSE ${sci(TE5[i])}, 가장 큰 coefficient |c| ≈ ${sci(big)}\n→ ${st}`,
     `${lamS(i)}: training MSE ${fx(TR5[i], 4)}, test MSE ${sci(TE5[i])}, largest coefficient |c| ≈ ${sci(big)}\n→ ${st}`);
 }
-bindRange("i5l", "o5l", v => sci(10 ** LAMS[v]), v => { S5.i = v; upd5(); });
+bindRange("i5l", "o5l", v => sci(10 ** LAMS[v]), v => { S5.i = v; upd5(); paint(F5b); });
 
 /* ================= 7절 / Section 7 ================= */
 // dropout 그림: 학습 step마다 hidden neuron을 무작위로 끈다
 // Dropout picture: each training step switches off random hidden neurons
 const S7a = { p: 0.5, mask: null, timer: 0, step: 0, rng: makeRng(17) };
-function newMask() { S7a.mask = [8, 8].map(n => Array.from({ length: n }, () => S7a.rng.u() >= S7a.p)); S7a.step++; }
+function newMask() { S7a.mask = [8, 8].map(n => Array.from({ length: n }, () => S7a.rng.u() >= S7a.p)); S7a.step++; if (S7a.hist) S7a.hist.push(S7a.mask[0][0] ? 1 / (1 - S7a.p) : 0); }
 const F7a = fig("cv7a", 230, (ctx, w, h, c) => {
   const B = { l: 60, t: 34, w: w - 120, h: h - 60 };
   panelTitle(ctx, c, tr(`학습 step ${S7a.step}: 꺼진 neuron (회색 ×)은 이번 step에서 없는 셈`, `Training step ${S7a.step}: switched-off neurons (grey ×) do not exist for this step`), 12, 18);
@@ -196,8 +196,8 @@ const F7a = fig("cv7a", 230, (ctx, w, h, c) => {
   const pos = drawNet(ctx, c, [2, 8, 8, 1], B, { r: 9, showVals: false, hl: (l, j, i) => (on(l, j) && on(l - 1, i) ? null : false), nodeOn: on });
   pos.forEach((col, l) => col.forEach(([x, y], i) => { if (!on(l, i)) { line(ctx, [[x - 6, y - 6], [x + 6, y + 6]], c.muted, 2); line(ctx, [[x - 6, y + 6], [x + 6, y - 6]], c.muted, 2); } }));
 });
-$("b7a").addEventListener("click", () => runSteps(S7a, 12, () => { newMask(); paint(F7a); }, 500));
-bindRange("i7p", "o7p", v => fx(v, 1), v => { S7a.p = v; newMask(); paint(F7a); S7.p = v; reset7(); });
+$("b7a").addEventListener("click", () => runSteps(S7a, 12, () => { newMask(); paint(F7a); upd7a(); }, 500));
+bindRange("i7p", "o7p", v => fx(v, 1), v => { S7a.p = v; S7a.hist = []; S7a.step = 0; newMask(); paint(F7a); upd7a(); S7.p = v; reset7(); });
 // 같은 network 둘을 나란히 학습: 왼쪽 dropout 없음, 오른쪽 dropout p
 // Train two identical networks side by side: left without dropout, right with dropout p
 const TR7 = makeData("moons", 60, makeRng(31), 0.25), TE7 = makeData("moons", 400, makeRng(32), 0.25);
@@ -276,7 +276,227 @@ function upd8() {
 }
 bindRange("i8l", "o8l", v => fx(v), v => { S8.lam = v; upd8(); });
 
+/* ================= 1절 한눈에: 세 model에 처음 보는 점을 넣는다 (2026-12-24) =================
+   Section 1 at a glance: drop unseen points onto three models (2026-12-24) */
+const DEG1B = [1, 3, 14], S1b = { n: 0, timer: 0 };
+const te1b = (d, n) => meanOf(TST.X.slice(0, n).map((x, i) => (evalPoly(FITS[d], x) - TST.Y[i]) ** 2));
+const F1b = fig("cv1b", w => (stacked(w, 200, 3, 16) ? 930 : 310), (ctx, w, h, c) => {
+  const P = panels(w, h, 3, 16, 200);
+  DEG1B.forEach((d, k) => {
+    const p = P[k], B = { l: p.x + 30, t: p.y + 62, w: p.w - 38, h: p.h - 86 };
+    const A = axes(ctx, c, B, [-1.05, 1.05], [-2, 2], { xt: [-1, 0, 1], yt: [-2, 0, 2], xlabel: "x" });
+    const name = [tr("너무 단순", "too simple"), tr("알맞다", "about right"), tr("너무 복잡", "too complex")][k];
+    panelTitle(ctx, c, `degree ${d} · ${name}`, p.x + 4, p.y + 14);
+    txt(ctx, tr(`학습 점 15개 MSE ${fx(TR1[d], 3)}`, `15 training points: MSE ${fx(TR1[d], 3)}`), p.x + 4, p.y + 32, { color: c.sig, size: 11.5, w: "600" });
+    txt(ctx, S1b.n ? tr(`새 점 ${S1b.n}개 MSE ${sci(te1b(d, S1b.n))}`, `${S1b.n} new points: MSE ${sci(te1b(d, S1b.n))}`) : tr("새 점: 아직 없음", "new points: none yet"), p.x + 4, p.y + 49, { color: c.miss, size: 11.5, w: "600" });
+    clipBox(ctx, B);
+    line(ctx, curve(A, truth, [-1.05, 1.05]), c.muted, 1.2, [6, 4]);
+    line(ctx, curve(A, x => clamp(evalPoly(FITS[d], x), -50, 50), [-1.05, 1.05], 400), c.fa, 2.2);
+    // 새 점과 그 오차 (곡선까지의 세로 선). 읽기 쉽게 40개까지만 그린다
+    // New points and their errors (vertical line to the curve); at most 40 drawn so the plot stays readable
+    for (let i = 0; i < Math.min(S1b.n, 40); i++) {
+      const x = TST.X[i], y = TST.Y[i], yh = clamp(evalPoly(FITS[d], x), -50, 50);
+      line(ctx, [[A.X(x), A.Y(y)], [A.X(x), A.Y(yh)]], c.miss, 1.3);
+      dot(ctx, A.X(x), A.Y(y), 3, c.miss);
+    }
+    TRN.X.forEach((x, i) => dot(ctx, A.X(x), A.Y(TRN.Y[i]), 3.8, c.sig, c.bg));
+    ctx.restore();
+  });
+});
+function upd1b() {
+  paint(F1b);
+  const n = S1b.n;
+  $("r1b").textContent = n ? tr(`처음 보는 점 ${n}개${n > 40 ? " (그림에는 40개만)" : ""}: degree 1 MSE ${sci(te1b(1, n))}, degree 3 MSE ${sci(te1b(3, n))}, degree 14 MSE ${sci(te1b(14, n))}\n→ 학습 오차가 가장 작은 degree 14 (${fx(TR1[14], 3)})가 새 점에서는 가장 크게 틀린다`,
+    `${n} unseen points${n > 40 ? " (only 40 drawn)" : ""}: degree 1 MSE ${sci(te1b(1, n))}, degree 3 MSE ${sci(te1b(3, n))}, degree 14 MSE ${sci(te1b(14, n))}\n→ degree 14, with the smallest training error (${fx(TR1[14], 3)}), is the most wrong on new points`)
+    : tr("학습 점(파랑)만 있다. 학습 오차로는 degree 14가 가장 좋아 보인다.", "Only the training points (blue) so far. By training error, degree 14 looks best.");
+  $("b1b").textContent = S1b.timer ? tr("멈춤", "Pause") : tr("새 점 넣기", "Add new points");
+}
+$("b1b").addEventListener("click", () => {
+  if (S1b.timer) { stopRun(S1b); upd1b(); return; }
+  if (S1b.n >= 40) S1b.n = 0;
+  runSteps(S1b, 40, () => { S1b.n++; upd1b(); if (S1b.n >= 40) return false; }, 160, upd1b); upd1b();
+});
+$("b1ball").addEventListener("click", () => { stopRun(S1b); S1b.n = 200; upd1b(); });
+$("b1breset").addEventListener("click", () => { stopRun(S1b); S1b.n = 0; upd1b(); });
+
+/* ================= 2절 둘째 그림: test로 1등을 고르면 점수가 부풀려진다 (2026-12-24) =================
+   Section 2, second figure: picking the winner with test inflates its score (2026-12-24)
+   실력이 모두 70%인 model 20개를 test 50문제로 잰다 (문제마다 확률 0.7로 맞힘). 1등을 새 문제 1000개로 다시 잰다
+   20 models, all with true skill 70%, are scored on 50 test questions (each answered right with probability 0.7); the winner is re-measured on 1000 new questions */
+const S2b = { seed: 55, stage: 0 };
+function sim2b() {
+  const r = makeRng(S2b.seed), score = n => { let k = 0; for (let i = 0; i < n; i++) if (r.u() < 0.7) k++; return k / n; };
+  const acc = Array.from({ length: 20 }, () => score(50));
+  const best = acc.indexOf(Math.max(...acc));
+  return { acc, best, fresh: score(1000) };
+}
+let R2b = sim2b();
+const F2b = fig("cv2b", w => (w >= 560 ? 280 : 320), (ctx, w, h, c) => {
+  const B = { l: 52, t: 34, w: w - 70, h: h - 74 };
+  const A = axes(ctx, c, B, [0, 21], [0.4, 1.0], { xt: [[1, "1"], [5, "5"], [10, "10"], [15, "15"], [20, "20"]], yt: [[0.4, "40%"], [0.6, "60%"], [0.8, "80%"], [1.0, "100%"]], xlabel: tr("model 번호", "model number") });
+  panelTitle(ctx, c, tr("test 50문제로 잰 점수 (막대)", "Scores on 50 test questions (bars)"), B.l, 18);
+  const bw = Math.max(4, (A.X(1) - A.X(0)) * 0.7);
+  R2b.acc.forEach((a, i) => {
+    const x = A.X(i + 1), win = S2b.stage >= 1 && i === R2b.best;
+    ctx.fillStyle = win ? c.miss : c.sig; ctx.globalAlpha = win ? 1 : 0.55;
+    ctx.fillRect(x - bw / 2, A.Y(a), bw, A.Y(0.4) - A.Y(a)); ctx.globalAlpha = 1;
+  });
+  line(ctx, [[B.l, A.Y(0.7)], [B.l + B.w, A.Y(0.7)]], c.ink, 1.4, [6, 4]);
+  // 점선의 뜻은 그림 위쪽 빈 곳에 견본과 함께 / the dashed line's meaning goes in the empty top area with a sample
+  line(ctx, [[B.l + 8, A.Y(0.965)], [B.l + 36, A.Y(0.965)]], c.ink, 1.4, [6, 4]);
+  txt(ctx, tr("실제 실력 70% (20개 모두 같다)", "true skill 70% (the same for all 20)"), B.l + 42, A.Y(0.965) + 4, { color: c.ink, size: 11.5, w: "600" });
+  if (S2b.stage >= 1) {
+    const x = A.X(R2b.best + 1), a = R2b.acc[R2b.best];
+    txtBg(ctx, c, tr(`1등 ${Math.round(a * 100)}%`, `winner ${Math.round(a * 100)}%`), clamp(x - 30, B.l, B.l + B.w - 80), A.Y(a) - 8, { color: c.miss, size: 12, w: "700" });
+  }
+  if (S2b.stage >= 2) {
+    const x = A.X(R2b.best + 1), y = A.Y(R2b.fresh);
+    line(ctx, [[x, A.Y(R2b.acc[R2b.best]) + 4], [x, y - 7]], c.miss, 1.6, [3, 3]);
+    dot(ctx, x, y, 6, c.bg, c.miss);
+    txtBg(ctx, c, tr(`새 data 1000문제: ${fx(R2b.fresh * 100, 1)}%`, `1000 new questions: ${fx(R2b.fresh * 100, 1)}%`), clamp(x + 10, B.l, B.l + B.w - 170), y + 22, { color: c.miss, size: 12, w: "700" });
+  }
+});
+function upd2b() {
+  paint(F2b);
+  const lo = Math.min(...R2b.acc), hi = Math.max(...R2b.acc);
+  const s0 = tr(`test 50문제로 잰 점수: 가장 낮은 것 ${Math.round(lo * 100)}% ~ 가장 높은 것 ${Math.round(hi * 100)}%. 실력은 모두 70%인데 운으로 흩어진다.`, `Scores on 50 test questions: lowest ${Math.round(lo * 100)}%, highest ${Math.round(hi * 100)}%. All have skill 70%; luck spreads them out.`);
+  const s1 = S2b.stage >= 1 ? tr(`\n1등 = model ${R2b.best + 1} (${Math.round(hi * 100)}%).`, `\nWinner = model ${R2b.best + 1} (${Math.round(hi * 100)}%).`) : "";
+  const s2 = S2b.stage >= 2 ? tr(` 새 data 1000문제로 다시 재면 ${fx(R2b.fresh * 100, 1)}%.\n→ test로 고른 1등의 점수에는 운이 보태져 있다. 그래서 고르기는 dev로 한다.`, ` Re-measured on 1000 new questions: ${fx(R2b.fresh * 100, 1)}%.\n→ The test score of a winner picked with test includes luck. So choosing is done with dev.`) : "";
+  $("r2b").textContent = s0 + s1 + s2;
+  $("b2b").textContent = S2b.stage === 0 ? tr("1등 고르기", "Pick the winner") : S2b.stage === 1 ? tr("새 data로 다시 재기", "Re-measure on new data") : tr("처음 그림으로", "Back to the start");
+}
+$("b2b").addEventListener("click", () => { S2b.stage = (S2b.stage + 1) % 3; upd2b(); });
+$("b2bnew").addEventListener("click", () => { S2b.seed += 1; S2b.stage = 0; R2b = sim2b(); upd2b(); });
+
+/* ================= 4절: random_split과 DataLoader (2026-12-24) =================
+   Section 4: random_split and DataLoader (2026-12-24)
+   100개를 섞어 70/15/15로 나누고, train 70개를 epoch마다 다시 섞어 16개씩 batch로 꺼낸다. 칸은 epoch 사이에 미끄러져 옮겨 간다
+   Shuffle 100 items into 70/15/15, then reshuffle the 70 training items each epoch and hand them out 16 at a time; cells slide between epochs */
+const SPLIT4 = shuffled(100, makeRng(4)), TRAIN4 = SPLIT4.slice(0, 70).sort((a, b) => a - b);
+const S4 = { ep: 1, order: shuffled(70, makeRng(401)), prev: null, t: 1, raf: 0 };
+function slot4(order) { const pos = new Array(70); order.forEach((k, j) => { pos[k] = [Math.floor(j / 16), j % 16]; }); return pos; }
+const F4 = fig("cv4", w => (w >= 640 ? 270 : Math.round(296 + 5 * (Math.min(30, (w - 76) / 16) + 12))), (ctx, w, h, c) => {
+  const wide = w >= 640, role = new Array(100);
+  SPLIT4.forEach((idx, pos) => { role[idx] = pos < 70 ? 0 : pos < 85 ? 1 : 2; });
+  const cols = [c.sig, c.ok, c.miss];
+  // 왼쪽 (또는 위): Dataset 100 → random_split / left (or top): Dataset 100 → random_split
+  const g = wide ? Math.min(17, (w * 0.28) / 10) : Math.min(17, (w - 40) / 10), gx = 12, gy = 40;
+  panelTitle(ctx, c, tr("① Dataset 100 → random_split", "① Dataset 100 → random_split"), gx, 18);
+  for (let i = 0; i < 100; i++) { ctx.fillStyle = cols[role[i]]; ctx.globalAlpha = 0.8; ctx.fillRect(gx + (i % 10) * g, gy + Math.floor(i / 10) * g, g - 2, g - 2); ctx.globalAlpha = 1; }
+  const ly = gy + 10 * g + 16;
+  [[0, "train 70"], [1, "dev 15"], [2, "test 15"]].forEach(([k, s], i) => { ctx.fillStyle = cols[k]; ctx.fillRect(gx + i * 70, ly - 10, 11, 11); txt(ctx, s, gx + i * 70 + 15, ly, { color: c.ink, size: 11.5 }); });
+  // 오른쪽 (또는 아래): DataLoader의 batch / right (or bottom): the DataLoader's batches
+  const bx = wide ? gx + 10 * g + 56 : 12, by = wide ? 40 : ly + 44, cw = Math.min(30, (w - bx - 64) / 16), rh = cw + 12;
+  if (wide) arrowS(ctx, gx + 10 * g + 10, gy + 5 * g, bx - 10, gy + 5 * g, c.muted, 1.6, 6);
+  panelTitle(ctx, c, tr(`② DataLoader(train, batch_size=16, shuffle=True) · epoch ${S4.ep}`, `② DataLoader(train, batch_size=16, shuffle=True) · epoch ${S4.ep}`), bx, by - 22);
+  const now = slot4(S4.order), was = S4.prev ? slot4(S4.prev) : now, t = S4.t, e = t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * t) : 1;
+  for (let b = 0; b < 5; b++) {
+    txt(ctx, `batch ${b + 1}`, bx + 56, by + b * rh + cw * 0.68, { color: c.muted, size: 11, align: "right" });
+    txt(ctx, tr(b < 4 ? "16개" : "6개", b < 4 ? "16" : "6"), bx + 60 + (b < 4 ? 16 : 6) * cw + 6, by + b * rh + cw * 0.68, { color: c.muted, size: 11 });
+  }
+  for (let k = 0; k < 70; k++) {
+    const [r0, c0] = was[k], [r1, c1] = now[k];
+    const x = bx + 60 + (c0 + (c1 - c0) * e) * cw, y = by + (r0 + (r1 - r0) * e) * rh;
+    ctx.fillStyle = c.sigwash; ctx.fillRect(x, y, cw - 2, cw - 2); ctx.strokeStyle = c.sig; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cw - 3, cw - 3);
+    txt(ctx, String(k + 1), x + (cw - 2) / 2, y + cw * 0.64, { color: c.ink, size: Math.min(11, cw * 0.42), align: "center", mono: true });
+  }
+});
+function upd4() {
+  paint(F4);
+  const firsts = [0, 1, 2, 3, 4].map(b => S4.order.slice(b * 16, b * 16 + 3).map(k => k + 1).join(", ") + " …");
+  $("r4").textContent = tr(`epoch ${S4.ep}: batch 1 = [${firsts[0]}], batch 2 = [${firsts[1]}] (칸 숫자 = train sample 번호 1~70)\n70 = 16 × 4 + 6 → batch 5개, 마지막 batch는 6개. epoch마다 섞는 순서만 바뀐다.`,
+    `epoch ${S4.ep}: batch 1 = [${firsts[0]}], batch 2 = [${firsts[1]}] (cell number = training sample 1–70)\n70 = 16 × 4 + 6 → 5 batches, the last one holds 6. Only the shuffled order changes from epoch to epoch.`);
+}
+$("b4epoch").addEventListener("click", () => {
+  cancelAnimationFrame(S4.raf);
+  S4.prev = S4.order; S4.order = shuffled(70, makeRng(401 + S4.ep * 13)); S4.ep++; S4.t = 0;
+  if (reduceMotion) { S4.t = 1; upd4(); return; }
+  const t0 = performance.now();
+  const tick = now => { S4.t = Math.min(1, (now - t0) / 700); paint(F4); if (S4.t < 1) S4.raf = requestAnimationFrame(tick); else upd4(); };
+  S4.raf = requestAnimationFrame(tick); upd4();
+});
+
+/* ================= 5절 둘째 그림: coefficient 크기와 J 안의 몫 (2026-12-24) =================
+   Section 5, second figure: coefficient sizes and the shares inside J (2026-12-24)
+   fitPoly가 줄이는 값 = Σ(ŷ − y)² (학습 15개) + λ Σ_{k≥1} c_k² (상수항 c₀는 벌하지 않는다)
+   What fitPoly minimises = Σ(ŷ − y)² (15 training points) + λ Σ_{k≥1} c_k² (the constant c₀ is not penalised) */
+const F5b = fig("cv5b", w => (stacked(w, 270, 2, 28) ? 500 : 250), (ctx, w, h, c) => {
+  const P = panels(w, h, 2, 28, 270), i = S5.i, cf = FIT5[i], lam = LAMS[i] === -10 ? 1e-10 : 10 ** LAMS[i];
+  {
+    const p = P[0], B = { l: p.x + 48, t: p.y + 30, w: p.w - 58, h: p.h - 70 };
+    const A = axes(ctx, c, B, [0.3, 14.7], [-4, 4], { xt: [[1, "1"], [4, "4"], [7, "7"], [10, "10"], [14, "14"]], yt: [[-4, "10⁻⁴"], [-2, "0.01"], [0, "1"], [2, "100"], [4, "10⁴"]], xlabel: tr("coefficient 번호 k", "coefficient number k") });
+    panelTitle(ctx, c, tr("coefficient 크기 |cₖ| (log 눈금)", "Coefficient size |cₖ| (log scale)"), B.l, p.y + 14);
+    const bw = (A.X(1) - A.X(0)) * 0.62;
+    for (let k = 1; k <= 14; k++) {
+      const v = clamp(Math.log10(Math.max(Math.abs(cf[k]), 1e-6)), -4, 4);
+      ctx.fillStyle = c.fa; ctx.globalAlpha = 0.75; ctx.fillRect(A.X(k) - bw / 2, A.Y(v), bw, A.Y(-4) - A.Y(v)); ctx.globalAlpha = 1;
+    }
+  }
+  {
+    const p = P[1], data = TRN.X.reduce((s, x, k) => s + (evalPoly(cf, x) - TRN.Y[k]) ** 2, 0), pen = lam * cf.slice(1).reduce((s, v) => s + v * v, 0), J = data + pen;
+    const bx = p.x + 12, bw = p.w - 24, by = p.y + 70, bh = 34;
+    panelTitle(ctx, c, tr("저울: J = data 항 + λ × penalty 항", "The balance: J = data term + λ × penalty term"), bx, p.y + 14);
+    txt(ctx, `J ≈ ${sci(J)}`, bx, p.y + 40, { color: c.ink, size: 12, w: "700", mono: true });
+    const f = J > 0 ? data / J : 1;
+    rrect(ctx, bx, by, bw, bh, 6, c.wash, c.line);
+    ctx.fillStyle = c.sig; ctx.globalAlpha = 0.8; ctx.fillRect(bx, by, bw * f, bh); ctx.fillStyle = c.miss; ctx.fillRect(bx + bw * f, by, bw * (1 - f), bh); ctx.globalAlpha = 1;
+    txt(ctx, tr(`data 항 Σ(ŷ − y)² ≈ ${sci(data)}  (${Math.round(f * 100)}%)`, `data term Σ(ŷ − y)² ≈ ${sci(data)}  (${Math.round(f * 100)}%)`), bx, by + bh + 20, { color: c.sig, size: 11.5, w: "700" });
+    txt(ctx, tr(`penalty 항 λΣc² ≈ ${sci(pen)}  (${100 - Math.round(f * 100)}%)`, `penalty term λΣc² ≈ ${sci(pen)}  (${100 - Math.round(f * 100)}%)`), bx, by + bh + 40, { color: c.miss, size: 11.5, w: "700" });
+    txt(ctx, tr("λ가 크면 penalty를 줄이려고 coefficient를 줄인다 → data 항이 커진다", "A large λ shrinks the coefficients to cut the penalty → the data term grows"), bx, by + bh + 64, { color: c.muted, size: 11 });
+  }
+});
+
+/* ================= 6절: train() / eval() 스위치 (2026-12-24) =================
+   Section 6: the train() / eval() switch (2026-12-24)
+   network 2-6-6-1 (ReLU, 출력 sigmoid), 같은 입력 x = (1, 0.5). train mode면 hidden neuron을 확률 0.5로 끄고 남은 것 ×2
+   Network 2-6-6-1 (ReLU, sigmoid output), the same input x = (1, 0.5). In train mode each hidden neuron is off with probability 0.5 and survivors ×2 */
+const NET6 = (() => { const r = makeRng(61), M = (o, i) => Array.from({ length: o }, () => Array.from({ length: i }, () => r.n() * 0.5)); return { W1: M(6, 2), W2: M(6, 6), W3: M(1, 6), b1: [0.2, 0.1, 0.3, 0.1, 0.2, 0.1], b2: [0.1, 0.2, 0.1, 0.3, 0.1, 0.2] }; })();
+const S6 = { mode: "train", rng: makeRng(66), mask: null, hist: [] };
+function fwd6() {
+  const x = [1, 0.5], p = 0.5, relu = v => Math.max(0, v);
+  const m = S6.mode === "train" ? [0, 1].map(() => Array.from({ length: 6 }, () => S6.rng.u() >= p)) : [Array(6).fill(true), Array(6).fill(true)];
+  const sc = S6.mode === "train" ? 1 / (1 - p) : 1;
+  const h1 = matVec(NET6.W1, x).map((v, i) => (m[0][i] ? relu(v + NET6.b1[i]) * sc : 0));
+  const h2 = matVec(NET6.W2, h1).map((v, i) => (m[1][i] ? relu(v + NET6.b2[i]) * sc : 0));
+  const y = 1 / (1 + Math.exp(-matVec(NET6.W3, h2)[0]));
+  S6.mask = m; S6.hist.push([S6.mode, y]); if (S6.hist.length > 6) S6.hist.shift();
+}
+const F6 = fig("cv6", w => (w >= 560 ? 250 : 480), (ctx, w, h, c) => {
+  const wide = w >= 560, nw = wide ? w * 0.56 : w - 24, nh = wide ? h - 50 : 230;
+  const B = { l: 36, t: 34, w: nw - 60, h: nh - 20 };
+  panelTitle(ctx, c, S6.mode === "train" ? tr("model.train(): 꺼진 neuron (회색 ×)은 이번 forward에 없는 셈, 남은 것 ×2", "model.train(): off neurons (grey ×) are absent this pass, survivors ×2") : tr("model.eval(): 모든 neuron이 켜져 있다, 곱하기 없음", "model.eval(): every neuron on, no scaling"), 12, 18);
+  const on = (l, i) => l === 0 || l === 3 || !S6.mask || S6.mask[l - 1][i];
+  const pos = drawNet(ctx, c, [2, 6, 6, 1], B, { r: 9, showVals: false, hl: (l, j, i) => (on(l, j) && on(l - 1, i) ? null : false), nodeOn: on });
+  pos.forEach((col, l) => col.forEach(([x, y], i) => { if (!on(l, i)) { line(ctx, [[x - 6, y - 6], [x + 6, y + 6]], c.muted, 2); line(ctx, [[x - 6, y + 6], [x + 6, y - 6]], c.muted, 2); } }));
+  txt(ctx, "x = (1, 0.5)", B.l - 24, B.t + B.h + 16, { color: c.muted, size: 11 });
+  // 오른쪽 (또는 아래): 출력 기록 / right (or below): output record
+  const hx = wide ? nw + 10 : 16, hy = wide ? 40 : nh + 76;
+  panelTitle(ctx, c, tr("forward 기록 (같은 입력)", "Forward record (same input)"), hx, hy - 12);
+  S6.hist.forEach(([md, y], k) => {
+    const yy = hy + 12 + k * 26;
+    rrect(ctx, hx, yy - 14, 196, 22, 5, md === "train" ? c.sigwash : c.okwash, md === "train" ? c.sig : c.ok);
+    txt(ctx, `${k + 1}. ${md === "train" ? "train()" : "eval()"}  ŷ = ${fx(y, 3)}`, hx + 8, yy + 1, { color: c.ink, size: 12, mono: true });
+  });
+});
+function upd6() {
+  paint(F6);
+  const tr_ = S6.hist.filter(v => v[0] === "train").map(v => fx(v[1], 3)), ev = S6.hist.filter(v => v[0] === "eval").map(v => fx(v[1], 3));
+  $("r6").textContent = tr(`train() 기록: ${tr_.length ? tr_.join(", ") : "없음"}\neval() 기록: ${ev.length ? ev.join(", ") : "없음"}\n→ train()은 forward마다 ŷ가 바뀌고, eval()은 늘 같다. 성적은 eval()로 잰다.`,
+    `train() record: ${tr_.length ? tr_.join(", ") : "none"}\neval() record: ${ev.length ? ev.join(", ") : "none"}\n→ In train() ŷ changes every pass; in eval() it never does. Scores are measured in eval().`);
+}
+bindSeg("g6", v => { S6.mode = v; fwd6(); upd6(); });
+$("b6").addEventListener("click", () => { fwd6(); upd6(); });
+
+/* ================= 7절: neuron 하나의 h̃ 평균 (2026-12-24) / Section 7: the running mean of one neuron's h̃ (2026-12-24) ================= */
+S7a.hist = [];
+function upd7a() {
+  const v = S7a.hist, m = v.length ? meanOf(v) : 0;
+  $("r7a").textContent = v.length ? tr(`첫 hidden neuron (h = 1이라 하자)의 h̃: ${v.slice(-10).map(x => fx(x, 2)).join(", ")}${v.length > 10 ? " …" : ""}\n지금까지 ${v.length} step의 평균 ${fx(m, 2)} → step이 쌓일수록 h = 1에 가까워진다`,
+    `h̃ of the first hidden neuron (say h = 1): ${v.slice(-10).map(x => fx(x, 2)).join(", ")}${v.length > 10 ? " …" : ""}\nmean over ${v.length} steps so far ${fx(m, 2)} → it approaches h = 1 as steps add up`)
+    : tr("버튼을 누르면 학습 step마다 꺼지는 neuron이 바뀐다.", "Press the button: the switched-off neurons change at every training step.");
+}
+
 // 처음 그리기
 // First paint
-upd1(); upd2(); upd3(); upd5(); newMask(); paint(F7a); reset7(); upd8();
+upd1(); upd1b(); upd2(); upd2b(); upd3(); upd4(); upd5(); paint(F5b); fwd6(); upd6(); newMask(); paint(F7a); upd7a(); reset7(); upd8();
 repaintAll();

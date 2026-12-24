@@ -17,6 +17,7 @@
   <h1>Optimizer</h1>
   <p class="topic">Mini-batches, optimizers and learning rate</p>
   <p class="lead">What makes chapter 2's gradient descent fast and stable in practice: using the data a little at a time (mini-batches), building up speed (momentum), sizing steps per direction (RMSprop, Adam), shrinking steps over time (schedules), and how to choose all these settings.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (5) can be skipped; the other sections carry the chapter's core.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Map of this chapter: mini-batches, momentum, RMSprop and Adam, an optimizer race, learning-rate schedules" style="font-family: var(--sans);">
       <defs><marker id="m7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -140,8 +141,9 @@
 </section>
 
 <!-- 5 -->
-<section id="s5">
-  <h2 data-short="Adam + L2, AdamW"><span class="no">5</span>Adam + L2 and AdamW</h2>
+<section id="s5" class="adv">
+  <h2 data-short="Adam + L2, AdamW"><span class="no">5</span>Adam + L2 and AdamW <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Does chapter 5's L2 (weight decay) still work as intended when combined with Adam?</p></div>
   <div class="eq" data-tex="\text{Adam + L2}: g \leftarrow g + \Cr{\lambda w} \;\;(\text{then divided by } \sqrt{\hat v}), \qquad \text{AdamW}: w \leftarrow w - \eta\Big(\frac{\hat m}{\sqrt{\hat v} + \varepsilon} + \Cg{\lambda w}\Big)"></div>
   <p class="say">In words: with Adam + L2 the penalty is mixed into the gradient and divided by √v, so weights with large gradients get a small penalty. AdamW takes the penalty out and gives every weight the same one.</p>

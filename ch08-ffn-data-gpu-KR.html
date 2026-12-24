@@ -17,6 +17,7 @@
   <h1>FFN</h1>
   <p class="topic">MNIST, data 다루기, GPU</p>
   <p class="lead">손글씨 숫자(MNIST)로 FFN 하나를 끝까지 만든다. 이 page 안에 실제로 학습한 network가 들어 있어서, 숫자를 그리면 바로 답한다. 그리고 FFN이 못 하는 것, data를 다루는 실전 문제(크기, 불균형, 늘리기), 저장과 GPU를 본다.</p>
+  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(5절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: 사진 펼치기, 숫자 분류, 섞기와 밀기, universal approximation, data 다루기" style="font-family: var(--sans);">
       <defs><marker id="m8-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -128,8 +129,9 @@
 </section>
 
 <!-- 5 -->
-<section id="s5">
-  <h2 data-short="universal approximation"><span class="no">5</span>universal approximation theorem</h2>
+<section id="s5" class="adv">
+  <h2 data-short="universal approximation"><span class="no">5</span>universal approximation theorem <span class="adv">Advanced</span></h2>
+  <p class="advnote">빨리 읽을 때는 건너뛰어도 된다. 뒤의 기초 절은 이 절 없이 읽힌다.</p>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>hidden layer 하나짜리 FFN은 어떤 함수까지 흉내 낼 수 있나?</p></div>
   <div class="eq" data-tex="f(x) \;\approx\; b + \sum_{i=1}^{\Co{N}} \Cb{v_i}\,\sigma\big(w_i x + c_i\big) \qquad (\Co{N}\text{이 충분히 크면 원하는 만큼 가깝게})"></div>
   <ul class="legend"><li><b>f(x)</b> 흉내 낼 목표 곡선, <b>x</b> 입력 하나 (여기서 0 ≤ x ≤ 1)</li><li><b>σ</b> sigmoid (6장): <span class="mi" data-tex="w_i">w_i</span>가 크면 계단 하나처럼 보인다</li><li><span class="mi" data-tex="w_i, c_i">w_i, c_i</span> 계단의 가파름과 자리 (<span class="mi" data-tex="x = -c_i / w_i">x = −c_i/w_i</span>에서 오른다)</li><li><b class="c-sig">v</b> 계단 높이, <b>b</b> 전체를 올리고 내리는 상수</li><li><b class="c-miss">N</b> 계단 수 = hidden neuron 수</li></ul>

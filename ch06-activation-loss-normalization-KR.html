@@ -17,6 +17,7 @@
   <h1>Activation·Loss</h1>
   <p class="topic">activation function, loss function, normalization</p>
   <p class="lead">network를 만들 때 고르는 세 가지: layer 사이의 nonlinearity(activation), 틀린 정도를 재는 법(loss), 숫자 크기를 맞추는 법(normalization). 각각 무엇을 고르면 학습이 잘 되는지 그림으로 비교한다.</p>
+  <p class="fast"><b>빨리 읽기.</b> <span class="adv">Advanced</span> 표시가 있는 절(6절)은 건너뛰어도 된다. 나머지 절만으로 이 장의 핵심이 이어진다.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="이 장의 지도: activation, vanishing gradient, loss, data normalization, batch normalization, wine data" style="font-family: var(--sans);">
       <defs><marker id="m6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
@@ -154,8 +155,9 @@ tensor(0.4741)</code></pre></div>
 </section>
 
 <!-- 6 -->
-<section id="s6">
-  <h2 data-short="batch normalization"><span class="no">6</span>batch normalization</h2>
+<section id="s6" class="adv">
+  <h2 data-short="batch normalization"><span class="no">6</span>batch normalization <span class="adv">Advanced</span></h2>
+  <p class="advnote">빨리 읽을 때는 건너뛰어도 된다. 뒤의 기초 절은 이 절 없이 읽힌다.</p>
   <div class="ask"><p class="tag">알고 싶은 것</p><p>입력만이 아니라 hidden layer의 값도 크기를 맞출 수 있나?</p></div>
   <div class="abbr"><p class="tag">이 절에 나오는 약자</p><dl>
     <dt>BN</dt><dd><b>batch normalization</b>. neuron 하나마다 batch 안 sample들의 값으로 평균·variance를 구해, 평균 0, variance 1로 맞추는 layer.</dd>

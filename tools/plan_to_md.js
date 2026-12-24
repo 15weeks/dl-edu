@@ -25,7 +25,7 @@ function build(lang) {
     out.push(`${T("**목표**", "**Goal**")}: ${c.goal[lang]}`, "");
     if (c.ready) out.push(`${T("**파일**", "**File**")}: \`${file(c)}\``, "");
     out.push(T("**절**", "**Sections**"), "");
-    c.sections.forEach((s, i) => out.push(`${i + 1}. ${s[k]}`));
+    c.sections.forEach((s, i) => out.push(`${i + 1}. ${s[k]}${(c.adv || []).includes(i + 1) ? " (Advanced)" : ""}`));
     out.push("", T("**들어갈 interactive 그림**", "**Interactive figures**"), "");
     c.figures.forEach(s => out.push(`- ${s[k]}`));
     out.push("");

@@ -17,6 +17,7 @@
   <h1>Foundations</h1>
   <p class="topic">The math, statistics and code behind deep learning</p>
   <p class="lead">Deep learning is built from fewer tools than you might think: a way to line numbers up (vectors, matrices), a way to multiply and add them (the dot product), a way to turn scores into probabilities (softmax), a way to measure how wrong an answer is (cross-entropy), a way to tell whether a result can be trusted (mean, variance, the t-test), and a way to write all of this in a few lines (NumPy, PyTorch). This chapter takes those tools one at a time, computes each by hand, and lets you move it around in a picture.</p>
+  <p class="fast"><b>Fast reading.</b> Section marked <span class="adv">Advanced</span> (11) can be skipped; the other sections carry the chapter's core.</p>
   <div class="howto">
     <p class="tag">HOW TO READ THIS PAGE</p>
     <ol>
@@ -503,8 +504,9 @@ torch.manual_seed(42)                          # PyTorch has its own seed</code>
 </section>
 
 <!-- 11 -->
-<section id="s11">
-  <h2 data-short="t-test"><span class="no">11</span>The t-test: is the difference real?</h2>
+<section id="s11" class="adv">
+  <h2 data-short="t-test"><span class="no">11</span>The t-test: is the difference real? <span class="adv">Advanced</span></h2>
+  <p class="advnote">Fast readers can skip this section: the basic sections after it do not need it.</p>
   <div class="ask"><p class="tag">WHAT WE WANT TO KNOW</p><p>Model A averaged 0.82 accuracy and model B 0.85, five training runs each. Is B really better, or is it luck?</p></div>
   <div class="abbr"><p class="tag">TERMS IN THIS SECTION</p><dl>
     <dt>t</dt><dd><b>t statistic</b>. The difference in means ÷ the wobble of that difference (SE). "Signal ÷ noise".</dd>
